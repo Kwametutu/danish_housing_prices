@@ -2,3 +2,7 @@
 __pycache__/
 .pytest_cache/
 .DS_Store
+
+# The data files are the dashboard: kept even where *.csv is ignored globally.
+!data/bronze/*.csv
+!data/gold/*.csv
