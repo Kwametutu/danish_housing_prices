@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nothing is pushed with a failing test (no paid CI runner needed).
+exec uv run pytest -q

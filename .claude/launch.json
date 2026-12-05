@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "housing",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "uv run streamlit run app.py --server.headless true --server.port ${PORT:-8531}"],
+      "port": 8531,
+      "autoPort": true
+    }
+  ]
+}
