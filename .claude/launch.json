@@ -4,7 +4,7 @@
     {
       "name": "housing",
       "runtimeExecutable": "sh",
-      "runtimeArgs": ["-c", "uv run streamlit run app.py --server.headless true --server.port ${PORT:-8531}"],
+      "runtimeArgs": ["-c", "uv run streamlit run app.py --server.headless true --server.address localhost --server.port ${PORT:-8531}"],
       "port": 8531,
       "autoPort": true
     }

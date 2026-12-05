@@ -7,8 +7,10 @@ it loads.
 ## Open it
 
 ```bash
-uv run streamlit run app.py
+uv run streamlit run app.py --server.address localhost
 ```
+
+Then open <http://localhost:8501>. The address option keeps it to this computer.
 
 ## Refresh the data
 
