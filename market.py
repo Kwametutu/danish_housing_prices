@@ -1,0 +1,182 @@
+"""Finans Danmark's square metre prices, sales and time on market.
+
+Parses the PC-Axis files that ``fetch_data.py`` saves and reads the committed tables.
+No network access here.
+"""
+
+import itertools
+import json
+import math
+import re
+
+import pandas as pd
+
+import housing
+
+# Finans Danmark property category -> the code used across this project
+PROPERTY_CODES = {"1": "0111", "2": "2103", "3": "0801"}
+PROPERTY_TYPES = {
+    "0111": "Detached and terraced houses",
+    "2103": "Owner-occupied flats",
+    "0801": "Holiday homes",
+}
+PROVINCE_GROUPS = {
+    "01": "Greater Copenhagen",
+    "02": "Greater Copenhagen",
+    "03": "Greater Copenhagen",
+    "04": "Bornholm",
+    "05": "Sjælland",
+    "06": "Sjælland",
+}
+KEY = ["area_code", "property_code", "year", "quarter"]
+_STATEMENT = re.compile(r'((?:"[^"]*"|[^;"])+);')
+_ITEM = re.compile(r'"([^"]*)"|(,)')
+
+
+def _statements(text: str) -> dict[str, str]:
+    found = {}
+    for match in _STATEMENT.finditer(text):
+        name, _, value = match.group(1).strip().partition("=")
+        found[name] = value
+    return found
+
+
+def _strings(value: str) -> list[str]:
+    """A comma-separated list of quoted strings; one string may span lines."""
+    items, joining = [], False
+    for text, comma in _ITEM.findall(value):
+        if comma:
+            joining = False
+        elif joining:
+            items[-1] += text
+        else:
+            items.append(text)
+            joining = True
+    return items
+
+
+def parse_px(text: str) -> pd.DataFrame:
+    """One row per cell of a PC-Axis file, with the codes of each variable.
+
+    Parameters
+    ----------
+    text : str
+        The file as downloaded.
+
+    Returns
+    -------
+    pandas.DataFrame
+        A column per variable (named as in the file) and ``value``; a cell that
+        is not a number (``..``) is missing.
+    """
+    statements = _statements(text)
+    variables = _strings(statements["STUB"]) + _strings(statements["HEADING"])
+    codes = [_strings(statements[f'CODES("{name}")']) for name in variables]
+    cells = pd.DataFrame(list(itertools.product(*codes)), columns=variables)
+    data = [item.strip('"') for item in statements["DATA"].split()]
+    if len(data) != len(cells):
+        raise ValueError(f"{len(data)} figures for {len(cells)} cells")
+    cells["value"] = pd.to_numeric(pd.Series(data), errors="coerce")
+    return cells
+
+
+def names(text: str) -> dict[str, str]:
+    """Area code -> area name, as the file gives them."""
+    statements = _statements(text)
+    return dict(
+        zip(_strings(statements['CODES("area")']), _strings(statements['VALUES("area")']))
+    )
+
+
+def released(text: str) -> str:
+    """The release date of the table, as ``YYYY-MM-DD``."""
+    stamp = _strings(_statements(text)["LAST-UPDATED"])[0]
+    return f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}"
+
+
+def _measure(texts: list[str], name: str) -> pd.Series:
+    cells = pd.concat([parse_px(text) for text in texts], ignore_index=True)
+    period = cells["time"].str.split("K", expand=True).astype(int)
+    index = pd.MultiIndex.from_arrays(
+        [
+            cells["area"].replace({"00": "000"}),
+            cells["property category"].map(PROPERTY_CODES),
+            period[0],
+            period[1],
+        ],
+        names=KEY,
+    )
+    return pd.Series(cells["value"].to_numpy(), index=index, name=name)
+
+
+def shape(price: list[str], sales: list[str], days: list[str]) -> pd.DataFrame:
+    """Join price per square metre (BM010), sales (BM020) and days (BM030)."""
+    columns = [
+        _measure(price, "price_per_m2"),
+        _measure(sales, "sales"),
+        _measure(days, "days_on_market"),
+    ]
+    fact = pd.concat(columns, axis=1, join="outer").reset_index()
+    fact.loc[fact.price_per_m2 == 0, "price_per_m2"] = math.nan
+    # 0 days is how the table marks no figure: it never comes with a price, and the
+    # shortest real average is weeks long.
+    fact.loc[fact.days_on_market == 0, "days_on_market"] = math.nan
+    # Figures are recalculated for a year, then final.
+    order = fact.year * 4 + fact.quarter
+    fact["preliminary"] = order > order.max() - 4
+    for column in ("price_per_m2", "sales", "days_on_market"):
+        fact[column] = fact[column].astype("Int64")
+    return fact.sort_values(KEY, ignore_index=True)
+
+
+def latest(fact: pd.DataFrame, property_code: str) -> pd.DataFrame:
+    """The newest quarter of every area, with the change on a year before.
+
+    ``change_1y`` is our own calculation, in per cent, from the same quarter of the
+    previous year; it is missing when either price is.
+    """
+    chosen = fact[fact.property_code == property_code]
+    order = chosen.year * 4 + chosen.quarter
+    now = chosen[order == order.max()].copy()
+    before = chosen[order == order.max() - 4].set_index("area_code").price_per_m2
+    now["change_1y"] = (
+        now.price_per_m2.astype("float64")
+        / now.area_code.map(before).astype("float64")
+        - 1
+    ) * 100
+    return now
+
+
+def dim_areas(price_text: str, nuts: str) -> pd.DataFrame:
+    """Every area in the price table with its level and group."""
+    frame = pd.read_csv(pd.io.common.StringIO(nuts.lstrip("﻿")), sep=";", dtype={"CODE": str})
+    province_of, province = {}, None
+    for row in frame.itertuples():
+        if row.LEVEL == 2:
+            province = row.CODE
+        elif row.LEVEL == 3:
+            province_of[row.CODE] = province
+    rows = []
+    for code, name in names(price_text).items():
+        code = "000" if code == "00" else code
+        if code in housing.AREAS:
+            name, group = housing.AREAS[code]
+            level = "country" if code == "000" else "region" if len(code) == 3 else "province"
+        else:
+            level, group = "municipality", PROVINCE_GROUPS[province_of[code]]
+        rows.append((code, name, group, level))
+    return pd.DataFrame(rows, columns=["area_code", "area_name", "area_group", "level"])
+
+
+def load_areas() -> pd.DataFrame:
+    return pd.read_csv(housing.GOLD / "dim_municipality.csv", dtype=str)
+
+
+def load() -> tuple[pd.DataFrame, pd.DataFrame, str]:
+    """Read the committed fact table, area table and release date."""
+    fact = pd.read_csv(
+        housing.GOLD / "fact_square_metre_prices.csv",
+        dtype={"area_code": str, "property_code": str},
+    )
+    sources = json.loads((housing.GOLD / "sources.json").read_text(encoding="utf-8"))
+    return fact, load_areas(), sources["finans_danmark_released"]

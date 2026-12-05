@@ -1,0 +1,56 @@
+area_code,area_name,area_group,level
+000,All Denmark,Denmark,country
+084,Capital Region (incl. Bornholm),Capital Region,region
+01,City of Copenhagen,Greater Copenhagen,province
+101,Copenhagen,Greater Copenhagen,municipality
+147,Frederiksberg,Greater Copenhagen,municipality
+155,Dragør,Greater Copenhagen,municipality
+185,Tårnby,Greater Copenhagen,municipality
+02,Copenhagen environs,Greater Copenhagen,province
+165,Albertslund,Greater Copenhagen,municipality
+151,Ballerup,Greater Copenhagen,municipality
+153,Brøndby,Greater Copenhagen,municipality
+157,Gentofte,Greater Copenhagen,municipality
+159,Gladsaxe,Greater Copenhagen,municipality
+161,Glostrup,Greater Copenhagen,municipality
+163,Herlev,Greater Copenhagen,municipality
+167,Hvidovre,Greater Copenhagen,municipality
+169,Høje-Taastrup,Greater Copenhagen,municipality
+183,Ishøj,Greater Copenhagen,municipality
+173,Lyngby-Taarbæk,Greater Copenhagen,municipality
+175,Rødovre,Greater Copenhagen,municipality
+187,Vallensbæk,Greater Copenhagen,municipality
+03,North Zealand,Greater Copenhagen,province
+201,Allerød,Greater Copenhagen,municipality
+240,Egedal,Greater Copenhagen,municipality
+210,Fredensborg,Greater Copenhagen,municipality
+250,Frederikssund,Greater Copenhagen,municipality
+190,Furesø,Greater Copenhagen,municipality
+270,Gribskov,Greater Copenhagen,municipality
+260,Halsnæs,Greater Copenhagen,municipality
+217,Helsingør,Greater Copenhagen,municipality
+219,Hillerød,Greater Copenhagen,municipality
+223,Hørsholm,Greater Copenhagen,municipality
+230,Rudersdal,Greater Copenhagen,municipality
+04,Bornholm,Capital Region,province
+400,Bornholm,Bornholm,municipality
+085,Region Zealand,Sjælland,region
+05,East Zealand,Sjælland,province
+253,Greve,Sjælland,municipality
+259,Køge,Sjælland,municipality
+350,Lejre,Sjælland,municipality
+265,Roskilde,Sjælland,municipality
+269,Solrød,Sjælland,municipality
+06,West and South Zealand,Sjælland,province
+320,Faxe,Sjælland,municipality
+376,Guldborgsund,Sjælland,municipality
+316,Holbæk,Sjælland,municipality
+326,Kalundborg,Sjælland,municipality
+360,Lolland,Sjælland,municipality
+370,Næstved,Sjælland,municipality
+306,Odsherred,Sjælland,municipality
+329,Ringsted,Sjælland,municipality
+330,Slagelse,Sjælland,municipality
+340,Sorø,Sjælland,municipality
+336,Stevns,Sjælland,municipality
+390,Vordingborg,Sjælland,municipality
