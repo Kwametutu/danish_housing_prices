@@ -6,6 +6,12 @@ it loads.
 
 ## Open it
 
+Live and public: <https://danish-housing-prices.streamlit.app> (Streamlit Community Cloud, free).
+A push to `main` updates it in place; the host may put it to sleep when nobody visits, and a
+visitor can then wake it. The repository is public so that it can be hosted.
+
+To run it on this computer:
+
 ```bash
 uv run streamlit run app.py --server.address localhost
 ```
