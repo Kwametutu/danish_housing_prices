@@ -39,7 +39,7 @@ RHYTHM = {
     "FOLK1A": "quarterly", "STRAF11": "quarterly",
     "PRIS01": "monthly", "AUP01": "monthly", "DNRNURI": "monthly", "DNRENTM": "monthly",
     "INDKP106": "yearly", "AFSTB4": "yearly", "BEV107": "yearly", "BOERN8": "yearly",
-    "BOL102": "yearly", "HFUDD11": "yearly", "KVOTIEN": "yearly", "PSKAT": "yearly",
+    "BOL102": "yearly", "BOL101": "yearly", "HFUDD11": "yearly", "KVOTIEN": "yearly", "PSKAT": "yearly",
     "BYGV33": "quarterly",
     # The population projection gets a new table number each year (FRKM126 is 2026's):
     # when this one is reported late, point context.QUERIES at the next.

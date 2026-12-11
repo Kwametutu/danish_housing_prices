@@ -69,6 +69,10 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "bil710.csv": ("BIL710", {"OMRÅDE": ["*"], "EJER": ["1100"], "DRIV": ["20200", "20225"],
                               "Tid": LATEST}),
     "laby51.csv": ("LABY51", {"KOMGRP": ["*"], "BREDHAST": ["105"], "Tid": LATEST}),
+    # Every dwelling and holiday home in the building register on 1 January, by use and by
+    # whether anyone is registered there, for every year the table holds.
+    "bol101_stock.csv": ("BOL101", {"OMRÅDE": ["*"], "BEBO": ["*"], "ANVENDELSE": ["*"],
+                                    "Tid": ["*"]}),
 }
 TABLES = sorted({table for table, _ in QUERIES.values()})
 
@@ -222,6 +226,25 @@ INDICATORS = [
               "SEAFLOOD", 0, 100, 1.0,
               "A once-in-100-years storm surge with the sea level of 2150, from the state's "
               "draft map. It is not today's risk. Check the address too."),
+    Indicator("holiday_homes", "homes", "Holiday homes", "% of dwellings", 1, "BOL101", 0, 100, 1.0,
+              "Holiday cottages and summer houses as a share of all dwellings in the building "
+              "register. Many are let out, so the area can be busy in summer and quiet in winter."),
+    Indicator("holiday_lived_in", "homes", "Holiday homes with a resident", "% of holiday homes", 1,
+              "BOL101", 0, 100, 0.9,
+              "Holiday homes where someone is registered as living. It is left out where the "
+              "municipality has no holiday homes."),
+    Indicator("empty_homes", "homes", "Homes with no one registered", "% of homes", 1, "BOL101",
+              0, 100, 1.0,
+              "Homes where nobody is registered as living, on 1 January. They can be for sale, "
+              "being rebuilt, kept as a second home or standing empty. Holiday homes are not counted."),
+    Indicator("detached_homes", "homes", "Detached houses", "% of homes", 1, "BOL101", 0, 100, 1.0,
+              "Single-family houses and farmhouses as a share of all homes. Holiday homes are not "
+              "counted as homes here."),
+    Indicator("terraced_homes", "homes", "Terraced and semi-detached houses", "% of homes", 1,
+              "BOL101", 0, 100, 1.0,
+              "Row houses, linked and semi-detached houses as a share of all homes."),
+    Indicator("flats", "homes", "Flats", "% of homes", 1, "BOL101", 0, 100, 1.0,
+              "Homes in buildings with several dwellings, as a share of all homes."),
     Indicator("pm25", "nature", "Fine particles in the air", "µg per m³", 1, "AIR", 1, 40, 1.0,
               "Yearly average (PM2.5), modelled on 1 km squares. It differs little between "
               "municipalities."),
@@ -372,6 +395,100 @@ def _period(frame: pd.DataFrame) -> str:
     return plain(last) if first == last else f"{plain(first)} to {plain(last)}"
 
 
+# BOL101's building use -> our home type. Cottages are the holiday homes.
+HOME_TYPES = {"125": "detached", "130": "terraced", "140": "flats", "150": "student",
+              "160": "community", "570": "other", "565": "holiday"}
+HOME_STOCK = "fact_home_stock.csv"
+
+
+def home_stock(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
+    """Dwellings and holiday homes by area, year, type and whether anyone is registered there.
+
+    One row per area, year, type and ``lived_in`` ("yes" or "no"); ``homes`` is the count on
+    1 January. A year the publisher leaves out (2021 and 2022) is not here, and a missing
+    count is left out, never written as zero.
+    """
+    frame = _read(raw, "bol101_stock.csv")
+    frame = frame[frame["OMRÅDE"].isin(areas)]
+    unknown = set(frame.ANVENDELSE) - set(HOME_TYPES)
+    if unknown:
+        raise Bad(f"bol101_stock.csv has a new use: {', '.join(sorted(unknown))}")
+    shaped = pd.DataFrame({
+        "area_code": frame["OMRÅDE"], "year": frame.TID.astype(int),
+        "type": frame.ANVENDELSE.map(HOME_TYPES),
+        "lived_in": frame.BEBO.eq("1000").map({True: "yes", False: "no"}),
+        "homes": frame.value,
+    })
+    grouped = shaped.groupby(["area_code", "year", "type", "lived_in"]).homes
+    total = grouped.sum(min_count=1).where(grouped.count() == grouped.size()).dropna()
+    return total.astype(int).reset_index().sort_values(
+        ["area_code", "year", "type", "lived_in"], ignore_index=True)
+
+
+def _stock(stock: pd.DataFrame, year: int, *types: str) -> pd.Series:
+    part = stock[(stock.year == year) & stock.type.isin(types)]
+    return part.groupby("area_code").homes.sum()
+
+
+def home_shares(stock: pd.DataFrame, year: int) -> dict[str, pd.Series]:
+    """The measures drawn from one year of the stock, by area."""
+    homes = _stock(stock, year, *(t for t in HOME_TYPES.values() if t != "holiday"))
+    holiday = _stock(stock, year, "holiday").reindex(homes.index, fill_value=0)
+    lived = stock[(stock.year == year) & (stock.type == "holiday") & (stock.lived_in == "yes")]
+    lived = lived.groupby("area_code").homes.sum().reindex(homes.index, fill_value=0)
+    empty = stock[(stock.year == year) & (stock.type != "holiday") & (stock.lived_in == "no")]
+    empty = empty.groupby("area_code").homes.sum().reindex(homes.index, fill_value=0)
+    kind = lambda name: _stock(stock, year, name).reindex(homes.index, fill_value=0) / homes * 100
+    return {
+        "holiday_homes": holiday / (holiday + homes) * 100,
+        "holiday_lived_in": (lived / holiday.where(holiday > 0) * 100),
+        "empty_homes": empty / homes * 100,
+        "detached_homes": kind("detached"),
+        "terraced_homes": kind("terraced"),
+        "flats": kind("flats"),
+    }
+
+
+def check_home_stock(stock: pd.DataFrame, municipalities: set[str]) -> None:
+    """Every municipality has every year, no count is negative, and the parts add up to Denmark."""
+    if (stock.homes < 0).any():
+        raise Bad("the home stock holds a negative count")
+    years = set(stock.year)
+    held = stock[stock.area_code.isin(municipalities)].groupby("area_code").year.apply(set)
+    short = [a for a in municipalities if held.get(a, set()) != years]
+    if short:
+        raise Bad(f"home stock: years missing for {len(short)} municipalities")
+    latest = stock[stock.year == stock.year.max()]
+    country = latest[latest.area_code == "000"].groupby("type").homes.sum()
+    parts = latest[latest.area_code.isin(municipalities)].groupby("type").homes.sum()
+    off = [t for t in country.index if parts.get(t) != country[t]]
+    if off:
+        raise Bad(f"home stock: the municipalities do not add up to Denmark for {', '.join(off)}")
+    holiday = country.get("holiday", 0)
+    if not 100_000 < holiday < 500_000 or not 2_000_000 < country.drop("holiday").sum() < 4_500_000:
+        raise Bad(f"home stock: Denmark has {holiday:,} holiday homes, not plausible")
+
+
+HOME_STOCK_REWRITTEN = 0.05  # share of settled counts that may change without a person's yes
+
+
+def compare_home_stock(held: pd.DataFrame, stock: pd.DataFrame, accept: bool = False) -> pd.DataFrame:
+    """A count that has been published stays; return the ones that changed."""
+    keys = ["area_code", "year", "type", "lived_in"]
+    both = held.merge(stock, on=keys, how="left", suffixes=("_old", ""))
+    gone = both[both.homes.isna()]
+    changed = both[both.homes.notna() & (both.homes != both.homes_old)]
+    if len(gone) and not accept:
+        first = gone.iloc[0]
+        raise Bad(f"home stock: {len(gone)} published counts are gone, e.g. {first.type} in "
+                  f"area {first.area_code} for {first.year}")
+    if len(changed) > HOME_STOCK_REWRITTEN * len(held) and not accept:
+        raise Bad(f"home stock: {len(changed)} of {len(held)} published counts changed")
+    return _revisions(HOME_STOCK, zip(
+        changed.area_code, changed.year, changed.type + "_" + changed.lived_in,
+        changed.homes_old, changed.homes))
+
+
 def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     """One row per area and indicator that has a figure: area_code, indicator, period, value."""
     t = {name.removesuffix(".csv"): _read(raw, name) for name in QUERIES}
@@ -451,6 +568,9 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
             _by_area(cars, DRIV="20225") / _by_area(cars, DRIV="20200") * 100, cars),
         "broadband": (_by_area(t["laby51"]), t["laby51"]),
     }
+    stock = home_stock(raw, areas)
+    year = int(stock.year.max())
+    series |= {key: (values, str(year)) for key, values in home_shares(stock, year).items()}
     series |= weather.indicators(raw, people)
     mapped = pd.read_csv(ENVIRONMENT, dtype={"area_code": str, "period": str})
     for key, part in mapped.groupby("indicator"):

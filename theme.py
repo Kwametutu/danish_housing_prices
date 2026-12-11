@@ -186,6 +186,11 @@ CSS = """<style>
   [data-testid='stMarkdownContainer'] table { font-size: .8rem; width: 100%; }
   [data-testid='stMarkdownContainer'] :is(th, td) { padding: .25rem .3rem; }
 }
+/* The narrowest phones: the longest section name must still fit its tab. */
+@media (max-width: 360px) {
+  .st-key-section [data-testid='stButtonGroup'] button { padding-left: .15rem; padding-right: .15rem; }
+  .st-key-section [data-testid='stButtonGroup'] button * { font-size: .72rem !important; }
+}
 </style>"""
 
 

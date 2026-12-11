@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-11T17:10Z",
+  "fetched_at": "2026-12-11T18:18Z",
   "releases": {
     "table_updated": {
       "EJ56": "2026-11-30T08:00:00",
@@ -12,6 +12,7 @@
       "BEV107": "2026-02-12T08:00:00",
       "BIL710": "2026-03-24T08:00:00",
       "BOERN8": "2026-09-28T08:00:00",
+      "BOL101": "2026-04-08T08:00:00",
       "BOL102": "2026-04-08T08:00:00",
       "BYGV33": "2026-11-13T08:00:00",
       "DNRENTM": "2026-12-01T08:00:00",
@@ -65,6 +66,7 @@
     "bm030_2.px": "58504a8d3f7cb1756adf872c16fe0e1dcbc4249276b66652dc19e170ac92b2e9",
     "bm030_3.px": "2d3ada0f4967c54bd8b932a381e4c2dc7a5095482c4c25387298d7898a63fc0b",
     "boern8.csv": "a0183e723f7c1b75385c9d28d974a95a5cc2970ab5148dc29d78094b620bd04e",
+    "bol101_stock.csv": "852811e95a95b3a674554683e8107230c59519bcbf8dc95c3eb03bce178b994f",
     "bol102_age.csv": "f4c1ccd120bd9c3a1d0a426e0d365e06a29ad1a04e51689cea06d22f36493f77",
     "bol102_heating.csv": "3cd62091edd749bf04a7db538c0be323d4d58f3a838162d74c1dac7e26191edd",
     "bygv33.csv": "dc22dd9de96ef38baa74a6ce6c40055690798806b778b443879b637051099ab2",
@@ -115,6 +117,7 @@
     "bm030_2.px": "595b4a09f7c2aa802d6faf05aefa6d7d76ec7c4d3fd15eabb9673c793af422a2",
     "bm030_3.px": "1ec5c9447f8a2337a6c582df8e22e6cb2fc85abfc2d72d6871a814081a2b8dbf",
     "boern8.csv": "fc2fee17f0ae7f318a1f8851ec821a320f234610b7d020fa8c324404b547e3d2",
+    "bol101_stock.csv": "beac3ba18775844355a8331328701413c7ccf2586f6eccc693c786cd9891fe6b",
     "bol102_age.csv": "e0e192ae354046b8f73719aeed77d9aebee6ffb490f17794917e3a8b52a5b028",
     "bol102_heating.csv": "bfac90bfba94f654c29bd831343e525efbfb9a0e505dd7969ca37da9ef533cbc",
     "bygv33.csv": "1bcc162001f0f830fdef73a0b779d0354874667db98ecd4ac0d07f30c5910a5b",

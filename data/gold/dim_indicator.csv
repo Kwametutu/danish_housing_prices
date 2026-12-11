@@ -36,6 +36,12 @@ natura,nature,Land in Natura 2000 areas,% of area,1,NATURA,The EU's network of a
 preserved,nature,Land under a conservation order,% of area,1,PRESERVED,Protected against building and changes. Orders that only protect the view of a church are left out.
 bathing,nature,Bathing spots with excellent water,spots,0,BATHING,Official bathing sites rated excellent.
 sea_flood,nature,Could flood in a rare storm by 2150,% of area,1,SEAFLOOD,"A once-in-100-years storm surge with the sea level of 2150, from the state's draft map. It is not today's risk. Check the address too."
+holiday_homes,homes,Holiday homes,% of dwellings,1,BOL101,"Holiday cottages and summer houses as a share of all dwellings in the building register. Many are let out, so the area can be busy in summer and quiet in winter."
+holiday_lived_in,homes,Holiday homes with a resident,% of holiday homes,1,BOL101,Holiday homes where someone is registered as living. It is left out where the municipality has no holiday homes.
+empty_homes,homes,Homes with no one registered,% of homes,1,BOL101,"Homes where nobody is registered as living, on 1 January. They can be for sale, being rebuilt, kept as a second home or standing empty. Holiday homes are not counted."
+detached_homes,homes,Detached houses,% of homes,1,BOL101,Single-family houses and farmhouses as a share of all homes. Holiday homes are not counted as homes here.
+terraced_homes,homes,Terraced and semi-detached houses,% of homes,1,BOL101,"Row houses, linked and semi-detached houses as a share of all homes."
+flats,homes,Flats,% of homes,1,BOL101,"Homes in buildings with several dwellings, as a share of all homes."
 pm25,nature,Fine particles in the air,µg per m³,1,AIR,"Yearly average (PM2.5), modelled on 1 km squares. It differs little between municipalities."
 temperature,climate,Average temperature,°C,1,DMI,"Day and night, all year, averaged over ten years."
 rain,climate,Rain and snow in a year,mm,0,DMI,"Average of ten years. More rain asks more of roofs, drains and basements."

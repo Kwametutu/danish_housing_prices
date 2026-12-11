@@ -209,3 +209,87 @@ def test_denmarks_forecast_is_the_sum_of_every_municipality(published):
     first = int(years.index.min())
     expected = (years[str(first + 10)] / years[str(first)] - 1) * 100
     assert value(areas(published), "000", "population_forecast") == pytest.approx(expected, abs=0.001)
+
+
+# --- the home stock: types of home and holiday homes ----------------------------------------
+
+def stock_of(root):
+    return pd.read_csv(root / "gold/fact_home_stock.csv", dtype={"area_code": str})
+
+
+def test_the_home_stock_agrees_with_the_publisher_file(published):
+    stock = stock_of(published)
+    raw = context._read(REAL, "bol101_stock.csv")
+    odsherred = raw[(raw["OMRÅDE"] == "306") & (raw.TID == "2026") & (raw.ANVENDELSE == "565")]
+    mine = stock[(stock.area_code == "306") & (stock.year == 2026) & (stock.type == "holiday")]
+    assert mine[mine.lived_in == "yes"].homes.iloc[0] == odsherred[odsherred.BEBO == "1000"].value.iloc[0]
+    assert mine[mine.lived_in == "no"].homes.iloc[0] == odsherred[odsherred.BEBO != "1000"].value.sum()
+    # The publisher has no 2021 or 2022; nothing is made up for them.
+    assert not {2021, 2022} & set(stock.year)
+    assert stock.year.max() == int(raw.TID.max())
+
+
+def test_holiday_homes_and_types_are_shares_of_what_they_are_counted_against(published):
+    frame, stock = areas(published), stock_of(published)
+    now = stock[(stock.year == stock.year.max()) & (stock.area_code == "306")]
+    holiday = now[now.type == "holiday"].homes.sum()
+    homes = now[now.type != "holiday"].homes.sum()
+    assert value(frame, "306", "holiday_homes") == pytest.approx(holiday / (holiday + homes) * 100, abs=0.001)
+    lived = now[(now.type == "holiday") & (now.lived_in == "yes")].homes.sum()
+    assert value(frame, "306", "holiday_lived_in") == pytest.approx(lived / holiday * 100, abs=0.001)
+    kinds = sum(value(frame, "306", k) for k in ("detached_homes", "terraced_homes", "flats"))
+    assert kinds < 100  # student homes, communities and others make up the rest
+
+
+def test_a_municipality_with_no_holiday_homes_has_no_share_of_them_lived_in(published):
+    stock = stock_of(published)
+    year = int(stock.year.max())
+    # Plant it: Odsherred with none, as a municipality such as Frederiksberg may have.
+    none = stock.copy()
+    none.loc[(none.area_code == "306") & (none.type == "holiday"), "homes"] = 0
+    shares = context.home_shares(none, year)
+    assert shares["holiday_homes"]["306"] == 0
+    assert pd.isna(shares["holiday_lived_in"]["306"])
+    assert shares["holiday_lived_in"].drop("306").notna().all()
+
+
+def test_the_home_stock_refuses_a_municipality_that_no_longer_adds_up(published):
+    stock = stock_of(published)
+    towns = pd.read_csv(published / "gold/dim_municipality.csv", dtype=str)
+    towns = set(towns.area_code[towns.level == "municipality"])
+    context.check_home_stock(stock, towns)
+    bent = stock.copy()
+    row = (bent.area_code == "306") & (bent.year == bent.year.max()) & (bent.type == "holiday") & (bent.lived_in == "no")
+    bent.loc[row, "homes"] += 1
+    with pytest.raises(context.Bad, match="add up"):
+        context.check_home_stock(bent, towns)
+    with pytest.raises(context.Bad, match="years missing"):
+        context.check_home_stock(stock[~((stock.area_code == "306") & (stock.year == 2015))], towns)
+    negative = stock.copy()
+    negative.loc[0, "homes"] = -1
+    with pytest.raises(context.Bad, match="negative"):
+        context.check_home_stock(negative, towns)
+
+
+def test_published_counts_are_not_lost_or_rewritten_unseen(published):
+    held = stock_of(published)
+    assert len(context.compare_home_stock(held, held)) == 0
+    with pytest.raises(context.Bad, match="gone"):
+        context.compare_home_stock(held, held[held.year != 2010])
+    few = held.copy()
+    few.loc[few.index[:5], "homes"] += 1
+    revised = context.compare_home_stock(held, few)
+    assert len(revised) == 5 and set(revised.table) == {"fact_home_stock.csv"}
+    many = held.copy()
+    many["homes"] += 1
+    with pytest.raises(context.Bad, match="changed"):
+        context.compare_home_stock(held, many)
+    assert len(context.compare_home_stock(held, many, accept=True)) == len(held)
+
+
+def test_a_renamed_building_use_stops_the_run():
+    # (One code replaced by another keeps the grid whole, so the use check is what stops it.)
+    raw = dict(REAL)
+    raw["bol101_stock.csv"] = raw["bol101_stock.csv"].replace(";565;", ";999;")
+    with pytest.raises(context.Bad, match="new use"):
+        context.home_stock(raw, ["000", "306"])

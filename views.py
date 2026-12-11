@@ -9,6 +9,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import by_postcode
+import context
 import housing
 import market
 import postcodes
@@ -20,6 +21,7 @@ VIEWS = {
     "economy": "Rates & economy",
     "find": "Find an area",
     "profile": "Area profile",
+    "homes": "Home types",
     "nature": "Climate & nature",
     "afford": "Can I afford it?",
     "tax": "Taxes",
@@ -30,7 +32,7 @@ VIEWS = {
 # homes cost, where to look, what you can carry, what to check before signing.
 SECTIONS = {
     "prices": ("Prices", "monitoring", ("price", "economy")),
-    "areas": ("Areas", "map", ("find", "profile", "nature")),
+    "areas": ("Areas", "map", ("find", "profile", "homes", "nature")),
     "costs": ("Costs", "calculate", ("afford", "tax")),
     "guide": ("Buying guide", "checklist", ("buy", "sources")),
 }
@@ -85,6 +87,7 @@ class Data:
     economy: pd.DataFrame
     geo: dict
     taxes: pd.DataFrame
+    stock: pd.DataFrame
     releases: dict
     postcode_prices: pd.DataFrame
     postcode_areas: pd.DataFrame
@@ -143,6 +146,7 @@ def load(version: str) -> Data:
         releases=json.loads((housing.GOLD / "sources.json").read_text(encoding="utf-8")),
         geo=outlines(),
         taxes=pd.read_csv(housing.GOLD / "fact_tax_rates.csv", dtype={"area_code": str}),
+        stock=pd.read_csv(housing.GOLD / context.HOME_STOCK, dtype={"area_code": str}),
         postcode_prices=pd.read_csv(
             housing.GOLD / postcodes.FACT, dtype={"postcode": str, "property_code": str}),
         postcode_areas=pd.read_csv(

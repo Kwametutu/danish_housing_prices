@@ -32,6 +32,7 @@ import weather
 FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
 AREA_FACTS, ECONOMY = "fact_area_indicators.csv", "fact_economy.csv"
 TAX_RATES = "fact_tax_rates.csv"
+HOME_STOCK = context.HOME_STOCK
 WEATHER, OUTLOOK = "fact_weather_years.csv", "fact_climate_outlook.csv"
 # From DMI's Climate Atlas, which is published about once a year (scripts/build_outlook.py).
 OUTLOOK_SOURCE = housing.DATA / "reference" / "climate_outlook.csv"
@@ -88,6 +89,7 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     gold[AREA_FACTS] = context.area_indicators(raw, every_area)
     gold[ECONOMY] = context.economy(raw)
     gold[TAX_RATES] = context.tax_rates(raw, every_area)
+    gold[HOME_STOCK] = context.home_stock(raw, every_area)
     held = lambda table: [raw[n] for n in postcodes.FILES if n.startswith(table)]
     gold[postcodes.FACT] = postcodes.shape(held("bm011"), held("bm021"))
     gold[postcodes.DIM] = postcodes.areas(
@@ -234,6 +236,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     try:
         context.check_tables(gold[AREA_FACTS], gold[ECONOMY], municipalities)
         context.check_taxes(gold[TAX_RATES], municipalities)
+        context.check_home_stock(gold[HOME_STOCK], municipalities)
         postcodes.check(gold[postcodes.FACT])
         restated = []
         if (root / "gold" / postcodes.FACT).exists():
@@ -243,6 +246,9 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         if (root / "gold" / TAX_RATES).exists():
             restated.append(context.compare_taxes(
                 _held(root, TAX_RATES), gold[TAX_RATES], accept_revisions))
+        if (root / "gold" / HOME_STOCK).exists():
+            restated.append(context.compare_home_stock(
+                _held(root, HOME_STOCK), gold[HOME_STOCK], accept_revisions))
         if (root / "gold" / AREA_FACTS).exists():
             restated.append(context.compare(
                 _held(root, AREA_FACTS), gold[AREA_FACTS], _held(root, ECONOMY), gold[ECONOMY],

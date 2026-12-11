@@ -1,3 +1,1 @@
 table,area_code,property_code,year,quarter,measure,old,new
-fact_area_indicators.csv,07,,2026,,bathing,115.0,114.0
-fact_area_indicators.csv,410,,2026,,bathing,15.0,14.0
