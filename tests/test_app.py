@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -250,7 +251,7 @@ def test_the_page_shows_the_sum_for_the_chosen_home():
     go(app, "afford")
     shown = {m.label: m.value for m in app.metric}
     assert shown["Price of this home, DKK"] == f"{price:,.0f}"
-    assert shown["Mortgage a month, DKK"] == f"{costs.monthly_payment(price * 0.95, rate, 30):,.0f}"
+    assert shown["Loan payment a month, DKK"] == f"{costs.monthly_payment(price * 0.95, rate, 30):,.0f}"
 
 
 def test_the_button_takes_you_to_the_map_with_your_budget():
@@ -427,7 +428,7 @@ def test_the_flood_card_shows_the_published_figure():
     app.selectbox(key="area").set_value("155").run()
     go(app, "nature")
     shown = {m.label: m.value for m in app.metric}
-    assert shown["Land the sea could flood"] == f"{data.facts.at['155', 'sea_flood']:.1f}%"
+    assert shown["Could flood in a rare storm by 2150"] == f"{data.facts.at['155', 'sea_flood']:.1f}%"
     assert not app.exception
 
 
@@ -437,7 +438,7 @@ def test_a_wider_area_has_figures_and_asks_for_a_municipality_for_the_map():
     go(app, "nature")
     assert not app.exception
     assert "Pick a municipality" in app.info[0].value
-    assert {m.label: m.value for m in app.metric}["Land the sea could flood"] != "—"
+    assert {m.label: m.value for m in app.metric}["Could flood in a rare storm by 2150"] != "—"
 
 
 def test_the_map_is_framed_around_the_municipality_even_far_to_the_east():
@@ -452,3 +453,100 @@ def test_the_flood_limit_removes_the_most_exposed():
     keep, _ = finder.matches(frame, "all", 15.0, 40, 150, 0, 25)
     assert "155" not in set(frame.index[keep])
     assert (frame.sea_flood[keep] <= 25).all()
+
+
+# --- found by a fresh review before publishing -----------------------------------------------
+
+def words(app) -> str:
+    """Everything written on the page."""
+    kinds = (app.markdown, app.caption, app.info, app.success, app.warning, app.error)
+    return "\n".join(str(e.value) for kind in kinds for e in kind)
+
+
+def press(app, label):
+    next(b for b in app.button if b.label == label).click().run()
+
+
+@pytest.mark.parametrize("income", [38_000, 50_000, 91_000])
+def test_the_map_shows_as_many_municipalities_as_the_affordability_page_counted(income):
+    app = open_app("afford")
+    app.number_input(key="pay").set_value(income).run()
+    promised = re.search(r"\*\*(\d+) of \d+ municipalities\*\*", words(app)).group(1)
+    press(app, "Show them on the map")
+    found = re.search(r"\*\*(\d+) of \d+ municipalities\*\* match", words(app)).group(1)
+    assert found == promised
+
+
+def test_a_filter_left_over_from_before_does_not_change_that_count():
+    app = open_app("find")
+    app.slider(key="safe").set_value(40).run()
+    go(app, "afford")
+    promised = re.search(r"\*\*(\d+) of \d+ municipalities\*\*", words(app)).group(1)
+    press(app, "Show them on the map")
+    assert re.search(r"\*\*(\d+) of \d+ municipalities\*\* match", words(app)).group(1) == promised
+
+
+def test_reset_puts_the_loan_figures_back():
+    app = open_app("afford")
+    start = {k: app.slider(key=k).value for k in ("down", "rate", "years", "size")}
+    for key, other in (("down", 20), ("rate", 6.0), ("years", 20), ("size", 140)):
+        app.slider(key=key).set_value(other).run()
+    app.number_input(key="pay").set_value(90_000).run()
+    press(app, "Reset all choices")
+    assert {k: app.slider(key=k).value for k in start} == start
+    assert app.number_input(key="pay").value == costs.DEFAULT_INCOME
+
+
+def test_an_income_nobody_typed_is_called_an_example():
+    app = open_app("afford")
+    verdict = lambda: " ".join(e.value for kind in (app.success, app.warning, app.error) for e in kind)
+    assert "example income" in verdict()
+    app.number_input(key="pay").set_value(64_000).run()
+    assert "example income" not in verdict() and "your income" in verdict()
+
+
+def test_the_part_of_the_loan_a_bank_must_lend_is_pointed_out():
+    app = open_app("afford")
+    assert "a bank" in words(app) and "each extra point" in words(app)
+    app.slider(key="down").set_value(20).run()
+    assert "each extra point" not in words(app)
+
+
+def test_map_figures_are_not_credited_to_statistics_denmark():
+    app = open_app("profile")
+    assert "All figures: Statistics Denmark" not in words(app)
+    assert "Danmarks Miljøportal" in words(app)
+    go(app, "find")
+    app.selectbox(key="shade").set_value("sea_flood").run()
+    assert "State draft sea-flood maps" in words(app)
+
+
+def test_the_sources_page_does_not_say_flooding_is_not_covered():
+    app = open_app("sources")
+    assert "worth checking for a particular address:** flood risk" not in words(app)
+
+
+def test_a_price_resting_on_few_sales_says_so():
+    data = load()
+    latest = data.latest["2103"]
+    few = latest[(latest.sales < 20) & latest.price_per_m2.notna() & latest.change_1y.notna()]
+    code = next(c for c in few.index if c in data.towns)
+    app = open_app()
+    app.selectbox(key="area").set_value(code).run()
+    app.radio(key="type").set_value("2103").run()
+    assert f"Only {few.sales[code]:.0f} " in words(app)
+
+
+@pytest.mark.parametrize("after_a_visit_to_the_finder", [False, True])
+def test_the_link_after_show_them_on_the_map_keeps_the_budget(after_a_visit_to_the_finder):
+    app = open_app("find" if after_a_visit_to_the_finder else "afford")
+    if after_a_visit_to_the_finder:
+        go(app, "afford")
+    press(app, "Show them on the map")
+    budget = app.slider(key="budget").value
+    assert float(np.ravel(app.query_params["budget"])[0]) == budget
+
+
+def test_the_key_above_the_list_keeps_the_currency_in_capitals():
+    app = open_app("find")
+    assert "price per m², DKK" in words(app) and "dkk" not in words(app)

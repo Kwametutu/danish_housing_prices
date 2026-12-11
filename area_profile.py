@@ -112,5 +112,7 @@ def draw(data, pick) -> None:
         )
         st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
     st.caption(
-        "All figures: Statistics Denmark. High is not always good: read what each measure counts."
+        "High is not always good: read what each measure counts. Figures: Statistics Denmark; "
+        "nature, bathing, air and flood figures from Danmarks Miljøportal, Aarhus University "
+        "and the state's draft flood maps."
     )

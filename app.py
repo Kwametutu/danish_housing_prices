@@ -8,9 +8,10 @@ The shared filters, and which views show them:
 | Type    | Houses, flats or cottages? | Houses     | prices, find, afford, economy      |
 | Compare | Against which other area?  | none       | prices, profile, tax               |
 
-Local choices sit on the view they change. Every choice is kept when the view changes
-and is written into the address, so a link reproduces the page. The one exception is the
-reader's income, which is never put in the address.
+Local choices sit on the view they change and are kept when the view changes. The shared
+filters, the finder's filters and the loan sliders are written into the address, so a link
+reproduces them. The reader's income, the two valuation figures, the map layers and the
+checklist ticks are not: they stay in the visit.
 """
 
 import sys
@@ -82,6 +83,9 @@ def reset() -> None:
     for key, value in {**DEFAULTS, "from": "2004", "measure": "index"}.items():
         st.session_state[key] = value
     finder.reset()
+    costs.reset(data)
+    taxes.reset()
+    st.session_state["layers"] = list(nature.SHOWN_FIRST)
 
 
 theme.hero(
@@ -125,5 +129,6 @@ if shown:
 
 DRAW[view](data, views.Selection(area=area, kind=kind, other=other))
 if shown:
-    st.button("Reset all choices", on_click=reset, help="Back to Copenhagen houses and no filters.")
+    st.button("Reset all choices", on_click=reset,
+              help="Back to Copenhagen houses, no filters and the starting figures.")
 views.footer(data)

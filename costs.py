@@ -6,6 +6,7 @@ import math
 import pandas as pd
 import streamlit as st
 
+import finder
 import housing
 import rules
 import theme
@@ -56,9 +57,38 @@ def since(data, area: str, kind: str, year: int):
     return float(then), float(now), float(cpi_now / cpi_then)
 
 
-def _show_matches(budget: float) -> None:
-    st.session_state["view"] = "find"
-    st.session_state["budget"] = budget
+def budget_for(limit: float) -> float:
+    """The finder's price filter (DKK million, in steps of a quarter) within ``limit``."""
+    return min(max(math.floor(limit / 250_000) * 0.25, 0.5), 15.0)
+
+
+def within_budget(data, kind: str, size: int, budget: float) -> tuple[int, int]:
+    """How many municipalities the finder will show at this budget, of how many priced."""
+    frame = finder.table(data, kind, size)
+    free = finder.NO_LIMIT
+    keep, _ = finder.matches(frame, free["within"], budget, free["km"], free["safe"], free["green"])
+    return int(keep.sum()), int(frame.home.notna().sum())
+
+
+def _show_matches(budget: float, size: int) -> None:
+    """Open the finder showing exactly what this page counted: no other filter left on."""
+    finder.reset()
+    st.session_state.update(view="find", budget=budget, size=size)
+    # Streamlit writes a value set by code into the address only for a slider already on
+    # screen, so a link copied now would lose the budget.
+    st.query_params["budget"] = f"{budget:g}"
+
+
+def _starting_rate(economy: pd.DataFrame) -> float:
+    return round(latest_rate(economy, "mortgage_average")[0] * 20) / 20
+
+
+def reset(data) -> None:
+    """Every figure on this page back to where it starts."""
+    st.session_state.update(
+        down=rules.MIN_DOWN_PAYMENT, rate=_starting_rate(data.economy), years=rules.MAX_YEARS,
+        pay=DEFAULT_INCOME, bought=int(data.latest["0111"].year.iloc[0]) - 5,
+    )
 
 
 def _number(label, key, default, low, high, step, column, fmt=None, help=None):
@@ -75,14 +105,6 @@ def draw(data, pick) -> None:
     st.markdown(f"#### Can you afford a home in {name}?")
     average, month = latest_rate(data.economy, "mortgage_average")
 
-    a, b = st.columns(2)
-    size = _number(f"Size of home, m² ({kind.lower()})", "size", 100, 40, 220, 5, a)
-    down = _number("Down payment, % of the price", "down", rules.MIN_DOWN_PAYMENT,
-                   rules.MIN_DOWN_PAYMENT, 50, 1, b,
-                   help=f"Lenders normally ask for at least {rules.MIN_DOWN_PAYMENT}%.")
-    rate = _number("Interest rate, % a year", "rate", round(average * 20) / 20, 0.5, 10.0, 0.05, a,
-                   fmt="%.2f", help=f"Starts at the average for new mortgage loans, {average:.2f}% in {month}.")
-    years = _number("Years to repay", "years", rules.MAX_YEARS, 10, rules.MAX_YEARS, 5, b)
     # An income is personal: it stays in this visit and is never put into the address.
     if "pay" not in st.session_state:
         st.session_state["pay"] = DEFAULT_INCOME
@@ -91,7 +113,17 @@ def draw(data, pick) -> None:
         step=1_000, key="pay", persist_state="session",
         help="Used only for this page and not stored or shared.",
     )
+    example = income == DEFAULT_INCOME
+    yours = f"the example income of DKK {DEFAULT_INCOME:,}" if example else "your income"
 
+    a, b = st.columns(2)
+    size = _number(f"Size of home, m² ({kind.lower()})", "size", 100, 40, 220, 5, a)
+    down = _number("Down payment, % of the price", "down", rules.MIN_DOWN_PAYMENT,
+                   rules.MIN_DOWN_PAYMENT, 50, 1, b,
+                   help=f"Lenders normally ask for at least {rules.MIN_DOWN_PAYMENT}%.")
+    rate = _number("Interest rate, % a year", "rate", _starting_rate(data.economy), 0.5, 10.0, 0.05, a,
+                   fmt="%.2f", help=f"Starts at the average for new mortgage loans, {average:.2f}% in {month}.")
+    years = _number("Years to repay", "years", rules.MAX_YEARS, 10, rules.MAX_YEARS, 5, b)
     price_m2 = latest.price_per_m2.get(pick.area)
     if price_m2 is None or pd.isna(price_m2):
         st.warning(f"No price per square metre is published for {kind.lower()} in {name} this quarter.")
@@ -106,23 +138,35 @@ def draw(data, pick) -> None:
         share = monthly / income
         with st.container(horizontal=True, key="cards_cost"):
             st.metric("Price of this home, DKK", f"{price:,.0f}", border=True)
-            st.metric("Mortgage a month, DKK", f"{monthly:,.0f}", border=True)
-            st.metric("Share of your income", f"{share:.0%}", border=True)
+            st.metric("Loan payment a month, DKK", f"{monthly:,.0f}", border=True,
+                      help="Interest and repayment only: property taxes, insurance and bills come on top.")
+            st.metric("Share of example income" if example else "Share of your income",
+                      f"{share:.0%}", border=True)
             st.metric("Cash to buy, DKK", f"{cash + deed + mortgage:,.0f}", border=True,
                       help="Down payment and the two registration fees, broken down below.")
+        takes = f"the loan payment takes {share:.0%} of {yours}, before property taxes and bills"
         if share <= COMFORTABLE:
-            st.success(f"Comfortable: the mortgage takes {share:.0%} of your income, within the 30% often used as a guide.")
+            st.success(f"Comfortable: {takes}. 30% is often used as a guide.")
         elif share <= STRETCHED:
-            st.warning(f"A stretch: the mortgage takes {share:.0%} of your income, above the 30% often used as a guide.")
+            st.warning(f"A stretch: {takes}. That is above the 30% often used as a guide.")
         else:
-            st.error(f"Heavy: the mortgage takes {share:.0%} of your income.")
+            st.error(f"Heavy: {takes}.")
+        covered = rules.LOAN_LIMIT[pick.kind]
+        by_bank = price - cash - price * covered / 100
+        if by_bank > 0:
+            extra = monthly_payment(by_bank, rate + 1, years) - monthly_payment(by_bank, rate, years)
+            st.caption(
+                f"A mortgage lender covers at most {covered}% of the price, so a bank would lend "
+                f"the other DKK {by_bank:,.0f}, usually at a higher rate than the one above: "
+                f"each extra point on that part adds about DKK {extra:,.0f} a month."
+            )
 
         rows = ["| If the rate is | A month, DKK | Of your income |", "|:---|---:|---:|"]
         for step, words in ((-1, "1 point lower"), (0, "as chosen"), (1, "1 point higher"), (2, "2 points higher")):
             other = max(rate + step, 0)
             payment = monthly_payment(price - cash, other, years)
             rows.append(f"| {other:.2f}% ({words}) | {payment:,.0f} | {payment / income:.0%} |")
-        st.markdown("\n".join(rows))
+        st.markdown("\n".join(rows).replace("Of your income", "Of the income"))
 
         theme.section("Cash you need on the day", "homes", "🧮")
         st.markdown(
@@ -134,22 +178,19 @@ def draw(data, pick) -> None:
         )
         st.caption(
             "Also set money aside for your own adviser, your half of the change-of-ownership "
-            "insurance and moving. A mortgage-credit loan covers at most "
-            f"{rules.LOAN_LIMIT[pick.kind]}% of the value of {kind.lower()}; the rest above your "
-            "down payment is usually a bank loan at a higher rate."
+            "insurance and moving."
         )
 
     limit = affordable_price(income, rate, years, down)
-    prices = latest.price_per_m2.reindex(data.towns).dropna() * size
-    within = int((prices <= limit).sum())
+    budget = budget_for(limit)
+    within, priced = within_budget(data, pick.kind, size, budget)
     theme.section("Where your income reaches", "money", "🗺️")
     st.markdown(
-        f"To keep the mortgage within 30% of your income, a home can cost up to about "
-        f"**DKK {limit / 1e6:.2f} million**. A {size} m² home costs that or less in "
-        f"**{within} of {len(prices)} municipalities** with a price."
+        f"To keep the loan payment within 30% of {yours}, a home can cost up to about "
+        f"**DKK {limit / 1e6:.2f} million**. At DKK {budget:.2f} million or less, a {size} m² "
+        f"home is typical in **{within} of {priced} municipalities** with a price."
     )
-    budget = min(max(math.floor(limit / 250_000) * 0.25, 0.5), 15.0)
-    st.button("Show them on the map", on_click=_show_matches, args=(budget,), type="primary")
+    st.button("Show them on the map", on_click=_show_matches, args=(budget, size), type="primary")
 
     theme.section("Already own a home here?", "people", "🏡")
     last = int(latest.year.iloc[0])

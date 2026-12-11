@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import context
 import housing
 import theme
 
@@ -32,7 +33,7 @@ MEASURES = {
     "road_injuries": ("Road injuries per 1,000", 2, False),
     "nursing_wait": ("Wait for a nursing home, days", 0, False),
     "sports": ("Sports facilities per 10,000", 0, True),
-    "sea_flood": ("Land the sea could flood, %", 1, False),
+    "sea_flood": ("Could flood in a rare storm by 2150, %", 1, False),
     "natura": ("Land in Natura 2000 areas, %", 1, True),
     "bathing": ("Excellent bathing spots", 0, True),
 }
@@ -49,6 +50,19 @@ GROUPS = {"all": "Everywhere", **housing.GROUPS}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
 NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0, "flood": 75}
 DEFAULT_SIZE = 100
+
+
+def credit(shade: str) -> str:
+    """Who the figures in the list come from."""
+    words = "Prices: Finans Danmark. Other figures: Statistics Denmark"
+    indicator = context.BY_KEY.get(shade)
+    if indicator and indicator.table in context.MAP_SOURCES:
+        words += f"; {label_of(shade)}: {context.MAP_SOURCES[indicator.table][0]}"
+    return words + "."
+
+
+def label_of(shade: str) -> str:
+    return SHORT.get(shade, "Value")
 
 
 def reset() -> None:
@@ -154,6 +168,7 @@ def draw(data, pick) -> None:
     st.markdown("#### Find the municipalities that suit you")
     controls, results = st.columns([5, 7], gap="medium")
     with controls:
+        counted = st.empty()  # above the filters, so a phone sees what a filter did
         shade = st.selectbox(
             "Colour the map and order the list by", list(MEASURES),
             format_func=lambda k: MEASURES[k][0], key="shade", bind="query-params",
@@ -170,18 +185,18 @@ def draw(data, pick) -> None:
             safe = _slider(st, "Most reported offences per 1,000 residents", 35, 150, "safe", 5,
                            help="At 150 there is no limit.")
             green = _slider(st, "Least forest, open nature and water, %", 0, 40, "green", 1)
-            flood = _slider(st, "Most land the sea could flood, %", 0, 75, "flood", 5,
-                            help="By 2150, from the state's draft map. At 75 there is no limit.")
+            flood = _slider(st, "Most land a rare storm could flood by 2150, %", 0, 75, "flood", 5,
+                            help="From the state's draft sea-flood map. At 75 there is no limit.")
             st.button("Clear all filters", on_click=reset)
 
     frame = table(data, pick.kind, size)
     keep, unknown = matches(frame, within, budget, km, safe, green, flood)
     found = int(keep.sum())
+    note = f"**{found} of {len(frame)} municipalities** match."
+    if unknown:
+        note += f" {unknown} left out because a figure is missing."
+    counted.markdown(note)
     with results:
-        note = f"**{found} of {len(frame)} municipalities** match."
-        if unknown:
-            note += f" {unknown} left out because a figure is missing."
-        st.markdown(note)
         if not found:
             st.info("Nothing matches. Raise the price limit or clear a filter.")
         _map(data, frame, keep, shade, pick.area)
@@ -204,15 +219,15 @@ def draw(data, pick) -> None:
         name = f"🟠 **{row['name']}**" if code == pick.area else row["name"]
         rows.append("| " + " | ".join(
             [name, cell(row[shade], decimals), *(cell(row[c], digits[c]) for c in extra)]) + " |")
-    st.markdown(f"**The matches, {'highest' if highest_first else 'lowest'} first**")
-    st.markdown("\n".join(rows))
     explained = {
         "home": f"**Home**: a {size} m² home at the latest price per m², DKK million",
         "commute": "**km**: average distance to work",
         "crime": "**Crime**: reported offences per 1,000 residents a year",
         "nature": "**Green**: % of land that is forest, open nature or water",
     }
+    st.markdown(f"**The matches, {'highest' if highest_first else 'lowest'} first**")
     st.caption(
-        f"**{SHORT.get(shade, 'Value')}**: {label.lower()}. " + ". ".join(explained[c] for c in extra)
-        + ". Real homes vary. Prices: Finans Danmark. Other figures: Statistics Denmark."
+        f"**{SHORT.get(shade, 'Value')}**: {label[0].lower()}{label[1:]}. " + ". ".join(explained[c] for c in extra)
+        + ". " + credit(shade)
     )
+    st.markdown("\n".join(rows))

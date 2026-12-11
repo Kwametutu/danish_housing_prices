@@ -27,9 +27,8 @@ def every_municipality(data) -> pd.DataFrame:
     )
     frame = pd.DataFrame({
         "Municipality": [data.names[c] for c in wide.index],
-        "Area": [data.groups[c] for c in wide.index],
         "Land tax": wide[("land", year)],
-        "Land tax, change": wide[("land", year)] - wide[("land", year - 1)],
+        "Change": wide[("land", year)] - wide[("land", year - 1)],
         "Income tax %": wide[("municipal", year)],
         "Church tax %": wide[("church", year)],
     })
@@ -62,6 +61,13 @@ def _chart(data, lines, tax: str, suffix: str, split: bool) -> None:
                yaxis={"range": [0, top * 1.22]} if split else {"ticksuffix": "%"})
 
 
+STARTING = {"valuation": 3_000_000, "land_value": 1_000_000}
+
+
+def reset() -> None:
+    st.session_state.update(STARTING)
+
+
 def calculator(data, pick, rate, year: int) -> None:
     """The two yearly property taxes on one home, from its public valuation."""
     theme.section("What would the property taxes be on a home?", "homes", "🧮")
@@ -71,7 +77,7 @@ def calculator(data, pick, rate, year: int) -> None:
         "and type in its two figures."
     )
     a, b = st.columns(2)
-    for key, start in (("valuation", 3_000_000), ("land_value", 1_000_000)):
+    for key, start in STARTING.items():
         if key not in st.session_state:
             st.session_state[key] = start
     valuation = a.number_input("Property value (ejendomsværdi), DKK", 0, 200_000_000, step=100_000,

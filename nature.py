@@ -17,7 +17,7 @@ LAYERS = housing.DATA / "geo" / "nature"
 OUTLINES = housing.DATA / "geo" / "municipalities.geojson"
 # key -> (name on the button, fill colour). Checked to stay apart for colour-blind readers.
 SHAPES = {
-    "sea_flood": ("🌊 Sea flood zone", "#2563eb"),
+    "sea_flood": ("🌊 Flood zone 2150", "#2563eb"),
     "natura": ("🌿 Natura 2000", "#16a34a"),
     "preserved": ("🛡️ Conservation areas", "#c2185b"),
 }
@@ -27,7 +27,7 @@ RATINGS = {"Excellent": "#0369a1", "Good": "#0d9488", "Sufficient": "#d97706",
            "Poor": "#b91c1c", "Not yet rated": "#6b7280"}
 CARDS = (("sea_flood", "%"), ("natura", "%"), ("preserved", "%"), ("bathing", ""))
 MEANING = (
-    "**Sea flood zone**: land the sea would reach in a storm surge expected once in 100 "
+    "**Flood zone 2150**: land the sea would reach in a storm surge expected once in 100 "
     "years, with the sea level of 2150 if emissions stay high. It is the state's draft map "
     "and counts today's dikes. It leaves out flooding from rain, rivers and groundwater.\n\n"
     "**Natura 2000**: the EU's network of areas protected for rare nature and birds. "
@@ -112,11 +112,11 @@ def ranked(data) -> pd.DataFrame:
     frame = data.facts.reindex(data.towns)
     return pd.DataFrame({
         "Municipality": [data.names[c] for c in frame.index],
-        "Sea flood zone, %": frame.sea_flood,
+        "Flood by 2150, %": frame.sea_flood,
         "Natura 2000, %": frame.natura,
         "Conservation areas, %": frame.preserved,
         "Excellent bathing spots": frame.bathing,
-    }).sort_values("Sea flood zone, %", ascending=False)
+    }).sort_values("Flood by 2150, %", ascending=False)
 
 
 def draw(data, pick) -> None:
@@ -163,5 +163,5 @@ def draw(data, pick) -> None:
         st.dataframe(
             ranked(data), hide_index=True, width="stretch",
             column_config={c: st.column_config.NumberColumn(format="%.1f")
-                           for c in ("Sea flood zone, %", "Natura 2000, %", "Conservation areas, %")},
+                           for c in ("Flood by 2150, %", "Natura 2000, %", "Conservation areas, %")},
         )

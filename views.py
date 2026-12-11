@@ -239,6 +239,8 @@ def show(code: str) -> None:
 
 # --- Price -------------------------------------------------------------------------------
 
+FEW_SALES = 20  # below this a quarter's price says little
+
 
 def price(data: Data, pick: Selection) -> None:
     latest = data.latest[pick.kind]
@@ -281,7 +283,8 @@ def price(data: Data, pick: Selection) -> None:
         else:
             st.metric("All Denmark, DKK per m²", _fmt(national, "{:,.0f}"), border=True,
                       delta_color="off", delta_arrow="off",
-                      delta=None if against is None else f"here {against:+.0f}%")
+                      delta=None if against is None else
+                      f"here: {abs(against):.0f}% {'higher' if against >= 0 else 'lower'}")
 
     if now is not None and change is not None:
         words = f"{kind} in {name} sold for DKK {now:,.0f} per m², " + (
@@ -296,6 +299,11 @@ def price(data: Data, pick: Selection) -> None:
         if five is not None:
             words += f". Over five years the price has {'risen' if five > 0 else 'fallen'} {abs(five):.0f}%"
         st.markdown(words + ".")
+        if sold is not None and sold < FEW_SALES:
+            st.caption(
+                f"Only {sold:.0f} {kind.lower()} were sold here this quarter, so a single unusual "
+                "sale can move the price a lot."
+            )
 
     if pick.other:
         side_by_side(data, pick)

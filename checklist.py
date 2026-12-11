@@ -17,6 +17,8 @@ STEPS = {
          "With this and the two reports, the seller is normally no longer liable for such defects."),
         ("energy", "Energy label (energimærke)",
          "Shows how costly the home is to heat. Not needed for holiday homes."),
+        ("association", "Flats: the owners' association's accounts and minutes",
+         "Its debts and planned repairs can raise what you pay every month."),
     ],
     "Sort out the money": [
         ("approval", "A loan approval from your bank",

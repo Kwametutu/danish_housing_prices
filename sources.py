@@ -123,9 +123,10 @@ def draw(data, pick) -> None:
         "it is not a sale price."
     )
     st.markdown(
-        "**Not covered here, and worth checking for a particular address:** flood risk "
-        "([Klimatilpasning](https://klimatilpasning.dk)), noise, planned building near by, "
-        "school quality, public transport, and the condition of the home itself."
+        "**Not covered here, and worth checking for a particular address:** whether that "
+        "home can flood, also from rain and groundwater "
+        "([Klimatilpasning](https://klimatilpasning.dk)), noise, soil pollution, planned "
+        "building near by, school results, public transport, and the condition of the home."
     )
     st.markdown(
         "| Here | Finans Danmark | Statistics Denmark |\n|:---|:---|:---|\n"
