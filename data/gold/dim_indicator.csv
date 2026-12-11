@@ -1,7 +1,7 @@
 key,domain,label,unit,decimals,table,help
 income,money,Average disposable income,DKK a year,0,INDKP106,"Income after tax per person aged 15 or over, not per household."
 unemployment,money,Unemployment,% of labour force,1,AUP01,Average of the latest twelve months.
-jobs,money,Jobs in the municipality,per 100 residents,0,ERHV2,How much work there is close to home. Above 50: many commute in.
+jobs,money,Jobs in the municipality,per 100 residents,0,ERHV2,Jobs located there. Higher than Denmark's figure means more work close to home.
 municipal_tax,money,Municipal income tax,%,2,PSKAT,The rate the municipality adds to your income tax.
 land_tax,money,Land tax rate,"per 1,000 of land value",1,PSKAT,"Paid every year by the owner on the value of the ground, not the building."
 district_heating,homes,Homes with district heating,% of homes,1,BOL102,"Heat piped in from a local plant. As registered by owners, so a recent change may be missing."
@@ -28,8 +28,8 @@ kindergarten_ratio,daily,Kindergarten: children per adult,ages 3 to 5,1,BOERN8,F
 class_size,daily,Pupils per school class,state schools,1,KVOTIEN,Average in the municipal primary and lower secondary schools.
 nature,nature,"Land that is forest, open nature or water",% of area,1,AREALDK2,"Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."
 forest,nature,Land that is forest,% of area,1,AREALDK2,Share of the land area covered by forest.
-natura,nature,Land in Natura 2000 areas,% of land,1,NATURA,The EU's network of areas protected for rare nature and birds.
-preserved,nature,Land under a conservation order,% of land,1,PRESERVED,Protected against building and changes. Orders that only protect the view of a church are left out.
+natura,nature,Land in Natura 2000 areas,% of area,1,NATURA,The EU's network of areas protected for rare nature and birds.
+preserved,nature,Land under a conservation order,% of area,1,PRESERVED,Protected against building and changes. Orders that only protect the view of a church are left out.
 bathing,nature,Bathing spots with excellent water,spots,0,BATHING,Official bathing sites rated excellent.
-sea_flood,nature,Land the sea could flood,% of land,1,SEAFLOOD,"In a once-in-100-years storm surge with the sea level of 2150, from the state's draft map. Check the address too."
+sea_flood,nature,Could flood in a rare storm by 2150,% of area,1,SEAFLOOD,"A once-in-100-years storm surge with the sea level of 2150, from the state's draft map. It is not today's risk. Check the address too."
 pm25,nature,Fine particles in the air,µg per m³,1,AIR,"Yearly average (PM2.5), modelled on 1 km squares. It differs little between municipalities."

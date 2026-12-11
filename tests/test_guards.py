@@ -1,6 +1,7 @@
 """Faults a fresh audit planted that were published unnoticed. Each must now be refused."""
 
 import io
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -121,3 +122,10 @@ def test_a_new_column_is_reported():
     files = edit("afstb4.csv", lambda t: rows(t, lambda f: f.assign(EXTRA="x")))
     assert any("afstb4.csv" in w and "EXTRA" in w for w in context.unknown_columns(files))
     assert not context.unknown_columns(REAL)
+
+
+def test_the_published_data_dictionary_matches_the_measures_in_the_code():
+    """A reworded measure has to be published too (uv run python pipeline.py --offline)."""
+    held = pd.read_csv(Path(__file__).parent.parent / "data/gold/dim_indicator.csv", dtype=str)
+    now = context.dictionary().astype(str)
+    pd.testing.assert_frame_equal(held, now, check_dtype=False)
