@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import area_profile
 import context
 import housing
 import theme
@@ -141,7 +142,7 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
             marker={"line": {"color": colour["line"], "width": 0.8}},
             colorbar=theme.legend_bar(label),
             text=shown["name"],
-            hovertemplate="%{text}<br>" + label + ": %{z:,." + str(decimals) + "f}<extra></extra>",
+            hovertemplate="%{text}<br>" + label + ": %{z:,." + str(decimals) + "~f}<extra></extra>",
         )
     if area in frame.index:
         figure.add_choropleth(
@@ -189,7 +190,7 @@ def draw(data, pick) -> None:
                               key="within", bind="query-params", persist_state="session")
             size = _slider(st, f"Size of home, m² ({kind.lower()})", 40, 220, "size", 5)
             budget = _slider(st, "Highest price, DKK million", 0.5, 15.0, "budget", 0.25,
-                             help="At 15 there is no limit.", fmt="%.2f")
+                             help="At 15 there is no limit.", fmt="%g")
             km = _slider(st, "Longest average distance to work, km", 12, 40, "km", 1,
                          help="At 40 there is no limit.")
             safe = _slider(st, "Most reported offences per 1,000 residents", 35, 150, "safe", 5,
@@ -225,7 +226,7 @@ def draw(data, pick) -> None:
     extra = [c for c in ("home", "commute", "crime", "nature") if c != shade]
     heads = {"home": "Home", "commute": "km", "crime": "Crime", "nature": "Green"}
     digits = {"home": 2, "commute": 0, "crime": 0, "nature": 0}
-    cell = lambda v, d: "—" if pd.isna(v) else f"{v:,.{d}f}"
+    cell = lambda v, d: area_profile.text(v, d)
     rows = ["| Municipality | " + SHORT.get(shade, "Value") + " | " + " | ".join(heads[c] for c in extra) + " |",
             "|:---|---:|" + "---:|" * len(extra)]
     for code, row in listed.iterrows():

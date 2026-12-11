@@ -133,6 +133,10 @@ CSS = """<style>
 .tile .value { font-size: 1.55rem; font-weight: 700; line-height: 1.25; }
 .tile .unit { font-size: .8rem; font-weight: 400; opacity: .75; margin-left: .3rem; }
 .tile .note { font-size: .78rem; opacity: .75; margin-top: .15rem; }
+.spark { position: relative; height: 26px; margin: .45rem 5px .1rem 0; }
+.spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.spark b { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%);
+  border: 2px solid var(--background-color, #fff); box-sizing: content-box; }
 .strip { position: relative; height: 22px; margin: .45rem 0 .1rem; }
 .strip .track { position: absolute; left: 0; right: 0; top: 10px; height: 3px; border-radius: 2px;
   background: rgba(128,128,128,.28); }
@@ -307,6 +311,26 @@ def strip(everyone: list[float], marks: list[tuple[float, str]], country: float 
         f'<div class="strip"><div class="track"></div>{ticks}{bar}{dots}</div>'
         f'<div class="ends"><span>{low_text}</span><span>{high_text}</span></div>'
     )
+
+
+def spark(years: list[int], values: list[float], colour: str, label: str) -> str:
+    """A small line of a measure by year, the last year marked; gaps in the years are not joined."""
+    low, high = min(values), max(values)
+    x = lambda year: (year - years[0]) / max(years[-1] - years[0], 1) * 100
+    y = lambda v: 12.0 if high == low else 22 - (v - low) / (high - low) * 20
+    runs, run = [], []
+    for k, (year, v) in enumerate(zip(years, values)):
+        if run and year - years[k - 1] > 1:
+            runs.append(run)
+            run = []
+        run.append(f"{x(year):.1f},{y(v):.1f}")
+    runs.append(run)
+    lines = "".join(
+        f'<polyline points="{" ".join(r)}" fill="none" stroke="{colour}" stroke-width="2" '
+        'stroke-linejoin="round" vector-effect="non-scaling-stroke"/>' for r in runs if len(r) > 1)
+    end = f'<b style="left:{x(years[-1]):.1f}%;top:{y(values[-1]) / 24 * 100:.1f}%;background:{colour}"></b>'
+    return (f'<div class="spark" role="img" aria-label="{label}">'
+            f'<svg viewBox="0 0 100 24" preserveAspectRatio="none">{lines}</svg>{end}</div>')
 
 
 def plot(figure: go.Figure, height: int, **layout) -> None:

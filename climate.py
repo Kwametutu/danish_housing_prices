@@ -62,7 +62,7 @@ def _against_denmark(data, code: str, key: str) -> str | None:
 
 def difference(key: str, gap: float, decimals: int) -> str:
     """A gap to Denmark in words: "1 day fewer than Denmark"."""
-    amount = f"{abs(gap):,.{decimals}f}"
+    amount = f"{abs(gap):,.{area_profile.digits(gap, decimals)}f}"
     unit = UNITS[key][:-1] if amount == "1" and UNITS[key].endswith("s") else UNITS[key]
     return f"{amount}{unit} {WORDS[key][gap < 0]} than Denmark"
 
@@ -156,9 +156,9 @@ def draw_weather(data, pick) -> None:
 
 def signed(value: float, unit: str, decimals: int) -> str:
     """A change as written on a tile: +1.5 °C, -26 days, +6%."""
-    number = f"{value:+,.{decimals}f}"
+    number = f"{value:+,.{area_profile.digits(value, decimals)}f}"
     if float(number.replace(",", "")) == 0:
-        number = f"{0:.{decimals}f}"
+        number = "0"
     return number + ("%" if unit == "%" else f" {unit}")
 
 

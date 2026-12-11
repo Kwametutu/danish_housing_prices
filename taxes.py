@@ -170,11 +170,11 @@ def draw(data, pick) -> None:
     st.dataframe(
         table, hide_index=True, height=420,
         column_config={
-            "Land tax": st.column_config.NumberColumn(format="%.1f", help="Per 1,000"),
-            "Land tax, change": st.column_config.NumberColumn(format="%+.1f", help=f"Since {year - 1}"),
-            "Income tax %": st.column_config.NumberColumn(format="%.2f"),
+            "Land tax": st.column_config.NumberColumn(format="%g", help="Per 1,000"),
+            "Land tax, change": st.column_config.NumberColumn(format="%+g", help=f"Since {year - 1}"),
+            "Income tax %": st.column_config.NumberColumn(format="%g"),
             "Church tax %": st.column_config.NumberColumn(
-                format="%.2f", help="Paid only by members of the Church of Denmark"
+                format="%g", help="Paid only by members of the Church of Denmark"
             ),
         },
     )

@@ -37,14 +37,7 @@ def available(data, code: str) -> list:
     return [i for i in context.INDICATORS if counts.get(i.key, 0) >= MIN_YEARS]
 
 
-def change(first: float, last: float, unit: str) -> str:
-    """How far a figure moved, in the unit a reader would use: points for a share, else per cent."""
-    if unit.startswith("%"):
-        points = last - first
-        return f"{points:+.1f} points"
-    if first == 0:
-        return "no change to compare"
-    return f"{(last / first - 1) * 100:+.0f}%"
+change = area_profile.change
 
 
 def sentence(i, name: str, found: pd.Series, country: pd.Series | None) -> str:
@@ -88,7 +81,7 @@ def chart(i, found) -> None:
             x=drawn.index, y=drawn, mode="lines+markers", name=name, connectgaps=False,
             line={"color": shade, "width": 3, "dash": style},
             marker={"size": 7, "color": shade, "line": {"color": theme.colours()["line"], "width": 1.5}},
-            hovertemplate=(f"{name}<br>%{{x}}: %{{y:,.{1 if index else i.decimals}f}}"
+            hovertemplate=(f"{name}<br>%{{x}}: %{{y:,.{1 if index else i.decimals}~f}}"
                            f"{'' if index else ' ' + i.unit}<extra></extra>")))
     years = sorted({int(y) for _, values, _, _ in found for y in values.index})
     theme.plot(figure, 300, showlegend=True,

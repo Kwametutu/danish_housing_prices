@@ -31,11 +31,16 @@ AUDIENCES = {
 }
 
 
+def digits(value: float, decimals: int) -> int:
+    """A whole number is written whole: 30, never 30.0 or 30.00."""
+    return 0 if round(value, decimals) == round(value) else decimals
+
+
 def text(value, decimals: int) -> str:
     """A figure as written on the page; a missing one is a dash, never 0."""
     if value is None or pd.isna(value):
         return "—"
-    return f"{value:,.{decimals}f}"
+    return f"{value:,.{digits(value, decimals)}f}"
 
 
 def value(data, code: str, key: str):
@@ -43,6 +48,16 @@ def value(data, code: str, key: str):
         return None
     found = data.facts.at[code, key]
     return None if pd.isna(found) else float(found)
+
+
+def change(first: float, last: float, unit: str) -> str:
+    """How far a figure moved, in the unit a reader would use: points for a share, else per cent."""
+    if unit.startswith("%"):
+        points = last - first
+        return f"{points:+.1f} points"
+    if first == 0:
+        return "no change to compare"
+    return f"{(last / first - 1) * 100:+.0f}%"
 
 
 def standing_among(mine: float, everyone: list[float]) -> str:
@@ -93,7 +108,19 @@ def stands_out(data, code: str, audience: str = "all") -> list[str]:
     return [line for _, line in sorted(found, key=lambda pair: pair[0])][:6]
 
 
-def tile(data, i, area: str, other: str | None) -> str:
+def trend(i, mine: pd.Series | None, country: pd.Series | None, colour: str) -> str:
+    """A small line of the measure since the first year of its history, and what it says in words."""
+    if mine is None or len(mine) < 3:
+        return ""
+    first, last = int(mine.index[0]), int(mine.index[-1])
+    words = f"{first} to {last}: {change(mine.iloc[0], mine.iloc[-1], i.unit)}"
+    if country is not None and {first, last} <= set(country.index):
+        words += f" (Denmark {change(country[first], country[last], i.unit)})"
+    line = theme.spark(list(map(int, mine.index)), list(mine), colour, html.escape(f"{i.label}, {words}"))
+    return f'{line}<div class="note">{html.escape(words)}</div>'
+
+
+def tile(data, i, area: str, other: str | None, history: dict | None = None) -> str:
     colour = theme.colours()
     mine = value(data, area, i.key)
     theirs = value(data, other, i.key) if other else None
@@ -112,6 +139,8 @@ def tile(data, i, area: str, other: str | None) -> str:
             everyone, marks, country,
             f"lowest {text(min(everyone), i.decimals)}", f"highest {text(max(everyone), i.decimals)}",
         )
+    drawing += trend(i, (history or {}).get((i.key, area)),
+                     (history or {}).get((i.key, "000")) if area != "000" else None, colour["area"])
     standing = ""
     if mine is not None and everyone and data.levels[area] == "municipality":
         standing = standing_among(mine, everyone) + ". "
@@ -154,6 +183,10 @@ def draw(data, pick) -> None:
     st.markdown(f'<div class="key">{legend}</div>', unsafe_allow_html=True)
 
     shown = chosen(audience)
+    # The yearly figures of this area and of Denmark, for the line on each card.
+    kept = data.history[data.history.area_code.isin([pick.area, "000"])]
+    years = {key: part.set_index("year").value.sort_index()
+             for key, part in kept.groupby(["indicator", "area_code"])}
     # Under Social, Environmental and Economic; for one kind of buyer, their order within each.
     ordered = ([d for _, _, _, domains in see.SIDES.values() for d in domains]
                if audience == "all" else list(dict.fromkeys(i.domain for i in shown)))
@@ -164,7 +197,8 @@ def draw(data, pick) -> None:
         theme.side(side)
         for domain in domains:
             theme.section(context.DOMAINS[domain], domain)
-            tiles = "".join(tile(data, i, pick.area, pick.other) for i in shown if i.domain == domain)
+            tiles = "".join(tile(data, i, pick.area, pick.other, years)
+                            for i in shown if i.domain == domain)
             st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
     st.caption(
         "High is not always good: read what each measure counts. Figures: Statistics Denmark; "

@@ -197,3 +197,26 @@ def test_the_chart_does_not_join_the_years_the_register_leaves_out():
     specs = " ".join(c.proto.spec for c in app.get("plotly_chart"))
     assert '"connectgaps":false' in specs.replace(" ", "")
     assert "2021 and 2022" in shown(app)
+
+
+# --- the line on each card -------------------------------------------------------------------
+
+def test_a_card_line_leaves_a_gap_where_years_are_missing_and_marks_the_last_year():
+    import theme
+    drawn = theme.spark([2016, 2017, 2020, 2021], [1, 2, 3, 4], "#257de0", "x")
+    assert drawn.count("<polyline") == 2 and "left:100.0%" in drawn
+    flat = theme.spark([2016, 2017, 2018], [5, 5, 5], "#257de0", "x")
+    assert "12.0" in flat and "nan" not in flat.lower()
+
+
+def test_each_card_says_in_words_how_far_it_moved_and_how_far_denmark_did():
+    now = pd.read_csv(housing.GOLD / history.FACT, dtype={"area_code": str})
+    income = now[(now.indicator == "income") & (now.area_code == "306")].sort_values("year")
+    rise = (income.value.iloc[-1] / income.value.iloc[0] - 1) * 100
+    shown = everything_on_profile()
+    assert f"{income.year.iloc[0]} to {income.year.iloc[-1]}: {rise:+.0f}% (Denmark +" in shown
+    assert 'class="spark"' in shown
+
+
+def everything_on_profile() -> str:
+    return text(profile())

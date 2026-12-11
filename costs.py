@@ -122,7 +122,7 @@ def draw(data, pick) -> None:
                    rules.MIN_DOWN_PAYMENT, 50, 1, b,
                    help=f"Lenders normally ask for at least {rules.MIN_DOWN_PAYMENT}%.")
     rate = _number("Interest rate, % a year", "rate", _starting_rate(data.economy), 0.5, 10.0, 0.05, a,
-                   fmt="%.2f", help=f"Starts at the average for new mortgage loans, {average:.2f}% in {month}.")
+                   fmt="%g", help=f"Starts at the average for new mortgage loans, {average:.2f}% in {month}.")
     years = _number("Years to repay", "years", rules.MAX_YEARS, 10, rules.MAX_YEARS, 5, b)
     price_m2 = latest.price_per_m2.get(pick.area)
     if price_m2 is None or pd.isna(price_m2):
