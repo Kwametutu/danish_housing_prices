@@ -41,7 +41,7 @@ WATER_SERVER = "https://pulsgeo.miljoeportal.dk/geoserver/wfs"
 FLOOD = "ftp://ftp.sdfe.dk/planlov/2026/{folder}/hav_farekort.gpkg"
 # Our name -> the flood server's folder, where spelling it out is not enough.
 FOLDERS = {"Copenhagen": "koebenhavn"}
-AROUND = (520_000, 6_030_000, 900_000, 6_260_000)  # Zealand, Funen and Bornholm
+AROUND = (440_000, 6_030_000, 900_000, 6_410_000)  # all of Denmark, in metres
 RATINGS = {
     "Udmærket badevandskvalitet": "Excellent",
     "God badevandskvalitet": "Good",
@@ -155,10 +155,13 @@ def main(work: Path) -> None:
         "&ARE1=TOT&OMR%C3%85DE=*&ENHED=8120&Tid=(1)", work / "official_areas.csv")
     official = pd.read_csv(io.StringIO(official.read_text(encoding="utf-8-sig")), sep=";",
                            dtype={"OMRÅDE": str}).set_index("OMRÅDE").INDHOLD
-    off_by = (outlines.area / 1e6 / official.reindex(outlines.index) - 1).abs()
-    print(f"outline areas against official: median {off_by.median():.1%} off, worst "
-          f"{off_by.max():.1%} ({towns.area_name[off_by.idxmax()]})")
-    if off_by.median() > 0.01 or off_by.max() > 0.08:
+    # The official figure leaves large lakes out and an outline takes them in (Skanderborg is
+    # 9% larger), so an outline may be larger, but a smaller one has lost a piece.
+    off_by = outlines.area / 1e6 / official.reindex(outlines.index) - 1
+    print(f"outline areas against official: median {off_by.abs().median():.1%} off, from "
+          f"{off_by.min():+.1%} ({towns.area_name[off_by.idxmin()]}) to "
+          f"{off_by.max():+.1%} ({towns.area_name[off_by.idxmax()]})")
+    if off_by.isna().any() or off_by.abs().median() > 0.01 or off_by.min() < -0.01 or off_by.max() > 0.10:
         raise SystemExit("the outlines do not match the official areas well enough")
 
     print("Natura 2000, conservation orders")

@@ -54,6 +54,7 @@ area_code,area_name,area_group,level,province_code
 340,Sorø,Zealand,municipality,06
 336,Stevns,Zealand,municipality,06
 390,Vordingborg,Zealand,municipality,06
+083,Region of Southern Denmark,Southern Denmark,region,
 07,All of Funen,Funen,province,07
 420,Assens,Funen,municipality,07
 430,Faaborg-Midtfyn,Funen,municipality,07
@@ -65,3 +66,51 @@ area_code,area_name,area_group,level,province_code
 461,Odense,Funen,municipality,07
 479,Svendborg,Funen,municipality,07
 492,Ærø,Funen,municipality,07
+08,All of South Jutland,South Jutland,province,08
+530,Billund,South Jutland,municipality,08
+561,Esbjerg,South Jutland,municipality,08
+563,Fanø,South Jutland,municipality,08
+607,Fredericia,South Jutland,municipality,08
+510,Haderslev,South Jutland,municipality,08
+621,Kolding,South Jutland,municipality,08
+540,Sønderborg,South Jutland,municipality,08
+550,Tønder,South Jutland,municipality,08
+573,Varde,South Jutland,municipality,08
+575,Vejen,South Jutland,municipality,08
+630,Vejle,South Jutland,municipality,08
+580,Aabenraa,South Jutland,municipality,08
+082,Central Denmark Region,Central Denmark,region,
+09,All of East Jutland,East Jutland,province,09
+710,Favrskov,East Jutland,municipality,09
+766,Hedensted,East Jutland,municipality,09
+615,Horsens,East Jutland,municipality,09
+707,Norddjurs,East Jutland,municipality,09
+727,Odder,East Jutland,municipality,09
+730,Randers,East Jutland,municipality,09
+741,Samsø,East Jutland,municipality,09
+740,Silkeborg,East Jutland,municipality,09
+746,Skanderborg,East Jutland,municipality,09
+706,Syddjurs,East Jutland,municipality,09
+751,Århus,East Jutland,municipality,09
+10,All of West Jutland,West Jutland,province,10
+657,Herning,West Jutland,municipality,10
+661,Holstebro,West Jutland,municipality,10
+756,Ikast-Brande,West Jutland,municipality,10
+665,Lemvig,West Jutland,municipality,10
+760,Ringkøbing-Skjern,West Jutland,municipality,10
+779,Skive,West Jutland,municipality,10
+671,Struer,West Jutland,municipality,10
+791,Viborg,West Jutland,municipality,10
+081,North Denmark Region,North Jutland,region,
+11,All of North Jutland,North Jutland,province,11
+810,Brønderslev,North Jutland,municipality,11
+813,Frederikshavn,North Jutland,municipality,11
+860,Hjørring,North Jutland,municipality,11
+849,Jammerbugt,North Jutland,municipality,11
+825,Læsø,North Jutland,municipality,11
+846,Mariagerfjord,North Jutland,municipality,11
+773,Morsø,North Jutland,municipality,11
+840,Rebild,North Jutland,municipality,11
+787,Thisted,North Jutland,municipality,11
+820,Vesthimmerlands,North Jutland,municipality,11
+851,Aalborg,North Jutland,municipality,11

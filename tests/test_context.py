@@ -8,7 +8,7 @@ import context
 import pipeline
 from test_pipeline import REAL, Fake, checksums
 
-MUNICIPALITIES = 56  # 46 east of the Great Belt and 10 on Funen
+MUNICIPALITIES = 98  # every municipality in Denmark
 
 
 @pytest.fixture(scope="module")

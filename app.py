@@ -1,4 +1,4 @@
-"""Buying a home on Zealand or Funen: prices, areas, costs and the economy. Reads only data/.
+"""Buying a home in Denmark: prices, areas, costs and the economy. Reads only data/.
 
 The shared filters, and which views show them:
 
@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 # A push updates the running app in place: drop our modules if their files changed.
-_OURS = ("housing", "weather", "market", "postcodes", "context", "checks", "rules", "theme",
+_OURS = ("housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
          "checklist", "outlook", "sources")
 if any(
@@ -42,6 +42,7 @@ import market  # noqa: E402
 import nature  # noqa: E402
 import outlook  # noqa: E402
 import rules  # noqa: E402, F401
+import see  # noqa: E402, F401
 import sources  # noqa: E402
 import taxes  # noqa: E402
 import theme  # noqa: E402
@@ -51,7 +52,7 @@ for _name in _OURS:
     _module = sys.modules[_name]
     _module._mtime = Path(_module.__file__).stat().st_mtime_ns
 
-st.set_page_config(page_title="Danish housing prices", page_icon=":material/home_work:", layout="wide")
+st.set_page_config(page_title="SEE before you buy a home · Denmark", page_icon=":material/home_work:", layout="wide")
 st.html(theme.CSS)
 
 data = views.load(views.data_version())
@@ -91,15 +92,29 @@ def reset() -> None:
     st.session_state["layers"] = list(nature.SHOWN_FIRST)
 
 
-theme.hero(
-    "Where should you buy? Zealand and Funen",
-    "Prices down to the postcode, taxes, safety, schools, climate and what it costs a month: "
-    f"official figures for {len(data.towns)} municipalities, updated automatically.",
+def open_section() -> None:
+    st.session_state["view"] = views.SECTIONS[st.session_state["section"]][2][0]
+
+
+views.header(data)
+# A link may name a page the way it used to be called.
+link = st.query_params.get("view", "")
+asked = views.view_of(link)
+if asked and link != views.VIEWS[asked] and "view" not in st.session_state:
+    del st.query_params["view"]
+    st.session_state["view"] = asked
+st.session_state["section"] = views.section_of(st.session_state.get("view") or asked or "price")
+section = st.segmented_control(
+    "Section", list(views.SECTIONS), key="section", required=True, on_change=open_section,
+    format_func=lambda key: f":material/{views.SECTIONS[key][1]}: {views.SECTIONS[key][0]}",
+    label_visibility="collapsed",
 )
 view = st.segmented_control(
-    "View", list(views.VIEWS), format_func=views.VIEWS.get, default="price", required=True,
+    "Page", list(views.VIEWS), format_func=views.VIEWS.get,
+    default=None if "view" in st.session_state else "price", required=True,
     key="view", bind="query-params", label_visibility="collapsed",
 )
+theme.only(views.SECTIONS[section][2], list(views.VIEWS))
 
 kind, area, other = DEFAULTS["type"], DEFAULTS["area"], None
 shown = FILTERS[view]

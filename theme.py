@@ -4,10 +4,14 @@ Series colours are validated for colour-blind readers in both themes. Colour fol
 the thing: blue is always the chosen area, orange the compared one, grey the country.
 """
 
+import base64
 import html
+from pathlib import Path
 
 import plotly.graph_objects as go
 import streamlit as st
+
+import see
 
 LIGHT = {"area": "#257de0", "other": "#f47230", "third": "#00b894", "grey": "#898781",
          "ink": "#191919", "land": "#e9e8e4", "line": "#ffffff",
@@ -23,6 +27,11 @@ ICONS = {"money": "payments", "homes": "home_work", "people": "group", "daily": 
          "nature": "park", "energy": "bolt", "climate": "partly_cloudy_day"}
 
 
+LOGO = Path(__file__).resolve().parent / "assets" / "qidcas_partners_logo_white.svg"
+# The Qidcas partners motto: the first letters spell the name.
+MOTTO = ("Question", "Investigate", "Discover", "Communicate", "Act", "Sustain")
+
+
 def colours() -> dict:
     try:
         dark = st.context.theme.type == "dark"
@@ -33,11 +42,64 @@ def colours() -> dict:
 
 CSS = """<style>
 [data-testid='stMainBlockContainer'] { max-width: 1120px; padding-top: 3.2rem; }
-.hero { background-color: #0b2f5c;
-  background-image: linear-gradient(115deg, #0b2f5c 0%, #14578f 52%, #0f6f60 100%);
-  color: #fff; border-radius: 16px; padding: 1.15rem 1.4rem 1.2rem; margin-bottom: .3rem; }
+.hero { background-color: #0f1b2a;
+  background-image: linear-gradient(115deg, #0f1b2a 0%, #16406b 58%, #17624c 100%);
+  color: #fff; border-radius: 16px; padding: 1.25rem 1.5rem 1.2rem; }
+.hero .kicker { color: #8fd9b0; font-size: .74rem; font-weight: 700; letter-spacing: .09em;
+  text-transform: uppercase; margin-bottom: .3rem; }
 .hero h1 { color: #fff !important; font-size: 1.9rem !important; line-height: 1.2; margin: 0; padding: 0; }
 .hero p { color: #e4f0fa; margin: .35rem 0 0; font-size: .98rem; }
+/* The three sides, S, E and E. */
+.hero .sides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem;
+  margin-top: .85rem; }
+.hero .sides > div { display: flex; gap: .7rem; align-items: center; border-radius: 12px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); padding: .6rem .75rem; }
+.hero .sides b { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 10px; display: flex;
+  align-items: center; justify-content: center; background: var(--side); color: #fff;
+  font-size: 1.35rem; font-weight: 800; }
+.hero .sides strong { display: block; font-size: .95rem; color: #fff; }
+.hero .sides small { display: block; font-size: .78rem; line-height: 1.35; color: #dbe8f5; }
+.side { display: flex; align-items: center; gap: .6rem; margin: 1.5rem 0 0; font-size: 1.35rem;
+  font-weight: 750; padding-bottom: .4rem; border-bottom: 3px solid var(--side); }
+.side b { width: 2.1rem; height: 2.1rem; border-radius: 9px; display: flex; align-items: center;
+  justify-content: center; background: var(--side); color: #fff; font-size: 1.2rem; }
+.hero .chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
+.hero .chips span { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; color: #fff; }
+/* The menu, top row: four sections as tabs on one line, the open one underlined. */
+.st-key-section, .st-key-section [data-testid='stButtonGroup'] { width: 100% !important; }
+.st-key-section [data-testid='stButtonGroup'] > div { display: grid !important; gap: 0;
+  width: 100% !important; max-width: none !important; grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid rgba(128,128,128,.35); }
+.st-key-section [data-testid='stButtonGroup'] button { width: 100%; justify-content: center;
+  margin: 0 !important; border: 0 !important; border-radius: 0 !important; min-height: 3rem;
+  background: transparent !important; padding: .5rem .2rem; }
+.st-key-section [data-testid='stButtonGroup'] button * { font-size: .98rem; color: inherit; }
+.st-key-section button[aria-checked='true'] { box-shadow: inset 0 -3px 0 #257de0;
+  background: linear-gradient(180deg, rgba(37,125,224,0), rgba(37,125,224,.12)) !important; }
+.st-key-section button[aria-checked='true'] * { font-weight: 700; }
+/* Second row: the open section's pages, as small pills. */
+.st-key-view [data-testid='stButtonGroup'] > div { display: flex !important; flex-wrap: wrap;
+  gap: .45rem; }
+.st-key-view [data-testid='stButtonGroup'] button { margin: 0 !important; min-height: 2.1rem;
+  border-radius: 999px !important; border: 1px solid rgba(128,128,128,.4) !important;
+  padding: .2rem .95rem; }
+.st-key-view [data-testid='stButtonGroup'] button * { font-size: .86rem; }
+.st-key-view button[aria-checked='true'] { background: #1d5ea8 !important;
+  border-color: #1d5ea8 !important; }
+.st-key-view button[aria-checked='true'] * { color: #fff !important; font-weight: 600; }
+/* The foot of every page. */
+.foot { background: #0f1b2a; color: #c9d3de; border-radius: 16px; padding: 1.5rem 1.6rem 1.2rem;
+  margin-top: 1.4rem; border-top: 4px solid #2e8b57; }
+.foot .columns { display: grid; grid-template-columns: 1.15fr 1fr 1.35fr; gap: 1.8rem; }
+.foot img { width: 165px; height: auto; display: block; margin: -.3rem 0 .6rem -.6rem; }
+.foot p { color: #c9d3de; font-size: .82rem; line-height: 1.55; margin: 0 0 .5rem; }
+.foot .head { color: #fff; font-weight: 700; font-size: .78rem; letter-spacing: .08em;
+  text-transform: uppercase; margin-bottom: .5rem; }
+/* The motto in two rows of three, as it is said. */
+.foot .motto { display: grid; grid-template-columns: repeat(3, max-content); gap: .15rem 1rem; }
+.foot .motto b { color: #4fb37e; }
+.foot a { color: #8fd9b0 !important; text-decoration: underline; }
 .section { display: flex; align-items: center; gap: .55rem; margin: 1.1rem 0 .1rem;
   font-size: 1.15rem; font-weight: 650; border-left: 5px solid var(--accent); padding-left: .6rem; }
 .section .icon { font-family: 'Material Symbols Rounded'; font-weight: 400; font-size: 1.35rem;
@@ -81,28 +143,34 @@ CSS = """<style>
 .key span::before { content: ''; display: inline-block; width: .75rem; height: .75rem;
   border-radius: 50%; margin-right: .35rem; background: var(--dot); vertical-align: -1px; }
 .key span.bar::before { width: 3px; border-radius: 0; background: currentColor; }
-/* Nine views fit one row on a wide screen when the buttons are a little tighter. */
-@media (min-width: 901px) {
-  .st-key-view [data-testid='stButtonGroup'] button { padding-left: .5rem; padding-right: .5rem; }
-  .st-key-view [data-testid='stButtonGroup'] button * { font-size: .82rem; }
-}
 /* Four cards in a row need a wide screen; a tablet gets two. */
 @media (max-width: 900px) {
-  .st-key-view [data-testid='stButtonGroup'] > div { display: grid !important; gap: 5px;
-    grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .st-key-view [data-testid='stButtonGroup'] button { width: 100%; height: 100%; margin: 0 !important;
-    border-radius: 9px !important; padding: .35rem .2rem; justify-content: center;
-    border-right-width: 1px !important; border-right-style: solid !important; }
-  .st-key-view [data-testid='stButtonGroup'] button * { white-space: normal !important;
-    text-align: center; line-height: 1.25; font-size: .78rem; overflow: visible !important; }
+  .foot .columns { grid-template-columns: 1fr 1fr; }
+  .foot .columns > div:first-child { grid-column: 1 / -1; }
   [class*='st-key-cards'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 }
 @media (max-width: 640px) {
-  .st-key-view [data-testid='stButtonGroup'] > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* On a phone each section's icon sits above its name, so all four stay on one line. */
+  .st-key-section [data-testid='stButtonGroup'] button span[data-has-shortcut] { display: flex;
+    flex-direction: column; align-items: center; gap: .1rem; }
+  .st-key-section [data-testid='stButtonGroup'] button * { font-size: .8rem; white-space: nowrap;
+    line-height: 1.25; margin: 0; }
+  .st-key-section [data-testid='stIconMaterial'] { font-size: 1.25rem !important; }
+  .st-key-view [data-testid='stButtonGroup'] > div { gap: .35rem; }
+  .st-key-view [data-testid='stButtonGroup'] button { padding: .15rem .6rem; }
+  .st-key-view [data-testid='stButtonGroup'] button * { font-size: .8rem; }
+  .foot { padding: 1.2rem 1rem 1rem; border-radius: 12px; }
+  .foot .columns { grid-template-columns: 1fr; gap: 1.1rem; }
   [data-testid='stMainBlockContainer'] { padding-left: 1rem; padding-right: 1rem; }
   .hero { padding: .85rem 1rem; border-radius: 12px; }
   .hero h1 { font-size: 1.3rem !important; }
   .hero p { font-size: .85rem; }
+  /* A phone gets the three letters and names, so the figures start sooner. */
+  .hero .sides { gap: .35rem; margin-top: .65rem; }
+  .hero .sides > div { flex-direction: column; gap: .25rem; padding: .4rem .15rem; }
+  .hero .sides b { width: 1.9rem; height: 1.9rem; font-size: 1.1rem; }
+  .hero .sides strong { font-size: .76rem; text-align: center; }
+  .hero .sides small { display: none; }
   [class*='st-key-cards'] { gap: .5rem; }
   [data-testid='stMetric'] { padding: .5rem .7rem; }
   [data-testid='stMetricValue'] { font-size: 1.3rem; }
@@ -113,9 +181,56 @@ CSS = """<style>
 </style>"""
 
 
-def hero(title: str, subtitle: str) -> None:
+def hero(title: str, subtitle: str, facts: tuple[str, ...]) -> None:
+    """The head of the page: what it is for, its three sides and how far its figures reach."""
+    sides = "".join(
+        f'<div style="--side:{colour}"><b>{name[0]}</b><span><strong>{name}</strong>'
+        f"<small>{html.escape(covers)}</small></span></div>"
+        for name, colour, covers, _ in see.SIDES.values()
+    )
+    chips = "".join(f"<span>{html.escape(fact)}</span>" for fact in facts)
     st.markdown(
-        f'<div class="hero"><h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p></div>',
+        '<div class="hero"><div class="kicker">Home buyer\'s dashboard · Denmark</div>'
+        f"<h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p>"
+        f'<div class="sides">{sides}</div><div class="chips">{chips}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def side(key: str) -> None:
+    """The heading over one of the three sides."""
+    name, colour, _, _ = see.SIDES[key]
+    st.markdown(
+        f'<div class="side" id="{key}" style="--side:{colour}"><b>{name[0]}</b>'
+        f"<span>{name}</span></div>",
+        unsafe_allow_html=True,
+    )
+
+
+def only(pages: tuple[str, ...], everything: list[str]) -> None:
+    """Show the open section's pages in the second row of the menu, and hide the others."""
+    hidden = ",".join(
+        f".st-key-view [data-testid='stButtonGroup'] button:nth-of-type({place})"
+        for place, page in enumerate(everything, 1) if page not in pages
+    )
+    st.html(f"<style>{hidden} {{ display: none !important; }}</style>")
+
+
+def footer(sources: str, sources_page: str) -> None:
+    """The Qidcas partners logo and motto, what the page is, and where its figures come from."""
+    logo = base64.b64encode(LOGO.read_bytes()).decode()
+    motto = "".join(f"<span><b>{word[0]}</b>{word[1:]}</span>" for word in MOTTO)
+    # One line: markdown would show indented HTML as code.
+    st.markdown(
+        '<div class="foot"><div class="columns">'
+        f'<div><img alt="Qidcas partners" src="data:image/svg+xml;base64,{logo}">'
+        f'<p class="motto">{motto}</p></div>'
+        '<div><div class="head">About</div>'
+        "<p>Free to use. Official figures that update by themselves when the publishers release "
+        "new ones.</p><p>A guide for comparing places, not financial advice.</p></div>"
+        f'<div><div class="head">Data</div><p>{html.escape(sources)}</p>'
+        f'<p><a href="?view={sources_page}" target="_self">Sources, method and terms</a></p></div>'
+        "</div></div>",
         unsafe_allow_html=True,
     )
 

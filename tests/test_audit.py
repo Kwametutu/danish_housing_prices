@@ -1,0 +1,85 @@
+"""What the dashboard audit of 11 December 2026 found, each pinned."""
+
+import pandas as pd
+import pytest
+from streamlit.testing.v1 import AppTest
+
+import area_profile
+import by_postcode
+import context
+from test_app import go, load, open_app, text
+
+
+def test_the_sentence_names_only_postcodes_that_lie_mostly_in_the_town():
+    found = pd.DataFrame({"label": ["Next door", "B", "C"], "price": [90_000, 40_000, 20_000],
+                          "sales": [60, 50, 60], "share": [0.15, 0.9, 0.9]})
+    words = by_postcode.summary(found, "Town")
+    assert "**B**" in words and "Next door" not in words
+
+
+def future():
+    app = open_app()
+    app.session_state["part"] = "future"
+    return go(app, "nature")
+
+
+@pytest.mark.parametrize("period, years", [("2041-2070", "2041 to 2070"),
+                                           ("2071-2100", "2071 to 2100")])
+def test_the_climate_sentence_follows_the_period_chosen(period, years):
+    app = future()
+    app.radio(key="ahead").set_value(period).run()
+    sentence = next(m.value for m in app.markdown if m.value.startswith("With "))
+    assert years in sentence
+
+
+def test_the_climate_ahead_says_what_has_already_happened():
+    assert "already happened" in text(future())
+
+
+def test_a_shared_place_is_said_to_be_shared():
+    assert area_profile.standing_among(0, [0, 0, 0, 4]) == "Joint lowest of all 4, with 2 others"
+    assert area_profile.standing_among(4, [0, 1, 4, 4]) == "Joint highest of all 4, with 1 other"
+
+
+def test_nothing_stands_out_when_more_than_five_share_the_place():
+    data = load()
+    labels = {i.label: i.key for i in context.INDICATORS}
+    for town in data.towns:
+        for line in area_profile.stands_out(data, town):
+            key = labels[line.split("**")[1]]
+            everyone = data.facts.reindex(data.towns)[key].dropna()
+            mine = data.facts.at[town, key]
+            assert (everyone >= mine).sum() <= 5 or (everyone <= mine).sum() <= 5, (town, line)
+
+
+def test_the_label_beside_a_postcode_bar_is_short_enough_for_a_phone():
+    assert len(by_postcode.bar_text(77_039, 12, True)) <= 13
+    assert len(by_postcode.bar_text(77_039, 12, False)) <= 13
+
+
+def test_the_nature_ranking_fits_a_phone_and_marks_the_chosen_town():
+    app = open_app()
+    app.selectbox(key="area").set_value("461").run()
+    go(app, "nature")
+    table = next(m.value for m in app.markdown if m.value.startswith("| Municipality |"))
+    assert table.splitlines()[0].count("|") == 5  # four columns
+    assert ":blue[●] **Odense**" in table
+
+
+@pytest.mark.parametrize("old, view", [
+    ("🗺️ Find an area", "find"), ("🌳 Nature & risk", "nature"), ("💰 Can I afford it?", "afford"),
+])
+def test_a_link_shared_while_the_menu_had_emojis_still_opens_its_page(old, view):
+    app = AppTest.from_file("../app.py", default_timeout=90)
+    app.query_params["view"] = old
+    app.run()
+    assert not app.exception
+    assert app.session_state["view"] == view
+
+
+def test_all_denmark_says_why_there_are_no_land_figures():
+    app = open_app()
+    app.selectbox(key="area").set_value("000").run()
+    go(app, "nature")
+    assert not app.metric
+    assert any("not for All Denmark" in i.value for i in app.info)

@@ -4,9 +4,14 @@ area_code,indicator,period,value
 04,bathing,2026,20.0
 05,bathing,2026,24.0
 06,bathing,2026,184.0
-07,bathing,2026,115.0
+07,bathing,2026,114.0
+08,bathing,2026,137.0
+081,bathing,2026,134.0
+083,bathing,2026,251.0
 085,bathing,2026,208.0
+10,bathing,2026,89.0
 101,bathing,2026,17.0
+11,bathing,2026,134.0
 147,bathing,2026,0.0
 151,bathing,2026,0.0
 153,bathing,2026,2.0
@@ -52,7 +57,7 @@ area_code,indicator,period,value
 376,bathing,2026,21.0
 390,bathing,2026,18.0
 400,bathing,2026,20.0
-410,bathing,2026,15.0
+410,bathing,2026,14.0
 420,bathing,2026,12.0
 430,bathing,2026,13.0
 440,bathing,2026,7.0
@@ -62,14 +67,61 @@ area_code,indicator,period,value
 480,bathing,2026,7.0
 482,bathing,2026,21.0
 492,bathing,2026,5.0
+510,bathing,2026,20.0
+530,bathing,2026,0.0
+540,bathing,2026,26.0
+550,bathing,2026,2.0
+561,bathing,2026,8.0
+563,bathing,2026,3.0
+573,bathing,2026,14.0
+575,bathing,2026,1.0
+580,bathing,2026,27.0
+607,bathing,2026,8.0
+615,bathing,2026,12.0
+621,bathing,2026,18.0
+630,bathing,2026,10.0
+657,bathing,2026,8.0
+661,bathing,2026,8.0
+665,bathing,2026,12.0
+671,bathing,2026,18.0
+706,bathing,2026,22.0
+707,bathing,2026,24.0
+710,bathing,2026,0.0
+727,bathing,2026,10.0
+730,bathing,2026,2.0
+740,bathing,2026,15.0
+741,bathing,2026,8.0
+746,bathing,2026,15.0
+751,bathing,2026,15.0
+756,bathing,2026,2.0
+760,bathing,2026,12.0
+766,bathing,2026,17.0
+773,bathing,2026,14.0
+779,bathing,2026,17.0
+787,bathing,2026,24.0
+791,bathing,2026,12.0
+810,bathing,2026,2.0
+813,bathing,2026,20.0
+820,bathing,2026,12.0
+825,bathing,2026,5.0
+840,bathing,2026,3.0
+846,bathing,2026,14.0
+849,bathing,2026,9.0
+851,bathing,2026,19.0
+860,bathing,2026,12.0
 02,natura,2026,5.173
 03,natura,2026,20.083
 04,natura,2026,12.272
 05,natura,2026,4.316
 06,natura,2026,7.403
 07,natura,2026,6.498
+08,natura,2026,8.526
+081,natura,2026,11.592
+083,natura,2026,7.942
 085,natura,2026,7.059
+10,natura,2026,8.415
 101,natura,2026,3.737
+11,natura,2026,11.592
 147,natura,2026,0.0
 151,natura,2026,1.531
 153,natura,2026,0.0
@@ -125,14 +177,61 @@ area_code,indicator,period,value
 480,natura,2026,7.65
 482,natura,2026,16.937
 492,natura,2026,22.07
+510,natura,2026,5.276
+530,natura,2026,1.869
+540,natura,2026,4.166
+550,natura,2026,17.424
+561,natura,2026,10.796
+563,natura,2026,77.475
+573,natura,2026,16.174
+575,natura,2026,1.486
+580,natura,2026,5.152
+607,natura,2026,0.0
+615,natura,2026,6.83
+621,natura,2026,2.934
+630,natura,2026,4.784
+657,natura,2026,2.567
+661,natura,2026,7.839
+665,natura,2026,10.291
+671,natura,2026,2.746
+706,natura,2026,6.435
+707,natura,2026,5.175
+710,natura,2026,0.052
+727,natura,2026,7.591
+730,natura,2026,7.64
+740,natura,2026,9.925
+741,natura,2026,12.532
+746,natura,2026,5.584
+751,natura,2026,2.563
+756,natura,2026,7.273
+760,natura,2026,14.322
+766,natura,2026,7.444
+773,natura,2026,4.039
+779,natura,2026,4.22
+787,natura,2026,24.948
+791,natura,2026,10.891
+810,natura,2026,3.115
+813,natura,2026,19.89
+820,natura,2026,6.12
+825,natura,2026,40.35
+840,natura,2026,10.925
+846,natura,2026,11.313
+849,natura,2026,11.474
+851,natura,2026,10.236
+860,natura,2026,1.991
 02,pm25,2024,6.948
 03,pm25,2024,6.726
 04,pm25,2024,6.759
 05,pm25,2024,7.059
 06,pm25,2024,7.1
 07,pm25,2024,7.218
+08,pm25,2024,7.221
+081,pm25,2024,6.201
+083,pm25,2024,7.22
 085,pm25,2024,7.096
+10,pm25,2024,6.647
 101,pm25,2024,6.992
+11,pm25,2024,6.201
 147,pm25,2024,7.078
 151,pm25,2024,6.936
 153,pm25,2024,6.938
@@ -188,14 +287,61 @@ area_code,indicator,period,value
 480,pm25,2024,7.107
 482,pm25,2024,7.221
 492,pm25,2024,7.287
+510,pm25,2024,7.313
+530,pm25,2024,6.93
+540,pm25,2024,7.482
+550,pm25,2024,7.448
+561,pm25,2024,7.192
+563,pm25,2024,7.026
+573,pm25,2024,6.952
+575,pm25,2024,7.203
+580,pm25,2024,7.53
+607,pm25,2024,7.255
+615,pm25,2024,6.918
+621,pm25,2024,7.194
+630,pm25,2024,7.022
+657,pm25,2024,6.694
+661,pm25,2024,6.584
+665,pm25,2024,6.508
+671,pm25,2024,6.545
+706,pm25,2024,6.421
+707,pm25,2024,6.34
+710,pm25,2024,6.665
+727,pm25,2024,6.769
+730,pm25,2024,6.548
+740,pm25,2024,6.69
+741,pm25,2024,6.653
+746,pm25,2024,6.82
+751,pm25,2024,6.725
+756,pm25,2024,6.756
+760,pm25,2024,6.779
+766,pm25,2024,6.987
+773,pm25,2024,6.388
+779,pm25,2024,6.509
+787,pm25,2024,6.171
+791,pm25,2024,6.576
+810,pm25,2024,6.15
+813,pm25,2024,5.804
+820,pm25,2024,6.461
+825,pm25,2024,5.605
+840,pm25,2024,6.428
+846,pm25,2024,6.467
+849,pm25,2024,6.14
+851,pm25,2024,6.249
+860,pm25,2024,5.981
 02,preserved,2026,7.91
 03,preserved,2026,9.816
 04,preserved,2026,5.249
 05,preserved,2026,13.98
 06,preserved,2026,3.939
 07,preserved,2026,2.46
+08,preserved,2026,3.083
+081,preserved,2026,6.602
+083,preserved,2026,2.904
 085,preserved,2026,5.057
+10,preserved,2026,3.123
 101,preserved,2026,20.396
+11,preserved,2026,6.602
 147,preserved,2026,12.844
 151,preserved,2026,1.588
 153,preserved,2026,6.609
@@ -251,14 +397,61 @@ area_code,indicator,period,value
 480,preserved,2026,1.517
 482,preserved,2026,2.677
 492,preserved,2026,3.71
+510,preserved,2026,1.496
+530,preserved,2026,1.464
+540,preserved,2026,2.568
+550,preserved,2026,3.658
+561,preserved,2026,2.613
+563,preserved,2026,26.942
+573,preserved,2026,3.806
+575,preserved,2026,0.911
+580,preserved,2026,3.357
+607,preserved,2026,6.308
+615,preserved,2026,4.207
+621,preserved,2026,1.189
+630,preserved,2026,4.955
+657,preserved,2026,2.826
+661,preserved,2026,3.204
+665,preserved,2026,2.319
+671,preserved,2026,3.018
+706,preserved,2026,8.305
+707,preserved,2026,3.322
+710,preserved,2026,0.573
+727,preserved,2026,11.363
+730,preserved,2026,1.232
+740,preserved,2026,4.363
+741,preserved,2026,16.73
+746,preserved,2026,14.806
+751,preserved,2026,3.226
+756,preserved,2026,3.016
+760,preserved,2026,3.712
+766,preserved,2026,2.363
+773,preserved,2026,3.216
+779,preserved,2026,1.949
+787,preserved,2026,14.603
+791,preserved,2026,3.666
+810,preserved,2026,2.891
+813,preserved,2026,9.25
+820,preserved,2026,4.722
+825,preserved,2026,21.893
+840,preserved,2026,3.078
+846,preserved,2026,4.804
+849,preserved,2026,5.794
+851,preserved,2026,7.35
+860,preserved,2026,2.339
 02,sea_flood,draft 2026,3.534
 03,sea_flood,draft 2026,3.414
 04,sea_flood,draft 2026,0.838
 05,sea_flood,draft 2026,5.325
 06,sea_flood,draft 2026,9.027
 07,sea_flood,draft 2026,9.081
+08,sea_flood,draft 2026,4.001
+081,sea_flood,draft 2026,8.754
+083,sea_flood,draft 2026,5.462
 085,sea_flood,draft 2026,8.615
+10,sea_flood,draft 2026,6.777
 101,sea_flood,draft 2026,32.556
+11,sea_flood,draft 2026,8.754
 147,sea_flood,draft 2026,0.0
 151,sea_flood,draft 2026,0.0
 153,sea_flood,draft 2026,3.612
@@ -314,3 +507,45 @@ area_code,indicator,period,value
 480,sea_flood,draft 2026,20.614
 482,sea_flood,draft 2026,18.128
 492,sea_flood,draft 2026,17.443
+510,sea_flood,draft 2026,3.377
+530,sea_flood,draft 2026,0.0
+540,sea_flood,draft 2026,7.19
+550,sea_flood,draft 2026,7.982
+561,sea_flood,draft 2026,4.393
+563,sea_flood,draft 2026,55.364
+573,sea_flood,draft 2026,6.578
+575,sea_flood,draft 2026,0.0
+580,sea_flood,draft 2026,0.691
+607,sea_flood,draft 2026,6.356
+615,sea_flood,draft 2026,2.668
+621,sea_flood,draft 2026,2.143
+630,sea_flood,draft 2026,1.171
+657,sea_flood,draft 2026,0.0
+661,sea_flood,draft 2026,8.175
+665,sea_flood,draft 2026,17.528
+671,sea_flood,draft 2026,9.013
+706,sea_flood,draft 2026,3.346
+707,sea_flood,draft 2026,9.534
+710,sea_flood,draft 2026,0.484
+727,sea_flood,draft 2026,9.819
+730,sea_flood,draft 2026,11.718
+740,sea_flood,draft 2026,0.0
+741,sea_flood,draft 2026,18.314
+746,sea_flood,draft 2026,0.0
+751,sea_flood,draft 2026,3.762
+756,sea_flood,draft 2026,0.0
+760,sea_flood,draft 2026,15.974
+766,sea_flood,draft 2026,2.762
+773,sea_flood,draft 2026,14.232
+779,sea_flood,draft 2026,9.768
+787,sea_flood,draft 2026,5.31
+791,sea_flood,draft 2026,0.4
+810,sea_flood,draft 2026,1.676
+813,sea_flood,draft 2026,7.0
+820,sea_flood,draft 2026,7.235
+825,sea_flood,draft 2026,47.091
+840,sea_flood,draft 2026,0.196
+846,sea_flood,draft 2026,7.026
+849,sea_flood,draft 2026,18.391
+851,sea_flood,draft 2026,17.369
+860,sea_flood,draft 2026,0.538

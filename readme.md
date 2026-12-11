@@ -1,7 +1,7 @@
-# Where should you buy? Zealand and Funen
+# SEE before you buy a home
 
-A free dashboard for people buying or owning a home on Zealand (with Copenhagen,
-Lolland-Falster, Møn and Bornholm) or Funen. It reads official and industry figures held in this
+A free dashboard for people buying or owning a home in Denmark, covering all 98
+municipalities from three sides: Social, Environmental and Economic. It reads official and industry figures held in this
 repository, refreshes them by itself and makes no data call when a page loads.
 
 Live and public: <https://danish-housing-prices.streamlit.app> (Streamlit Community Cloud, free).
@@ -11,17 +11,22 @@ repository's visibility, check under the app's Sharing settings that the app is 
 
 ## What it answers
 
-| View | Question |
-|:---|:---|
-| Prices | What do homes sell for, which postcodes cost more, how many are sold? |
-| Find an area | Which municipalities fit my budget, commute, safety, nature and flood limits? |
-| Area profile | What is it like there, in full or for a family, a commuter, someone retiring, a green or a careful buyer? |
-| Climate & nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
-| Can I afford it? | What would it cost a month, and in cash on the day? |
-| Taxes | What are the tax rates, how have they changed, what would I pay on this home? |
-| Before you buy | What must I get from the seller, sort out and check? |
-| Economy | Where are interest rates and inflation, and have prices really risen? |
-| Sources | Where does every figure come from, and how fresh is it? |
+The menu has four sections, in the order a buyer asks.
+
+| Section | Page | Question |
+|:---|:---|:---|
+| Prices | Home prices | What do homes sell for, which postcodes cost more, how many are sold? |
+| Prices | Rates & economy | Where are interest rates and inflation, and have prices really risen? |
+| Areas | Find an area | Which municipalities fit my budget, commute, safety, nature and flood limits? |
+| Areas | Area profile | What is it like there, in full or for a family, a commuter, someone retiring, a green or a careful buyer? |
+| Areas | Climate & nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
+| Costs | Can I afford it? | What would it cost a month, and in cash on the day? |
+| Costs | Taxes | What are the tax rates, how have they changed, what would I pay on this home? |
+| Buying guide | Before you buy | What must I get from the seller, sort out and check? |
+| Buying guide | Sources | Where does every figure come from, and how fresh is it? |
+
+The sections and their pages are listed in `views.SECTIONS`; a renamed page goes into
+`views.EARLIER`, so links already shared keep working.
 
 Choices are written into the address, so a link reproduces the page. The reader's income is never
 put in the address.
@@ -127,9 +132,14 @@ Municipalities follow Statistics Denmark's
 
 | Group on the page | Provinces |
 |:---|:---|
-| Greater Copenhagen | City of Copenhagen, Copenhagen environs, North Zealand, Bornholm |
+| Greater Copenhagen | City of Copenhagen, Copenhagen environs, North Zealand |
+| Bornholm | Bornholm |
 | Zealand | East Zealand, West and South Zealand (with Lolland, Falster and Møn) |
 | Funen | Funen (with Langeland and Ærø) |
+| South Jutland | South Jutland (with Fanø) |
+| East Jutland | East Jutland (with Samsø) |
+| West Jutland | West Jutland |
+| North Jutland | North Jutland (with Læsø and Mors) |
 
 Christiansø, which is not a municipality, is left out.
 
@@ -190,7 +200,8 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/gold/sources.json` | `pipeline.py` | each table's release time; moves only on publication |
 | `data/reference/environment.csv` | `scripts/build_environment.py` | Danmarks Miljøportal, DCE, the state's flood maps; borders from OpenStreetMap |
 | `data/geo/nature/*.json` | `scripts/build_environment.py` | the same, one map file per municipality |
-| `data/geo/municipalities.geojson` | `scripts/build_map.py` | OpenStreetMap through the Overpass service |
+| `data/geo/municipalities.geojson` | `scripts/build_map.py` | OpenStreetMap (Nominatim lookup); municipality codes from Wikidata |
+| `assets/qidcas_partners_logo_white.svg` | copied by hand | The Qidcas partners brand files; the footer shows it with the motto |
 
 ## Sources and licences
 

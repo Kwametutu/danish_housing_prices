@@ -3,12 +3,14 @@
     uv run --with geopandas python scripts/build_map.py WORKDIR
 
 Source: municipal borders from OpenStreetMap (© OpenStreetMap contributors, licensed
-ODbL), fetched through the public Overpass service. The areas they enclose match
-Statistics Denmark's to within a third of a per cent for the typical municipality.
+ODbL), fetched through its Nominatim lookup service; Wikidata (CC0) says which
+OpenStreetMap record holds each municipality code. The areas they enclose are held
+against Statistics Denmark's in build_environment.py.
 """
 
 import json
 import sys
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -16,13 +18,15 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 import shapely
-from shapely.geometry import LineString, MultiPolygon, mapping
-from shapely.ops import polygonize, unary_union
+from shapely.geometry import MultiPolygon, mapping, shape
 
 ROOT = Path(__file__).resolve().parent.parent
-OVERPASS = "https://overpass-api.de/api/interpreter"
-QUERY = ('[out:json][timeout:240];area["ISO3166-1"="DK"]["admin_level"="2"]->.dk;'
-         'relation(area.dk)["boundary"="administrative"]["admin_level"="7"];out geom;')
+WIKIDATA = "https://query.wikidata.org/sparql"
+# Each current Danish municipality's code (P1168) and OpenStreetMap relation (P402).
+QUERY = ("SELECT ?code ?osm WHERE { ?m wdt:P1168 ?code ; wdt:P402 ?osm . "
+         "FILTER NOT EXISTS { ?m wdt:P576 ?ended } }")
+NOMINATIM = "https://nominatim.openstreetmap.org/lookup"
+AT_ONCE = 50  # the most records one Nominatim request may name
 METRIC = "EPSG:25832"  # metres, the Danish standard
 SMOOTH = 150  # metres: enough detail for the map, and a small file
 SPECK = 250_000  # m²: islets smaller than this are not drawn
@@ -56,35 +60,49 @@ def municipalities() -> pd.Series:
     return towns[towns.level == "municipality"].set_index("area_code").area_name
 
 
+def ask(url: str, wanted: dict) -> object:
+    """One request, tried again if the public service is busy."""
+    request = urllib.request.Request(
+        f"{url}?{urllib.parse.urlencode(wanted)}",
+        headers={"User-Agent": "housing-dashboard/1.0", "Accept": "application/json"})
+    for pause in (10, 30, 90, None):
+        try:
+            with urllib.request.urlopen(request, timeout=300) as answer:
+                return json.loads(answer.read())
+        except (OSError, ValueError) as error:  # ValueError: an error page, not data
+            if pause is None:
+                raise SystemExit(f"{url} did not answer: {error}") from error
+            print(f"{url}: {error}; trying again in {pause} s", flush=True)
+            time.sleep(pause)
+
+
+def download() -> dict:
+    """Municipality code -> its outline as GeoJSON."""
+    rows = ask(WIKIDATA, {"query": QUERY, "format": "json"})["results"]["bindings"]
+    code_of = {r["osm"]["value"]: r["code"]["value"].lstrip("0") for r in rows}
+    ids, found = list(code_of), {}
+    for start in range(0, len(ids), AT_ONCE):
+        named = ",".join("R" + i for i in ids[start:start + AT_ONCE])
+        for record in ask(NOMINATIM, {"osm_ids": named, "format": "json", "polygon_geojson": 1}):
+            found[code_of[str(record["osm_id"])]] = record["geojson"]
+        time.sleep(2)  # the service asks for no more than one request a second
+    return found
+
+
 def boundaries(work: Path) -> gpd.GeoDataFrame:
     """Each municipality shown, in metres, indexed by its code. Downloads once into ``work``."""
     work.mkdir(parents=True, exist_ok=True)
-    held = work / "osm.json"
-    if not held.exists():
-        request = urllib.request.Request(
-            OVERPASS, urllib.parse.urlencode({"data": QUERY}).encode(),
-            headers={"User-Agent": "housing-dashboard"})
-        with urllib.request.urlopen(request, timeout=300) as answer:
-            held.write_bytes(answer.read())
-
-    def area(relation, role):
-        lines = [LineString([(p["lon"], p["lat"]) for p in m["geometry"]])
-                 for m in relation["members"]
-                 if m["type"] == "way" and m.get("role") == role and len(m.get("geometry", [])) > 1]
-        return unary_union(list(polygonize(unary_union(lines)))) if lines else None
-
-    found = {}
-    for relation in json.loads(held.read_text(encoding="utf-8"))["elements"]:
-        code = relation.get("tags", {}).get("ref", "").lstrip("0")
-        outer, inner = area(relation, "outer"), area(relation, "inner")
-        if code and outer is not None and not outer.is_empty:
-            found[code] = outer if inner is None else outer.difference(inner)
+    held = work / "outlines.json"
     wanted = municipalities()
-    missing = sorted(set(wanted.index) - set(found))
-    if missing:
-        raise SystemExit(f"no outline for areas {missing}")
+    if not held.exists():
+        found = download()
+        missing = sorted(set(wanted.index) - set(found))
+        if missing:
+            raise SystemExit(f"no outline for areas {missing}")
+        held.write_text(json.dumps(found), encoding="utf-8")
+    found = json.loads(held.read_text(encoding="utf-8"))
     return gpd.GeoDataFrame(
-        geometry=[found[c] for c in wanted.index], index=wanted.index, crs=4326
+        geometry=[shape(found[c]).buffer(0) for c in wanted.index], index=wanted.index, crs=4326
     ).to_crs(METRIC)
 
 
@@ -99,12 +117,12 @@ def main(work: Path) -> None:
         biggest = max(parts, key=lambda p: p.area)
         kept = MultiPolygon([p for p in parts if p.area >= SPECK or p is biggest])
         degrees = gpd.GeoSeries([kept], crs=METRIC).to_crs(4326).iloc[0]
-        shape = json.loads(json.dumps(mapping(degrees)))
+        drawn = json.loads(json.dumps(mapping(degrees)))
         features.append({
             "type": "Feature",
             "id": code,
             "properties": {"name": names[code]},
-            "geometry": {"type": shape["type"], "coordinates": rounded(wound(shape))},
+            "geometry": {"type": drawn["type"], "coordinates": rounded(wound(drawn))},
         })
     path = ROOT / "data/geo/municipalities.geojson"
     path.parent.mkdir(exist_ok=True)

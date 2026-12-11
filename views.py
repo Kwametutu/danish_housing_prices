@@ -14,17 +14,45 @@ import market
 import postcodes
 import theme
 
+# Page -> its name. Listed section by section: the menu hides pages by their position.
 VIEWS = {
-    "price": "Prices",
+    "price": "Home prices",
+    "economy": "Rates & economy",
     "find": "Find an area",
     "profile": "Area profile",
     "nature": "Climate & nature",
     "afford": "Can I afford it?",
     "tax": "Taxes",
     "buy": "Before you buy",
-    "economy": "Economy",
     "sources": "Sources",
 }
+# The menu's top row: section -> (name, icon, its pages), in the order a buyer asks: what
+# homes cost, where to look, what you can carry, what to check before signing.
+SECTIONS = {
+    "prices": ("Prices", "monitoring", ("price", "economy")),
+    "areas": ("Areas", "map", ("find", "profile", "nature")),
+    "costs": ("Costs", "calculate", ("afford", "tax")),
+    "guide": ("Buying guide", "checklist", ("buy", "sources")),
+}
+# Names pages have had before, so that a shared link still opens them.
+EARLIER = {"Prices": "price", "Economy": "economy", "Nature & risk": "nature"}
+
+
+def section_of(view: str) -> str:
+    return next(key for key, (_, _, pages) in SECTIONS.items() if view in pages)
+
+
+def view_of(link: str) -> str | None:
+    """The page a link names, by its present name or one it had before."""
+    first, _, rest = link.partition(" ")
+    # While the menu had emojis, a name started with one.
+    words = link if any(letter.isalpha() for letter in first) else rest
+    for key, name in VIEWS.items():
+        if words == name:
+            return key
+    return EARLIER.get(words)
+
+
 PERIODS = {"5y": "5 years", "2004": "Since 2004", "1992": "Since 1992"}
 MEASURES = {
     "index": ("Price index", "price_index", ".1f", "Price index, 2022 = 100"),
@@ -32,8 +60,9 @@ MEASURES = {
 }
 # A quarter is normally out within three months of its end; past this the page says so.
 OVERDUE_DAYS = 200
-# Bornholm lies far to the east; the map draws it nearer so the rest stays large.
-BORNHOLM, SHIFT = "400", (-1.95, 0.75)
+# Bornholm lies far to the east; the map draws it nearer, in the open sea east of
+# Jutland, so the rest stays large.
+BORNHOLM, SHIFT = "400", (-2.45, 1.65)
 
 
 @dataclass
@@ -460,13 +489,28 @@ def _day(text: str) -> str:
     return f"{day.day} {day:%B %Y}"
 
 
+def latest_quarter(data: Data) -> str:
+    """The newest quarter with a price per square metre, such as "2026 Q2"."""
+    number = int((data.m2.year * 4 + data.m2.quarter - 1)[data.m2.price_per_m2.notna()].max())
+    return f"{number // 4} Q{number % 4 + 1}"
+
+
+def header(data: Data) -> None:
+    theme.hero(
+        "SEE before you buy a home",
+        "A good home is more than its price. Compare places to live across Denmark from three sides.",
+        (f"{len(data.towns)} municipalities", f"Prices to {latest_quarter(data)}",
+         f"Released {_day(data.released)}"),
+    )
+
+
 def footer(data: Data) -> None:
-    st.divider()
     if overdue(data, dt.date.today()):
         st.info("A newer quarter should be out by now, so these figures may be behind.")
-    st.caption(
-        f"Sources: Finans Danmark, Boligmarkedsstatistikken (released {_day(data.released)}); Statistics Denmark "
-        f"(updated {_day(data.updated)}), Danmarks Nationalbank, DMI, Energinet "
+    theme.footer(
+        f"Finans Danmark, Boligmarkedsstatistikken (released {_day(data.released)}); Statistics "
+        f"Denmark (updated {_day(data.updated)}); Danmarks Nationalbank; DMI; Energinet "
         "(www.energidataservice.dk); maps from Danmarks Miljøportal and OpenStreetMap "
-        "contributors. Details and terms are under Sources."
+        "contributors.",
+        VIEWS["sources"],
     )

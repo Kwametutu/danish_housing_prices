@@ -37,12 +37,21 @@ def span(data) -> str:
     return f"{quarter(newest - 3)} to {quarter(newest)}"
 
 
+def bar_text(price: float, change: float, few: bool) -> str:
+    """The words beside a bar, short enough not to run off a phone."""
+    if few:
+        return f"{price:,.0f} †"
+    return f"{price:,.0f}" + ("" if pd.isna(change) else f"  {change:+.0f}%")
+
+
 def summary(found: pd.DataFrame, name: str) -> str | None:
     """The gap between the dearest and cheapest part, in a sentence.
 
-    Only postcodes with enough sales take part: one sale should not name a winner.
+    Only postcodes with enough sales take part: one sale should not name a winner. And only
+    those where at least half the residents live in this municipality: Hellerup is not a
+    part of Copenhagen because a corner of it is.
     """
-    solid = found[found.sales >= postcodes.FEW_SALES]
+    solid = found[(found.sales >= postcodes.FEW_SALES) & (found.share >= 0.5)]
     if len(solid) < 2:
         return None
     top, bottom = solid.iloc[0], solid.iloc[-1]
@@ -85,8 +94,7 @@ def draw(data, pick) -> None:
     bars = pd.DataFrame({
         "label": [label + (" *" if outside else "") for label, outside in zip(found.label, partly)],
         "price": found.price.to_numpy(),
-        "text": [f"{price:,.0f}" + ("  few sales" if f else "" if pd.isna(c) else f"  {c:+.0f}%")
-                 for price, c, f in zip(found.price, found.change, few)],
+        "text": [bar_text(price, c, f) for price, c, f in zip(found.price, found.change, few)],
         "colour": colour["area"],
         "strength": [0.4 if f else 1.0 for f in few],
         "hover": [f"{s:,.0f} homes sold in the year<br>price published for {q:.0f} of 4 quarters"
@@ -112,11 +120,14 @@ def draw(data, pick) -> None:
     notes = [f"DKK per m², {kind.lower()}, {span(data)}; the percentage is the change on the "
              "year before."]
     if few.any():
-        notes.append(f"Few sales (faded): fewer than {postcodes.FEW_SALES} homes sold in the "
+        notes.append(f"† Few sales (faded): fewer than {postcodes.FEW_SALES} homes sold in the "
                      "year, so read with care.")
     if partly.any():
         notes.append("* The postcode reaches into a neighbouring municipality, and the figure "
                      "covers all of it.")
+    if whole:
+        notes.append(f"All of {name} is the municipality's own published figure, so it need not "
+                     "sit between its postcodes.")
     notes.append("Our yearly average of Finans Danmark's quarterly postcode prices.")
     st.caption(" ".join(notes))
     with st.expander("Show as a table, with homes sold"):

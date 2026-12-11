@@ -144,14 +144,11 @@ def draw_weather(data, pick) -> None:
             hovertemplate="%{x}: %{y:,.0f} mm<extra></extra>",
         ))
         usual = rain[(rain.index >= USUAL[0]) & (rain.index <= USUAL[1])].mean()
-        figure.add_hline(
-            y=usual, line={"color": colour["ink"], "width": 2, "dash": "dot"},
-            annotation={"text": f"usual {usual:,.0f} mm", "font": {"size": 12},
-                        "bgcolor": colour["line"]},
-            annotation_position="top left",
-        )
+        # No label on the chart: on a phone it covered the early years.
+        figure.add_hline(y=usual, line={"color": colour["ink"], "width": 2, "dash": "dot"})
         theme.plot(figure, 230, showlegend=False, bargap=0.18, yaxis={"tickformat": ",.0f"})
-        st.caption(f"Dotted line: the usual, which is the average of {USUAL[0]} to {USUAL[1]}.")
+        st.caption(f"Dotted line: the usual, {usual:,.0f} mm, which is the average of "
+                   f"{USUAL[0]} to {USUAL[1]}.")
     with st.expander("Show as a table"):
         st.markdown(years_table(temperatures, rain))
     st.caption("Source: DMI's climate data (CC BY 4.0); the comparisons are ours.")
@@ -190,15 +187,25 @@ def draw_future(data, pick) -> None:
         bind="query-params", persist_state="session",
     )
     rows = ahead(data, code, scenario, period)
+    outlook = data.ahead[(data.ahead.area_code == code) & (data.ahead.scenario == "reference")]
+    before = outlook.set_index("measure").value
     tiles = []
     for measure, (heading, unit, decimals, meaning) in AHEAD.items():
         row = rows.loc[measure]
+        notes = [f"Models range from {signed(row.change_low, unit, decimals)} "
+                 f"to {signed(row.change_high, unit, decimals)}"]
+        if row.change_low < 0 < row.change_high:
+            notes[0] += ", so they disagree whether it rises or falls"
+        measured = _years(data, code, measure).iloc[-weather.AVERAGED:]
+        if measure in ("temperature", "frost_days") and not measured.empty:
+            notes.append(f"Measured {measured.index[0]} to {measured.index[-1]}: "
+                         f"{measured.mean():.{decimals}f}, against {before[measure]:.{decimals}f} "
+                         "in 1981 to 2010")
         tiles.append(
             f'<div class="tile" style="--accent:{theme.ACCENTS["climate"]}">'
             f'<div class="name">{html.escape(heading)}</div>'
             f'<div class="value">{signed(row.change, unit, decimals)}</div>'
-            f'<div class="note">Models range from {signed(row.change_low, unit, decimals)} '
-            f"to {signed(row.change_high, unit, decimals)}</div>"
+            + "".join(f'<div class="note">{html.escape(note)}</div>' for note in notes) +
             f'<div class="note">{html.escape(meaning)}</div></div>'
         )
     st.markdown(f'<div class="tiles">{"".join(tiles)}</div>', unsafe_allow_html=True)
@@ -225,10 +232,17 @@ def draw_future(data, pick) -> None:
             marker={"size": 10 if key == scenario else 7, "symbol": symbol},
             hovertemplate="%{y:.1f} °C",
         )
-    st.markdown(
-        f"With {SCENARIOS[scenario].lower()}, {name} goes from **{reference:.1f} °C** "
-        f"(1981 to 2010) to **{paths[scenario][-1]:.1f} °C** (2071 to 2100)."
-    )
+    at = labels.index(period)
+    words = (f"With {SCENARIOS[scenario].lower()}, {name} goes from **{reference:.1f} °C** "
+             f"(1981 to 2010) to **{paths[scenario][at]:.1f} °C** ({first} to {last}).")
+    measured = _years(data, code, "temperature").iloc[-weather.AVERAGED:]
+    if not measured.empty and measured.mean() > reference:
+        words += (f" Part of that has already happened: DMI measured **{measured.mean():.1f} °C** "
+                  f"on average from {measured.index[0]} to {measured.index[-1]}.")
+    st.markdown(words)
+    # The years chosen above are shaded on the chart.
+    figure.add_vrect(x0=at - 0.4, x1=at + 0.4, fillcolor=colour["ink"], opacity=0.08,
+                     line_width=0, layer="below")
     theme.plot(figure, 280, hovermode="x unified", yaxis={"ticksuffix": " °C"},
                xaxis={"type": "category"})
     with st.expander("Show as a table"):
@@ -239,5 +253,6 @@ def draw_future(data, pick) -> None:
     st.caption(
         f"Source: DMI's Klimaatlas, version {VERSION}, retrieved {RETRIEVED} (CC BY 4.0). Low, "
         "medium and very high are the UN climate panel's RCP2.6, RCP4.5 and RCP8.5. These are "
-        "projections for the whole municipality, not for one address."
+        f"projections for {'all of Denmark' if code == '000' else 'the whole municipality'}, "
+        "not for one address."
     )

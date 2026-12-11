@@ -109,16 +109,16 @@ def _map(code: str, chosen: list[str]) -> None:
     st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
 
 
-def ranked(data) -> pd.DataFrame:
-    """Every municipality by the share of its land the sea could flood."""
-    frame = data.facts.reindex(data.towns)
-    return pd.DataFrame({
-        "Municipality": [data.names[c] for c in frame.index],
-        "Flood by 2150, %": frame.sea_flood,
-        "Natura 2000, %": frame.natura,
-        "Conservation areas, %": frame.preserved,
-        "Excellent bathing spots": frame.bathing,
-    }).sort_values("Flood by 2150, %", ascending=False)
+def ranked(data, chosen: str) -> str:
+    """Every municipality by the share of its land the sea could flood, as a narrow table."""
+    frame = data.facts.reindex(data.towns).sort_values("sea_flood", ascending=False)
+    rows = ["| Municipality | Flood % | Natura % | Beaches |", "|:---|---:|---:|---:|"]
+    for code, row in frame.iterrows():
+        name = f":blue[●] **{data.names[code]}**" if code == chosen else data.names[code]
+        figures = (area_profile.text(row.sea_flood, 1), area_profile.text(row.natura, 1),
+                   area_profile.text(row.bathing, 0))
+        rows.append(f"| {name} | {' | '.join(figures)} |")
+    return "\n".join(rows)
 
 
 def draw(data, pick) -> None:
@@ -133,8 +133,12 @@ def land(data, pick) -> None:
     code, name = pick.area, data.names[pick.area]
     st.markdown(f"#### Nature and flood risk in {name}")
     one = data.levels[code] == "municipality"
+    published = any(area_profile.value(data, code, key) is not None for key, _ in CARDS)
+    if not published:
+        st.info(f"These land figures are worked out for each municipality, not for {name}. "
+                "Pick a municipality under Area.")
     with st.container(key="cards_nature"):
-        for key, unit in CARDS:
+        for key, unit in CARDS if published else ():
             indicator = context.BY_KEY[key]
             mine = area_profile.value(data, code, key)
             note = None
@@ -160,7 +164,7 @@ def land(data, pick) -> None:
         )
         _map(code, chosen)
         st.caption(MEANING)
-    else:
+    elif published:
         st.info("Pick a municipality under Area to see its map.")
 
     theme.section("Check the exact address", "nature", "search")
@@ -170,8 +174,7 @@ def land(data, pick) -> None:
         for question, tools in checklist.LOOK_UP if question.startswith(wanted)
     ))
     with st.expander(f"All {len(data.towns)} municipalities, most exposed to the sea first"):
-        st.dataframe(
-            ranked(data), hide_index=True, width="stretch",
-            column_config={c: st.column_config.NumberColumn(format="%.1f")
-                           for c in ("Flood by 2150, %", "Natura 2000, %", "Conservation areas, %")},
-        )
+        st.caption("Flood %: land a rare storm could flood by 2150 (draft map). Natura %: land "
+                   "in Natura 2000 areas. Beaches: bathing spots rated excellent. A dash: not "
+                   "published.")
+        st.markdown(ranked(data, code))

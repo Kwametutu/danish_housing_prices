@@ -18,8 +18,7 @@ GOLD = DATA / "gold"
 # add its provinces to PROVINCES (and its areas to AREAS and GROUPS), then run
 # `uv run python pipeline.py` and `scripts/build_map.py`.
 
-# Province -> (group its municipalities are listed under, the region around it if the
-# whole region is covered). Funen's region reaches into Jutland, so it has none.
+# Province -> (group its municipalities are listed under, the region around it).
 PROVINCES = {
     "01": ("Greater Copenhagen", "084"),
     "02": ("Greater Copenhagen", "084"),
@@ -27,10 +26,16 @@ PROVINCES = {
     "04": ("Bornholm", "084"),
     "05": ("Zealand", "085"),
     "06": ("Zealand", "085"),
-    "07": ("Funen", None),
+    "07": ("Funen", "083"),
+    "08": ("South Jutland", "083"),
+    "09": ("East Jutland", "082"),
+    "10": ("West Jutland", "082"),
+    "11": ("North Jutland", "081"),
 }
 # The parts of the country a reader can narrow to: key used in links -> group
-GROUPS = {"gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen"}
+GROUPS = {"gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen",
+          "south-jutland": "South Jutland", "east-jutland": "East Jutland",
+          "west-jutland": "West Jutland", "north-jutland": "North Jutland"}
 
 # Wider areas shown: Statistics Denmark area code -> (name, group shown to the reader)
 AREAS = {
@@ -43,7 +48,14 @@ AREAS = {
     "085": ("Region Zealand", "Zealand"),
     "05": ("East Zealand", "Zealand"),
     "06": ("West and South Zealand", "Zealand"),
+    "083": ("Region of Southern Denmark", "Southern Denmark"),
     "07": ("All of Funen", "Funen"),
+    "08": ("All of South Jutland", "South Jutland"),
+    "082": ("Central Denmark Region", "Central Denmark"),
+    "09": ("All of East Jutland", "East Jutland"),
+    "10": ("All of West Jutland", "West Jutland"),
+    "081": ("North Denmark Region", "North Jutland"),
+    "11": ("All of North Jutland", "North Jutland"),
 }
 # One name per kind of home on every page; each publisher's own wording is on the About view.
 PROPERTY_TYPES = {"0111": "Houses", "2103": "Flats", "0801": "Holiday homes"}

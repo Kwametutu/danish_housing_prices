@@ -218,6 +218,9 @@ def draw(data, pick) -> None:
 
     label, decimals, highest_first = MEASURES[shade]
     listed = frame[keep].sort_values(shade, ascending=not highest_first, na_position="last")
+    if pick.area in frame.index and not keep.get(pick.area, False):
+        st.caption(f"{data.names[pick.area]}, the area you chose, does not pass these filters, "
+                   "so it is not in the list.")
     extra = [c for c in ("home", "commute", "crime", "nature") if c != shade]
     heads = {"home": "Home", "commute": "km", "crime": "Crime", "nature": "Green"}
     digits = {"home": 2, "commute": 0, "crime": 0, "nature": 0}

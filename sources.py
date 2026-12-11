@@ -77,7 +77,7 @@ def draw(data, pick) -> None:
         "til vilkår for brug af danske offentlige data.\n"
         "- **Aarhus University, DCE**: fine particles in the air (CC BY 4.0).\n"
         "- **[DMI](https://www.dmi.dk/frie-data)**, the Danish Meteorological Institute: the "
-        "weather since 1992 and the Climate Atlas of what lies ahead (CC BY 4.0).\n"
+        "temperature and rain since 1992, sunshine and frost since 2011, and the Climate Atlas of what lies ahead (CC BY 4.0).\n"
         "- **[Energinet](https://www.energidataservice.dk)**: solar and wind capacity. "
         "Source: Energinet (www.energidataservice.dk), CC BY 4.0; we divide it by residents.\n"
         "- **[Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning)**: "
@@ -162,7 +162,8 @@ def draw(data, pick) -> None:
         "| Holiday homes | Holiday homes | Weekend cottages |"
     )
     st.markdown(
-        "**Funen** is the province of Fyn, with Langeland and Ærø. "
+        "**Funen** is the province of Fyn, with Langeland and Ærø. The four parts of "
+        "**Jutland** (south, east, west and north) are Statistics Denmark's provinces. "
         "**Greater Copenhagen** here means City of Copenhagen, Copenhagen environs and North "
         "Zealand, without Bornholm. **Zealand** means Region Zealand, including Lolland, "
         "Falster and Møn, but not Copenhagen or North Zealand. **Capital Region** is Greater "

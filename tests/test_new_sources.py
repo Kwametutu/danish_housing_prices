@@ -131,7 +131,7 @@ def test_a_postcode_labelled_in_a_new_way_is_refused(held):
 
 def test_the_sentence_never_names_a_postcode_with_few_sales():
     found = pd.DataFrame({"label": ["A", "B", "C"], "price": [90_000, 40_000, 20_000],
-                          "sales": [3, 50, 60]})
+                          "sales": [3, 50, 60], "share": [1.0, 1.0, 1.0]})
     words = by_postcode.summary(found, "Town")
     assert "**B**" in words and "**C**" in words and "**A**" not in words
 

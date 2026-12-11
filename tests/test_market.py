@@ -67,7 +67,7 @@ def test_one_year_change_compares_the_same_quarter():
 def test_municipality_groups():
     areas = market.load_areas()
     level = areas.groupby("level").size()
-    assert level["municipality"] == 56
+    assert level["municipality"] == 98
     assert (areas.area_group == "Funen").sum() == 11  # ten municipalities and the province
     assert areas.set_index("area_code").loc["461", "area_group"] == "Funen"  # Odense
     assert (areas.area_group == "Greater Copenhagen").sum() - 3 == 28

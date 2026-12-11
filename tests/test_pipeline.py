@@ -32,7 +32,7 @@ def test_no_data_file_is_ignored_by_git():
     """A global ignore of *.csv once left the test data out of the repository."""
     # Every data folder but silver, which is rebuilt: a new folder is covered by itself.
     files = [str(p.relative_to(REPO))
-             for folder in ("data", "tests/fixtures")
+             for folder in ("data", "tests/fixtures", "assets")  # and the footer's logo
              for p in (REPO / folder).rglob("*")
              if p.is_file() and p.suffix != ".part" and p.name != ".DS_Store"
              and "silver" not in p.parts]

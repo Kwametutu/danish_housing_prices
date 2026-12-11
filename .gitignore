@@ -13,3 +13,6 @@ __pycache__/
 data/silver/
 
 /.worktrees/
+
+# The global ignore skips every .svg; the logo must ship.
+!assets/*.svg
