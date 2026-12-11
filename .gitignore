@@ -6,3 +6,8 @@ __pycache__/
 # The data files are the dashboard: kept even where *.csv is ignored globally.
 !data/bronze/*.csv
 !data/gold/*.csv
+
+# Rebuilt from bronze by pipeline.py.
+data/silver/
+
+/.worktrees/

@@ -1,66 +1,139 @@
-"""The page draws for every area and property type from the committed files."""
+"""The page draws for every choice, and the filters behave as a reader expects."""
+
+import datetime as dt
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
 import housing
 import market
+import views
 
 
-def index_view():
-    app = AppTest.from_file("../app.py", default_timeout=30).run()
-    return app.radio(key="view").set_value("Official index by area").run()
+def open_app(view=None):
+    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    if view:
+        go(app, view)
+    return app
 
 
-@pytest.mark.parametrize("property_code", list(housing.PROPERTY_TYPES))
-def test_every_area_draws(property_code):
-    app = index_view()
-    app.selectbox(key="property").set_value(property_code).run()
-    for area in housing.AREAS:
-        app.selectbox(key="area").set_value(area).run()
-        assert not app.exception, (area, property_code)
+def go(app, view):
+    app.session_state["view"] = view
+    app.run()
+    assert not app.exception
+    return app
 
 
-def test_a_series_that_is_not_published_says_so_and_shows_a_dash():
-    app = index_view()
-    app.selectbox(key="property").set_value("2103")
-    app.selectbox(key="area").set_value("04").run()
-    assert any("publishes no" in note.value for note in app.info)
-    assert any("—" in block.value for block in app.markdown)
+def table(app, first_header):
+    return next(m.value for m in app.markdown if m.value.startswith(f"| {first_header}"))
 
 
-def price_column(table):
-    rows = [line for line in table.splitlines() if line.startswith("| ")][1:]
-    return [row.split("|")[2].strip(" *") for row in rows]
+def rows(markdown):
+    return [[c.strip(" *🔵🟠") for c in line.split("|")[1:-1]] for line in markdown.splitlines()[2:]]
 
 
-@pytest.mark.parametrize("property_code", list(market.PROPERTY_TYPES))
-def test_every_municipality_draws(property_code):
-    app = AppTest.from_file("../app.py", default_timeout=30).run()
-    app.selectbox(key="muni_property").set_value(property_code).run()
-    app.toggle(key="muni_since").set_value(True).run()
-    app.selectbox(key="muni_compare").set_value("147").run()
+@pytest.mark.parametrize("kind", list(housing.PROPERTY_TYPES))
+def test_every_area_draws(kind):
+    app = open_app()
+    app.radio(key="type").set_value(kind).run()
+    app.radio(key="from").set_value("1992").run()
     for area in market.load_areas().area_code:
-        if area == "147":
-            continue
-        app.selectbox(key="muni").set_value(area).run()
-        assert not app.exception, (area, property_code)
+        app.selectbox(key="area").set_value(area).run()
+        assert not app.exception, (area, kind)
+
+
+@pytest.mark.parametrize("view", ["ranking", "official", "about"])
+@pytest.mark.parametrize("area", ["000", "01", "084", "101", "147", "370", "400"])
+def test_every_view_draws(view, area):
+    app = open_app()
+    app.selectbox(key="area").set_value(area).run()
+    for kind in housing.PROPERTY_TYPES:
+        app.radio(key="type").set_value(kind).run()
+        go(app, view)
 
 
 def test_the_page_opens_on_copenhagen_with_the_published_figures():
     fact, _, _ = market.load()
     row = market.latest(fact, "0111").set_index("area_code").loc["101"]
-    app = AppTest.from_file("../app.py", default_timeout=30).run()
-    assert [m.value for m in app.metric][0] == f"{row.price_per_m2:,.0f}"
+    app = open_app()
+    assert app.metric[0].value == f"{row.price_per_m2:,.0f}"
     assert app.metric[0].delta == f"{row.change_1y:+.1f}% in a year"
-    table = next(b.value for b in app.markdown if "| Municipality |" in b.value)
-    assert len(price_column(table)) == 28  # the municipalities of Greater Copenhagen
+    assert any(f"DKK {row.price_per_m2:,.0f} per m²" in m.value for m in app.markdown)
 
 
-def test_a_missing_square_metre_price_shows_a_dash_never_zero():
-    app = AppTest.from_file("../app.py", default_timeout=30).run()
-    app.radio(key="muni_group").set_value("All municipalities").run()
-    table = next(b.value for b in app.markdown if "| Municipality |" in b.value)
-    prices = price_column(table)
+def test_choices_survive_a_change_of_view_and_back():
+    app = open_app()
+    app.selectbox(key="area").set_value("370").run()
+    app.radio(key="type").set_value("2103").run()
+    app.selectbox(key="vs").set_value("330").run()
+    app.radio(key="from").set_value("5y").run()
+    for view in ("ranking", "official", "about", "price"):
+        go(app, view)
+    assert (app.selectbox(key="area").value, app.radio(key="type").value) == ("370", "2103")
+    assert app.selectbox(key="vs").value == "330"
+    assert app.radio(key="from").value == "5y"
+
+
+def test_reset_puts_every_filter_back():
+    app = open_app()
+    app.selectbox(key="area").set_value("370").run()
+    app.radio(key="type").set_value("0801").run()
+    app.selectbox(key="vs").set_value("330").run()
+    app.button[[b.label for b in app.button].index("Reset")].click().run()
+    assert app.selectbox(key="area").value == "101"
+    assert app.radio(key="type").value == "0111"
+    assert app.selectbox(key="vs").value is None
+
+
+def test_the_comparison_reaches_the_table_and_the_ranking():
+    app = open_app()
+    app.selectbox(key="vs").set_value("370").run()
+    assert "Næstved" in table(app, "|").splitlines()[0]
+    go(app, "ranking")
+    ranking = table(app, "#")
+    # Næstved is not in Greater Copenhagen, yet it is still shown and marked.
+    assert "🟠 **Næstved**" in ranking and "🔵 **Copenhagen**" in ranking
+
+
+def test_the_ranking_follows_the_area_picked():
+    app = open_app("ranking")
+    assert app.radio(key="group").value == "gc"
+    app.selectbox(key="area").set_value("370").run()
+    assert app.radio(key="group").value == "zealand"
+    assert "🔵 **Næstved**" in table(app, "#")
+
+
+def test_a_choice_with_no_price_says_why_and_offers_the_wider_area():
+    app = open_app()
+    app.radio(key="type").set_value("0801").run()
+    app.selectbox(key="area").set_value("147").run()
+    assert "fewer than five sales" in app.warning[0].value
+    assert app.metric[0].value == "—"
+    offer = next(b for b in app.button if b.label.startswith("Show "))
+    offer.click().run()
+    assert app.selectbox(key="area").value != "147"
+    assert app.metric[0].value != "—"
+    assert not app.warning
+
+
+def test_a_missing_price_is_a_dash_never_zero():
+    app = open_app("ranking")
+    app.radio(key="type").set_value("0801").run()
+    app.radio(key="group").set_value("all").run()
+    prices = [row[2] for row in rows(table(app, "#"))]
     assert len(prices) == 46
     assert "—" in prices and "0" not in prices
+
+
+def test_the_official_view_shows_a_municipality_as_its_province_and_says_so():
+    app = open_app()
+    app.selectbox(key="area").set_value("370").run()
+    go(app, "official")
+    assert any("includes Næstved" in c.value for c in app.caption)
+    assert any("West and South Zealand" in m.value for m in app.markdown)
+
+
+def test_the_page_says_when_a_newer_quarter_should_be_out():
+    data = views.load(views.data_version())
+    assert not views.overdue(data, dt.date(2026, 12, 11))
+    assert views.overdue(data, dt.date(2027, 6, 1))

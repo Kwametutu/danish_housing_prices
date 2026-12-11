@@ -1,6 +1,6 @@
 """Finans Danmark's square metre prices, sales and time on market.
 
-Parses the PC-Axis files that ``fetch_data.py`` saves and reads the committed tables.
+Parses the PC-Axis files that ``extract.py`` downloads and reads the committed tables.
 No network access here.
 """
 
@@ -15,11 +15,7 @@ import housing
 
 # Finans Danmark property category -> the code used across this project
 PROPERTY_CODES = {"1": "0111", "2": "2103", "3": "0801"}
-PROPERTY_TYPES = {
-    "0111": "Detached and terraced houses",
-    "2103": "Owner-occupied flats",
-    "0801": "Holiday homes",
-}
+PROPERTY_TYPES = housing.PROPERTY_TYPES
 PROVINCE_GROUPS = {
     "01": "Greater Copenhagen",
     "02": "Greater Copenhagen",
@@ -80,6 +76,11 @@ def parse_px(text: str) -> pd.DataFrame:
     return cells
 
 
+def data_tokens(text: str) -> list[str]:
+    """The cells of a PC-Axis file exactly as written."""
+    return _statements(text)["DATA"].split()
+
+
 def names(text: str) -> dict[str, str]:
     """Area code -> area name, as the file gives them."""
     statements = _statements(text)
@@ -107,6 +108,15 @@ def _measure(texts: list[str], name: str) -> pd.Series:
         names=KEY,
     )
     return pd.Series(cells["value"].to_numpy(), index=index, name=name)
+
+
+def silver(price: list[str], sales: list[str], days: list[str]) -> dict[str, pd.DataFrame]:
+    """Each Finans Danmark table as one typed table."""
+    return {
+        "bm010": _measure(price, "price_per_m2").sort_index().reset_index(),
+        "bm020": _measure(sales, "sales").sort_index().reset_index(),
+        "bm030": _measure(days, "days_on_market").sort_index().reset_index(),
+    }
 
 
 def shape(price: list[str], sales: list[str], days: list[str]) -> pd.DataFrame:
@@ -162,10 +172,13 @@ def dim_areas(price_text: str, nuts: str) -> pd.DataFrame:
         if code in housing.AREAS:
             name, group = housing.AREAS[code]
             level = "country" if code == "000" else "region" if len(code) == 3 else "province"
+            province = code if level == "province" else ""
         else:
-            level, group = "municipality", PROVINCE_GROUPS[province_of[code]]
-        rows.append((code, name, group, level))
-    return pd.DataFrame(rows, columns=["area_code", "area_name", "area_group", "level"])
+            province = province_of[code]
+            level, group = "municipality", PROVINCE_GROUPS[province]
+        rows.append((code, name, group, level, province))
+    columns = ["area_code", "area_name", "area_group", "level", "province_code"]
+    return pd.DataFrame(rows, columns=columns)
 
 
 def load_areas() -> pd.DataFrame:

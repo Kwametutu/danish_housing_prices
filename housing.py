@@ -1,6 +1,6 @@
 """Shape Statistics Denmark's property figures and read the committed files.
 
-No network access here: ``fetch_data.py`` downloads, this module shapes and reads.
+No network access here: ``extract.py`` downloads, this module shapes and reads.
 """
 
 import io
@@ -26,11 +26,8 @@ AREAS = {
     "05": ("East Zealand", "Sjælland"),
     "06": ("West and South Zealand", "Sjælland"),
 }
-PROPERTY_TYPES = {
-    "0111": "One-family houses",
-    "2103": "Owner-occupied flats",
-    "0801": "Weekend cottages",
-}
+# One name per kind of home on every page; each publisher's own wording is on the About view.
+PROPERTY_TYPES = {"0111": "Houses", "2103": "Flats", "0801": "Holiday homes"}
 KEY = ["area_code", "property_code", "year", "quarter"]
 
 
@@ -48,6 +45,16 @@ def _wide(frame: pd.DataFrame, measure: str, names: dict[str, str]) -> pd.DataFr
     return wide.rename(columns=names).reindex(columns=list(names.values()))
 
 
+def silver(ej56: str, ejen77: str) -> dict[str, pd.DataFrame]:
+    """Each StatBank answer as one typed table, a column per measure."""
+    return {
+        "ej56": _wide(_read(ej56), "TAL", {"100": "price_index", "310": "yoy_change_pct"}).reset_index(),
+        "ejen77": _wide(
+            _read(ejen77), "BNØGLE", {"2": "sales_in_price", "3": "avg_price_dkk_thousand"}
+        ).reset_index(),
+    }
+
+
 def shape(ej56: str, ejen77: str) -> pd.DataFrame:
     """Join the price index (EJ56) and the average price (EJEN77).
 
@@ -61,12 +68,9 @@ def shape(ej56: str, ejen77: str) -> pd.DataFrame:
     pandas.DataFrame
         One row per area, property type and quarter, sorted by those keys.
     """
-    index = _wide(_read(ej56), "TAL", {"100": "price_index", "310": "yoy_change_pct"})
-    prices = _wide(
-        _read(ejen77),
-        "BNØGLE",
-        {"2": "sales_in_price", "3": "avg_price_dkk_thousand"},
-    )
+    tables = silver(ej56, ejen77)
+    keys = ["area_code", "property_code", "TID"]
+    index, prices = (tables[name].set_index(keys) for name in ("ej56", "ejen77"))
     fact = index.join(prices, how="outer").reset_index()
     # With no sale behind it, an average price is published as 0: it is missing.
     no_price = (fact.sales_in_price == 0) | (fact.avg_price_dkk_thousand == 0)
