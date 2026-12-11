@@ -86,7 +86,8 @@ CSS = """<style>
   .st-key-view [data-testid='stButtonGroup'] > div { display: grid !important; gap: 5px;
     grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .st-key-view [data-testid='stButtonGroup'] button { width: 100%; height: 100%; margin: 0 !important;
-    border-radius: 9px !important; padding: .35rem .2rem; justify-content: center; }
+    border-radius: 9px !important; padding: .35rem .2rem; justify-content: center;
+    border-right-width: 1px !important; border-right-style: solid !important; }
   .st-key-view [data-testid='stButtonGroup'] button * { white-space: normal !important;
     text-align: center; line-height: 1.25; font-size: .78rem; overflow: visible !important; }
   [class*='st-key-cards'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
