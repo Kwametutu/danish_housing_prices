@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
+import area_profile
 import checklist
 import context
 import costs
@@ -209,6 +210,13 @@ def test_the_profile_shows_every_measure_and_the_comparison():
     for i in context.INDICATORS:
         assert i.label in page.replace("&#x27;", "'"), i.key
     assert "Gentofte:" in page
+
+
+@pytest.mark.parametrize("mine, words", [
+    (1, "The lowest of all 4"), (4, "The highest of all 4"), (3, "Higher than 2 of the other 3"),
+])
+def test_where_a_municipality_stands_is_said_in_plain_words(mine, words):
+    assert area_profile.standing_among(mine, [1, 2, 3, 4]) == words
 
 
 def test_a_figure_not_published_is_a_dash_never_zero():

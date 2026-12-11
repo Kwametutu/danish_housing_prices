@@ -39,6 +39,8 @@ def every_municipality(data) -> pd.DataFrame:
 def _chart(data, lines, tax: str, suffix: str, split: bool) -> None:
     """One line per area. With ``split`` the lines break at the reform, never joining it."""
     figure = go.Figure()
+    top = max((history(data, area, tax).max() for area, _, _ in lines
+               if not history(data, area, tax).empty), default=1)
     for area, colour, dash in lines:
         rates = history(data, area, tax)
         if rates.empty:
@@ -56,8 +58,8 @@ def _chart(data, lines, tax: str, suffix: str, split: bool) -> None:
         figure.add_annotation(x=REFORM - 0.5, y=1, yref="paper", text="new system ", showarrow=False,
                               xanchor="right", font={"color": theme.colours()["grey"]})
     theme.plot(figure, 300, hovermode="x unified", showlegend=True,
-               xaxis={"tickformat": "d"}, yaxis={"rangemode": "tozero" if split else "normal",
-                                                 "ticksuffix": "" if split else "%"})
+               xaxis={"tickformat": "d"},
+               yaxis={"range": [0, top * 1.22]} if split else {"ticksuffix": "%"})
 
 
 def calculator(data, pick, rate, year: int) -> None:
@@ -132,6 +134,7 @@ def draw(data, pick) -> None:
                     delta=None if change is None else
                     ("unchanged" if abs(change) < 0.005 else f"{change:+.2f} on {year - 1}"),
                     delta_color="off",
+                    delta_arrow="off" if change is None or abs(change) < 0.005 else "auto",
                 )
         if pick.area in data.towns:
             lower = int((table["Land tax"] < land[year]).sum())

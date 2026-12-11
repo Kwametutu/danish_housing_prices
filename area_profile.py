@@ -23,6 +23,17 @@ def value(data, code: str, key: str):
     return None if pd.isna(found) else float(found)
 
 
+def standing_among(mine: float, everyone: list[float]) -> str:
+    """Where one municipality's figure comes among all of them, in plain words."""
+    lower = sum(v < mine for v in everyone)
+    higher = sum(v > mine for v in everyone)
+    if not higher:
+        return f"The highest of all {len(everyone)}"
+    if not lower:
+        return f"The lowest of all {len(everyone)}"
+    return f"Higher than {lower} of the other {len(everyone) - 1}"
+
+
 def stands_out(data, code: str) -> list[str]:
     """Measures where the area is among the five highest or five lowest municipalities."""
     found = []
@@ -61,7 +72,7 @@ def tile(data, i, area: str, other: str | None) -> str:
         )
     standing = ""
     if mine is not None and everyone and data.levels[area] == "municipality":
-        standing = f"Higher than {sum(v < mine for v in everyone)} of the other {len(everyone) - 1}. "
+        standing = standing_among(mine, everyone) + ". "
     return (
         f'<div class="tile" style="--accent:{theme.ACCENTS[i.domain]}">'
         f'<div class="name">{html.escape(i.label)}</div>'

@@ -49,6 +49,12 @@ CSS = """<style>
   background: linear-gradient(180deg, rgba(122,92,230,.10), rgba(122,92,230,0) 70%); }
 [class*='st-key-cards'] > div:nth-child(4) [data-testid='stMetric'] { border-top-color: #f47230;
   background: linear-gradient(180deg, rgba(244,114,48,.10), rgba(244,114,48,0) 70%); }
+/* A card's words wrap; nothing is cut off with an ellipsis. */
+[data-testid='stMetricLabel'], [data-testid='stMetricLabel'] *,
+[data-testid='stMetricValue'], [data-testid='stMetricValue'] *,
+[data-testid='stMetricDelta'], [data-testid='stMetricDelta'] * {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+[data-testid='stMetricValue'] { font-size: 1.75rem; line-height: 1.3; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: .5rem 0; }
 .tile { border: 1px solid rgba(128,128,128,.28); border-radius: 12px; padding: .7rem .85rem .6rem;
   border-top: 4px solid var(--accent); }
@@ -70,12 +76,22 @@ CSS = """<style>
 .key span::before { content: ''; display: inline-block; width: .75rem; height: .75rem;
   border-radius: 50%; margin-right: .35rem; background: var(--dot); vertical-align: -1px; }
 .key span.bar::before { width: 3px; border-radius: 0; background: currentColor; }
+/* Four cards in a row need a wide screen; a tablet gets two. */
+@media (max-width: 900px) {
+  .st-key-view [data-testid='stButtonGroup'] > div { display: grid !important; gap: 5px;
+    grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .st-key-view [data-testid='stButtonGroup'] button { width: 100%; height: 100%; margin: 0 !important;
+    border-radius: 9px !important; padding: .35rem .2rem; justify-content: center; }
+  .st-key-view [data-testid='stButtonGroup'] button * { white-space: normal !important;
+    text-align: center; line-height: 1.25; font-size: .78rem; overflow: visible !important; }
+  [class*='st-key-cards'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+}
 @media (max-width: 640px) {
   [data-testid='stMainBlockContainer'] { padding-left: 1rem; padding-right: 1rem; }
   .hero { padding: .85rem 1rem; border-radius: 12px; }
   .hero h1 { font-size: 1.3rem !important; }
   .hero p { font-size: .85rem; }
-  [class*='st-key-cards'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  [class*='st-key-cards'] { gap: .5rem; }
   [data-testid='stMetric'] { padding: .5rem .7rem; }
   [data-testid='stMetricValue'] { font-size: 1.3rem; }
   .tiles { grid-template-columns: 1fr; }
