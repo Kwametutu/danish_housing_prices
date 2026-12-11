@@ -73,3 +73,14 @@ def test_every_measure_on_the_page_is_a_published_indicator():
         assert key in context.BY_KEY
     for key, _ in homes.MIX:
         assert key in context.BY_KEY
+
+
+def test_a_map_legend_has_numbered_breaks_and_room_below_the_map():
+    import theme
+    bar = theme.legend_bar("Holiday homes, % of dwellings", "%")
+    assert bar["ticks"] == "outside" and bar["nticks"] >= 5 and bar["ticksuffix"] == "%"
+    assert bar["title"]["side"] == "bottom"  # the title cannot cover the map
+    assert bar["y"] == 0 and bar["yanchor"] == "top"
+    # The numbers are drawn under the bar, so without a bottom margin they are cut off.
+    assert theme.MAP_MARGIN["b"] >= 70
+    assert bar["tickfont"]["size"] >= 12 and bar["title"]["font"]["size"] >= 12

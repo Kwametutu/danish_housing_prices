@@ -158,8 +158,7 @@ def holiday_map(data, pick) -> None:
         marker={"line": {"color": colour["line"], "width": 0.8}},
         text=[data.names[c] for c in frame.index],
         hovertemplate="%{text}<br>Holiday homes: %{z:.1f}% of dwellings<extra></extra>",
-        colorbar={"orientation": "h", "thickness": 10, "len": 0.7, "y": -0.04,
-                  "title": {"text": "Holiday homes, % of dwellings", "side": "top"}},
+        colorbar=theme.legend_bar("Holiday homes, % of dwellings", "%"),
     ))
     if pick.area in frame.index:
         figure.add_choropleth(
@@ -169,7 +168,7 @@ def holiday_map(data, pick) -> None:
         )
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
-    figure.update_layout(height=420, margin={"l": 0, "r": 0, "t": 0, "b": 0},
+    figure.update_layout(height=460, margin=theme.MAP_MARGIN,
                          paper_bgcolor="rgba(0,0,0,0)", dragmode=False)
     st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False})
 

@@ -136,8 +136,7 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
         figure.add_choropleth(
             geojson=data.geo, locations=shown.index, z=shown[shade], colorscale=ramp,
             marker={"line": {"color": colour["line"], "width": 0.8}},
-            colorbar={"orientation": "h", "thickness": 10, "len": 0.7, "y": -0.04,
-                      "title": {"text": label, "side": "top"}},
+            colorbar=theme.legend_bar(label),
             text=shown["name"],
             hovertemplate="%{text}<br>" + label + ": %{z:,." + str(decimals) + "f}<extra></extra>",
         )
@@ -150,8 +149,7 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
     figure.update_layout(
-        height=420, margin={"l": 0, "r": 0, "t": 0, "b": 0}, paper_bgcolor="rgba(0,0,0,0)",
-        dragmode=False,
+        height=460, margin=theme.MAP_MARGIN, paper_bgcolor="rgba(0,0,0,0)", dragmode=False,
     )
     st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False},
                     key="map", on_select=_picked, selection_mode="points")

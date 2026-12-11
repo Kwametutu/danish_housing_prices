@@ -270,6 +270,22 @@ def section(title: str, domain: str = "money", icon: str = "") -> None:
     )
 
 
+# A map leaves this much room under it for its colour bar: numbered breaks, then the title.
+MAP_MARGIN = {"l": 0, "r": 0, "t": 0, "b": 84}
+
+
+def legend_bar(title: str, suffix: str = "") -> dict:
+    """A horizontal colour bar that sits clear below a map, with numbered breaks.
+
+    Plotly draws the break numbers under the bar, so the map needs ``MAP_MARGIN`` or they are
+    cut off, and the title goes under them so that it cannot cover the map.
+    """
+    return {"orientation": "h", "thickness": 12, "len": 0.6, "x": 0.5, "xanchor": "center",
+            "y": 0, "yanchor": "top", "ypad": 8, "nticks": 6, "ticks": "outside", "ticklen": 4,
+            "ticksuffix": suffix, "tickfont": {"size": 12},
+            "title": {"text": title, "side": "bottom", "font": {"size": 12}}}
+
+
 def position(value: float, low: float, high: float) -> float:
     """Where ``value`` sits between ``low`` and ``high``, in per cent, kept on the track."""
     if high <= low:
