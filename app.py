@@ -1,4 +1,4 @@
-"""Buying a home on Sjælland: prices, areas, costs and the economy. Reads only data/.
+"""Buying a home on Zealand or Funen: prices, areas, costs and the economy. Reads only data/.
 
 The shared filters, and which views show them:
 
@@ -74,9 +74,9 @@ def reset() -> None:
 
 
 theme.hero(
-    "Where should you buy? Sjælland and Greater Copenhagen",
-    "Prices, people, safety, nature and what it costs a month: official figures for 46 "
-    "municipalities, updated automatically.",
+    "Where should you buy? Zealand and Funen",
+    "Prices, taxes, people, safety, nature and what it costs a month: official figures for "
+    f"{len(data.towns)} municipalities, updated automatically.",
 )
 view = st.segmented_control(
     "View", list(views.VIEWS), format_func=views.VIEWS.get, default="price", required=True,
@@ -95,7 +95,7 @@ if shown:
         area = columns["area"].selectbox(
             "Area", data.codes, key="area", format_func=lambda code: views.option(data, code),
             bind="query-params", persist_state="session",
-            help="Type to search: 46 municipalities, the wider areas and all Denmark.",
+            help=f"Type to search: {len(data.towns)} municipalities, the wider areas and all Denmark.",
         )
     if "type" in shown:
         kind = columns["type"].radio(

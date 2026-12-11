@@ -21,10 +21,13 @@ PROVINCE_GROUPS = {
     "02": "Greater Copenhagen",
     "03": "Greater Copenhagen",
     "04": "Bornholm",
-    "05": "Sjælland",
-    "06": "Sjælland",
+    "05": "Zealand",
+    "06": "Zealand",
+    "07": "Funen",
 }
 KEY = ["area_code", "property_code", "year", "quarter"]
+# The English price tables translate two place names that nobody translates.
+OWN_NAMES = {"430": "Faaborg-Midtfyn", "480": "Nordfyns"}
 _STATEMENT = re.compile(r'((?:"[^"]*"|[^;"])+);')
 _ITEM = re.compile(r'"([^"]*)"|(,)')
 
@@ -175,6 +178,7 @@ def dim_areas(price_text: str, nuts: str) -> pd.DataFrame:
             province = code if level == "province" else ""
         else:
             province = province_of[code]
+            name = OWN_NAMES.get(code, name)
             level, group = "municipality", PROVINCE_GROUPS[province]
         rows.append((code, name, group, level, province))
     columns = ["area_code", "area_name", "area_group", "level", "province_code"]

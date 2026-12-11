@@ -145,7 +145,8 @@ def market_areas(nuts: str) -> list[str]:
     """Finans Danmark's codes for the country, the areas and each municipality shown."""
     members = housing.municipalities(nuts)
     codes = pd.read_csv(io.StringIO(nuts.lstrip("﻿")), sep=";", dtype={"CODE": str})
-    inside = set(members["084"]) | set(members["085"])
+    # The two regions east of the Great Belt, and the province of Funen.
+    inside = set(members["084"]) | set(members["085"]) | set(members["07"])
     towns = codes[(codes.LEVEL == 3) & codes.TITLE.isin(inside) & (codes.CODE != "411")]
     return ["00" if c == "000" else c for c in housing.AREAS] + towns.CODE.tolist()
 

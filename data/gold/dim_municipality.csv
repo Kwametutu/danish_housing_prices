@@ -34,23 +34,34 @@ area_code,area_name,area_group,level,province_code
 230,Rudersdal,Greater Copenhagen,municipality,03
 04,Bornholm,Capital Region,province,04
 400,Bornholm,Bornholm,municipality,04
-085,Region Zealand,Sjælland,region,
-05,East Zealand,Sjælland,province,05
-253,Greve,Sjælland,municipality,05
-259,Køge,Sjælland,municipality,05
-350,Lejre,Sjælland,municipality,05
-265,Roskilde,Sjælland,municipality,05
-269,Solrød,Sjælland,municipality,05
-06,West and South Zealand,Sjælland,province,06
-320,Faxe,Sjælland,municipality,06
-376,Guldborgsund,Sjælland,municipality,06
-316,Holbæk,Sjælland,municipality,06
-326,Kalundborg,Sjælland,municipality,06
-360,Lolland,Sjælland,municipality,06
-370,Næstved,Sjælland,municipality,06
-306,Odsherred,Sjælland,municipality,06
-329,Ringsted,Sjælland,municipality,06
-330,Slagelse,Sjælland,municipality,06
-340,Sorø,Sjælland,municipality,06
-336,Stevns,Sjælland,municipality,06
-390,Vordingborg,Sjælland,municipality,06
+085,Region Zealand,Zealand,region,
+05,East Zealand,Zealand,province,05
+253,Greve,Zealand,municipality,05
+259,Køge,Zealand,municipality,05
+350,Lejre,Zealand,municipality,05
+265,Roskilde,Zealand,municipality,05
+269,Solrød,Zealand,municipality,05
+06,West and South Zealand,Zealand,province,06
+320,Faxe,Zealand,municipality,06
+376,Guldborgsund,Zealand,municipality,06
+316,Holbæk,Zealand,municipality,06
+326,Kalundborg,Zealand,municipality,06
+360,Lolland,Zealand,municipality,06
+370,Næstved,Zealand,municipality,06
+306,Odsherred,Zealand,municipality,06
+329,Ringsted,Zealand,municipality,06
+330,Slagelse,Zealand,municipality,06
+340,Sorø,Zealand,municipality,06
+336,Stevns,Zealand,municipality,06
+390,Vordingborg,Zealand,municipality,06
+07,All of Funen,Funen,province,07
+420,Assens,Funen,municipality,07
+430,Faaborg-Midtfyn,Funen,municipality,07
+440,Kerteminde,Funen,municipality,07
+482,Langeland,Funen,municipality,07
+410,Middelfart,Funen,municipality,07
+480,Nordfyns,Funen,municipality,07
+450,Nyborg,Funen,municipality,07
+461,Odense,Funen,municipality,07
+479,Svendborg,Funen,municipality,07
+492,Ærø,Funen,municipality,07

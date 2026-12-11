@@ -8,7 +8,7 @@ import context
 import pipeline
 from test_pipeline import REAL, Fake, checksums
 
-MUNICIPALITIES = 46
+MUNICIPALITIES = 56  # 46 east of the Great Belt and 10 on Funen
 
 
 @pytest.fixture(scope="module")
@@ -92,3 +92,73 @@ def test_figures_never_move_back_in_time(published):
     short = economy[~((economy.series == "inflation") & (economy.month == economy.month.max()))]
     with pytest.raises(context.Bad, match="inflation"):
         context.compare(frame, frame, economy, short)
+
+
+# --- tax rates over time -------------------------------------------------------------------
+
+def taxes(root):
+    return pd.read_csv(root / "gold/fact_tax_rates.csv", dtype={"area_code": str})
+
+
+def test_every_municipality_has_its_tax_rates_for_every_year(published):
+    frame = taxes(published)
+    towns = pd.read_csv(published / "gold/dim_municipality.csv", dtype=str)
+    years = set(range(2007, frame.year.max() + 1))
+    for town in towns.area_code[towns.level == "municipality"]:
+        for tax in ("land", "municipal"):
+            found = set(frame.year[(frame.area_code == town) & (frame.tax == tax)])
+            assert found == years, (town, tax)
+
+
+def test_tax_rates_agree_with_the_publisher_file(published):
+    frame = taxes(published)
+    raw = context._read(REAL, "pskat.csv")
+    for code, tax in (("GRUND", "land"), ("KOM", "municipal")):
+        for year in ("2007", "2023", "2024"):
+            theirs = raw[(raw["OMRÅDE"] == "101") & (raw.SKATPCT == code) & (raw.TID == year)]
+            ours = frame[(frame.area_code == "101") & (frame.tax == tax) & (frame.year == int(year))]
+            assert ours.rate.iloc[0] == theirs.value.iloc[0]
+
+
+def test_a_year_with_no_rate_is_left_out_never_published_as_zero(published):
+    assert (taxes(published).rate > 0).all()
+
+
+def test_the_current_tax_rate_is_the_newest_year(published):
+    frame, history = areas(published), taxes(published)
+    newest = history[(history.area_code == "370") & (history.tax == "land")].sort_values("year")
+    assert value(frame, "370", "land_tax") == newest.rate.iloc[-1]
+    assert frame.period[frame.indicator == "land_tax"].iloc[0] == str(history.year.max())
+
+
+def test_a_tax_history_with_a_year_missing_stops_the_run(published, tmp_path):
+    import shutil
+
+    root = tmp_path / "data"
+    shutil.copytree(published, root)
+    before = checksums(root)
+    cut = "\n".join(line for line in REAL["pskat.csv"].splitlines() if ";2015;" not in line) + "\n"
+    with pytest.raises(checks.Refused, match="tax"):
+        pipeline.run(root, Fake({**REAL, "pskat.csv": cut}, stamp="2027-03-01T08:00:00"))
+    assert checksums(root) == before
+
+
+def test_rewritten_tax_history_is_refused(published):
+    held = taxes(published)
+    changed = held.copy()
+    changed.loc[changed.year == 2012, "rate"] += 1
+    with pytest.raises(context.Bad, match="tax"):
+        context.compare_taxes(held, changed)
+    context.compare_taxes(held, held)
+
+
+# --- the homes and the doctor --------------------------------------------------------------
+
+def test_heating_and_home_age_are_shares_of_the_homes_lived_in(published):
+    frame = areas(published)
+    heating = context._read(REAL, "bol102_heating.csv")
+    mine = heating[heating["AMT"] == "101"]
+    expected = mine[mine.OPVARMNING == "FJ"].value.sum() / mine.value.sum() * 100
+    assert value(frame, "101", "district_heating") == pytest.approx(expected, abs=0.001)
+    assert 0 <= value(frame, "101", "old_homes") <= 100
+    assert value(frame, "101", "gp_distance") > 0

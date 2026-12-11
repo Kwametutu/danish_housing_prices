@@ -15,6 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
+SPELLED = {"Nordfyn": "Nordfyns"}  # the map file's spelling -> ours
 URL = (
     "https://www.geoboundaries.org/data/snapshots/"
     "1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/"
@@ -48,6 +49,9 @@ def main(downloaded: str) -> None:
     shapes = json.loads(Path(downloaded).read_text(encoding="utf-8"))["features"]
     towns = pd.read_csv(ROOT / "data/gold/dim_municipality.csv", dtype=str)
     codes = dict(zip(*[towns[towns.level == "municipality"][c] for c in ("area_name", "area_code")]))
+    for shape in shapes:
+        name = shape["properties"]["shapeName"]
+        shape["properties"]["shapeName"] = SPELLED.get(name, name)
     features = [
         {
             "type": "Feature",

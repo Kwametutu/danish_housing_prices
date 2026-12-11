@@ -52,7 +52,7 @@ def test_every_area_draws(kind):
 
 
 @pytest.mark.parametrize("view", [v for v in views.VIEWS if v != "price"])
-@pytest.mark.parametrize("area", ["000", "01", "084", "101", "147", "370", "400"])
+@pytest.mark.parametrize("area", ["000", "01", "07", "084", "101", "147", "370", "400", "461", "492"])
 def test_every_view_draws(view, area):
     app = open_app()
     app.selectbox(key="area").set_value(area).run()
@@ -158,15 +158,16 @@ def test_the_page_says_when_a_newer_quarter_should_be_out():
 
 def test_filters_narrow_the_list_and_clearing_brings_everyone_back():
     app = open_app("find")
-    assert "**46 of 46 municipalities**" in text(app)
+    everyone = len(load().towns)
+    assert f"**{everyone} of {everyone} municipalities**" in text(app)
     app.slider(key="budget").set_value(2.0).run()
     app.slider(key="green").set_value(15).run()
     data = load()
     keep, _ = finder.matches(finder.table(data, "0111", 100), "all", 2.0, 40, 150, 15)
-    assert 0 < keep.sum() < 46
-    assert f"**{keep.sum()} of 46 municipalities**" in text(app)
+    assert 0 < keep.sum() < everyone
+    assert f"**{keep.sum()} of {everyone} municipalities**" in text(app)
     app.button[[b.label for b in app.button].index("Clear all filters")].click().run()
-    assert "**46 of 46 municipalities**" in text(app)
+    assert f"**{everyone} of {everyone} municipalities**" in text(app)
 
 
 def test_every_match_really_passes_every_filter():
@@ -284,3 +285,10 @@ def test_the_sources_view_names_every_table():
     page = text(open_app("sources"))
     for table in {*context.TABLES, "EJ56", "EJEN77", "BM010", "geoBoundaries"}:
         assert table in page, table
+
+
+def test_funen_can_be_chosen_on_its_own():
+    frame = finder.table(load(), "0111", 100)
+    keep, _ = finder.matches(frame, "funen", 15.0, 40, 150, 0)
+    names = set(frame[keep].name)
+    assert len(names) == 10 and {"Odense", "Svendborg", "Ærø"} <= names

@@ -31,7 +31,13 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "hfudd11.csv": ("HFUDD11", {"BOPOMR": ["*"], "HERKOMST": ["TOT"], "HFUDD": ["TOT", *HIGHER],
                                 "ALDER": AGES_25_TO_64, "KØN": ["TOT"], "Tid": LATEST}),
     "afstb4.csv": ("AFSTB4", {"BOPOMR": ["*"], "SOCIO": ["02"], "KØN": ["TOT"], "Tid": LATEST}),
-    "pskat.csv": ("PSKAT", {"OMRÅDE": ["*"], "SKATPCT": ["KOM", "GRUND"], "Tid": LATEST}),
+    "pskat.csv": ("PSKAT", {"OMRÅDE": ["*"], "SKATPCT": ["KOM", "GRUND", "KIRKE"], "Tid": ["*"]}),
+    "bol102_heating.csv": ("BOL102", {"AMT": ["*"], "BEBO": ["1000"], "OPVARMNING": ["*"],
+                                      "Tid": LATEST}),
+    "bol102_age.csv": ("BOL102", {"AMT": ["*"], "BEBO": ["1000"], "OPFØRELSESÅR": ["*"],
+                                  "Tid": LATEST}),
+    "sundaf01.csv": ("SUNDAF01", {"KOMMUNEDK": ["*"], "BNØGLE": ["0010"], "LIVSKONT": ["2005"],
+                                  "KØN": ["00"], "ALDER": ["IALT"], "Tid": LATEST}),
     "straf11.csv": ("STRAF11", {"OMRÅDE": ["*"], "OVERTRÆD": ["TOT", "1320"],
                                 "Tid": ["(-n+4)"]}),
     "boern8.csv": ("BOERN8", {"KOMMUNEDK": ["*"], "PASKAT": ["2", "3"], "Tid": LATEST}),
@@ -62,8 +68,13 @@ class Indicator(NamedTuple):
     help: str
 
 
+# PSKAT's code for each tax -> our name and the bounds that catch a changed unit.
+TAXES = {"GRUND": ("land", 0, 60), "KOM": ("municipal", 15, 35), "KIRKE": ("church", 0.1, 2)}
+FIRST_TAX_YEAR = 2007
+
 DOMAINS = {
     "money": "Money",
+    "homes": "The homes there",
     "people": "People",
     "daily": "Daily life and safety",
     "nature": "Nature",
@@ -80,6 +91,17 @@ INDICATORS = [
     Indicator("land_tax", "money", "Land tax rate", "per 1,000 of land value", 1, "PSKAT",
               0, 60, 1.0,
               "Paid every year by the owner on the value of the ground, not the building."),
+    Indicator("district_heating", "homes", "Homes with district heating", "% of homes", 1,
+              "BOL102", 0, 100, 1.0,
+              "Heat piped in from a local plant. As registered by owners, so a recent "
+              "change may be missing."),
+    Indicator("oil_gas_heating", "homes", "Homes heated by oil or gas", "% of homes", 1,
+              "BOL102", 0, 100, 1.0,
+              "Their own oil or natural gas boiler. Check what a particular home has: "
+              "replacing a boiler is a cost to plan for."),
+    Indicator("old_homes", "homes", "Homes built before 1960", "% of homes", 1, "BOL102",
+              0, 100, 1.0,
+              "Older homes often need more spent on roof, windows, drains and insulation."),
     Indicator("population", "people", "Residents", "people", 0, "FOLK1A", 50, 7_000_000, 1.0,
               "Latest quarter."),
     Indicator("population_growth", "people", "Population change in five years", "%", 1, "FOLK1A",
@@ -96,6 +118,10 @@ INDICATORS = [
               "Moved in minus moved out within Denmark in a year. Above zero: more arrive."),
     Indicator("commute", "daily", "Average distance to work", "km one way", 1, "AFSTB4",
               1, 150, 1.0, "For employed residents."),
+    Indicator("gp_distance", "daily", "Distance to the nearest doctor", "km by road", 1,
+              "SUNDAF01", 0.05, 40, 0.95,
+              "Average distance from residents to the closest general practice. "
+              "Statistics Denmark calls these figures experimental."),
     Indicator("crime", "daily", "Reported offences", "per 1,000 residents a year", 0, "STRAF11",
               0, 1000, 0.95,
               "All reported offences. City centres score high because visitors count too."),
@@ -117,7 +143,7 @@ BY_KEY = {i.key: i for i in INDICATORS}
 
 NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
               "over_65", "higher_education", "commute", "crime", "nursery_ratio",
-              "kindergarten_ratio", "class_size"}
+              "kindergarten_ratio", "class_size", "gp_distance"}
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
@@ -167,7 +193,7 @@ def _by_area(frame: pd.DataFrame, **chosen) -> pd.Series:
 
     An area with any missing part has no total.
     """
-    area = next(c for c in ("OMRÅDE", "BOPOMR", "KOMMUNEDK") if c in frame.columns)
+    area = next(c for c in ("OMRÅDE", "BOPOMR", "KOMMUNEDK", "AMT") if c in frame.columns)
     for column, wanted in chosen.items():
         wanted = [wanted] if isinstance(wanted, str) else wanted
         frame = frame[frame[column].isin(wanted)]
@@ -207,11 +233,22 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     nature = sum(area_of[code] for code in NATURE) / area_of["TOT"] * 100
 
     education = t["hfudd11"]
+    tax = t["pskat"][t["pskat"].TID == t["pskat"].TID.max()]
+    heating, age = t["bol102_heating"], t["bol102_age"]
+    built = pd.to_numeric(age["OPFØRELSESÅR"].str.extract(r"(\d{4})$")[0], errors="coerce")
+    old = age[built < 1960]["OPFØRELSESÅR"].unique().tolist()
+    share_of = lambda frame, column, codes: (
+        _by_area(frame, **{column: codes}) / _by_area(frame) * 100
+    )
     series = {
         "income": (_by_area(t["indkp106"]), t["indkp106"]),
         "unemployment": (t["aup01"].groupby("OMRÅDE").value.mean(), t["aup01"]),
-        "municipal_tax": (_by_area(t["pskat"], SKATPCT="KOM"), t["pskat"]),
-        "land_tax": (_by_area(t["pskat"], SKATPCT="GRUND"), t["pskat"]),
+        "municipal_tax": (_by_area(tax, SKATPCT="KOM"), tax),
+        "land_tax": (_by_area(tax, SKATPCT="GRUND"), tax),
+        "district_heating": (share_of(heating, "OPVARMNING", ["FJ"]), heating),
+        "oil_gas_heating": (share_of(heating, "OPVARMNING", ["CO", "CN"]), heating),
+        "old_homes": (share_of(age, "OPFØRELSESÅR", old), age),
+        "gp_distance": (_by_area(t["sundaf01"]), t["sundaf01"]),
         "population": (people, ages),
         "population_growth": ((people / _by_area(t["folk1a_before"]) - 1) * 100, ages),
         "under_18": (share(years < 18), ages),
@@ -245,6 +282,47 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
             "value": values.round(3).to_numpy(),
         }))
     return pd.concat(rows, ignore_index=True)
+
+
+def tax_rates(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
+    """Tax rates by area and year: area_code, tax, year, rate.
+
+    StatBank writes 0 for a year in which an area had no such tax (a region, or one that
+    did not exist yet). No municipality has a rate of zero, so those are left out.
+    """
+    raw_tax = _read(raw, "pskat.csv")
+    raw_tax = raw_tax[raw_tax["OMRÅDE"].isin(areas) & (raw_tax.value > 0)]
+    frame = pd.DataFrame({
+        "area_code": raw_tax["OMRÅDE"],
+        "tax": raw_tax.SKATPCT.map({code: name for code, (name, _, _) in TAXES.items()}),
+        "year": raw_tax.TID.astype(int),
+        "rate": raw_tax.value,
+    })
+    return frame.sort_values(["area_code", "tax", "year"], ignore_index=True)
+
+
+def check_taxes(taxes: pd.DataFrame, municipalities: set[str]) -> None:
+    """Every municipality has every year's rates, and every rate is plausible."""
+    years = set(range(FIRST_TAX_YEAR, int(taxes.year.max()) + 1))
+    for name, low, high in TAXES.values():
+        part = taxes[taxes.tax == name]
+        bad = part[(part.rate < low) | (part.rate > high)]
+        if len(bad):
+            raise Bad(f"{name} tax: {bad.rate.iloc[0]} for area {bad.area_code.iloc[0]} "
+                      f"in {bad.year.iloc[0]} is outside {low} to {high}")
+        held = part[part.area_code.isin(municipalities)].groupby("area_code").year.apply(set)
+        short = [a for a in municipalities if held.get(a, set()) != years]
+        if short:
+            raise Bad(f"{name} tax: years missing for {len(short)} municipalities")
+
+
+def compare_taxes(held: pd.DataFrame, taxes: pd.DataFrame) -> None:
+    """A rate that has been set does not change or disappear."""
+    both = held.merge(taxes, on=["area_code", "tax", "year"], how="left", suffixes=("_old", ""))
+    gone = int(both.rate.isna().sum())
+    changed = int(((both.rate - both.rate_old).abs() > 0.005).sum())
+    if gone or changed > 0.02 * len(held):
+        raise Bad(f"tax history rewritten: {gone} rates gone, {changed} changed")
 
 
 def economy(raw: dict[str, str]) -> pd.DataFrame:

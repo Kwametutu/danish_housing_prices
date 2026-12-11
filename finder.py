@@ -1,4 +1,4 @@
-"""Find an area: filter the 46 municipalities by what matters to you, on a map and a list."""
+"""Find an area: filter the municipalities by what matters to you, on a map and a list."""
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -30,7 +30,7 @@ SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_edu
          "unemployment": "Jobless", "commute": "km", "crime": "Crime", "burglary": "Burglary",
          "nature": "Green", "land_tax": "Land tax", "municipal_tax": "Tax", "population_growth": "Growth",
          "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class"}
-GROUPS = {"all": "All 46", "gc": "Greater Copenhagen", "zealand": "Sjælland"}
+GROUPS = {"all": "Everywhere", "gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen"}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
 NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0}
 DEFAULT_SIZE = 100
@@ -50,7 +50,8 @@ def table(data, kind: str, size: int) -> pd.DataFrame:
     frame["home"] = frame.price * size / 1e6
     frame["name"] = [data.names[c] for c in frame.index]
     frame["group"] = [
-        {"Greater Copenhagen": "gc", "Sjælland": "zealand"}.get(data.groups[c], "") for c in frame.index
+        {"Greater Copenhagen": "gc", "Zealand": "zealand", "Funen": "funen"}.get(data.groups[c], "")
+        for c in frame.index
     ]
     return frame
 

@@ -93,8 +93,9 @@ def draw(data, pick) -> None:
         "| Holiday homes | Holiday homes | Weekend cottages |"
     )
     st.markdown(
+        "**Funen** is the province of Fyn, with Langeland and Ærø. "
         "**Greater Copenhagen** here means City of Copenhagen, Copenhagen environs and North "
-        "Zealand, without Bornholm. **Sjælland** means Region Zealand, including Lolland, "
+        "Zealand, without Bornholm. **Zealand** means Region Zealand, including Lolland, "
         "Falster and Møn, but not Copenhagen or North Zealand. **Capital Region** is Greater "
         "Copenhagen plus Bornholm and Christiansø."
     )

@@ -16,8 +16,9 @@ DARK = {"area": "#338ced", "other": "#e76624", "third": "#00a888", "grey": "#9c9
         "ink": "#efefef", "land": "#33353b", "line": "#0e1117",
         "ramp": ["#1d3354", "#244a7c", "#2f68ab", "#468bd8", "#7db3ee", "#c3dcf8"]}
 # One accent per subject, used on card edges and section headings.
-ACCENTS = {"money": "#257de0", "people": "#7a5ce6", "daily": "#f47230", "nature": "#1f9d55"}
-ICONS = {"money": "💰", "people": "👥", "daily": "🚲", "nature": "🌳"}
+ACCENTS = {"money": "#257de0", "homes": "#0e93a8", "people": "#7a5ce6", "daily": "#f47230",
+           "nature": "#1f9d55"}
+ICONS = {"money": "💰", "homes": "🏘️", "people": "👥", "daily": "🚲", "nature": "🌳"}
 
 
 def colours() -> dict:

@@ -1,4 +1,4 @@
-"""One area: money, people, daily life and nature, each against all 46 municipalities."""
+"""One area: money, homes, people, daily life and nature, each against all the others."""
 
 import html
 
@@ -85,7 +85,7 @@ def draw(data, pick) -> None:
     else:
         notable = stands_out(data, pick.area)
         if notable:
-            st.markdown("**What stands out**, among the 46 municipalities:\n\n"
+            st.markdown("**What stands out**, among the {len(data.towns)} municipalities:\n\n"
                         + "\n".join(f"- {line}" for line in notable))
     legend = f'<span style="--dot:{colour["area"]}">{html.escape(name)}</span>'
     if pick.other:

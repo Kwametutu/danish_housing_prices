@@ -3,6 +3,9 @@ income,money,Average disposable income,DKK a year,0,INDKP106,"Income after tax p
 unemployment,money,Unemployment,% of labour force,1,AUP01,Average of the latest twelve months.
 municipal_tax,money,Municipal income tax,%,2,PSKAT,The rate the municipality adds to your income tax.
 land_tax,money,Land tax rate,"per 1,000 of land value",1,PSKAT,"Paid every year by the owner on the value of the ground, not the building."
+district_heating,homes,Homes with district heating,% of homes,1,BOL102,"Heat piped in from a local plant. As registered by owners, so a recent change may be missing."
+oil_gas_heating,homes,Homes heated by oil or gas,% of homes,1,BOL102,Their own oil or natural gas boiler. Check what a particular home has: replacing a boiler is a cost to plan for.
+old_homes,homes,Homes built before 1960,% of homes,1,BOL102,"Older homes often need more spent on roof, windows, drains and insulation."
 population,people,Residents,people,0,FOLK1A,Latest quarter.
 population_growth,people,Population change in five years,%,1,FOLK1A,More residents usually means more demand for homes.
 under_18,people,Children under 18,% of residents,1,FOLK1A,A sign of how many families live there.
@@ -10,6 +13,7 @@ over_65,people,Aged 65 or over,% of residents,1,FOLK1A,A sign of how many retire
 higher_education,people,With higher education,% aged 25 to 64,1,HFUDD11,"A short, medium or long education after upper secondary school."
 net_moves,people,Net moves from the rest of Denmark,"per 1,000 residents",1,BEV107,Moved in minus moved out within Denmark in a year. Above zero: more arrive.
 commute,daily,Average distance to work,km one way,1,AFSTB4,For employed residents.
+gp_distance,daily,Distance to the nearest doctor,km by road,1,SUNDAF01,Average distance from residents to the closest general practice. Statistics Denmark calls these figures experimental.
 crime,daily,Reported offences,"per 1,000 residents a year",0,STRAF11,All reported offences. City centres score high because visitors count too.
 burglary,daily,Home burglaries,"per 1,000 residents a year",1,STRAF11,Reported burglaries in homes.
 nursery_ratio,daily,Nursery: children per adult,ages 0 to 2,1,BOERN8,Fewer children per adult means more attention for each.

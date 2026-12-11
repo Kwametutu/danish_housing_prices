@@ -22,9 +22,10 @@ AREAS = {
     "03": ("North Zealand", "Greater Copenhagen"),
     "084": ("Capital Region (incl. Bornholm)", "Capital Region"),
     "04": ("Bornholm", "Capital Region"),
-    "085": ("Region Zealand", "Sjælland"),
-    "05": ("East Zealand", "Sjælland"),
-    "06": ("West and South Zealand", "Sjælland"),
+    "085": ("Region Zealand", "Zealand"),
+    "05": ("East Zealand", "Zealand"),
+    "06": ("West and South Zealand", "Zealand"),
+    "07": ("All of Funen", "Funen"),
 }
 # One name per kind of home on every page; each publisher's own wording is on the About view.
 PROPERTY_TYPES = {"0111": "Houses", "2103": "Flats", "0801": "Holiday homes"}

@@ -29,6 +29,7 @@ import market
 
 FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
 AREA_FACTS, ECONOMY = "fact_area_indicators.csv", "fact_economy.csv"
+TAX_RATES = "fact_tax_rates.csv"
 TIME_LIMIT = 20 * 60
 
 
@@ -80,6 +81,7 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     every_area = sorted(set(towns.area_code) | set(housing.AREAS))
     gold[AREA_FACTS] = context.area_indicators(raw, every_area)
     gold[ECONOMY] = context.economy(raw)
+    gold[TAX_RATES] = context.tax_rates(raw, every_area)
     areas = {
         "fact_housing_prices.csv": set(housing.AREAS),
         "fact_square_metre_prices.csv": {
@@ -143,6 +145,9 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     municipalities = set(municipalities.area_code[municipalities.level == "municipality"])
     try:
         context.check_tables(gold[AREA_FACTS], gold[ECONOMY], municipalities)
+        context.check_taxes(gold[TAX_RATES], municipalities)
+        if (root / "gold" / TAX_RATES).exists():
+            context.compare_taxes(_held(root, TAX_RATES), gold[TAX_RATES])
         if (root / "gold" / AREA_FACTS).exists():
             context.compare(_held(root, AREA_FACTS), gold[AREA_FACTS],
                             _held(root, ECONOMY), gold[ECONOMY])
