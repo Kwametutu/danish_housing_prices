@@ -16,10 +16,14 @@ def test_the_three_sides_spell_see_in_that_order():
     assert "".join(name[0] for name in names) == "SEE"
 
 
-def test_each_side_has_a_coloured_portion_holding_its_letter():
+def test_each_side_has_a_coloured_portion_holding_its_letter_drawn_to_fill_it():
     header = next(m.value for m in open_app().markdown if 'class="hero"' in m.value)
     for name, colour, _, _ in see.SIDES.values():
-        assert f'style="--side:{colour}"><b>{name[0]}</b>' in header
+        width, height, outline = see.LETTERS[name[0]]
+        assert f'style="--side:{colour}"><b><svg class="fill" viewBox="' in header
+        assert outline in header
+        assert 'preserveAspectRatio="none"' in header
+        assert outline.startswith("M") and outline.endswith("Z")
 
 
 def test_the_header_offers_the_three_sides():

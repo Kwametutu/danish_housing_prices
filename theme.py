@@ -55,17 +55,17 @@ CSS = """<style>
 /* Each card has a coloured portion the full height of the card, the letter inside it. */
 .hero .sides > div { display: flex; align-items: stretch; border-radius: 12px; overflow: hidden;
   background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); }
-.hero .sides b { flex: none; width: 4.6rem; display: flex; align-items: center;
-  justify-content: center; background: var(--side); color: #fff; font-size: 5.2rem;
-  font-weight: 800; line-height: 1; }
+.hero .sides b { position: relative; flex: none; aspect-ratio: 0.72; background: var(--side); }
+/* The block is as tall as its row and 0.72 as wide; the letter, with its margin, fills it. */
+.hero .sides b svg, .side b svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
+.hero .sides b svg.fit, .side b svg.fit { display: none; }
 .hero .sides span { padding: .7rem .85rem; align-self: center; }
 .hero .sides strong { display: block; font-size: .95rem; color: #fff; }
 .hero .sides small { display: block; font-size: .78rem; line-height: 1.35; color: #dbe8f5; }
 .side { display: flex; align-items: stretch; gap: .8rem; margin: 1.5rem 0 0; font-size: 1.35rem;
   font-weight: 750; border-bottom: 3px solid var(--side); }
-.side b { flex: none; width: 3.4rem; min-height: 3.5rem; display: flex; align-items: center;
-  justify-content: center; background: var(--side); color: #fff; font-size: 3.5rem; font-weight: 800;
-  line-height: 1; border-radius: 10px 10px 0 0; }
+.side b { position: relative; flex: none; aspect-ratio: 0.72; min-height: 3.6rem; background: var(--side);
+  border-radius: 10px 10px 0 0; }
 .side span { align-self: center; padding: .4rem 0; }
 .hero .chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
 .hero .chips span { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
@@ -172,7 +172,10 @@ CSS = """<style>
   /* A phone gets the three letters and names, so the figures start sooner. */
   .hero .sides { gap: .35rem; margin-top: .65rem; }
   .hero .sides > div { flex-direction: column; }
-  .hero .sides b { width: 100%; height: 3.4rem; font-size: 3.4rem; }
+  /* On a phone the block is a band across the top: the letter stands as tall as the band. */
+  .hero .sides b { width: 100%; height: 3.6rem; aspect-ratio: auto; }
+  .hero .sides b svg.fill { display: none; }
+  .hero .sides b svg.fit { display: block; left: 50%; width: auto; transform: translateX(-50%); inset: 0 auto 0 50%; height: 100%; }
   .hero .sides span { padding: .35rem .2rem .45rem; align-self: auto; }
   .hero .sides strong { font-size: .76rem; text-align: center; }
   .hero .sides small { display: none; }
@@ -189,7 +192,7 @@ CSS = """<style>
 def hero(title: str, subtitle: str, facts: tuple[str, ...]) -> None:
     """The head of the page: what it is for, its three sides and how far its figures reach."""
     sides = "".join(
-        f'<div style="--side:{colour}"><b>{name[0]}</b><span><strong>{name}</strong>'
+        f'<div style="--side:{colour}"><b>{letter(name[0])}</b><span><strong>{name}</strong>'
         f"<small>{html.escape(covers)}</small></span></div>"
         for name, colour, covers, _ in see.SIDES.values()
     )
@@ -202,11 +205,24 @@ def hero(title: str, subtitle: str, facts: tuple[str, ...]) -> None:
     )
 
 
+LETTER_MARGIN = 0.1  # of the letter's height, left clear on every side of it
+
+
+def letter(char: str) -> str:
+    """A capital drawn to fill its coloured block (``fill``), or to stand tall in a band (``fit``)."""
+    width, height, outline = see.LETTERS[char]
+    margin = round(height * LETTER_MARGIN)
+    box = (f'viewBox="{-margin} {-margin} {width + 2 * margin} {height + 2 * margin}" '
+           'aria-hidden="true"')
+    return (f'<svg class="fill" {box} preserveAspectRatio="none"><path d="{outline}"/></svg>'
+            f'<svg class="fit" {box}><path d="{outline}"/></svg>')
+
+
 def side(key: str) -> None:
     """The heading over one of the three sides."""
     name, colour, _, _ = see.SIDES[key]
     st.markdown(
-        f'<div class="side" id="{key}" style="--side:{colour}"><b>{name[0]}</b>'
+        f'<div class="side" id="{key}" style="--side:{colour}"><b>{letter(name[0])}</b>'
         f"<span>{name}</span></div>",
         unsafe_allow_html=True,
     )
