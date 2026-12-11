@@ -9,6 +9,7 @@ import hashlib
 import io
 import os
 import shutil
+import subprocess
 import urllib.error
 from pathlib import Path
 
@@ -22,6 +23,16 @@ import pipeline
 REPO = Path(__file__).resolve().parent.parent
 REAL = {p.name: p.read_text(encoding="utf-8")
         for p in (REPO / "tests/fixtures/bronze").iterdir() if p.suffix in (".csv", ".px")}
+
+
+def test_no_data_file_is_ignored_by_git():
+    """A global ignore of *.csv once left the test data out of the repository."""
+    files = [str(p.relative_to(REPO))
+             for folder in ("data/bronze", "data/gold", "tests/fixtures")
+             for p in (REPO / folder).rglob("*") if p.is_file() and p.suffix != ".part"]
+    ignored = subprocess.run(["git", "-C", str(REPO), "check-ignore", "--stdin"],
+                             input="\n".join(files), capture_output=True, text=True).stdout
+    assert ignored == ""
 
 
 class Fake:
