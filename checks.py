@@ -1,5 +1,6 @@
 """What a delivery must pass before it may replace what is published."""
 
+import datetime as dt
 import io
 
 import pandas as pd
@@ -28,6 +29,40 @@ PX_VARIABLES = {
 }
 PX_FILES = [f"{table}_{category}.px" for table in PX_VARIABLES for category in market.PROPERTY_CODES]
 EXPECTED = [*DST_COLUMNS, "nuts_v1_2007_dk.csv", *PX_FILES, *context.QUERIES]
+
+# How often each source normally releases something new.
+RHYTHM = {
+    "finans_danmark": "quarterly", "EJ56": "quarterly", "EJEN77": "quarterly",
+    "FOLK1A": "quarterly", "STRAF11": "quarterly",
+    "PRIS01": "monthly", "AUP01": "monthly", "DNRNURI": "monthly", "DNRENTM": "monthly",
+    "INDKP106": "yearly", "AFSTB4": "yearly", "BEV107": "yearly", "BOERN8": "yearly",
+    "BOL102": "yearly", "HFUDD11": "yearly", "KVOTIEN": "yearly", "PSKAT": "yearly",
+    # No fixed rhythm: land cover is mapped now and then, the doctor figures are new.
+    "AREALDK2": "irregular", "SUNDAF01": "irregular",
+}
+# The most days to wait before saying a source is late: its rhythm and a margin.
+PATIENCE = {"monthly": 50, "quarterly": 130, "yearly": 460}
+
+
+def released_on(releases: dict, source: str) -> str | None:
+    """The day a source last released, as YYYY-MM-DD."""
+    if source == "finans_danmark":
+        stamp = releases.get("finans_danmark_released")
+    else:
+        stamp = releases.get("table_updated", {}).get(source)
+    return stamp[:10] if stamp else None
+
+
+def overdue(releases: dict, today: dt.date) -> list[tuple[str, int]]:
+    """Sources that should have released again by now: (source, days since the last)."""
+    late = []
+    for source, rhythm in RHYTHM.items():
+        day = released_on(releases, source)
+        if day and rhythm in PATIENCE:
+            age = (today - dt.date.fromisoformat(day)).days
+            if age > PATIENCE[rhythm]:
+                late.append((source, age))
+    return sorted(late)
 MISSING = ".."  # how both publishers write "no figure"
 NUMBER = r"-?\d+(\.\d+)?"
 # Wide bounds: they catch a shifted column or a changed unit, not an unusual market.

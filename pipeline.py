@@ -91,6 +91,45 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     return silver, gold, areas
 
 
+def _bronze(root: Path, name: str) -> str:
+    """A held download, byte for byte."""
+    return (root / "bronze" / name).read_bytes().decode("utf-8")
+
+
+def _checksum(content: bytes) -> str:
+    return hashlib.sha256(content).hexdigest()
+
+
+def outdated(root: Path, releases: dict, force: bool = False) -> list[str]:
+    """The files that must be fetched: new release, new question, missing or damaged."""
+    requests = extract.requests()
+    path = root / "bronze" / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    if force or "requests" not in manifest:
+        return sorted(requests)
+    before = manifest["releases"]
+    wanted = []
+    for name, (source, question) in requests.items():
+        held = root / "bronze" / name
+        if (
+            not held.exists()
+            or _checksum(held.read_bytes()) != manifest["sha256"].get(name)
+            or manifest["requests"].get(name) != _checksum(question.encode("utf-8"))
+            or (source and _stamp(before, source) != _stamp(releases, source))
+        ):
+            wanted.append(name)
+    # The classification has no release date, so it comes along with any download.
+    if wanted and extract.NUTS_FILE not in wanted:
+        wanted.append(extract.NUTS_FILE)
+    return sorted(wanted)
+
+
+def _stamp(releases: dict, source: str) -> str | None:
+    if source == extract.FINANS_DANMARK:
+        return releases.get("finans_danmark_released")
+    return releases.get("table_updated", {}).get(source)
+
+
 def _held(root: Path, name: str) -> pd.DataFrame | None:
     path = root / "gold" / name
     if not path.exists():
@@ -130,13 +169,18 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     sources_file = root / "gold" / "sources.json"
     published = json.loads(sources_file.read_text(encoding="utf-8")) if sources_file.exists() else None
     if offline:
-        raw = {n: (root / "bronze" / n).read_text(encoding="utf-8") for n in checks.EXPECTED}
+        raw = {n: _bronze(root, n) for n in checks.EXPECTED}
         releases = published
     else:
         releases = source.releases()
-        if releases == published and not force:
+        for name, days in checks.overdue(releases, dt.date.today()):
+            log(f"stale: {name} has released nothing for {days} days ({checks.RHYTHM[name]})")
+        wanted = outdated(root, releases, force)
+        if releases == published and not wanted:
             return "no change: neither publisher has released anything new"
-        raw = source.download()
+        log(f"fetching {len(wanted)} of {len(extract.requests())} files")
+        fetched = source.download(wanted) if wanted else {}
+        raw = {n: _bronze(root, n) for n in extract.requests() if n not in wanted} | fetched
 
     for warning in checks.responses(raw):
         log(f"warning: {warning}")
@@ -195,13 +239,14 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
 
 
 def _manifest(root: Path, raw: dict[str, str], releases: dict) -> str:
-    """What each downloaded file is, and when this set was first fetched."""
-    files = {n: hashlib.sha256(t.encode("utf-8")).hexdigest() for n, t in sorted(raw.items())}
+    """What each downloaded file is and answers, and when this set was first fetched."""
+    files = {n: _checksum(t.encode("utf-8")) for n, t in sorted(raw.items())}
     path = root / "bronze" / "manifest.json"
     old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     same = old.get("sha256") == files
     fetched = old["fetched_at"] if same else f"{dt.datetime.now(dt.UTC):%Y-%m-%dT%H:%MZ}"
-    return _json({"fetched_at": fetched, "releases": releases, "sha256": files})
+    requests = {n: _checksum(q.encode("utf-8")) for n, (_, q) in sorted(extract.requests().items())}
+    return _json({"fetched_at": fetched, "releases": releases, "sha256": files, "requests": requests})
 
 
 def main(argv=None) -> int:

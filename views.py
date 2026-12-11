@@ -134,8 +134,7 @@ def option(data: Data, code: str) -> str:
 def wider_with_price(data: Data, code: str, kind: str) -> str | None:
     """The smallest area around ``code`` that does have a latest price."""
     province = data.provinces[code]
-    # Funen's region reaches into Jutland, so it is not offered.
-    region = {"01": "084", "02": "084", "03": "084", "04": "084", "05": "085", "06": "085"}.get(province)
+    region = housing.PROVINCES.get(province, (None, None))[1]
     for wider in (province, region, "000"):
         if wider and wider != code and pd.notna(data.latest[kind].price_per_m2.get(wider)):
             return wider

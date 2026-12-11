@@ -5,6 +5,7 @@ The files are a copy kept under ``fixtures``, so a new release cannot break a te
 Check IDs (DP-...) are those of the pipeline checklist the project follows.
 """
 
+import datetime as dt
 import hashlib
 import io
 import os
@@ -17,6 +18,7 @@ import pandas as pd
 import pytest
 
 import checks
+import context
 import extract
 import pipeline
 
@@ -42,14 +44,17 @@ class Fake:
         self.files = dict(REAL if files is None else files)
         self.stamp = stamp
         self.downloads = 0
+        self.asked = []
 
     def releases(self):
-        return {"table_updated": {"EJ56": self.stamp, "EJEN77": self.stamp},
-                "finans_danmark_released": "2026-09-18"}
+        first = self.stamp == "2026-11-30T08:00:00"
+        return {"table_updated": {t: self.stamp for t in ("EJ56", "EJEN77", *context.TABLES)},
+                "finans_danmark_released": "2026-09-18" if first else self.stamp[:10]}
 
-    def download(self):
+    def download(self, names):
         self.downloads += 1
-        return dict(self.files)
+        self.asked.append(sorted(names))
+        return {name: self.files[name] for name in names}
 
 
 def checksums(root):
@@ -297,3 +302,50 @@ def test_running_out_of_time_while_publishing_leaves_everything_as_it_was(held, 
     with pytest.raises(pipeline.TimeUp):
         pipeline.run(held, Fake(changed, stamp="2027-03-01T08:00:00"))
     assert checksums(held) == before
+
+
+# --- fetching only what changed ------------------------------------------------------------
+
+def test_every_file_has_a_declared_source():
+    assert set(extract.requests()) == set(checks.EXPECTED)
+
+
+def test_only_what_changed_is_downloaded(held):
+    source = Fake()
+    releases = source.releases()
+    releases["table_updated"]["PRIS01"] = "2026-12-10T08:00:00"
+    source.releases = lambda: releases
+    assert pipeline.run(held, source).startswith("published")
+    # The classification is small and comes with any download.
+    assert source.asked == [["nuts_v1_2007_dk.csv", "pris01.csv"]]
+
+
+def test_a_changed_question_is_asked_again_although_nothing_was_released(held, monkeypatch):
+    table, selection = context.QUERIES["afstb4.csv"]
+    monkeypatch.setitem(context.QUERIES, "afstb4.csv", (table, {**selection, "KØN": ["TOT", "M"]}))
+    source = Fake()
+    pipeline.run(held, source)
+    assert source.asked == [["afstb4.csv", "nuts_v1_2007_dk.csv"]]
+
+
+def test_a_held_file_that_was_damaged_is_fetched_again(held):
+    (held / "bronze/aup01.csv").write_text("gone")
+    source = Fake()
+    assert pipeline.run(held, source).startswith("published")
+    assert "aup01.csv" in source.asked[0] and "pris01.csv" not in source.asked[0]
+    assert (held / "bronze/aup01.csv").read_bytes() == REAL["aup01.csv"].encode("utf-8")
+
+
+# --- a source that goes quiet --------------------------------------------------------------
+
+def test_a_source_that_has_stopped_releasing_is_named():
+    releases = Fake().releases()
+    today = dt.date(2026, 12, 11)
+    assert checks.overdue(releases, today) == []
+    releases["table_updated"]["PRIS01"] = "2026-08-01T08:00:00"  # monthly
+    releases["table_updated"]["INDKP106"] = "2026-08-01T08:00:00"  # yearly: not yet due
+    assert [name for name, _ in checks.overdue(releases, today)] == ["PRIS01"]
+
+
+def test_every_source_has_a_stated_rhythm():
+    assert set(checks.RHYTHM) == {"EJ56", "EJEN77", "finans_danmark", *context.TABLES}

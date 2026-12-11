@@ -65,13 +65,50 @@ def _get(url: str, body: dict | None = None) -> str:
     return with_retries(call)
 
 
-def _table(table: str, extra: dict[str, list[str]]) -> str:
-    chosen = {
+# The two price tables: file -> (table, what is chosen besides area, type and time).
+# EJEN77's key figures 2 and 3: sales in the price calculation and average price;
+# type of transfer 1: ordinary free trade.
+PRICE_QUERIES = {
+    "ej56.csv": ("EJ56", {"TAL": ["100", "310"]}),
+    "ejen77.csv": ("EJEN77", {"BNØGLE": ["2", "3"], "OVERDRAG": ["1"]}),
+}
+NUTS_FILE = "nuts_v1_2007_dk.csv"
+FINANS_DANMARK = "finans_danmark"
+
+
+def _price_selection(extra: dict[str, list[str]]) -> dict[str, list[str]]:
+    return {
         "OMRÅDE": list(housing.AREAS),
         "EJENDOMSKATE": list(housing.PROPERTY_TYPES),
         **extra,
         "Tid": ["*"],
     }
+
+
+def _px_files() -> dict[str, tuple[str, str]]:
+    return {f"{table.lower()}_{category}.px": (table, category)
+            for table in FD_TABLES for category in market.PROPERTY_CODES}
+
+
+def requests() -> dict[str, tuple[str | None, str]]:
+    """Every file kept in bronze: whose release it follows, and the question it answers.
+
+    A file is fetched again when that release moves or the question changes. To add a
+    Statistics Denmark table, add it to ``context.QUERIES``; nothing here changes.
+    """
+    found = {NUTS_FILE: (None, NUTS_URL)}
+    for name, (table, extra) in PRICE_QUERIES.items():
+        found[name] = (table, json.dumps([table, _price_selection(extra)], ensure_ascii=False))
+    for name, (table, selection) in context.QUERIES.items():
+        found[name] = (table, json.dumps([table, selection], ensure_ascii=False))
+    for name, (table, category) in _px_files().items():
+        covered = [sorted(housing.AREAS), sorted(housing.PROVINCES)]
+        found[name] = (FINANS_DANMARK, json.dumps([table, category, *covered]))
+    return found
+
+
+def _table(table: str, extra: dict[str, list[str]]) -> str:
+    chosen = _price_selection(extra)
     return _get(
         f"{API}/data",
         {
@@ -145,8 +182,7 @@ def market_areas(nuts: str) -> list[str]:
     """Finans Danmark's codes for the country, the areas and each municipality shown."""
     members = housing.municipalities(nuts)
     codes = pd.read_csv(io.StringIO(nuts.lstrip("﻿")), sep=";", dtype={"CODE": str})
-    # The two regions east of the Great Belt, and the province of Funen.
-    inside = set(members["084"]) | set(members["085"]) | set(members["07"])
+    inside = {town for province in housing.PROVINCES for town in members[province]}
     towns = codes[(codes.LEVEL == 3) & codes.TITLE.isin(inside) & (codes.CODE != "411")]
     return ["00" if c == "000" else c for c in housing.AREAS] + towns.CODE.tolist()
 
@@ -163,20 +199,19 @@ class Publishers:
             "finans_danmark_released": market.released(_px("BM010", "1", ["00"])),
         }
 
-    def download(self) -> dict[str, str]:
-        """Every file as received, by the name it is kept under."""
-        nuts = _get(NUTS_URL)
-        files = {
-            "ej56.csv": _table("EJ56", {"TAL": ["100", "310"]}),
-            # Key figures 2 and 3: sales in the price calculation and average price.
-            # Type of transfer 1: ordinary free trade.
-            "ejen77.csv": _table("EJEN77", {"BNØGLE": ["2", "3"], "OVERDRAG": ["1"]}),
-            "nuts_v1_2007_dk.csv": nuts,
-        }
+    def download(self, names) -> dict[str, str]:
+        """The named files as received."""
+        names = set(names)
+        nuts = _get(NUTS_URL)  # always needed: it says which municipalities to ask for
+        files = {NUTS_FILE: nuts} if NUTS_FILE in names else {}
+        for name, (table, extra) in PRICE_QUERIES.items():
+            if name in names:
+                files[name] = _table(table, extra)
         for name, (table, selection) in context.QUERIES.items():
-            files[name] = _context(table, selection)
+            if name in names:
+                files[name] = _context(table, selection)
         areas = market_areas(nuts)
-        for table in FD_TABLES:
-            for category in market.PROPERTY_CODES:
-                files[f"{table.lower()}_{category}.px"] = _px(table, category, areas)
+        for name, (table, category) in _px_files().items():
+            if name in names:
+                files[name] = _px(table, category, areas)
         return files

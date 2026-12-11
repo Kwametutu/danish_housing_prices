@@ -1,8 +1,8 @@
 #!/bin/bash
-# The daily data refresh, run by launchd from a checkout of its own (.worktrees/refresh_job).
+# The data refresh, run by launchd from a checkout of its own (.worktrees/refresh_job).
 # It asks the publishers whether anything is new. If the data changed and the tests pass, it
 # commits and pushes, which redeploys the dashboard. A failure notifies the owner and stays in
-# the log. A run that fails leaves the published data as they were and is tried again tomorrow.
+# the log. A run that fails leaves the published data as they were and is tried again at the next run.
 set -uo pipefail
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 cd "$(dirname "$0")/.." || exit 1

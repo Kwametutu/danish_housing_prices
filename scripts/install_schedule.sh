@@ -1,6 +1,8 @@
 #!/bin/bash
-# Sets up the daily refresh on this Mac: a checkout of its own, so work in progress cannot
-# break the job, and a launchd job at 10:15 (run on waking if the Mac was asleep).
+# Sets up the refresh on this Mac: a checkout of its own, so work in progress cannot break
+# the job, and a launchd job three times a day (run on waking if the Mac was asleep).
+# Statistics Denmark releases at 08:00, so a new figure is on the page the same morning.
+# A run with nothing new asks about twenty short questions and stops.
 # Remove it with: launchctl bootout gui/$(id -u)/com.kwametutu.housing-refresh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -26,7 +28,11 @@ cat > "$PLIST" <<PLIST_END
   <key>ProgramArguments</key>
   <array><string>/bin/bash</string><string>$JOB/scripts/refresh_job.sh</string></array>
   <key>StartCalendarInterval</key>
-  <dict><key>Hour</key><integer>10</integer><key>Minute</key><integer>15</integer></dict>
+  <array>
+    <dict><key>Hour</key><integer>8</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>20</integer></dict>
+    <dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>20</integer></dict>
+  </array>
   <key>RunAtLoad</key><true/>
   <key>StandardOutPath</key><string>/tmp/housing-refresh.out</string>
   <key>StandardErrorPath</key><string>/tmp/housing-refresh.err</string>
@@ -36,4 +42,4 @@ PLIST_END
 
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "installed: $LABEL, daily at 10:15, log in ~/Library/Logs/danish_housing_refresh.log"
+echo "installed: $LABEL, daily at 08:20, 12:20 and 18:20; log in ~/Library/Logs/danish_housing_refresh.log"

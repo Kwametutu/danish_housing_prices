@@ -16,15 +16,7 @@ import housing
 # Finans Danmark property category -> the code used across this project
 PROPERTY_CODES = {"1": "0111", "2": "2103", "3": "0801"}
 PROPERTY_TYPES = housing.PROPERTY_TYPES
-PROVINCE_GROUPS = {
-    "01": "Greater Copenhagen",
-    "02": "Greater Copenhagen",
-    "03": "Greater Copenhagen",
-    "04": "Bornholm",
-    "05": "Zealand",
-    "06": "Zealand",
-    "07": "Funen",
-}
+PROVINCE_GROUPS = {code: group for code, (group, _) in housing.PROVINCES.items()}
 KEY = ["area_code", "property_code", "year", "quarter"]
 # The English price tables translate two place names that nobody translates.
 OWN_NAMES = {"430": "Faaborg-Midtfyn", "480": "Nordfyns"}

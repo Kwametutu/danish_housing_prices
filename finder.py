@@ -31,7 +31,7 @@ SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_edu
          "nature": "Green", "land_tax": "Land tax", "municipal_tax": "Tax", "population_growth": "Growth",
          "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class",
          "district_heating": "District heat", "old_homes": "Pre-1960", "gp_distance": "Doctor km"}
-GROUPS = {"all": "Everywhere", "gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen"}
+GROUPS = {"all": "Everywhere", **housing.GROUPS}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
 NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0}
 DEFAULT_SIZE = 100
@@ -50,10 +50,8 @@ def table(data, kind: str, size: int) -> pd.DataFrame:
     frame["change"] = latest.change_1y.reindex(data.towns)
     frame["home"] = frame.price * size / 1e6
     frame["name"] = [data.names[c] for c in frame.index]
-    frame["group"] = [
-        {"Greater Copenhagen": "gc", "Zealand": "zealand", "Funen": "funen"}.get(data.groups[c], "")
-        for c in frame.index
-    ]
+    keys = {group: key for key, group in housing.GROUPS.items()}
+    frame["group"] = [keys.get(data.groups[c], "") for c in frame.index]
     return frame
 
 

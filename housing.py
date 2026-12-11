@@ -14,7 +14,25 @@ DATA = Path(__file__).resolve().parent / "data"
 BRONZE = DATA / "bronze"
 GOLD = DATA / "gold"
 
-# Statistics Denmark area code -> (name, group shown to the reader)
+# WHAT THE DASHBOARD COVERS is defined here and nowhere else. To add part of the country:
+# add its provinces to PROVINCES (and its areas to AREAS and GROUPS), then run
+# `uv run python pipeline.py` and `scripts/build_map.py`.
+
+# Province -> (group its municipalities are listed under, the region around it if the
+# whole region is covered). Funen's region reaches into Jutland, so it has none.
+PROVINCES = {
+    "01": ("Greater Copenhagen", "084"),
+    "02": ("Greater Copenhagen", "084"),
+    "03": ("Greater Copenhagen", "084"),
+    "04": ("Bornholm", "084"),
+    "05": ("Zealand", "085"),
+    "06": ("Zealand", "085"),
+    "07": ("Funen", None),
+}
+# The parts of the country a reader can narrow to: key used in links -> group
+GROUPS = {"gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen"}
+
+# Wider areas shown: Statistics Denmark area code -> (name, group shown to the reader)
 AREAS = {
     "000": ("All Denmark", "Denmark"),
     "01": ("City of Copenhagen", "Greater Copenhagen"),
