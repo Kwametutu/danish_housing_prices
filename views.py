@@ -11,6 +11,7 @@ import streamlit as st
 import by_postcode
 import context
 import distances
+import history
 import housing
 import market
 import postcodes
@@ -93,6 +94,7 @@ class Data:
     postcode_prices: pd.DataFrame
     postcode_areas: pd.DataFrame
     distances: pd.DataFrame
+    history: pd.DataFrame
     weather: pd.DataFrame
     ahead: pd.DataFrame
 
@@ -149,6 +151,7 @@ def load(version: str) -> Data:
         geo=outlines(),
         taxes=pd.read_csv(housing.GOLD / "fact_tax_rates.csv", dtype={"area_code": str}),
         stock=pd.read_csv(housing.GOLD / context.HOME_STOCK, dtype={"area_code": str}),
+        history=pd.read_csv(housing.GOLD / history.FACT, dtype={"area_code": str}),
         distances=pd.read_csv(housing.GOLD / distances.FACT,
                               dtype={"postcode": str, "area_code": str}),
         postcode_prices=pd.read_csv(

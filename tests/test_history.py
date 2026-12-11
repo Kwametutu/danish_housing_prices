@@ -1,0 +1,199 @@
+"""The year-by-year history: worked out by hand, held to the published figures, and guarded."""
+
+import pandas as pd
+import pytest
+
+import checks
+import context
+import history
+import housing
+import pipeline
+import trends
+from test_app import go, load, open_app, text
+from test_pipeline import REAL, Fake
+
+
+@pytest.fixture(scope="module")
+def published(tmp_path_factory):
+    root = tmp_path_factory.mktemp("history")
+    pipeline.run(root, Fake())
+    return root
+
+
+def table(root) -> pd.DataFrame:
+    return pd.read_csv(root / "gold" / history.FACT, dtype={"area_code": str})
+
+
+def one(frame, area, key, year) -> float:
+    return frame[(frame.area_code == area) & (frame.indicator == key) & (frame.year == year)].value.iloc[0]
+
+
+def raw(name) -> pd.DataFrame:
+    return context._read(REAL, context.HISTORY_PREFIX + name)
+
+
+def test_population_and_a_share_match_the_publisher_files(published):
+    found = table(published)
+    ages = raw("folk1a_ages.csv")
+    town = ages[(ages["OMRÅDE"] == "101") & (ages.TID == "2020K4")]
+    people = town[town.ALDER == "IALT"].value.iloc[0]
+    assert one(found, "101", "population", 2020) == people
+    years = pd.to_numeric(town.ALDER, errors="coerce")
+    assert one(found, "101", "over_65", 2020) == pytest.approx(town[years >= 65].value.sum() / people * 100, abs=0.001)
+
+
+def test_a_yearly_crime_rate_is_four_quarters_over_that_years_residents(published):
+    found = table(published)
+    crime, ages = raw("straf11.csv"), raw("folk1a_ages.csv")
+    quarters = crime[(crime["OMRÅDE"] == "101") & (crime.OVERTRÆD == "TOT") & crime.TID.str.startswith("2024")]
+    assert len(quarters) == 4
+    people = ages[(ages["OMRÅDE"] == "101") & (ages.TID == "2024K4") & (ages.ALDER == "IALT")].value.iloc[0]
+    assert one(found, "101", "crime", 2024) == pytest.approx(quarters.value.sum() / people * 1000, abs=0.001)
+
+
+def test_a_year_with_only_part_of_its_months_or_quarters_is_left_out(published):
+    found = table(published)
+    unemployment = found[found.indicator == "unemployment"]
+    months = raw("aup01.csv").groupby(raw("aup01.csv").TID.str[:4]).TID.nunique()
+    assert set(unemployment.year) == {int(y) for y in months[months == 12].index if int(y) >= context.HISTORY_FIRST}
+    quarters = raw("bygv33.csv").groupby(raw("bygv33.csv").TID.str[:4]).TID.nunique()
+    assert found[found.indicator == "new_homes"].year.max() == int(quarters[quarters == 4].index.max())
+
+
+def test_sports_facilities_have_no_history_because_their_categories_change(published):
+    assert "sports" not in set(table(published).indicator)
+
+
+def test_every_measure_is_known_and_none_is_before_the_first_year(published):
+    found = table(published)
+    assert set(found.indicator) <= set(context.BY_KEY)
+    assert found.year.min() >= context.HISTORY_FIRST
+    assert len(set(found.indicator)) >= 30
+
+
+def test_the_newest_year_is_the_figure_on_the_page(published):
+    found = table(published)
+    page = pd.read_csv(published / "gold/fact_area_indicators.csv", dtype={"area_code": str, "period": str})
+    income = page[page.indicator == "income"]
+    for area in ("101", "306", "000"):
+        assert one(found, area, "income", int(income.period.iloc[0])) == income[income.area_code == area].value.iloc[0]
+
+
+def faulty(published, change):
+    found, page = table(published), pd.read_csv(published / "gold/fact_area_indicators.csv",
+                                                  dtype={"area_code": str, "period": str})
+    towns = pd.read_csv(published / "gold/dim_municipality.csv", dtype=str)
+    return change(found.copy()), page, set(towns.area_code[towns.level == "municipality"])
+
+
+def test_the_history_that_is_whole_passes(published):
+    history.check(*faulty(published, lambda f: f))
+
+
+@pytest.mark.parametrize("change, match", [
+    (lambda f: f.assign(value=f.value.where(f.indicator != "income", f.value * 3)), "income"),
+    (lambda f: pd.concat([f, f.iloc[:1]]), "twice"),
+    (lambda f: f.assign(indicator=f.indicator.replace("income", "wages")), "unknown measure"),
+    (lambda f: f[~((f.indicator == "commute") & (f.year > f.year.min() + 1))], "only 2 years"),
+    (lambda f: f[~((f.indicator == "population") & (f.year == context.HISTORY_LAST))], "raise context.HISTORY_LAST"),
+    (lambda f: f[~((f.indicator == "crime") & (f.area_code.str[0] != "1"))], "municipalities"),
+    (lambda f: f.assign(value=f.value.where(f.indicator != "crime", -5)), "outside"),
+])
+def test_each_planted_fault_is_refused(published, change, match):
+    with pytest.raises(context.Bad, match=match):
+        history.check(*faulty(published, change))
+
+
+def test_a_published_year_may_not_vanish_or_be_rewritten(published):
+    held = table(published)
+    with pytest.raises(context.Bad, match="now missing"):
+        history.compare(held, held[held.index != 5])
+    rewritten = held.assign(value=held.value.where(held.indicator != "income", held.value * 1.5))
+    with pytest.raises(context.Bad, match="more than half"):
+        history.compare(held, rewritten)
+    assert len(history.compare(held, rewritten, accept=True)) > 0
+    one_year = held.copy()
+    one_year.loc[(one_year.indicator == "income") & (one_year.area_code == "101") & (one_year.year == 2016), "value"] += 100
+    revised = history.compare(held, one_year)
+    assert len(revised) == 1 and revised.measure.iloc[0] == "income"
+
+
+def test_a_delivery_that_is_short_of_a_quarter_is_not_published(tmp_path):
+    files = dict(REAL)
+    crime = files["history_straf11.csv"].splitlines()
+    header, rows = crime[0], crime[1:]
+    newest = max(r.split(";")[2] for r in rows)
+    files["history_straf11.csv"] = "\n".join([header, *[r for r in rows if r.split(";")[2] != newest]]) + "\n"
+    with pytest.raises(checks.Refused, match="history_straf11"):
+        pipeline.run(tmp_path, Fake(files))
+
+
+def test_a_rebuild_gives_the_same_bytes(published, tmp_path):
+    pipeline.run(tmp_path, Fake())
+    assert (tmp_path / "gold" / history.FACT).read_bytes() == (published / "gold" / history.FACT).read_bytes()
+
+
+# --- the page -------------------------------------------------------------------------------
+
+def test_change_is_in_points_for_a_share_and_per_cent_otherwise():
+    assert trends.change(20.0, 23.2, "% of homes") == "+3.2 points"
+    assert trends.change(200.0, 250.0, "DKK a year") == "+25%"
+    assert trends.change(0.0, 5.0, "DKK a year") == "no change to compare"
+    assert list(trends.indexed(pd.Series([50, 55, 60]))) == pytest.approx([100, 110, 120])
+
+
+def profile(area="306", other=None):
+    app = open_app()
+    app.selectbox(key="area").set_value(area).run()
+    if other:
+        app.selectbox(key="vs").set_value(other).run()
+    return go(app, "profile")
+
+
+def shown(app) -> str:
+    return text(app) + "\n" + "\n".join(c.value for c in app.caption)
+
+
+def test_the_page_draws_the_area_against_denmark_with_the_change_in_words():
+    app = profile()
+    both = shown(app)
+    assert "How it has changed, year by year" in both
+    assert "Average disposable income** in Odsherred: from " in both
+    assert "Denmark over the same years:" in both
+    assert "Statistics Denmark" in both
+
+
+def choose(app, key, area="306"):
+    """Pick a subject, then a measure under it, as a reader does: two runs."""
+    i = context.BY_KEY[key]
+    listed = trends.available(load(), area)
+    domains = list(dict.fromkeys(m.domain for m in listed))
+    app.session_state[trends.subject_key(domains)] = context.DOMAINS[i.domain]
+    app.run()
+    app.session_state[trends.measure_key(i.domain)] = i.label
+    app.run()
+
+
+def test_every_subject_and_a_few_special_measures_draw():
+    app = profile()
+    now = pd.read_csv(housing.GOLD / history.FACT, dtype={"area_code": str})
+    for key in ("population", "detached_homes", "land_tax", "road_injuries", "temperature",
+                "crime", "electric_cars", "unemployment"):
+        i = context.BY_KEY[key]
+        choose(app, key)
+        assert not app.exception, key
+        assert i.label in shown(app), key
+    assert set(now.indicator) >= {"population", "detached_homes"}
+
+
+def test_a_comparison_area_is_drawn_and_named():
+    app = profile("306", other="101")
+    assert any("Copenhagen" in c.proto.spec for c in app.get("plotly_chart"))
+
+
+def test_the_chart_does_not_join_the_years_the_register_leaves_out():
+    app = profile()
+    choose(app, "detached_homes")
+    specs = " ".join(c.proto.spec for c in app.get("plotly_chart"))
+    assert '"connectgaps":false' in specs.replace(" ", "")
+    assert "2021 and 2022" in shown(app)

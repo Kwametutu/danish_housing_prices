@@ -18,7 +18,7 @@ The menu has four sections, in the order a buyer asks.
 | Prices | Home prices | What do homes sell for, which postcodes cost more, how many are sold? |
 | Prices | Rates & economy | Where are interest rates and inflation, and have prices really risen? |
 | Areas | Find an area | Which municipalities fit my budget, commute, safety, nature and flood limits? |
-| Areas | Area profile | What is it like there, in full or for a family, a commuter, someone retiring, a green or a careful buyer? How far is it to day care and school, postcode by postcode? |
+| Areas | Area profile | What is it like there, in full or for a family, a commuter, someone retiring, a green or a careful buyer? How has each measure moved year by year, against Denmark? How far is it to day care and school, postcode by postcode? |
 | Areas | Home types | What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes? |
 | Areas | Climate & nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
 | Costs | Can I afford it? | What would it cost a month, and in cash on the day? |
@@ -182,6 +182,7 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/bronze/energinet_capacity.csv` | `extract.py` | Energi Data Service, dataset `CapacityPerMunicipality`, latest month |
 | `data/reference/climate_outlook.csv` | `scripts/build_outlook.py` | DMI's Klimaatlas v2025a spreadsheet |
 | `data/bronze/nuts_v1_2007_dk.csv` | `extract.py` | NUTS classification download |
+| `data/bronze/history_*.csv` | `extract.py` | Statistics Denmark API: the same tables as the files below, asked for about the last ten years (`context.HISTORY_WHEN`); population on 1 October of each year |
 | `data/bronze/*.csv` (the rest) | `extract.py` | Statistics Denmark API, one file per question in `context.QUERIES` |
 | `data/bronze/manifest.json` | `pipeline.py` | a checksum and the question behind each file |
 | `data/silver/*.csv` (not committed) | `housing.silver`, `market.silver` | one typed table per price table |
@@ -190,6 +191,7 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/gold/fact_area_indicators.csv` | `context.area_indicators` | the bronze context files and `data/reference/environment.csv` |
 | `data/gold/fact_economy.csv` | `context.economy` | `dnrnuri.csv`, `dnrentm.csv`, `pris01.csv` |
 | `data/gold/fact_tax_rates.csv` | `context.tax_rates` | `pskat.csv` |
+| `data/gold/fact_area_history.csv` | `history.build` | the `history_*.csv` files, `pskat.csv`, `bol101_stock.csv` and `dmi_climate.csv`: each measure by area and year since 2016, checked by `history.check` against the published figures. Sports facilities have none: the publisher changes the categories counted from year to year |
 | `data/gold/fact_home_stock.csv` | `context.home_stock` | `bol101_stock.csv`: every dwelling and holiday home in the building register on 1 January, 2010 to 2026 except 2021 and 2022 |
 | `data/gold/fact_postcode_prices.csv` | `postcodes.shape` | the six postcode `.px` files |
 | `data/gold/dim_postcode.csv` | `postcodes.areas` | `bm011_1.px`, `postnr2.csv` |

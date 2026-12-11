@@ -74,6 +74,25 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "bol101_stock.csv": ("BOL101", {"OMRÅDE": ["*"], "BEBO": ["*"], "ANVENDELSE": ["*"],
                                     "Tid": ["*"]}),
 }
+
+# The same questions asked for every year, for the trend in the area profile (history.py).
+# Population is asked for 1 October (the fourth quarter) of each year; the other tables by
+# year, quarter or month, as many as hold about the last ten years.
+HISTORY_PREFIX = "history_"
+HISTORY_FIRST = 2016
+HISTORY_LAST = 2026  # the newest 1 October population; history.check says when it falls behind
+YEARS, QUARTERS_10, MONTHS = ["(-n+11)"], ["(-n+44)"], ["(-n+108)"]
+HISTORY_WHEN = {
+    "folk1a_ages.csv": [f"{y}K4" for y in range(HISTORY_FIRST, HISTORY_LAST + 1)],
+    "indkp106.csv": YEARS, "hfudd11.csv": YEARS, "afstb4.csv": YEARS, "bev107.csv": YEARS,
+    "kvotien.csv": YEARS, "erhv2.csv": YEARS, "tvang3.csv": YEARS, "bil710.csv": ["(-n+9)"],
+    "laby51.csv": YEARS, "bol102_heating.csv": YEARS, "aed16.csv": YEARS,
+    "uheldk1.csv": YEARS,
+    "straf11.csv": QUARTERS_10, "bygv33.csv": QUARTERS_10, "aup01.csv": MONTHS,
+}
+for _name, _when in HISTORY_WHEN.items():
+    _table, _selection = QUERIES[_name]
+    QUERIES[HISTORY_PREFIX + _name] = (_table, {**_selection, "Tid": _when})
 TABLES = sorted({table for table, _ in QUERIES.values()})
 
 # Figures computed from open map data, once a year or less (scripts/build_environment.py).
@@ -505,7 +524,8 @@ def compare_home_stock(held: pd.DataFrame, stock: pd.DataFrame, accept: bool = F
 
 def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     """One row per area and indicator that has a figure: area_code, indicator, period, value."""
-    t = {name.removesuffix(".csv"): _read(raw, name) for name in QUERIES}
+    t = {name.removesuffix(".csv"): _read(raw, name) for name in QUERIES
+         if not name.startswith(HISTORY_PREFIX)}
     ages = t["folk1a_ages"]
     people = _by_area(ages, ALDER="IALT")
     years = pd.to_numeric(ages.ALDER, errors="coerce")

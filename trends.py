@@ -1,0 +1,157 @@
+"""How each measure has moved year by year: the area, the one it is compared with, and Denmark."""
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+import area_profile
+import context
+import theme
+
+MIN_YEARS = 3
+# A count of people is drawn as an index, so that a town and the whole country share a scale.
+INDEXED = {"population"}
+SUBJECT, MEASURE = "trend_subject", "trend_measure"
+# BOL101 gives the count on 1 January and leaves out two years.
+HOME_COUNTS = {"detached_homes", "terraced_homes", "flats", "holiday_homes", "holiday_lived_in",
+               "empty_homes"}
+
+
+def subject_key(domains) -> str:
+    return f"{SUBJECT}:{'.'.join(domains)}"
+
+
+def measure_key(subject: str) -> str:
+    return f"{MEASURE}:{subject}"
+
+
+def series(data, key: str, code: str) -> pd.Series:
+    """One measure for one area: the figure by year, years without one left out."""
+    part = data.history[(data.history.indicator == key) & (data.history.area_code == code)]
+    return part.set_index("year").value.sort_index()
+
+
+def available(data, code: str) -> list:
+    """The measures with enough years behind them for this area, in the page's order."""
+    counts = data.history[data.history.area_code == code].groupby("indicator").year.nunique()
+    return [i for i in context.INDICATORS if counts.get(i.key, 0) >= MIN_YEARS]
+
+
+def change(first: float, last: float, unit: str) -> str:
+    """How far a figure moved, in the unit a reader would use: points for a share, else per cent."""
+    if unit.startswith("%"):
+        points = last - first
+        return f"{points:+.1f} points"
+    if first == 0:
+        return "no change to compare"
+    return f"{(last / first - 1) * 100:+.0f}%"
+
+
+def sentence(i, name: str, found: pd.Series, country: pd.Series | None) -> str:
+    """Where the area started and ended, and how far Denmark moved over the same years."""
+    first, last = int(found.index[0]), int(found.index[-1])
+    start = area_profile.text(found.iloc[0], i.decimals)
+    end = area_profile.with_unit(area_profile.text(found.iloc[-1], i.decimals), i.unit)
+    text = (f"**{i.label}** in {name}: from {start} in {first} to {end} in {last} "
+            f"({change(found.iloc[0], found.iloc[-1], i.unit)}).")
+    if country is not None and {first, last} <= set(country.index):
+        text += f" Denmark over the same years: {change(country[first], country[last], i.unit)}."
+    return text
+
+
+def lines(data, i, pick) -> list[tuple[str, pd.Series, str, str]]:
+    """What is drawn: name, figures, colour and line style, the area first."""
+    colour = theme.colours()
+    wanted = [(pick.area, colour["area"], "solid")]
+    if pick.other:
+        wanted.append((pick.other, colour["other"], "solid"))
+    if "000" not in (pick.area, pick.other):
+        wanted.append(("000", colour["grey"], "dot"))
+    found = []
+    for code, shade, style in wanted:
+        values = series(data, i.key, code)
+        if len(values) >= MIN_YEARS:
+            found.append((data.names[code], values, shade, style))
+    return found
+
+
+def indexed(values: pd.Series) -> pd.Series:
+    return values / values.iloc[0] * 100
+
+
+def chart(i, found) -> None:
+    figure = go.Figure()
+    index = i.key in INDEXED
+    for name, values, shade, style in found:
+        drawn = indexed(values) if index else values
+        figure.add_trace(go.Scatter(
+            x=drawn.index, y=drawn, mode="lines+markers", name=name, connectgaps=False,
+            line={"color": shade, "width": 3, "dash": style},
+            marker={"size": 7, "color": shade, "line": {"color": theme.colours()["line"], "width": 1.5}},
+            hovertemplate=(f"{name}<br>%{{x}}: %{{y:,.{1 if index else i.decimals}f}}"
+                           f"{'' if index else ' ' + i.unit}<extra></extra>")))
+    years = sorted({int(y) for _, values, _, _ in found for y in values.index})
+    theme.plot(figure, 300, showlegend=True,
+               xaxis={"tickmode": "array", "tickvals": years[::2] if len(years) > 7 else years,
+                      "title": None},
+               yaxis={"title": None, "tickformat": ",", "ticksuffix": "" if index else (
+                   i.unit if i.unit.startswith("%") else "")})
+
+
+def table(i, found) -> str:
+    years = sorted({int(y) for _, values, _, _ in found for y in values.index}, reverse=True)
+    rows = ["| Year | " + " | ".join(name for name, *_ in found) + " |",
+            "|:---|" + "---:|" * len(found)]
+    for year in years:
+        cells = [area_profile.text(values.get(year), i.decimals) for _, values, _, _ in found]
+        rows.append(f"| {year} | " + " | ".join(cells) + " |")
+    return "\n".join(rows)
+
+
+@st.fragment
+def panel(data, pick) -> None:
+    """The measure picker and the chart under it; picking reruns only this panel."""
+    listed = available(data, pick.area)
+    if not listed:
+        st.caption("No yearly figures are published for this area.")
+        return
+    domains = {context.DOMAINS[d]: d for d in dict.fromkeys(i.domain for i in listed)}
+    # A widget keeps what the reader last chose while its key stays the same, even when its
+    # options change under it; so the key names the options.
+    subject = domains[st.pills("Subject", list(domains), key=subject_key(domains.values()),
+                               default=next(iter(domains)), required=True)]
+    names = {i.label: i.key for i in listed if i.domain == subject}
+    key = names[st.selectbox("Measure", list(names), key=measure_key(subject))]
+    i = context.BY_KEY[key]
+    found = lines(data, i, pick)
+    if not found:
+        st.caption("No yearly figures are published for this area.")
+        return
+    if found[0][0] == data.names[pick.area]:
+        country = next((v for n, v, *_ in found if n == data.names['000']), None)
+        st.markdown(sentence(i, found[0][0], found[0][1], None if pick.area == '000' else country))
+    else:
+        st.caption(f"No yearly figures are published for {data.names[pick.area]}; the others are shown.")
+    chart(i, found)
+    note = ("Index, 2016 = 100, so that a town and the country share a scale." if i.key in INDEXED
+            else f"{i.unit[0].upper()}{i.unit[1:]}." if i.unit else "")
+    rest = []
+    if i.key in {"municipal_tax", "land_tax"}:
+        rest.append("The latest year is the rate set for next year.")
+    if i.key in {"temperature", "rain", "sunshine", "summer_days", "frost_days"}:
+        rest.append("Each point is one year; the figure in the profile above averages ten years.")
+    if i.key in {"crime", "burglary", "new_homes", "unemployment", "road_injuries"}:
+        rest.append("Each point is a calendar year" + (
+            " (the average of that year and the two before it)." if i.key == "road_injuries" else "."))
+    if i.key in HOME_COUNTS:
+        rest.append("Counted on 1 January; the register has no count for 2021 and 2022.")
+    st.caption(" ".join([note, *rest, "Source: Statistics Denmark" + (
+        "; weather from DMI." if i.domain == "climate" else ".")]).strip())
+    with st.expander("Show as a table"):
+        st.markdown(table(i, found))
+
+
+def draw(data, pick) -> None:
+    theme.section("How it has changed, year by year", "money", "show_chart")
+    st.caption(f"Is {data.names[pick.area]} moving the same way as Denmark? Pick a subject and a measure.")
+    panel(data, pick)

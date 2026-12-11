@@ -25,6 +25,7 @@ import checks
 import context
 import distances
 import extract
+import history
 import housing
 import market
 import postcodes
@@ -93,6 +94,7 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     gold[ECONOMY] = context.economy(raw)
     gold[TAX_RATES] = context.tax_rates(raw, every_area)
     gold[HOME_STOCK] = context.home_stock(raw, every_area)
+    gold[history.FACT] = history.build(raw, every_area)
     held = lambda table: [raw[n] for n in postcodes.FILES if n.startswith(table)]
     gold[postcodes.FACT] = postcodes.shape(held("bm011"), held("bm021"))
     gold[postcodes.DIM] = postcodes.areas(
@@ -241,6 +243,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         context.check_tables(gold[AREA_FACTS], gold[ECONOMY], municipalities)
         context.check_taxes(gold[TAX_RATES], municipalities)
         context.check_home_stock(gold[HOME_STOCK], municipalities)
+        history.check(gold[history.FACT], gold[AREA_FACTS], municipalities)
         postcodes.check(gold[postcodes.FACT])
         distances.check(gold[distances.FACT], gold[postcodes.DIM])
         restated = []
@@ -254,6 +257,9 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         if (root / "gold" / HOME_STOCK).exists():
             restated.append(context.compare_home_stock(
                 _held(root, HOME_STOCK), gold[HOME_STOCK], accept_revisions))
+        if (root / "gold" / history.FACT).exists():
+            restated.append(history.compare(
+                _held(root, history.FACT), gold[history.FACT], accept_revisions))
         if (root / "gold" / AREA_FACTS).exists():
             restated.append(context.compare(
                 _held(root, AREA_FACTS), gold[AREA_FACTS], _held(root, ECONOMY), gold[ECONOMY],
