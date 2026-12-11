@@ -29,9 +29,12 @@ REAL = {p.name: p.read_text(encoding="utf-8")
 
 def test_no_data_file_is_ignored_by_git():
     """A global ignore of *.csv once left the test data out of the repository."""
+    # Every data folder but silver, which is rebuilt: a new folder is covered by itself.
     files = [str(p.relative_to(REPO))
-             for folder in ("data/bronze", "data/gold", "tests/fixtures")
-             for p in (REPO / folder).rglob("*") if p.is_file() and p.suffix != ".part"]
+             for folder in ("data", "tests/fixtures")
+             for p in (REPO / folder).rglob("*")
+             if p.is_file() and p.suffix != ".part" and p.name != ".DS_Store"
+             and "silver" not in p.parts]
     ignored = subprocess.run(["git", "-C", str(REPO), "check-ignore", "--stdin"],
                              input="\n".join(files), capture_output=True, text=True).stdout
     assert ignored == ""
