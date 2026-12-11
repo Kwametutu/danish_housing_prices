@@ -1,8 +1,9 @@
 """Everything about an area besides house prices, and the national economy.
 
-All figures come from Statistics Denmark's StatBank (some of its tables are compiled
-by Danmarks Nationalbank). ``QUERIES`` says what is asked for, ``check`` what an answer
-must look like, ``area_indicators`` and ``economy`` what the page reads.
+Most figures come from Statistics Denmark's StatBank (some of its tables are compiled
+by Danmarks Nationalbank); weather and power come from ``weather``. ``QUERIES`` says what
+is asked of Statistics Denmark, ``check`` what an answer must look like,
+``area_indicators`` and ``economy`` what the page reads.
 """
 
 import io
@@ -12,6 +13,9 @@ from pathlib import Path
 from typing import NamedTuple
 
 import pandas as pd
+
+import weather
+from weather import Bad
 
 AGES_25_TO_64 = [f"{a}-{a + 4}" for a in range(25, 65, 5)]
 HIGHER = ["H40", "H50", "H60", "H70", "H80"]  # short, medium and long higher education
@@ -61,13 +65,20 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "dnrentm.csv": ("DNRENTM", {"INSTRUMENT": ["OIBNAA"], "LAND": ["DK"], "OPGOER": ["E"],
                                 "Tid": ["*"]}),
     "pris01.csv": ("PRIS01", {"VAREGR": ["000000"], "ENHED": ["100", "300"], "Tid": ["*"]}),
+    # Cars owned by households: all of them, and the fully electric ones.
+    "bil710.csv": ("BIL710", {"OMRÅDE": ["*"], "EJER": ["1100"], "DRIV": ["20200", "20225"],
+                              "Tid": LATEST}),
+    "laby51.csv": ("LABY51", {"KOMGRP": ["*"], "BREDHAST": ["105"], "Tid": LATEST}),
 }
 TABLES = sorted({table for table, _ in QUERIES.values()})
 
 # Figures computed from open map data, once a year or less (scripts/build_environment.py).
 ENVIRONMENT = Path(__file__).resolve().parent / "data" / "reference" / "environment.csv"
 MAPS = "https://arealdata.miljoeportal.dk"
-MAP_SOURCES = {  # the "table" of each such measure -> (who publishes it, where)
+# Publishers other than Statistics Denmark: the "table" of a measure -> (name, address)
+OTHER_SOURCES = {
+    "DMI": ("DMI climate data", "https://www.dmi.dk/friedata/dokumentation/climate-data"),
+    "ENERGINET": ("Energinet, Energi Data Service", "https://www.energidataservice.dk"),
     "NATURA": ("Danmarks Miljøportal, Natura 2000", MAPS),
     "PRESERVED": ("Danmarks Miljøportal, conservation orders", MAPS),
     "SEAFLOOD": ("State draft sea-flood maps",
@@ -99,7 +110,9 @@ DOMAINS = {
     "homes": "The homes there",
     "people": "People",
     "daily": "Daily life and safety",
+    "energy": "Energy, cars and internet",
     "nature": "Nature, air and flood risk",
+    "climate": "Weather",
 }
 
 INDICATORS = [
@@ -176,6 +189,22 @@ INDICATORS = [
               "BOERN8", 2, 30, 0.8, "Fewer children per adult means more attention for each."),
     Indicator("class_size", "daily", "Pupils per school class", "state schools", 1, "KVOTIEN",
               5, 35, 0.9, "Average in the municipal primary and lower secondary schools."),
+    Indicator("electric_cars", "energy", "Electric cars", "% of private cars", 1, "BIL710",
+              0.5, 95, 1.0,
+              "Fully electric cars among those owned by households on 1 January. Plug-in "
+              "hybrids are not counted."),
+    Indicator("broadband", "energy", "Homes that can get gigabit internet", "% of homes", 1,
+              "LABY51", 0, 100, 1.0,
+              "A fixed line of 1 gigabit a second can be had at the address, whether or not "
+              "anyone buys it. Check yours before relying on it."),
+    Indicator("solar_power", "energy", "Solar power installed", "kW per 1,000 residents", 0,
+              "ENERGINET", 0, 200_000, 1.0,
+              "Panels on roofs and in fields together, so one large solar park can lift a "
+              "rural area far above the rest."),
+    Indicator("wind_power", "energy", "Wind turbines on land", "kW per 1,000 residents", 0,
+              "ENERGINET", 0, 200_000, 1.0,
+              "Capacity of the turbines standing on land. If living near one matters to you, "
+              "check the local plan."),
     Indicator("nature", "nature", "Land that is forest, open nature or water", "% of area", 1,
               "AREALDK2", 0, 90, 1.0,
               "Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."),
@@ -196,12 +225,23 @@ INDICATORS = [
     Indicator("pm25", "nature", "Fine particles in the air", "µg per m³", 1, "AIR", 1, 40, 1.0,
               "Yearly average (PM2.5), modelled on 1 km squares. It differs little between "
               "municipalities."),
+    Indicator("temperature", "climate", "Average temperature", "°C", 1, "DMI", 4, 14, 1.0,
+              "Day and night, all year, averaged over ten years."),
+    Indicator("rain", "climate", "Rain and snow in a year", "mm", 0, "DMI", 300, 1600, 1.0,
+              "Average of ten years. More rain asks more of roofs, drains and basements."),
+    Indicator("sunshine", "climate", "Sunshine in a year", "hours", 0, "DMI", 900, 2800, 1.0,
+              "Hours of bright sunshine, averaged over ten years."),
+    Indicator("frost_days", "climate", "Days with frost", "a year", 0, "DMI", 1, 200, 1.0,
+              "Days when it freezes at some point, averaged over ten years."),
+    Indicator("summer_days", "climate", "Summer days", "a year over 25°C", 0, "DMI",
+              0, 100, 1.0, "Days that get warmer than 25°C, averaged over ten years."),
 ]
 BY_KEY = {i.key: i for i in INDICATORS}
 
 NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
               "over_65", "higher_education", "commute", "crime", "nursery_ratio",
-              "kindergarten_ratio", "class_size", "gp_distance", "jobs", "nursing_wait", "pm25"}
+              "kindergarten_ratio", "class_size", "gp_distance", "jobs", "nursing_wait", "pm25",
+              "electric_cars", "temperature", "rain", "sunshine", "frost_days"}
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
@@ -212,10 +252,6 @@ SERIES = {
     "inflation": ("Consumer prices, change in a year", "PRIS01", -10, 40),
     "consumer_prices": ("Consumer price index", "PRIS01", 10, 1000),
 }
-
-
-class Bad(Exception):
-    """An answer that must not be used."""
 
 
 def _read(raw: dict[str, str], name: str) -> pd.DataFrame:
@@ -295,6 +331,8 @@ def check(raw: dict[str, str]) -> None:
     """Raise ``Bad`` unless every answer is there and readable."""
     for name in QUERIES:
         _read(raw, name)
+    weather.yearly(raw)
+    weather.power(raw)
 
 
 def _by_area(frame: pd.DataFrame, **chosen) -> pd.Series:
@@ -302,7 +340,8 @@ def _by_area(frame: pd.DataFrame, **chosen) -> pd.Series:
 
     An area with any missing part has no total.
     """
-    area = next(c for c in ("OMRÅDE", "BOPOMR", "KOMMUNEDK", "AMT") if c in frame.columns)
+    area = next(c for c in ("OMRÅDE", "BOPOMR", "KOMMUNEDK", "AMT", "KOMGRP")
+                if c in frame.columns)
     for column, wanted in chosen.items():
         wanted = [wanted] if isinstance(wanted, str) else wanted
         frame = frame[frame[column].isin(wanted)]
@@ -406,6 +445,13 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "sports": (_by_area(collected(t["idrfac01"], "IDRFAC")) / people * 10_000, t["idrfac01"]),
         "nursing_wait": (_by_area(t["aed16"]), t["aed16"]),
     }
+    cars = t["bil710"]
+    series |= {
+        "electric_cars": (
+            _by_area(cars, DRIV="20225") / _by_area(cars, DRIV="20200") * 100, cars),
+        "broadband": (_by_area(t["laby51"]), t["laby51"]),
+    }
+    series |= weather.indicators(raw, people)
     mapped = pd.read_csv(ENVIRONMENT, dtype={"area_code": str, "period": str})
     for key, part in mapped.groupby("indicator"):
         series[key] = (part.set_index("area_code").value, str(part.period.iloc[0]))
@@ -535,8 +581,9 @@ def check_tables(areas: pd.DataFrame, national: pd.DataFrame, municipalities: se
 
 
 # Measures that are positive levels: the typical municipality cannot move far in one step.
-# (A change or a count of rare events can, so it is left to its bounds.)
-LEVELS = NEVER_ZERO
+# (A change, a count of rare events or the fast-growing share of electric cars can, so
+# those are left to their bounds.)
+LEVELS = NEVER_ZERO - {"electric_cars", "frost_days"}
 SAME_PERIOD = (0.9, 1.1)   # the median new / old when a figure is restated
 NEW_PERIOD = (0.67, 1.5)   # and when it moves on to a newer period
 
@@ -554,7 +601,7 @@ def compare(held_areas: pd.DataFrame, areas: pd.DataFrame,
     # Some small municipalities report some measures only now and then; the coverage rule
     # limits how many. A region, the country or a measure everyone has may not vanish.
     patchy = gone.area_code.isin(municipalities) & gone.indicator.map(
-        lambda key: BY_KEY[key].covers < 1)
+        lambda key: BY_KEY[key].covers < 1).astype(bool)
     serious = gone[~patchy]
     if len(serious) and not accept:
         first = serious.iloc[0]

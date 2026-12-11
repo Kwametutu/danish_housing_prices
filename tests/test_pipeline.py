@@ -9,6 +9,7 @@ import datetime as dt
 import hashlib
 import io
 import os
+import re
 import shutil
 import subprocess
 import urllib.error
@@ -40,8 +41,26 @@ def test_no_data_file_is_ignored_by_git():
     assert ignored == ""
 
 
+@pytest.mark.parametrize("works_on_try, outcome, tries", [(1, "reached", 1), (3, "reached", 3),
+                                                          (9, "gave up", 3)])
+def test_the_scheduled_job_tries_github_again(tmp_path, works_on_try, outcome, tries):
+    """One run failed because the network was not yet up."""
+    script = (REPO / "scripts/refresh_job.sh").read_text(encoding="utf-8")
+    function = re.search(r"^reach_github\(\) \{.*?^\}", script, re.S | re.M)[0]
+    stubbed = f"""
+LOG=/dev/null
+sleep() {{ :; }}
+limit() {{ echo x >> '{tmp_path}/tries'; [ $(wc -l < '{tmp_path}/tries') -ge {works_on_try} ]; }}
+{function}
+reach_github && echo reached || echo 'gave up'
+"""
+    ran = subprocess.run(["bash", "-c", stubbed], capture_output=True, text=True)
+    assert ran.stdout.strip() == outcome
+    assert len((tmp_path / "tries").read_text().split()) == tries
+
+
 class Fake:
-    """Stands in for the two publishers."""
+    """Stands in for the publishers."""
 
     def __init__(self, files=None, stamp="2026-11-30T08:00:00"):
         self.files = dict(REAL if files is None else files)
@@ -51,10 +70,11 @@ class Fake:
 
     def releases(self):
         first = self.stamp == "2026-11-30T08:00:00"
-        return {"table_updated": {t: self.stamp for t in ("EJ56", "EJEN77", *context.TABLES)},
+        tables = ("EJ56", "EJEN77", "POSTNR2", "DMI", "ENERGINET", *context.TABLES)
+        return {"table_updated": {t: self.stamp for t in tables},
                 "finans_danmark_released": "2026-09-18" if first else self.stamp[:10],
                 "finans_danmark_tables": {t: "2026-09-18" if first else self.stamp[:10]
-                                          for t in ("BM010", "BM020", "BM030")}}
+                                          for t in ("BM010", "BM020", "BM030", "BM011", "BM021")}}
 
     def download(self, names):
         self.downloads += 1
@@ -353,4 +373,5 @@ def test_a_source_that_has_stopped_releasing_is_named():
 
 
 def test_every_source_has_a_stated_rhythm():
-    assert set(checks.RHYTHM) == {"EJ56", "EJEN77", "finans_danmark", *context.TABLES}
+    assert set(checks.RHYTHM) == {"EJ56", "EJEN77", "finans_danmark", *context.TABLES,
+                                  "POSTNR2", "DMI", "ENERGINET"}

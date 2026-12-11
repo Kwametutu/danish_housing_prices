@@ -1,20 +1,25 @@
-"""Everything that talks to the two publishers. Nothing here writes a file."""
+"""Everything that talks to the publishers. Nothing here writes a file."""
 
+import datetime as dt
 import http.client
 import http.cookiejar
 import io
 import json
 import re
+import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 
+import certifi
 import pandas as pd
 
 import context
 import housing
 import market
+import postcodes
+import weather
 
 TIMEOUT = 120
 WAITS = (5, 30, 90)  # seconds before each retry
@@ -22,6 +27,9 @@ WAITS = (5, 30, 90)  # seconds before each retry
 API = "https://api.statbank.dk/v1"
 NUTS_URL = "https://www.dst.dk/klassifikationsbilag/5d18d1e0-400b-4505-92ad-6782915980a3csv_en"
 FD = "https://rkr.statbank.dk/statbank5a"
+DMI = "https://opendataapi.dmi.dk/v2/climateData/collections"
+DMI_LIMIT = 50_000
+ENERGINET = "https://api.energidataservice.dk/dataset/CapacityPerMunicipality"
 # Table -> (sub-selection code, third variable as (name, set, chosen value) or None)
 FD_TABLES = {
     "BM010": ("010", ("PRIS20", "VM20PRIS010", "REAL")),
@@ -51,6 +59,17 @@ def with_retries(call, sleep=time.sleep):
     return call()
 
 
+def trusted() -> ssl.SSLContext:
+    """The computer's certificates and certifi's too.
+
+    Energinet's certificate rests on a newer authority that the Python uv installs does
+    not find on a Mac. Checking stays on.
+    """
+    found = ssl.create_default_context()
+    found.load_verify_locations(certifi.where())
+    return found
+
+
 def _get(url: str, body: dict | None = None) -> str:
     request = urllib.request.Request(
         url,
@@ -59,7 +78,7 @@ def _get(url: str, body: dict | None = None) -> str:
     )
 
     def call():
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as answer:
+        with urllib.request.urlopen(request, timeout=TIMEOUT, context=trusted()) as answer:
             return answer.read().decode("utf-8-sig")
 
     return with_retries(call)
@@ -87,7 +106,13 @@ def _price_selection(extra: dict[str, list[str]]) -> dict[str, list[str]]:
 
 def _px_files() -> dict[str, tuple[str, str]]:
     return {f"{table.lower()}_{category}.px": (table, category)
-            for table in FD_TABLES for category in market.PROPERTY_CODES}
+            for table in (*FD_TABLES, *postcodes.TABLES) for category in market.PROPERTY_CODES}
+
+
+def last_full_year(today: dt.date | None = None) -> int:
+    """The newest year DMI has finished checking: last year's figures are ready by March."""
+    today = today or dt.date.today()
+    return today.year - (1 if today.month >= 3 else 2)
 
 
 def requests() -> dict[str, tuple[str | None, str]]:
@@ -103,9 +128,19 @@ def requests() -> dict[str, tuple[str | None, str]]:
     for name, (table, selection) in context.QUERIES.items():
         found[name] = (table, json.dumps([table, "CSV", "en", selection], ensure_ascii=False))
     for name, (table, category) in _px_files().items():
-        covered = [sorted(housing.AREAS), sorted(housing.PROVINCES)]
-        question = [table, FD_TABLES[table], category, *covered]
+        if table in FD_TABLES:
+            covered = [sorted(housing.AREAS), sorted(housing.PROVINCES)]
+            question = [table, FD_TABLES[table], category, *covered]
+        else:
+            question = [table, postcodes.TABLES[table], category, postcodes.WANTED,
+                        postcodes.QUARTERS]
         found[name] = (FINANS_DANMARK, json.dumps(question))
+    table, selection = postcodes.RESIDENTS_QUERY
+    found[postcodes.RESIDENTS_FILE] = (table, json.dumps([table, "CSV", "en", selection]))
+    # A new full year changes the question, so it is then fetched.
+    found[weather.WEATHER_FILE] = ("DMI", json.dumps(
+        [DMI, list(weather.PARAMETERS), weather_span()]))
+    found[weather.POWER_FILE] = ("ENERGINET", json.dumps([ENERGINET, list(weather.POWER_COLUMNS)]))
     return found
 
 
@@ -142,16 +177,27 @@ def _updated(table: str) -> str:
     return json.loads(_get(f"{API}/tableinfo/{table}?lang=en&format=JSON"))["updated"]
 
 
-def _px_once(table: str, category: str, areas: list[str]) -> str:
-    """One Finans Danmark table for one property category, all quarters, as PC-Axis."""
+def _px_once(table: str, category: str, areas: list[str] | None) -> str:
+    """One Finans Danmark table for one property category, as PC-Axis.
+
+    The area tables are asked for all quarters. The postcode tables are asked for the
+    latest ones only, and ``areas`` may be None for every postcode we cover.
+    """
     opener = urllib.request.build_opener(
         urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
     )
-    number, third = FD_TABLES[table]
     start = f"{FD}/SelectVarVal/Define.asp?MainTable={table}&PLanguage=1&PXSId=0&wsid=cftree"
     page = opener.open(start, timeout=TIMEOUT).read().decode("latin-1")
     times = re.findall(r'<option[^>]*value="?(\d{4}K\d)', page, re.I)
-    variables = [("OMR20", f"VM20NYKOM{number}", areas), ("EJKAT20", f"VM20EJKAT{number}", [category])]
+    if table in FD_TABLES:
+        number, third = FD_TABLES[table]
+        variables = [("OMR20", f"VM20NYKOM{number}", areas),
+                     ("EJKAT20", f"VM20EJKAT{number}", [category])]
+    else:
+        places, kinds, third = postcodes.TABLES[table]
+        variables = [("PNR20", places, areas or _postcode_options(page)),
+                     ("EJKAT20", kinds, [category])]
+        times = times[: postcodes.QUARTERS]  # the form lists the newest first
     if third:
         variables.append((third[0], third[1], [third[2]]))
     variables.append(("Tid", "", times))
@@ -176,8 +222,66 @@ def _px_once(table: str, category: str, areas: list[str]) -> str:
     return re.sub(r'CREATION-DATE="[^"]*";\r?\n', "", text).replace("\r\n", "\n")
 
 
-def _px(table: str, category: str, areas: list[str]) -> str:
+def _postcode_options(page: str) -> list[str]:
+    """The codes of the postcodes we cover, as the form lists them."""
+    choices = re.search(r'<select[^>]*name="?var1"?[^>]*>(.*?)</select>', page, re.S | re.I)
+    low, high = postcodes.WANTED
+    found = [c for c in re.findall(r'<option[^>]*value="?(\d{4})"?', choices.group(1), re.I)
+             if low <= int(c) <= high] if choices else []
+    if not found:
+        raise RuntimeError("Finans Danmark's form lists no postcodes")
+    return found
+
+
+def _px(table: str, category: str, areas: list[str] | None) -> str:
     return with_retries(lambda: _px_once(table, category, areas))
+
+
+def _semicolons(header: list[str], rows: list[tuple]) -> str:
+    return "".join(";".join(str(cell) for cell in row) + "\n" for row in [header, *rows])
+
+
+def weather_span() -> str:
+    """The dates asked of DMI. It filters on when a year starts, in Danish time, which is
+    the evening of 31 December before: so the first date sits in the year before."""
+    return f"{weather.FIRST_YEAR - 1}-06-01T00:00:00Z/{last_full_year()}-06-30T00:00:00Z"
+
+
+def _weather() -> str:
+    """DMI's yearly figures for every municipality and for Denmark, only the fields used."""
+    rows = []
+    span = weather_span()
+    for parameter in weather.PARAMETERS:
+        for collection in ("municipalityValue", "countryValue"):
+            url = (f"{DMI}/{collection}/items?parameterId={parameter}&timeResolution=year"
+                   f"&limit={DMI_LIMIT}&datetime={span}")
+            features = json.loads(_get(url))["features"]
+            if not features or len(features) >= DMI_LIMIT:
+                raise RuntimeError(f"DMI sent {len(features)} figures for {parameter}")
+            for feature in features:
+                found = feature["properties"]
+                area = found.get("municipalityId") or weather.COUNTRY
+                rows.append((area, parameter, int(found["from"][:4]), found["value"]))
+    # DMI sends a figure twice now and then (Denmark's sunshine in 2021). An exact
+    # repeat is dropped; two different figures for one year are refused by the check.
+    return _semicolons(["municipalityId", "parameterId", "year", "value"], sorted(set(rows)))
+
+
+def _power() -> str:
+    """Energinet's capacity by municipality in the latest month, only the fields used."""
+    records = json.loads(_get(f"{ENERGINET}?limit=200&sort=Month%20DESC"))["records"]
+    month = records[0]["Month"][:10]
+    rows = sorted(
+        (int(r["MunicipalityNo"]), *(r[column] for column in weather.POWER_COLUMNS))
+        for r in records if r["Month"][:10] == month
+    )
+    return _semicolons(["Month", "MunicipalityNo", *weather.POWER_COLUMNS],
+                       [(month, *row) for row in rows])
+
+
+def power_month(text: str) -> str:
+    """The first day of the month Energinet's file is for."""
+    return text.split("\n")[1][:10]
 
 
 def market_areas(nuts: str) -> list[str]:
@@ -190,12 +294,25 @@ def market_areas(nuts: str) -> list[str]:
 
 
 class Publishers:
-    """Statistics Denmark and Finans Danmark."""
+    """Statistics Denmark, Finans Danmark, DMI and Energinet."""
+
+    _power_now: str | None = None
 
     def releases(self) -> dict:
         """When each table was last updated: a few small requests, no full download."""
-        updated = {table: _updated(table) for table in ("EJ56", "EJEN77", *context.TABLES)}
+        tables = ("EJ56", "EJEN77", postcodes.RESIDENTS_QUERY[0], *context.TABLES)
+        updated = {table: _updated(table) for table in tables}
+        updated["DMI"] = f"{last_full_year()}-12-31"
+        try:
+            # Energinet limits how often it may be asked, so the answer is kept for the
+            # download. It is not worth holding back new house prices for.
+            self._power_now = _power()
+            updated["ENERGINET"] = power_month(self._power_now)
+        except Exception as error:
+            print(f"warning: Energinet did not answer ({type(error).__name__}: {error})")
+            updated["ENERGINET"] = None
         prices = {table: market.released(_px(table, "1", ["00"])) for table in FD_TABLES}
+        prices |= {table: market.released(_px(table, "1", ["5000"])) for table in postcodes.TABLES}
         return {
             "table_updated": updated,
             "finans_danmark_released": max(prices.values()),
@@ -213,8 +330,14 @@ class Publishers:
         for name, (table, selection) in context.QUERIES.items():
             if name in names:
                 files[name] = _context(table, selection)
+        if postcodes.RESIDENTS_FILE in names:
+            files[postcodes.RESIDENTS_FILE] = _context(*postcodes.RESIDENTS_QUERY)
+        if weather.WEATHER_FILE in names:
+            files[weather.WEATHER_FILE] = _weather()
+        if weather.POWER_FILE in names:
+            files[weather.POWER_FILE] = self._power_now or _power()
         areas = market_areas(nuts)
         for name, (table, category) in _px_files().items():
             if name in names:
-                files[name] = _px(table, category, areas)
+                files[name] = _px(table, category, areas if table in FD_TABLES else None)
         return files

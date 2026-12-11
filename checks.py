@@ -8,6 +8,8 @@ import pandas as pd
 import context
 import housing
 import market
+import postcodes
+import weather
 
 
 class Refused(Exception):
@@ -28,7 +30,8 @@ PX_VARIABLES = {
     "bm030": ["property category", "area", "time"],
 }
 PX_FILES = [f"{table}_{category}.px" for table in PX_VARIABLES for category in market.PROPERTY_CODES]
-EXPECTED = [*DST_COLUMNS, "nuts_v1_2007_dk.csv", *PX_FILES, *context.QUERIES]
+EXPECTED = [*DST_COLUMNS, "nuts_v1_2007_dk.csv", *PX_FILES, *context.QUERIES,
+            *postcodes.FILES, postcodes.RESIDENTS_FILE, *weather.FILES]
 
 # How often each source normally releases something new.
 RHYTHM = {
@@ -44,6 +47,8 @@ RHYTHM = {
     "TVANG3": "yearly", "ERHV2": "yearly",
     # No fixed rhythm: land cover is mapped now and then, the doctor figures are new.
     "AREALDK2": "irregular", "SUNDAF01": "irregular",
+    "BIL710": "yearly", "LABY51": "yearly", "POSTNR2": "yearly",
+    "DMI": "yearly", "ENERGINET": "monthly",
 }
 # The most days to wait before saying a source is late: its rhythm and a margin.
 PATIENCE = {"monthly": 50, "quarterly": 130, "yearly": 460}

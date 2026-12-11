@@ -36,6 +36,13 @@ MEASURES = {
     "sea_flood": ("Could flood in a rare storm by 2150, %", 1, False),
     "natura": ("Land in Natura 2000 areas, %", 1, True),
     "bathing": ("Excellent bathing spots", 0, True),
+    "electric_cars": ("Electric cars, % of private cars", 1, True),
+    "broadband": ("Homes that can get gigabit internet, %", 1, True),
+    "solar_power": ("Solar power, kW per 1,000 residents", 0, True),
+    "wind_power": ("Wind turbines on land, kW per 1,000 residents", 0, False),
+    "temperature": ("Average temperature, °C", 1, True),
+    "sunshine": ("Hours of sunshine a year", 0, True),
+    "rain": ("Rain and snow a year, mm", 0, False),
 }
 # The chosen measure's column heading, short enough for a phone.
 SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_education": "Educated",
@@ -45,7 +52,9 @@ SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_edu
          "district_heating": "District heat", "gp_distance": "Doctor km",
          "population_forecast": "Forecast", "jobs": "Jobs", "new_homes": "New homes",
          "road_injuries": "Injuries", "nursing_wait": "Wait", "sports": "Sports",
-         "sea_flood": "Flood %", "natura": "Natura %", "bathing": "Beaches"}
+         "sea_flood": "Flood %", "natura": "Natura %", "bathing": "Beaches",
+         "electric_cars": "Electric %", "broadband": "Gigabit %", "solar_power": "Solar kW",
+         "wind_power": "Wind kW", "temperature": "°C", "sunshine": "Sun hours", "rain": "Rain mm"}
 GROUPS = {"all": "Everywhere", **housing.GROUPS}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
 NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0, "flood": 75}
@@ -56,8 +65,8 @@ def credit(shade: str) -> str:
     """Who the figures in the list come from."""
     words = "Prices: Finans Danmark. Other figures: Statistics Denmark"
     indicator = context.BY_KEY.get(shade)
-    if indicator and indicator.table in context.MAP_SOURCES:
-        words += f"; {label_of(shade)}: {context.MAP_SOURCES[indicator.table][0]}"
+    if indicator and indicator.table in context.OTHER_SOURCES:
+        words += f"; {label_of(shade)}: {context.OTHER_SOURCES[indicator.table][0]}"
     return words + "."
 
 
@@ -216,7 +225,7 @@ def draw(data, pick) -> None:
     rows = ["| Municipality | " + SHORT.get(shade, "Value") + " | " + " | ".join(heads[c] for c in extra) + " |",
             "|:---|---:|" + "---:|" * len(extra)]
     for code, row in listed.iterrows():
-        name = f"🟠 **{row['name']}**" if code == pick.area else row["name"]
+        name = f":orange[●] **{row['name']}**" if code == pick.area else row["name"]
         rows.append("| " + " | ".join(
             [name, cell(row[shade], decimals), *(cell(row[c], digits[c]) for c in extra)]) + " |")
     explained = {

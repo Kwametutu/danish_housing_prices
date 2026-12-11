@@ -1613,6 +1613,243 @@ area_code,indicator,period,value
 480,class_size,2025,19.6
 482,class_size,2025,18.8
 492,class_size,2025,18.1
+000,electric_cars,2026,15.616
+01,electric_cars,2026,15.418
+02,electric_cars,2026,16.057
+03,electric_cars,2026,17.782
+04,electric_cars,2026,8.545
+05,electric_cars,2026,18.967
+06,electric_cars,2026,13.418
+07,electric_cars,2026,14.261
+084,electric_cars,2026,16.27
+085,electric_cars,2026,14.98
+101,electric_cars,2026,15.232
+147,electric_cars,2026,14.629
+151,electric_cars,2026,15.509
+153,electric_cars,2026,13.63
+155,electric_cars,2026,19.863
+157,electric_cars,2026,18.849
+159,electric_cars,2026,16.362
+161,electric_cars,2026,15.081
+163,electric_cars,2026,15.14
+165,electric_cars,2026,12.729
+167,electric_cars,2026,15.26
+169,electric_cars,2026,15.574
+173,electric_cars,2026,19.343
+175,electric_cars,2026,14.849
+183,electric_cars,2026,14.493
+185,electric_cars,2026,16.38
+187,electric_cars,2026,17.529
+190,electric_cars,2026,19.487
+201,electric_cars,2026,21.138
+210,electric_cars,2026,18.482
+217,electric_cars,2026,15.428
+219,electric_cars,2026,18.189
+223,electric_cars,2026,20.587
+230,electric_cars,2026,21.702
+240,electric_cars,2026,19.234
+250,electric_cars,2026,16.201
+253,electric_cars,2026,19.56
+259,electric_cars,2026,17.908
+260,electric_cars,2026,13.722
+265,electric_cars,2026,18.765
+269,electric_cars,2026,21.855
+270,electric_cars,2026,14.349
+306,electric_cars,2026,11.889
+316,electric_cars,2026,15.669
+320,electric_cars,2026,14.644
+326,electric_cars,2026,12.02
+329,electric_cars,2026,15.586
+330,electric_cars,2026,13.583
+336,electric_cars,2026,15.733
+340,electric_cars,2026,13.988
+350,electric_cars,2026,18.43
+360,electric_cars,2026,9.006
+370,electric_cars,2026,14.731
+376,electric_cars,2026,10.937
+390,electric_cars,2026,12.568
+400,electric_cars,2026,8.55
+410,electric_cars,2026,17.714
+420,electric_cars,2026,12.975
+430,electric_cars,2026,12.581
+440,electric_cars,2026,13.795
+450,electric_cars,2026,13.68
+461,electric_cars,2026,15.756
+479,electric_cars,2026,13.384
+480,electric_cars,2026,13.123
+482,electric_cars,2026,7.87
+492,electric_cars,2026,7.058
+000,broadband,2025,98.0
+101,broadband,2025,98.0
+147,broadband,2025,98.0
+151,broadband,2025,97.0
+153,broadband,2025,95.0
+155,broadband,2025,95.0
+157,broadband,2025,97.0
+159,broadband,2025,97.0
+161,broadband,2025,91.0
+163,broadband,2025,96.0
+165,broadband,2025,96.0
+167,broadband,2025,97.0
+169,broadband,2025,97.0
+173,broadband,2025,93.0
+175,broadband,2025,97.0
+183,broadband,2025,98.0
+185,broadband,2025,99.0
+187,broadband,2025,96.0
+190,broadband,2025,96.0
+201,broadband,2025,96.0
+210,broadband,2025,96.0
+217,broadband,2025,96.0
+219,broadband,2025,95.0
+223,broadband,2025,96.0
+230,broadband,2025,94.0
+240,broadband,2025,97.0
+250,broadband,2025,95.0
+253,broadband,2025,97.0
+259,broadband,2025,100.0
+260,broadband,2025,98.0
+265,broadband,2025,97.0
+269,broadband,2025,97.0
+270,broadband,2025,93.0
+306,broadband,2025,99.0
+316,broadband,2025,97.0
+320,broadband,2025,99.0
+326,broadband,2025,99.0
+329,broadband,2025,97.0
+330,broadband,2025,99.0
+336,broadband,2025,99.0
+340,broadband,2025,99.0
+350,broadband,2025,88.0
+360,broadband,2025,98.0
+370,broadband,2025,99.0
+376,broadband,2025,99.0
+390,broadband,2025,99.0
+400,broadband,2025,81.0
+410,broadband,2025,99.0
+420,broadband,2025,99.0
+430,broadband,2025,99.0
+440,broadband,2025,96.0
+450,broadband,2025,99.0
+461,broadband,2025,97.0
+479,broadband,2025,96.0
+480,broadband,2025,100.0
+482,broadband,2025,57.0
+492,broadband,2025,99.0
+000,solar_power,2026-11,895.601
+101,solar_power,2026-11,54.346
+147,solar_power,2026-11,31.56
+151,solar_power,2026-11,249.102
+153,solar_power,2026-11,180.328
+155,solar_power,2026-11,181.331
+157,solar_power,2026-11,89.397
+159,solar_power,2026-11,130.99
+161,solar_power,2026-11,216.914
+163,solar_power,2026-11,227.03
+165,solar_power,2026-11,223.936
+167,solar_power,2026-11,193.241
+169,solar_power,2026-11,257.695
+173,solar_power,2026-11,105.546
+175,solar_power,2026-11,116.914
+183,solar_power,2026-11,209.067
+185,solar_power,2026-11,324.355
+187,solar_power,2026-11,126.086
+190,solar_power,2026-11,192.998
+201,solar_power,2026-11,401.263
+210,solar_power,2026-11,203.69
+217,solar_power,2026-11,190.13
+219,solar_power,2026-11,268.248
+223,solar_power,2026-11,167.706
+230,solar_power,2026-11,183.264
+240,solar_power,2026-11,290.528
+250,solar_power,2026-11,463.291
+253,solar_power,2026-11,330.86
+259,solar_power,2026-11,416.723
+260,solar_power,2026-11,323.558
+265,solar_power,2026-11,313.082
+269,solar_power,2026-11,252.098
+270,solar_power,2026-11,384.818
+306,solar_power,2026-11,433.564
+316,solar_power,2026-11,720.547
+320,solar_power,2026-11,3745.378
+326,solar_power,2026-11,1322.735
+329,solar_power,2026-11,370.969
+330,solar_power,2026-11,938.992
+336,solar_power,2026-11,398.265
+340,solar_power,2026-11,3272.766
+350,solar_power,2026-11,394.123
+360,solar_power,2026-11,7957.075
+370,solar_power,2026-11,793.756
+376,solar_power,2026-11,1008.138
+390,solar_power,2026-11,2252.016
+400,solar_power,2026-11,841.264
+410,solar_power,2026-11,801.659
+420,solar_power,2026-11,1614.869
+430,solar_power,2026-11,367.955
+440,solar_power,2026-11,267.275
+450,solar_power,2026-11,1004.511
+461,solar_power,2026-11,581.641
+479,solar_power,2026-11,899.675
+480,solar_power,2026-11,486.462
+482,solar_power,2026-11,396.67
+492,solar_power,2026-11,434.706
+000,wind_power,2026-11,823.439
+101,wind_power,2026-11,15.792
+147,wind_power,2026-11,0.0
+151,wind_power,2026-11,0.0
+153,wind_power,2026-11,0.0
+155,wind_power,2026-11,0.0
+157,wind_power,2026-11,0.0
+159,wind_power,2026-11,0.0
+161,wind_power,2026-11,34.27
+163,wind_power,2026-11,0.0
+165,wind_power,2026-11,0.0
+167,wind_power,2026-11,36.486
+169,wind_power,2026-11,13.943
+173,wind_power,2026-11,0.0
+175,wind_power,2026-11,0.0
+183,wind_power,2026-11,0.0
+185,wind_power,2026-11,0.0
+187,wind_power,2026-11,0.0
+190,wind_power,2026-11,0.0
+201,wind_power,2026-11,102.791
+210,wind_power,2026-11,0.588
+217,wind_power,2026-11,0.0
+219,wind_power,2026-11,72.476
+223,wind_power,2026-11,0.0
+230,wind_power,2026-11,0.0
+240,wind_power,2026-11,2.79
+250,wind_power,2026-11,62.103
+253,wind_power,2026-11,6.624
+259,wind_power,2026-11,61.299
+260,wind_power,2026-11,130.462
+265,wind_power,2026-11,80.108
+269,wind_power,2026-11,11.936
+270,wind_power,2026-11,14.28
+306,wind_power,2026-11,144.594
+316,wind_power,2026-11,781.209
+320,wind_power,2026-11,917.246
+326,wind_power,2026-11,1679.286
+329,wind_power,2026-11,248.26
+330,wind_power,2026-11,524.044
+336,wind_power,2026-11,407.942
+340,wind_power,2026-11,218.882
+350,wind_power,2026-11,179.638
+360,wind_power,2026-11,7018.109
+370,wind_power,2026-11,804.32
+376,wind_power,2026-11,984.715
+390,wind_power,2026-11,395.168
+400,wind_power,2026-11,953.019
+410,wind_power,2026-11,333.268
+420,wind_power,2026-11,768.244
+430,wind_power,2026-11,299.442
+440,wind_power,2026-11,1025.652
+450,wind_power,2026-11,890.87
+461,wind_power,2026-11,51.994
+479,wind_power,2026-11,574.091
+480,wind_power,2026-11,903.78
+482,wind_power,2026-11,3703.829
+492,wind_power,2026-11,2096.436
 000,nature,2024,24.801
 084,nature,2024,28.984
 085,nature,2024,19.095
@@ -2046,3 +2283,288 @@ area_code,indicator,period,value
 480,pm25,2024,7.107
 482,pm25,2024,7.221
 492,pm25,2024,7.287
+000,temperature,2016 to 2025,9.36
+101,temperature,2016 to 2025,10.19
+147,temperature,2016 to 2025,10.32
+151,temperature,2016 to 2025,9.73
+153,temperature,2016 to 2025,10.04
+155,temperature,2016 to 2025,10.05
+157,temperature,2016 to 2025,9.87
+159,temperature,2016 to 2025,9.87
+161,temperature,2016 to 2025,9.94
+163,temperature,2016 to 2025,9.79
+165,temperature,2016 to 2025,9.78
+167,temperature,2016 to 2025,10.14
+169,temperature,2016 to 2025,9.5
+173,temperature,2016 to 2025,9.77
+175,temperature,2016 to 2025,10.05
+183,temperature,2016 to 2025,9.73
+185,temperature,2016 to 2025,10.06
+187,temperature,2016 to 2025,9.97
+190,temperature,2016 to 2025,9.54
+201,temperature,2016 to 2025,9.43
+210,temperature,2016 to 2025,9.46
+217,temperature,2016 to 2025,9.49
+219,temperature,2016 to 2025,9.42
+223,temperature,2016 to 2025,9.48
+230,temperature,2016 to 2025,9.59
+240,temperature,2016 to 2025,9.55
+250,temperature,2016 to 2025,9.56
+253,temperature,2016 to 2025,9.55
+259,temperature,2016 to 2025,9.46
+260,temperature,2016 to 2025,9.58
+265,temperature,2016 to 2025,9.41
+269,temperature,2016 to 2025,9.45
+270,temperature,2016 to 2025,9.45
+306,temperature,2016 to 2025,9.78
+316,temperature,2016 to 2025,9.59
+320,temperature,2016 to 2025,9.49
+326,temperature,2016 to 2025,9.81
+329,temperature,2016 to 2025,9.46
+330,temperature,2016 to 2025,9.72
+336,temperature,2016 to 2025,9.59
+340,temperature,2016 to 2025,9.55
+350,temperature,2016 to 2025,9.45
+360,temperature,2016 to 2025,10.06
+370,temperature,2016 to 2025,9.52
+376,temperature,2016 to 2025,9.93
+390,temperature,2016 to 2025,9.82
+400,temperature,2016 to 2025,9.72
+410,temperature,2016 to 2025,9.83
+420,temperature,2016 to 2025,9.85
+430,temperature,2016 to 2025,9.78
+440,temperature,2016 to 2025,9.76
+450,temperature,2016 to 2025,9.84
+461,temperature,2016 to 2025,9.6
+479,temperature,2016 to 2025,9.9
+480,temperature,2016 to 2025,9.6
+482,temperature,2016 to 2025,10.13
+492,temperature,2016 to 2025,10.04
+000,rain,2016 to 2025,787.34
+101,rain,2016 to 2025,658.15
+147,rain,2016 to 2025,683.14
+151,rain,2016 to 2025,664.19
+153,rain,2016 to 2025,638.57
+155,rain,2016 to 2025,606.82
+157,rain,2016 to 2025,684.1
+159,rain,2016 to 2025,684.89
+161,rain,2016 to 2025,681.89
+163,rain,2016 to 2025,655.67
+165,rain,2016 to 2025,670.82
+167,rain,2016 to 2025,627.25
+169,rain,2016 to 2025,650.72
+173,rain,2016 to 2025,688.51
+175,rain,2016 to 2025,671.0
+183,rain,2016 to 2025,627.81
+185,rain,2016 to 2025,622.94
+187,rain,2016 to 2025,627.49
+190,rain,2016 to 2025,692.38
+201,rain,2016 to 2025,724.09
+210,rain,2016 to 2025,706.94
+217,rain,2016 to 2025,692.5
+219,rain,2016 to 2025,693.73
+223,rain,2016 to 2025,706.28
+230,rain,2016 to 2025,709.67
+240,rain,2016 to 2025,646.32
+250,rain,2016 to 2025,627.61
+253,rain,2016 to 2025,617.21
+259,rain,2016 to 2025,618.07
+260,rain,2016 to 2025,647.08
+265,rain,2016 to 2025,636.09
+269,rain,2016 to 2025,608.0
+270,rain,2016 to 2025,668.58
+306,rain,2016 to 2025,653.28
+316,rain,2016 to 2025,655.27
+320,rain,2016 to 2025,642.34
+326,rain,2016 to 2025,629.05
+329,rain,2016 to 2025,643.32
+330,rain,2016 to 2025,618.34
+336,rain,2016 to 2025,611.99
+340,rain,2016 to 2025,655.01
+350,rain,2016 to 2025,643.79
+360,rain,2016 to 2025,594.61
+370,rain,2016 to 2025,636.73
+376,rain,2016 to 2025,586.67
+390,rain,2016 to 2025,613.47
+400,rain,2016 to 2025,658.51
+410,rain,2016 to 2025,740.69
+420,rain,2016 to 2025,730.95
+430,rain,2016 to 2025,710.72
+440,rain,2016 to 2025,659.36
+450,rain,2016 to 2025,664.65
+461,rain,2016 to 2025,727.92
+479,rain,2016 to 2025,730.31
+480,rain,2016 to 2025,669.03
+482,rain,2016 to 2025,635.68
+492,rain,2016 to 2025,680.64
+000,sunshine,2016 to 2025,1765.94
+101,sunshine,2016 to 2025,1855.55
+147,sunshine,2016 to 2025,1855.7
+151,sunshine,2016 to 2025,1809.09
+153,sunshine,2016 to 2025,1847.97
+155,sunshine,2016 to 2025,1860.96
+157,sunshine,2016 to 2025,1851.99
+159,sunshine,2016 to 2025,1818.74
+161,sunshine,2016 to 2025,1826.06
+163,sunshine,2016 to 2025,1810.99
+165,sunshine,2016 to 2025,1822.16
+167,sunshine,2016 to 2025,1854.84
+169,sunshine,2016 to 2025,1827.75
+173,sunshine,2016 to 2025,1825.09
+175,sunshine,2016 to 2025,1833.9
+183,sunshine,2016 to 2025,1845.1
+185,sunshine,2016 to 2025,1860.08
+187,sunshine,2016 to 2025,1847.84
+190,sunshine,2016 to 2025,1795.19
+201,sunshine,2016 to 2025,1790.47
+210,sunshine,2016 to 2025,1797.66
+217,sunshine,2016 to 2025,1823.27
+219,sunshine,2016 to 2025,1794.82
+223,sunshine,2016 to 2025,1802.97
+230,sunshine,2016 to 2025,1807.45
+240,sunshine,2016 to 2025,1806.95
+250,sunshine,2016 to 2025,1835.07
+253,sunshine,2016 to 2025,1849.36
+259,sunshine,2016 to 2025,1860.33
+260,sunshine,2016 to 2025,1849.83
+265,sunshine,2016 to 2025,1836.43
+269,sunshine,2016 to 2025,1854.85
+270,sunshine,2016 to 2025,1820.28
+306,sunshine,2016 to 2025,1869.26
+316,sunshine,2016 to 2025,1853.37
+320,sunshine,2016 to 2025,1861.46
+326,sunshine,2016 to 2025,1861.63
+329,sunshine,2016 to 2025,1845.14
+330,sunshine,2016 to 2025,1826.96
+336,sunshine,2016 to 2025,1866.79
+340,sunshine,2016 to 2025,1826.41
+350,sunshine,2016 to 2025,1844.69
+360,sunshine,2016 to 2025,1895.63
+370,sunshine,2016 to 2025,1839.56
+376,sunshine,2016 to 2025,1923.4
+390,sunshine,2016 to 2025,1899.52
+400,sunshine,2016 to 2025,1977.95
+410,sunshine,2016 to 2025,1835.83
+420,sunshine,2016 to 2025,1830.96
+430,sunshine,2016 to 2025,1827.0
+440,sunshine,2016 to 2025,1857.19
+450,sunshine,2016 to 2025,1845.28
+461,sunshine,2016 to 2025,1813.47
+479,sunshine,2016 to 2025,1853.0
+480,sunshine,2016 to 2025,1834.31
+482,sunshine,2016 to 2025,1877.23
+492,sunshine,2016 to 2025,1868.8
+000,frost_days,2016 to 2025,56.368
+101,frost_days,2016 to 2025,44.89
+147,frost_days,2016 to 2025,42.051
+151,frost_days,2016 to 2025,57.075
+153,frost_days,2016 to 2025,48.476
+155,frost_days,2016 to 2025,51.427
+157,frost_days,2016 to 2025,50.387
+159,frost_days,2016 to 2025,51.576
+161,frost_days,2016 to 2025,51.034
+163,frost_days,2016 to 2025,54.263
+165,frost_days,2016 to 2025,55.584
+167,frost_days,2016 to 2025,46.984
+169,frost_days,2016 to 2025,64.137
+173,frost_days,2016 to 2025,53.785
+175,frost_days,2016 to 2025,47.31
+183,frost_days,2016 to 2025,57.095
+185,frost_days,2016 to 2025,50.84
+187,frost_days,2016 to 2025,50.769
+190,frost_days,2016 to 2025,63.166
+201,frost_days,2016 to 2025,68.087
+210,frost_days,2016 to 2025,63.844
+217,frost_days,2016 to 2025,51.477
+219,frost_days,2016 to 2025,66.927
+223,frost_days,2016 to 2025,63.263
+230,frost_days,2016 to 2025,60.397
+240,frost_days,2016 to 2025,63.306
+250,frost_days,2016 to 2025,58.295
+253,frost_days,2016 to 2025,62.204
+259,frost_days,2016 to 2025,61.807
+260,frost_days,2016 to 2025,48.742
+265,frost_days,2016 to 2025,66.304
+269,frost_days,2016 to 2025,64.709
+270,frost_days,2016 to 2025,53.32
+306,frost_days,2016 to 2025,44.497
+316,frost_days,2016 to 2025,60.094
+320,frost_days,2016 to 2025,59.255
+326,frost_days,2016 to 2025,40.944
+329,frost_days,2016 to 2025,62.157
+330,frost_days,2016 to 2025,49.956
+336,frost_days,2016 to 2025,56.651
+340,frost_days,2016 to 2025,59.699
+350,frost_days,2016 to 2025,63.965
+360,frost_days,2016 to 2025,39.074
+370,frost_days,2016 to 2025,57.994
+376,frost_days,2016 to 2025,37.204
+390,frost_days,2016 to 2025,41.974
+400,frost_days,2016 to 2025,41.703
+410,frost_days,2016 to 2025,43.2
+420,frost_days,2016 to 2025,43.593
+430,frost_days,2016 to 2025,46.819
+440,frost_days,2016 to 2025,43.637
+450,frost_days,2016 to 2025,43.406
+461,frost_days,2016 to 2025,55.22
+479,frost_days,2016 to 2025,42.991
+480,frost_days,2016 to 2025,52.652
+482,frost_days,2016 to 2025,31.137
+492,frost_days,2016 to 2025,33.164
+000,summer_days,2016 to 2025,12.602
+101,summer_days,2016 to 2025,20.337
+147,summer_days,2016 to 2025,22.906
+151,summer_days,2016 to 2025,17.879
+153,summer_days,2016 to 2025,20.071
+155,summer_days,2016 to 2025,16.237
+157,summer_days,2016 to 2025,17.051
+159,summer_days,2016 to 2025,17.577
+161,summer_days,2016 to 2025,19.731
+163,summer_days,2016 to 2025,17.412
+165,summer_days,2016 to 2025,18.809
+167,summer_days,2016 to 2025,20.269
+169,summer_days,2016 to 2025,16.396
+173,summer_days,2016 to 2025,17.181
+175,summer_days,2016 to 2025,20.563
+183,summer_days,2016 to 2025,17.347
+185,summer_days,2016 to 2025,16.607
+187,summer_days,2016 to 2025,19.183
+190,summer_days,2016 to 2025,16.904
+201,summer_days,2016 to 2025,16.509
+210,summer_days,2016 to 2025,15.196
+217,summer_days,2016 to 2025,10.768
+219,summer_days,2016 to 2025,16.138
+223,summer_days,2016 to 2025,15.875
+230,summer_days,2016 to 2025,16.762
+240,summer_days,2016 to 2025,17.095
+250,summer_days,2016 to 2025,15.59
+253,summer_days,2016 to 2025,16.076
+259,summer_days,2016 to 2025,15.432
+260,summer_days,2016 to 2025,10.938
+265,summer_days,2016 to 2025,15.573
+269,summer_days,2016 to 2025,15.258
+270,summer_days,2016 to 2025,11.279
+306,summer_days,2016 to 2025,13.519
+316,summer_days,2016 to 2025,18.811
+320,summer_days,2016 to 2025,14.195
+326,summer_days,2016 to 2025,12.448
+329,summer_days,2016 to 2025,15.48
+330,summer_days,2016 to 2025,15.575
+336,summer_days,2016 to 2025,14.195
+340,summer_days,2016 to 2025,16.671
+350,summer_days,2016 to 2025,16.084
+360,summer_days,2016 to 2025,15.436
+370,summer_days,2016 to 2025,14.373
+376,summer_days,2016 to 2025,8.889
+390,summer_days,2016 to 2025,8.25
+400,summer_days,2016 to 2025,8.024
+410,summer_days,2016 to 2025,11.822
+420,summer_days,2016 to 2025,13.089
+430,summer_days,2016 to 2025,14.439
+440,summer_days,2016 to 2025,12.713
+450,summer_days,2016 to 2025,14.022
+461,summer_days,2016 to 2025,16.03
+479,summer_days,2016 to 2025,14.892
+480,summer_days,2016 to 2025,13.642
+482,summer_days,2016 to 2025,12.685
+492,summer_days,2016 to 2025,9.468

@@ -1,4 +1,4 @@
-"""Nature and flood risk: a map of one municipality, with the layers a buyer cares about."""
+"""Climate and nature: flood risk on a map, the weather so far and the climate ahead."""
 
 import json
 import math
@@ -9,6 +9,7 @@ import streamlit as st
 
 import area_profile
 import checklist
+import climate
 import context
 import housing
 import theme
@@ -17,12 +18,13 @@ LAYERS = housing.DATA / "geo" / "nature"
 OUTLINES = housing.DATA / "geo" / "municipalities.geojson"
 # key -> (name on the button, fill colour). Checked to stay apart for colour-blind readers.
 SHAPES = {
-    "sea_flood": ("🌊 Flood zone 2150", "#2563eb"),
-    "natura": ("🌿 Natura 2000", "#16a34a"),
-    "preserved": ("🛡️ Conservation areas", "#c2185b"),
+    "sea_flood": ("Flood zone 2150", "#2563eb"),
+    "natura": ("Natura 2000", "#16a34a"),
+    "preserved": ("Conservation areas", "#c2185b"),
 }
-CHOICES = {**{key: name for key, (name, _) in SHAPES.items()}, "bathing": "🏖️ Bathing spots"}
+CHOICES = {**{key: name for key, (name, _) in SHAPES.items()}, "bathing": "Bathing spots"}
 SHOWN_FIRST = ["sea_flood", "natura", "bathing"]
+PARTS = {"land": "Flood and nature", "weather": "Weather", "future": "Climate ahead"}
 RATINGS = {"Excellent": "#0369a1", "Good": "#0d9488", "Sufficient": "#d97706",
            "Poor": "#b91c1c", "Not yet rated": "#6b7280"}
 CARDS = (("sea_flood", "%"), ("natura", "%"), ("preserved", "%"), ("bathing", ""))
@@ -120,6 +122,14 @@ def ranked(data) -> pd.DataFrame:
 
 
 def draw(data, pick) -> None:
+    part = st.segmented_control(
+        "Show", list(PARTS), format_func=PARTS.get, default="land", required=True, key="part",
+        bind="query-params", persist_state="session", label_visibility="collapsed",
+    )
+    {"land": land, "weather": climate.draw_weather, "future": climate.draw_future}[part](data, pick)
+
+
+def land(data, pick) -> None:
     code, name = pick.area, data.names[pick.area]
     st.markdown(f"#### Nature and flood risk in {name}")
     one = data.levels[code] == "municipality"
@@ -153,7 +163,7 @@ def draw(data, pick) -> None:
     else:
         st.info("Pick a municipality under Area to see its map.")
 
-    theme.section("Check the exact address", "nature", "🔎")
+    theme.section("Check the exact address", "nature", "search")
     wanted = ("Can it flood?", "Is it noisy?", "Is the soil polluted?")
     st.markdown("\n".join(
         f"- {question} {', '.join(f'[{label}]({url})' for label, url in tools)}"

@@ -59,12 +59,12 @@ def draw(data, pick) -> None:
                 help=f"{values.index[-1]:%B %Y}",
             )
 
-    theme.section("Mortgage rates", "money", "🏦")
+    theme.section("Mortgage rates", "money", "account_balance")
     figure = go.Figure()
     since = series(economy, "mortgage_average").index[0]
     _line(figure, series(economy, "mortgage_average"), "Average new mortgage", colour["area"])
-    _line(figure, series(economy, "mortgage_variable"), "Fixed up to 1 year", colour["other"])
-    _line(figure, series(economy, "mortgage_fixed"), "Fixed over 10 years", colour["third"])
+    _line(figure, series(economy, "mortgage_variable"), "Fixed up to 1 year", colour["other"], "dash")
+    _line(figure, series(economy, "mortgage_fixed"), "Fixed over 10 years", colour["third"], "dashdot")
     policy = series(economy, "policy_rate")
     _line(figure, policy[policy.index >= since], "Nationalbank's rate", colour["grey"], "dot")
     theme.plot(figure, 340, hovermode="x unified", yaxis={"ticksuffix": "%"})
@@ -73,7 +73,7 @@ def draw(data, pick) -> None:
         "longer costs more but cannot rise on you. Source: Danmarks Nationalbank."
     )
 
-    theme.section("Inflation", "daily", "🛒")
+    theme.section("Inflation", "daily", "shopping_cart")
     inflation = series(economy, "inflation")
     figure = go.Figure(go.Scatter(
         x=inflation.index, y=inflation, mode="lines", fill="tozeroy", name="Inflation",
@@ -83,7 +83,7 @@ def draw(data, pick) -> None:
     st.caption("How much consumer prices rose over the previous twelve months. Source: Statistics Denmark.")
 
     kind = housing.PROPERTY_TYPES[pick.kind]
-    theme.section(f"{kind}: have prices really risen?", "nature", "📈")
+    theme.section(f"{kind}: have prices really risen?", "nature", "trending_up")
     frame = real_prices(data, pick.kind)
     figure = go.Figure()
     _line(figure, frame.set_index("date").paid, "Price paid", colour["area"], unit=" DKK")

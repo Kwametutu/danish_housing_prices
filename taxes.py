@@ -70,7 +70,7 @@ def reset() -> None:
 
 def calculator(data, pick, rate, year: int) -> None:
     """The two yearly property taxes on one home, from its public valuation."""
-    theme.section("What would the property taxes be on a home?", "homes", "🧮")
+    theme.section("What would the property taxes be on a home?", "homes", "calculate")
     st.markdown(
         "Look up the address on the "
         "[public valuation portal](https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/) "
@@ -151,7 +151,7 @@ def draw(data, pick) -> None:
 
     calculator(data, pick, None if land.empty else land.get(year), year)
 
-    theme.section("Land tax rate since 2007, per 1,000", "money", "🌍")
+    theme.section("Land tax rate since 2007, per 1,000", "money", "public")
     _chart(data, lines, "land", " per 1,000", split=True)
     st.caption(
         f"Paid every year on the value of the ground. In {REFORM} the tax moved to new land "
@@ -159,14 +159,14 @@ def draw(data, pick) -> None:
         "rate does not by itself mean a lower bill. Source: Statistics Denmark, PSKAT."
     )
 
-    theme.section("Municipal income tax since 2007", "people", "💼")
+    theme.section("Municipal income tax since 2007", "people", "work")
     _chart(data, lines, "municipal", "%", split=False)
     st.caption(
         "The share of taxable income that goes to the municipality where you live, so it follows "
         "you when you move. The scale does not start at zero. Source: Statistics Denmark, PSKAT."
     )
 
-    theme.section(f"Every municipality, {year}", "nature", "📋")
+    theme.section(f"Every municipality, {year}", "nature", "table_rows")
     st.dataframe(
         table, hide_index=True, height=420,
         column_config={

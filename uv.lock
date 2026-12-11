@@ -211,6 +211,7 @@ name = "danish-housing-prices"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "certifi" },
     { name = "pandas" },
     { name = "plotly" },
     { name = "streamlit" },
@@ -223,6 +224,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi", specifier = ">=2026.11.20" },
     { name = "pandas", specifier = ">=3.1.2" },
     { name = "plotly", specifier = ">=7.2.0" },
     { name = "streamlit", specifier = ">=1.68.0" },

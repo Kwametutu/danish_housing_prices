@@ -18,8 +18,9 @@ import sys
 from pathlib import Path
 
 # A push updates the running app in place: drop our modules if their files changed.
-_OURS = ("housing", "market", "context", "checks", "rules", "theme", "views", "finder",
-         "area_profile", "nature", "costs", "taxes", "checklist", "outlook", "sources")
+_OURS = ("housing", "weather", "market", "postcodes", "context", "checks", "rules", "theme",
+         "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
+         "checklist", "outlook", "sources")
 if any(
     (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
     for n in _OURS
@@ -50,7 +51,7 @@ for _name in _OURS:
     _module = sys.modules[_name]
     _module._mtime = Path(_module.__file__).stat().st_mtime_ns
 
-st.set_page_config(page_title="Danish housing prices", page_icon="🏠", layout="wide")
+st.set_page_config(page_title="Danish housing prices", page_icon=":material/home_work:", layout="wide")
 st.html(theme.CSS)
 
 data = views.load(views.data_version())
@@ -80,7 +81,9 @@ FILTERS = {
 
 
 def reset() -> None:
-    for key, value in {**DEFAULTS, "from": "2004", "measure": "index"}.items():
+    local = {"from": "2004", "measure": "index", "for": "all", "part": "land",
+             "scenario": "medium", "ahead": "2041-2070"}
+    for key, value in {**DEFAULTS, **local}.items():
         st.session_state[key] = value
     finder.reset()
     costs.reset(data)
@@ -90,8 +93,8 @@ def reset() -> None:
 
 theme.hero(
     "Where should you buy? Zealand and Funen",
-    "Prices, taxes, people, safety, nature and what it costs a month: official figures for "
-    f"{len(data.towns)} municipalities, updated automatically.",
+    "Prices down to the postcode, taxes, safety, schools, climate and what it costs a month: "
+    f"official figures for {len(data.towns)} municipalities, updated automatically.",
 )
 view = st.segmented_control(
     "View", list(views.VIEWS), format_func=views.VIEWS.get, default="price", required=True,
@@ -105,7 +108,9 @@ if shown:
         [{"area": 5, "type": 7, "vs": 5}[name] for name in shown], vertical_alignment="bottom"
     )))
     if "area" in shown:
-        if "area" not in st.session_state and "area" not in st.query_params:
+        known = {views.option(data, code) for code in data.codes}
+        if "area" not in st.session_state and st.query_params.get("area") not in known:
+            st.query_params.pop("area", None)  # an old or mistyped link
             st.session_state["area"] = DEFAULTS["area"]
         area = columns["area"].selectbox(
             "Area", data.codes, key="area", format_func=lambda code: views.option(data, code),

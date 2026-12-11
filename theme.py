@@ -17,8 +17,10 @@ DARK = {"area": "#338ced", "other": "#e76624", "third": "#00a888", "grey": "#9c9
         "ramp": ["#1d3354", "#244a7c", "#2f68ab", "#468bd8", "#7db3ee", "#c3dcf8"]}
 # One accent per subject, used on card edges and section headings.
 ACCENTS = {"money": "#257de0", "homes": "#0e93a8", "people": "#7a5ce6", "daily": "#f47230",
-           "nature": "#1f9d55"}
-ICONS = {"money": "💰", "homes": "🏘️", "people": "👥", "daily": "🚲", "nature": "🌳"}
+           "nature": "#1f9d55", "energy": "#c28100", "climate": "#d6455d"}
+# Names of Material Symbols, the line icons Streamlit ships. No emojis anywhere.
+ICONS = {"money": "payments", "homes": "home_work", "people": "group", "daily": "commute",
+         "nature": "park", "energy": "bolt", "climate": "partly_cloudy_day"}
 
 
 def colours() -> dict:
@@ -31,12 +33,15 @@ def colours() -> dict:
 
 CSS = """<style>
 [data-testid='stMainBlockContainer'] { max-width: 1120px; padding-top: 3.2rem; }
-.hero { background: linear-gradient(115deg, #0b2f5c 0%, #14578f 52%, #12806f 100%);
+.hero { background-color: #0b2f5c;
+  background-image: linear-gradient(115deg, #0b2f5c 0%, #14578f 52%, #0f6f60 100%);
   color: #fff; border-radius: 16px; padding: 1.15rem 1.4rem 1.2rem; margin-bottom: .3rem; }
 .hero h1 { color: #fff !important; font-size: 1.9rem !important; line-height: 1.2; margin: 0; padding: 0; }
 .hero p { color: #e4f0fa; margin: .35rem 0 0; font-size: .98rem; }
 .section { display: flex; align-items: center; gap: .55rem; margin: 1.1rem 0 .1rem;
   font-size: 1.15rem; font-weight: 650; border-left: 5px solid var(--accent); padding-left: .6rem; }
+.section .icon { font-family: 'Material Symbols Rounded'; font-weight: 400; font-size: 1.35rem;
+  line-height: 1; color: var(--accent); white-space: nowrap; flex: none; }
 /* A row of cards shares one height; two by two on a phone. */
 [class*='st-key-cards'] { display: grid !important; gap: .75rem;
   grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -117,8 +122,9 @@ def hero(title: str, subtitle: str) -> None:
 
 def section(title: str, domain: str = "money", icon: str = "") -> None:
     st.markdown(
-        f'<div class="section" style="--accent:{ACCENTS[domain]}">{icon or ICONS[domain]} '
-        f"{html.escape(title)}</div>",
+        f'<div class="section" style="--accent:{ACCENTS[domain]}">'
+        f'<span class="icon" aria-hidden="true">{icon or ICONS[domain]}</span>'
+        f"<span>{html.escape(title)}</span></div>",
         unsafe_allow_html=True,
     )
 

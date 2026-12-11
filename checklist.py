@@ -98,17 +98,17 @@ def draw(data, pick) -> None:
     st.progress(len(done) / len(keys()), text=f"{len(done)} of {len(keys())} done")
 
     domains = ("homes", "money", "people")
-    icons = ("📄", "💳", "✍️")
+    icons = ("description", "credit_card", "draw")
     for (group, steps), domain, icon in zip(STEPS.items(), domains, icons):
         theme.section(group, domain, icon)
         for key, name, meaning in steps:
             st.checkbox(name, key=f"done_{key}", persist_state="session")
             st.caption(meaning)
 
-    theme.section("Your rights", "daily", "🛡️")
+    theme.section("Your rights", "daily", "gavel")
     st.markdown(RIGHTS)
 
-    theme.section("Check the address itself", "nature", "🔎")
+    theme.section("Check the address itself", "nature", "search")
     st.markdown(
         "The figures on this site describe whole municipalities. These free public tools "
         "describe one home:\n\n"

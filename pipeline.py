@@ -26,10 +26,15 @@ import context
 import extract
 import housing
 import market
+import postcodes
+import weather
 
 FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
 AREA_FACTS, ECONOMY = "fact_area_indicators.csv", "fact_economy.csv"
 TAX_RATES = "fact_tax_rates.csv"
+WEATHER, OUTLOOK = "fact_weather_years.csv", "fact_climate_outlook.csv"
+# From DMI's Climate Atlas, which is published about once a year (scripts/build_outlook.py).
+OUTLOOK_SOURCE = housing.DATA / "reference" / "climate_outlook.csv"
 TIME_LIMIT = 20 * 60
 PRICES_MAY_WAIT = 10  # days between a quarter's first and last price table
 
@@ -83,6 +88,15 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     gold[AREA_FACTS] = context.area_indicators(raw, every_area)
     gold[ECONOMY] = context.economy(raw)
     gold[TAX_RATES] = context.tax_rates(raw, every_area)
+    held = lambda table: [raw[n] for n in postcodes.FILES if n.startswith(table)]
+    gold[postcodes.FACT] = postcodes.shape(held("bm011"), held("bm021"))
+    gold[postcodes.DIM] = postcodes.areas(
+        raw["bm011_1.px"], raw[postcodes.RESIDENTS_FILE],
+        set(towns.area_code[towns.level == "municipality"]))
+    years = weather.yearly(raw)
+    gold[WEATHER] = years[years.area_code.isin(every_area)].reset_index(drop=True)
+    outlook = pd.read_csv(OUTLOOK_SOURCE, dtype={"area_code": str})
+    gold[OUTLOOK] = outlook[outlook.area_code.isin(every_area)].reset_index(drop=True)
     areas = {
         "fact_housing_prices.csv": set(housing.AREAS),
         "fact_square_metre_prices.csv": {
@@ -139,14 +153,15 @@ def gone_back(published: dict, releases: dict) -> list[str]:
            "finans_danmark": published.get("finans_danmark_released", "")}
     new = {**releases.get("table_updated", {}), **releases.get("finans_danmark_tables", {}),
            "finans_danmark": releases.get("finans_danmark_released", "")}
-    return sorted(name for name, stamp in old.items() if name in new and new[name] < stamp)
+    # A date that is missing on either side says nothing about which release is older.
+    return sorted(name for name, stamp in old.items() if stamp and new.get(name) and new[name] < stamp)
 
 
 def _held(root: Path, name: str) -> pd.DataFrame | None:
     path = root / "gold" / name
     if not path.exists():
         return None
-    return pd.read_csv(path, dtype={"area_code": str, "property_code": str})
+    return pd.read_csv(path, dtype={"area_code": str, "property_code": str, "postcode": str})
 
 
 def _write_all(files: dict[Path, str]) -> None:
@@ -185,15 +200,22 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         releases = published
     else:
         releases = source.releases()
+        # A publisher that did not answer keeps the date we have.
+        for name, stamp in releases.get("table_updated", {}).items():
+            if stamp is None and published:
+                releases["table_updated"][name] = published.get("table_updated", {}).get(name)
         if published and not accept_revisions and (back := gone_back(published, releases)):
             raise checks.Refused(f"{', '.join(back)} shows an older release than the one published")
         for name, days in checks.overdue(releases, dt.date.today()):
             log(f"stale: {name} has released nothing for {days} days ({checks.RHYTHM[name]})")
         wanted = outdated(root, releases, force)
         if releases == published and not wanted:
-            return "no change: neither publisher has released anything new"
+            return "no change: no publisher has released anything new"
         log(f"fetching {len(wanted)} of {len(extract.requests())} files")
         fetched = source.download(wanted) if wanted else {}
+        # The power file says which month it is for, even when asking for the date failed.
+        if weather.POWER_FILE in fetched and not releases["table_updated"].get("ENERGINET"):
+            releases["table_updated"]["ENERGINET"] = extract.power_month(fetched[weather.POWER_FILE])
         raw = {n: _bronze(root, n) for n in extract.requests() if n not in wanted} | fetched
 
     for warning in checks.responses(raw):
@@ -212,7 +234,12 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     try:
         context.check_tables(gold[AREA_FACTS], gold[ECONOMY], municipalities)
         context.check_taxes(gold[TAX_RATES], municipalities)
+        postcodes.check(gold[postcodes.FACT])
         restated = []
+        if (root / "gold" / postcodes.FACT).exists():
+            restated.append(postcodes.compare(
+                _held(root, postcodes.FACT), gold[postcodes.FACT], _held(root, postcodes.DIM),
+                gold[postcodes.DIM], accept_revisions))
         if (root / "gold" / TAX_RATES).exists():
             restated.append(context.compare_taxes(
                 _held(root, TAX_RATES), gold[TAX_RATES], accept_revisions))
@@ -228,6 +255,10 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         checks.tables({name: gold[name] for name in FACTS}, areas, accept_revisions)
     except checks.Waiting as reason:
         waiting = reason
+    # The postcode tables must have reached the same quarter as the municipal ones.
+    municipal = gold["fact_square_metre_prices.csv"]
+    if not waiting and postcodes.newest(gold[postcodes.FACT]) < postcodes.newest(municipal):
+        waiting = "the postcode prices for the newest quarter are not there yet"
 
     texts = {name: _csv(frame) for name, frame in gold.items()}
     revisions = []

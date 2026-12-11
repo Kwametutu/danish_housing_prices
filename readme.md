@@ -13,10 +13,10 @@ repository's visibility, check under the app's Sharing settings that the app is 
 
 | View | Question |
 |:---|:---|
-| Prices | What do homes sell for, how many are sold, how long do they take? |
+| Prices | What do homes sell for, which postcodes cost more, how many are sold? |
 | Find an area | Which municipalities fit my budget, commute, safety, nature and flood limits? |
-| Area profile | What is it like there: money, homes, people, daily life, nature? |
-| Nature & risk | How much could the sea flood, and where is the protected nature and the bathing? |
+| Area profile | What is it like there, in full or for a family, a commuter, someone retiring, a green or a careful buyer? |
+| Climate & nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
 | Can I afford it? | What would it cost a month, and in cash on the day? |
 | Taxes | What are the tax rates, how have they changed, what would I pay on this home? |
 | Before you buy | What must I get from the seller, sort out and check? |
@@ -95,6 +95,8 @@ next run tries again. Every figure that did change is listed, old and new, in
 | `failed: refused, ... older release` | The publisher's server is behind. It normally clears by itself |
 | `failed: refused, ... missing areas ['084', '085']` | From 2027 Region Hovedstaden and Region Sjælland become Region Østdanmark (086). Add it in `housing.py` and retire the two old codes |
 | `failed: URLError` or `HTTPError` | Usually passes by itself; it was already retried. If it persists, the address changed (`extract.py`) |
+| `warning: Energinet did not answer` | It limits how often it may be asked. The refresh goes on and keeps the solar and wind figures it has |
+| `failed: could not reach GitHub` | The network was down for all three tries; the next run catches up |
 | `failed: ... offered no file` | Finans Danmark's table server has no data API and its form changed (`extract.py`) |
 | `stale: X has released nothing for N days` | Look at the publisher's page. A yearly table may have been replaced by a new table number |
 | nothing for two days | `launchctl print gui/$(id -u)/com.kwametutu.housing-refresh` |
@@ -107,13 +109,14 @@ next run tries again. Every figure that did change is listed, old and new, in
 | Population projection | It gets a new table number each year: change `FRKM126` in `context.py`, `checks.py` |
 | Nature, air and flood figures | `uv run --with geopandas --with pyogrio python scripts/build_environment.py /tmp/env`, then `uv run python pipeline.py --offline`, test, commit |
 | Municipal borders | Only if they change: `uv run --with geopandas python scripts/build_map.py /tmp/env` |
+| DMI's Climate Atlas | When DMI releases a new version, download its "All-indicators" spreadsheet from [Zenodo](https://doi.org/10.5281/zenodo.17491764), run `uv run --no-project --with openpyxl python -I scripts/build_outlook.py SPREADSHEET`, change `VERSION` and `RETRIEVED` in `climate.py`, then `uv run python pipeline.py --offline`, test, commit |
 
 ## Adding to it
 
 - **A measure from Statistics Denmark:** add the question to `context.QUERIES`, a line to
   `context.INDICATORS`, its calculation in `context.area_indicators`, and the table's rhythm to
   `checks.RHYTHM`. The profile, the Sources page, the checks and the refresh pick it up; add it to
-  `finder.MEASURES` to rank by it.
+  `finder.MEASURES` to rank by it, and to `area_profile.AUDIENCES` for the buyers it matters to.
 - **An area:** add its province to `housing.PROVINCES`, run the pipeline with `--force`, then
   `scripts/build_map.py` and `scripts/build_environment.py`.
 
@@ -148,6 +151,8 @@ included. It says nothing about rain, rivers or groundwater.
 
 | What | Why |
 |:---|:---|
+| Greenhouse gas emissions by municipality | [Klimaregnskabet](https://klimaregnskabet.dk) publishes them but states no terms for reuse; Statistics Denmark gives them only for groups of municipalities |
+| Household waste and recycling (`LABY25`) | Not reliable by municipality: in 2023, thirteen moved more than 25% in a year, one by 90% |
 | The national biodiversity map | Its catalogue states no licence; ask Miljøstyrelsen before showing it |
 | Noise maps | No licence found for the data service; the page links to the official map |
 | Drinking water analyses (GEUS) | The terms forbid republishing |
@@ -160,6 +165,11 @@ included. It says nothing about rain, rivers or groundwater.
 |:---|:---|:---|
 | `data/bronze/ej56.csv`, `ejen77.csv` | `extract.py` | Statistics Denmark API, tables `EJ56`, `EJEN77` |
 | `data/bronze/bm0{1,2,3}0_{1,2,3}.px` | `extract.py` | `https://rkr.statbank.dk/statbank5a`, tables `BM010`, `BM020`, `BM030`; the download time is stripped |
+| `data/bronze/bm0{1,2}1_{1,2,3}.px` | `extract.py` | the same statistics bank, tables `BM011`, `BM021`, by postcode, eight quarters |
+| `data/bronze/postnr2.csv` | `extract.py` | Statistics Denmark API, table `POSTNR2`: residents by municipality and postcode |
+| `data/bronze/dmi_climate.csv` | `extract.py` | [DMI's climate data API](https://opendataapi.dmi.dk/v2/climateData), yearly values |
+| `data/bronze/energinet_capacity.csv` | `extract.py` | Energi Data Service, dataset `CapacityPerMunicipality`, latest month |
+| `data/reference/climate_outlook.csv` | `scripts/build_outlook.py` | DMI's Klimaatlas v2025a spreadsheet |
 | `data/bronze/nuts_v1_2007_dk.csv` | `extract.py` | NUTS classification download |
 | `data/bronze/*.csv` (the rest) | `extract.py` | Statistics Denmark API, one file per question in `context.QUERIES` |
 | `data/bronze/manifest.json` | `pipeline.py` | a checksum and the question behind each file |
@@ -169,6 +179,10 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/gold/fact_area_indicators.csv` | `context.area_indicators` | the bronze context files and `data/reference/environment.csv` |
 | `data/gold/fact_economy.csv` | `context.economy` | `dnrnuri.csv`, `dnrentm.csv`, `pris01.csv` |
 | `data/gold/fact_tax_rates.csv` | `context.tax_rates` | `pskat.csv` |
+| `data/gold/fact_postcode_prices.csv` | `postcodes.shape` | the six postcode `.px` files |
+| `data/gold/dim_postcode.csv` | `postcodes.areas` | `bm011_1.px`, `postnr2.csv` |
+| `data/gold/fact_weather_years.csv` | `weather.yearly` | `dmi_climate.csv` |
+| `data/gold/fact_climate_outlook.csv` | `pipeline.build` | `data/reference/climate_outlook.csv` |
 | `data/gold/dim_area.csv` | `pipeline.build` | the classification file |
 | `data/gold/dim_municipality.csv` | `market.dim_areas` | `bm010_1.px`, the classification file |
 | `data/gold/dim_indicator.csv` | `context.dictionary` | `context.INDICATORS` |
@@ -185,13 +199,16 @@ included. It says nothing about rain, rivers or groundwater.
 | [Statistics Denmark](https://www.dst.dk/en/presse/kildeangivelse) | Prices, people, taxes, safety, homes, land | Free with the source named (CC BY 4.0); further processing is ours |
 | Danmarks Nationalbank, through Statistics Denmark | Mortgage and policy rates | As above |
 | [Finans Danmark](https://finansdanmark.dk/en/disclaimer/), Boligmarkedsstatistikken | Price per m², sales, days on market | May be quoted with the source named; see below |
+| [DMI](https://www.dmi.dk/friedata/dokumentation/climate-data) | Weather by municipality since 1992 | CC BY 4.0 |
+| [DMI's Klimaatlas](https://doi.org/10.5281/zenodo.17491764) | The climate ahead | CC BY 4.0; name the source, version and date retrieved |
+| [Energinet](https://www.energidataservice.dk) | Solar and wind capacity | CC BY 4.0; credit "Source: Energinet (www.energidataservice.dk)" and say what we changed |
 | [Danmarks Miljøportal](https://arealdata.miljoeportal.dk) | Natura 2000, conservation areas, bathing water | CC0; credit "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data" |
 | Aarhus University, DCE | Fine particles | CC BY 4.0 |
 | [Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning) | Draft sea-flood maps | CC BY 4.0 |
 | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Municipal borders | ODbL |
 | Danish law and public guidance | Taxes, fees, buying rules | Cited one by one in `rules.py` |
 
-The background map tiles are CARTO's, loaded by the reader's browser on the Nature & risk view.
+The background map tiles are CARTO's, loaded by the reader's browser on the Climate & nature view.
 
 ### What Finans Danmark allows
 

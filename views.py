@@ -8,20 +8,22 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import by_postcode
 import housing
 import market
+import postcodes
 import theme
 
 VIEWS = {
-    "price": "🏠 Prices",
-    "find": "🗺️ Find an area",
-    "profile": "👥 Area profile",
-    "nature": "🌳 Nature & risk",
-    "afford": "💰 Can I afford it?",
-    "tax": "🧾 Taxes",
-    "buy": "✅ Before you buy",
-    "economy": "📈 Economy",
-    "sources": "📚 Sources",
+    "price": "Prices",
+    "find": "Find an area",
+    "profile": "Area profile",
+    "nature": "Climate & nature",
+    "afford": "Can I afford it?",
+    "tax": "Taxes",
+    "buy": "Before you buy",
+    "economy": "Economy",
+    "sources": "Sources",
 }
 PERIODS = {"5y": "5 years", "2004": "Since 2004", "1992": "Since 1992"}
 MEASURES = {
@@ -55,6 +57,10 @@ class Data:
     geo: dict
     taxes: pd.DataFrame
     releases: dict
+    postcode_prices: pd.DataFrame
+    postcode_areas: pd.DataFrame
+    weather: pd.DataFrame
+    ahead: pd.DataFrame
 
 
 @dataclass
@@ -108,6 +114,12 @@ def load(version: str) -> Data:
         releases=json.loads((housing.GOLD / "sources.json").read_text(encoding="utf-8")),
         geo=outlines(),
         taxes=pd.read_csv(housing.GOLD / "fact_tax_rates.csv", dtype={"area_code": str}),
+        postcode_prices=pd.read_csv(
+            housing.GOLD / postcodes.FACT, dtype={"postcode": str, "property_code": str}),
+        postcode_areas=pd.read_csv(
+            housing.GOLD / postcodes.DIM, dtype={"postcode": str, "area_code": str}),
+        weather=pd.read_csv(housing.GOLD / "fact_weather_years.csv", dtype={"area_code": str}),
+        ahead=pd.read_csv(housing.GOLD / "fact_climate_outlook.csv", dtype={"area_code": str}),
         m2=m2,
         index=index,
         areas=areas,
@@ -308,7 +320,7 @@ def price(data: Data, pick: Selection) -> None:
     if pick.other:
         side_by_side(data, pick)
 
-    theme.section("Sale price per square metre, DKK", "money", "📈")
+    theme.section("Sale price per square metre, DKK", "money", "trending_up")
     period = _period_control()
     chosen = _period(data.m2[data.m2.property_code == pick.kind], period)
     lines = _lines(data, pick.area, pick.other)
@@ -321,7 +333,9 @@ def price(data: Data, pick: Selection) -> None:
         "no published figure." + (" Figures before 2004 use another method." if period == "1992" else "")
     )
 
-    theme.section("Homes sold per quarter", "people", "🔑")
+    by_postcode.draw(data, pick)
+
+    theme.section("Homes sold per quarter", "people", "key")
     chart(chosen[chosen.year >= 2004], "sales",
           _lines(data, pick.area, pick.other, with_denmark=False), ",.0f", 220)
     if period == "1992":
@@ -424,7 +438,7 @@ def official(data: Data, pick: Selection) -> None:
         ]
         if code in (area, other):
             cells = [f"**{c}**" for c in cells]
-            cells[0] = ("🔵 " if code == area else "🟠 ") + cells[0]
+            cells[0] = (":blue[●] " if code == area else ":orange[●] ") + cells[0]
         rows.append("| " + " | ".join(cells) + " |")
     st.markdown("**All areas, latest quarter**")
     st.markdown("\n".join(rows))
@@ -452,6 +466,7 @@ def footer(data: Data) -> None:
         st.info("A newer quarter should be out by now, so these figures may be behind.")
     st.caption(
         f"Sources: Finans Danmark, Boligmarkedsstatistikken (released {_day(data.released)}); Statistics Denmark "
-        f"(updated {_day(data.updated)}), Danmarks Nationalbank; maps from Danmarks "
-        "Miljøportal and OpenStreetMap contributors. Details and terms are under Sources."
+        f"(updated {_day(data.updated)}), Danmarks Nationalbank, DMI, Energinet "
+        "(www.energidataservice.dk); maps from Danmarks Miljøportal and OpenStreetMap "
+        "contributors. Details and terms are under Sources."
     )

@@ -26,6 +26,10 @@ nursing_wait,daily,Wait for a nursing home place,days on average,0,AED16,For tho
 nursery_ratio,daily,Nursery: children per adult,ages 0 to 2,1,BOERN8,Fewer children per adult means more attention for each.
 kindergarten_ratio,daily,Kindergarten: children per adult,ages 3 to 5,1,BOERN8,Fewer children per adult means more attention for each.
 class_size,daily,Pupils per school class,state schools,1,KVOTIEN,Average in the municipal primary and lower secondary schools.
+electric_cars,energy,Electric cars,% of private cars,1,BIL710,Fully electric cars among those owned by households on 1 January. Plug-in hybrids are not counted.
+broadband,energy,Homes that can get gigabit internet,% of homes,1,LABY51,"A fixed line of 1 gigabit a second can be had at the address, whether or not anyone buys it. Check yours before relying on it."
+solar_power,energy,Solar power installed,"kW per 1,000 residents",0,ENERGINET,"Panels on roofs and in fields together, so one large solar park can lift a rural area far above the rest."
+wind_power,energy,Wind turbines on land,"kW per 1,000 residents",0,ENERGINET,"Capacity of the turbines standing on land. If living near one matters to you, check the local plan."
 nature,nature,"Land that is forest, open nature or water",% of area,1,AREALDK2,"Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."
 forest,nature,Land that is forest,% of area,1,AREALDK2,Share of the land area covered by forest.
 natura,nature,Land in Natura 2000 areas,% of area,1,NATURA,The EU's network of areas protected for rare nature and birds.
@@ -33,3 +37,8 @@ preserved,nature,Land under a conservation order,% of area,1,PRESERVED,Protected
 bathing,nature,Bathing spots with excellent water,spots,0,BATHING,Official bathing sites rated excellent.
 sea_flood,nature,Could flood in a rare storm by 2150,% of area,1,SEAFLOOD,"A once-in-100-years storm surge with the sea level of 2150, from the state's draft map. It is not today's risk. Check the address too."
 pm25,nature,Fine particles in the air,µg per m³,1,AIR,"Yearly average (PM2.5), modelled on 1 km squares. It differs little between municipalities."
+temperature,climate,Average temperature,°C,1,DMI,"Day and night, all year, averaged over ten years."
+rain,climate,Rain and snow in a year,mm,0,DMI,"Average of ten years. More rain asks more of roofs, drains and basements."
+sunshine,climate,Sunshine in a year,hours,0,DMI,"Hours of bright sunshine, averaged over ten years."
+frost_days,climate,Days with frost,a year,0,DMI,"Days when it freezes at some point, averaged over ten years."
+summer_days,climate,Summer days,a year over 25°C,0,DMI,"Days that get warmer than 25°C, averaged over ten years."

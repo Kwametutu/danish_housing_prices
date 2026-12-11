@@ -1,4 +1,4 @@
-"""One area: money, homes, people, daily life and nature, each against all the others."""
+"""One area against all the others, in full or for one kind of buyer."""
 
 import html
 
@@ -7,6 +7,27 @@ import streamlit as st
 
 import context
 import theme
+
+
+# Who is looking -> (name on the button, the measures that matter most to them).
+AUDIENCES = {
+    "all": ("Everything", ()),
+    "families": ("Families", (
+        "nursery_ratio", "kindergarten_ratio", "class_size", "under_18", "crime", "burglary",
+        "road_injuries", "sports", "nature", "gp_distance")),
+    "commuters": ("Commuters", (
+        "commute", "jobs", "unemployment", "income", "municipal_tax", "broadband",
+        "road_injuries", "electric_cars")),
+    "retiring": ("Retiring", (
+        "gp_distance", "nursing_wait", "over_65", "crime", "burglary", "land_tax", "bathing",
+        "nature", "sunshine")),
+    "green": ("Green living", (
+        "nature", "forest", "natura", "bathing", "pm25", "district_heating", "oil_gas_heating",
+        "electric_cars", "solar_power", "wind_power")),
+    "careful": ("Costs and risks", (
+        "land_tax", "municipal_tax", "old_homes", "oil_gas_heating", "district_heating",
+        "burglary", "sea_flood", "rain", "population_forecast", "broadband")),
+}
 
 
 def text(value, decimals: int) -> str:
@@ -34,10 +55,16 @@ def standing_among(mine: float, everyone: list[float]) -> str:
     return f"Higher than {lower} of the other {len(everyone) - 1}"
 
 
-def stands_out(data, code: str) -> list[str]:
+def chosen(audience: str) -> list:
+    """The measures shown to one kind of buyer, in the page's usual order."""
+    keys = AUDIENCES[audience][1]
+    return [i for i in context.INDICATORS if not keys or i.key in keys]
+
+
+def stands_out(data, code: str, audience: str = "all") -> list[str]:
     """Measures where the area is among the five highest or five lowest municipalities."""
     found = []
-    for i in context.INDICATORS:
+    for i in chosen(audience):
         mine = value(data, code, i.key)
         everyone = data.facts.reindex(data.towns)[i.key].dropna() if i.key in data.facts else []
         # A count of residents says how big a place is, not what it is like.
@@ -89,13 +116,18 @@ def draw(data, pick) -> None:
     colour = theme.colours()
     name = data.names[pick.area]
     st.markdown(f"#### What it is like in {name}")
+    audience = st.pills(
+        "Show what matters to", list(AUDIENCES), format_func=lambda k: AUDIENCES[k][0],
+        default=None if "for" in st.session_state else "all", key="for", bind="query-params",
+        persist_state="session",
+    ) or "all"
     if data.levels[pick.area] != "municipality":
         st.caption(
             "This is a wider area, so some measures are not published for it. Pick a "
             "municipality for the full picture."
         )
     else:
-        notable = stands_out(data, pick.area)
+        notable = stands_out(data, pick.area, audience)
         if notable:
             st.markdown(f"**What stands out**, among the {len(data.towns)} municipalities:\n\n"
                         + "\n".join(f"- {line}" for line in notable))
@@ -105,14 +137,17 @@ def draw(data, pick) -> None:
     legend += '<span class="bar">All Denmark</span><span style="--dot:rgba(128,128,128,.55)">each other municipality: a tick</span>'
     st.markdown(f'<div class="key">{legend}</div>', unsafe_allow_html=True)
 
+    shown = chosen(audience)
     for domain, title in context.DOMAINS.items():
+        here = [i for i in shown if i.domain == domain]
+        if not here:
+            continue
         theme.section(title, domain)
-        tiles = "".join(
-            tile(data, i, pick.area, pick.other) for i in context.INDICATORS if i.domain == domain
-        )
+        tiles = "".join(tile(data, i, pick.area, pick.other) for i in here)
         st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
     st.caption(
         "High is not always good: read what each measure counts. Figures: Statistics Denmark; "
-        "nature, bathing, air and flood figures from Danmarks Miljøportal, Aarhus University "
-        "and the state's draft flood maps."
+        "weather from DMI; solar and wind from Energinet (www.energidataservice.dk), per "
+        "resident by our calculation; nature, bathing, air and flood figures from Danmarks "
+        "Miljøportal, Aarhus University and the state's draft flood maps."
     )

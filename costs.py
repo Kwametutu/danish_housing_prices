@@ -168,7 +168,7 @@ def draw(data, pick) -> None:
             rows.append(f"| {other:.2f}% ({words}) | {payment:,.0f} | {payment / income:.0%} |")
         st.markdown("\n".join(rows).replace("Of your income", "Of the income"))
 
-        theme.section("Cash you need on the day", "homes", "🧮")
+        theme.section("Cash you need on the day", "homes", "calculate")
         st.markdown(
             "| What | DKK |\n|:---|---:|\n"
             f"| Down payment ({down}%) | {cash:,.0f} |\n"
@@ -184,15 +184,15 @@ def draw(data, pick) -> None:
     limit = affordable_price(income, rate, years, down)
     budget = budget_for(limit)
     within, priced = within_budget(data, pick.kind, size, budget)
-    theme.section("Where your income reaches", "money", "🗺️")
+    theme.section("Where your income reaches", "money", "map")
     st.markdown(
         f"To keep the loan payment within 30% of {yours}, a home can cost up to about "
         f"**DKK {limit / 1e6:.2f} million**. At DKK {budget:.2f} million or less, a {size} m² "
         f"home is typical in **{within} of {priced} municipalities** with a price."
     )
-    st.button("Show them on the map", on_click=_show_matches, args=(budget, size), type="primary")
+    st.button("Show them on the map", on_click=_show_matches, args=(budget, size))
 
-    theme.section("Already own a home here?", "people", "🏡")
+    theme.section("Already own a home here?", "people", "real_estate_agent")
     last = int(latest.year.iloc[0])
     options = list(range(2004, last))
     if "bought" not in st.session_state and "bought" not in st.query_params:

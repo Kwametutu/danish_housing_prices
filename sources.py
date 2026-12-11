@@ -5,6 +5,7 @@ import datetime as dt
 import streamlit as st
 
 import checks
+import climate
 import context
 import rules
 import theme
@@ -33,10 +34,17 @@ def day(text: str) -> str:
 
 
 def link(table: str) -> str:
-    if table in context.MAP_SOURCES:
-        name, url = context.MAP_SOURCES[table]
+    if table in context.OTHER_SOURCES:
+        name, url = context.OTHER_SOURCES[table]
         return f"[{name}]({url})"
     return f"[{table}](https://www.statbank.dk/{table.lower()})"
+
+
+def released_words(source: str, released: str) -> str:
+    """DMI has no release day: what counts is the last full year of weather."""
+    if source == "DMI":
+        return f"Full years to {released[:4]}"
+    return day(released)
 
 
 def freshness(releases: dict, today: dt.date) -> str:
@@ -49,8 +57,8 @@ def freshness(releases: dict, today: dt.date) -> str:
             continue
         name = "Finans Danmark prices" if source == "finans_danmark" else link(source)
         often = "now and then" if rhythm == "irregular" else rhythm
-        state = "⚠️ late" if source in late else "✅"
-        rows.append(f"| {name} | {often} | {day(released)} | {state} |")
+        state = "**Late**" if source in late else "Up to date"
+        rows.append(f"| {name} | {often} | {released_words(source, released)} | {state} |")
     return "\n".join(rows)
 
 
@@ -68,17 +76,25 @@ def draw(data, pick) -> None:
         "conservation areas and bathing water (CC0). Indeholder data, som benyttes i henhold "
         "til vilkår for brug af danske offentlige data.\n"
         "- **Aarhus University, DCE**: fine particles in the air (CC BY 4.0).\n"
+        "- **[DMI](https://www.dmi.dk/frie-data)**, the Danish Meteorological Institute: the "
+        "weather since 1992 and the Climate Atlas of what lies ahead (CC BY 4.0).\n"
+        "- **[Energinet](https://www.energidataservice.dk)**: solar and wind capacity. "
+        "Source: Energinet (www.energidataservice.dk), CC BY 4.0; we divide it by residents.\n"
         "- **[Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning)**: "
         "the state's draft sea-flood maps (CC BY 4.0).\n"
         "- **[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)**: municipal "
         "borders (ODbL). The background maps are by CARTO."
     )
 
-    theme.section("Prices", "money", "🏠")
+    theme.section("Prices", "money", "home")
     st.markdown(
         "| What | Publisher and table | Last released |\n|:---|:---|:---|\n"
         "| Price per m², sales, days on market | Finans Danmark, Boligmarkedsstatistikken, "
         f"[BM010, BM020, BM030](https://rkr.statbank.dk/statbank5a) | {day(data.released)} |\n"
+        "| Price per m² and sales by postcode | Finans Danmark, Boligmarkedsstatistikken, "
+        f"[BM011, BM021](https://rkr.statbank.dk/statbank5a) | {day(data.released)} |\n"
+        f"| Which municipality a postcode lies in | Statistics Denmark, {link('POSTNR2')} "
+        f"| {day(data.releases['table_updated']['POSTNR2'])} |\n"
         f"| Price index and average price | Statistics Denmark, {link('EJ56')}, {link('EJEN77')} "
         f"| {day(data.updated)} |"
     )
@@ -88,7 +104,14 @@ def draw(data, pick) -> None:
         rows += [f"| {i.label} | {link(i.table)} | {data.periods.get(i.key, '—')} |"
                  for i in context.INDICATORS if i.domain == domain]
         st.markdown("\n".join(rows))
-    theme.section("Economy", "money", "🏦")
+    theme.section("The climate ahead", "climate", "timeline")
+    st.markdown(
+        "| What | Source | Version |\n|:---|:---|:---|\n"
+        "| Temperature, rain, cloudbursts, heatwaves and frost to 2100 | "
+        f"[DMI's Klimaatlas](https://doi.org/10.5281/zenodo.17491764) | {climate.VERSION}, "
+        f"retrieved {climate.RETRIEVED} |"
+    )
+    theme.section("Economy", "money", "account_balance")
     rows = ["| What | Publisher and table | Up to |", "|:---|:---|:---|"]
     for key, (label, table, *_) in context.SERIES.items():
         publisher = "Danmarks Nationalbank" if table in NATIONALBANK else "Statistics Denmark"
@@ -96,7 +119,7 @@ def draw(data, pick) -> None:
         rows.append(f"| {label} | {publisher}, {link(table)} | {month} |")
     st.markdown("\n".join(rows))
 
-    theme.section("Taxes, fees and rights", "homes", "⚖️")
+    theme.section("Taxes, fees and rights", "homes", "balance")
     st.markdown(
         "| What | Source |\n|:---|:---|\n"
         f"| Tax rates by municipality since 2007 | Statistics Denmark, {link('PSKAT')} |\n"
@@ -104,14 +127,14 @@ def draw(data, pick) -> None:
     )
     st.caption(f"The legal figures were read in the originals on {rules.CHECKED}.")
 
-    theme.section("How fresh is it?", "nature", "🔄")
+    theme.section("How fresh is it?", "nature", "update")
     st.markdown(freshness(data.releases, dt.date.today()))
     st.markdown(
         "The publishers are asked three times a day, and only what they have newly released "
         "is fetched." + (f" The last update revised {data.revised:,} earlier figures." if data.revised else "")
     )
 
-    theme.section("Reading the figures", "daily", "🔎")
+    theme.section("Reading the figures", "daily", "search")
     st.markdown(
         "- Prices are from completed sales, not asking prices.\n"
         "- No price per square metre is published where a municipality had too few sales in "
@@ -149,7 +172,7 @@ def draw(data, pick) -> None:
         for row in data.areas[data.areas.area_code != "000"].itertuples():
             st.markdown(f"**{row.area_name}:** {row.municipalities}")
 
-    theme.section("Terms of use", "money", "📜")
+    theme.section("Terms of use", "money", "description")
     st.markdown(
         f"**Finans Danmark's** terms for its website: “{FD_LICENCE}” "
         "([source](https://finansdanmark.dk/en/disclaimer/)). Its questions and answers on the "

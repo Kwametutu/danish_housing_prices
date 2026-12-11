@@ -30,7 +30,16 @@ if ! shlock -f "$LOCK" -p $$; then
 fi
 trap 'rm -f "$LOCK"' EXIT
 
-limit 120 git fetch -q origin main 2>>"$LOG" || fail "could not reach GitHub"
+# A Mac that has just woken may not have its network yet, so try three times.
+reach_github() {
+    local pause
+    for pause in 0 30 90; do
+        sleep "$pause"
+        limit 120 git fetch -q origin main 2>>"$LOG" && return 0
+    done
+    return 1
+}
+reach_github || fail "could not reach GitHub"
 git checkout -q --force --detach origin/main 2>>"$LOG" || fail "could not update the code"
 limit 600 uv sync -q --frozen 2>>"$LOG" || fail "could not set up Python"
 
