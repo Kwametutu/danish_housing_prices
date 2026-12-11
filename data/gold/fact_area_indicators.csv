@@ -1,0 +1,892 @@
+area_code,indicator,period,value
+000,income,2025,300119.0
+01,income,2025,317282.0
+02,income,2025,341194.0
+03,income,2025,361422.0
+04,income,2025,257289.0
+05,income,2025,324665.0
+06,income,2025,273011.0
+101,income,2025,309506.0
+147,income,2025,355651.0
+151,income,2025,298870.0
+153,income,2025,262979.0
+155,income,2025,400436.0
+157,income,2025,579220.0
+159,income,2025,323649.0
+161,income,2025,291567.0
+163,income,2025,298141.0
+165,income,2025,258936.0
+167,income,2025,297383.0
+169,income,2025,281671.0
+173,income,2025,415128.0
+175,income,2025,294665.0
+183,income,2025,257845.0
+185,income,2025,315790.0
+187,income,2025,308898.0
+190,income,2025,391606.0
+201,income,2025,379626.0
+210,income,2025,350106.0
+217,income,2025,325935.0
+219,income,2025,332738.0
+223,income,2025,464859.0
+230,income,2025,531418.0
+240,income,2025,335425.0
+250,income,2025,293230.0
+253,income,2025,322055.0
+259,income,2025,303764.0
+260,income,2025,279935.0
+265,income,2025,335331.0
+269,income,2025,353651.0
+270,income,2025,305128.0
+306,income,2025,262268.0
+316,income,2025,289250.0
+320,income,2025,272248.0
+326,income,2025,287548.0
+329,income,2025,284970.0
+330,income,2025,267883.0
+336,income,2025,289735.0
+340,income,2025,287751.0
+350,income,2025,317242.0
+360,income,2025,245518.0
+370,income,2025,275165.0
+376,income,2025,256173.0
+390,income,2025,263025.0
+400,income,2025,257289.0
+000,unemployment,2025-11 to 2026-10,2.958
+01,unemployment,2025-11 to 2026-10,3.683
+02,unemployment,2025-11 to 2026-10,3.275
+03,unemployment,2025-11 to 2026-10,2.533
+04,unemployment,2025-11 to 2026-10,2.133
+05,unemployment,2025-11 to 2026-10,2.533
+06,unemployment,2025-11 to 2026-10,2.725
+084,unemployment,2025-11 to 2026-10,3.258
+085,unemployment,2025-11 to 2026-10,2.658
+101,unemployment,2025-11 to 2026-10,3.792
+147,unemployment,2025-11 to 2026-10,3.467
+151,unemployment,2025-11 to 2026-10,2.883
+153,unemployment,2025-11 to 2026-10,4.567
+155,unemployment,2025-11 to 2026-10,2.333
+157,unemployment,2025-11 to 2026-10,2.75
+159,unemployment,2025-11 to 2026-10,2.825
+161,unemployment,2025-11 to 2026-10,3.267
+163,unemployment,2025-11 to 2026-10,2.85
+165,unemployment,2025-11 to 2026-10,4.025
+167,unemployment,2025-11 to 2026-10,2.892
+169,unemployment,2025-11 to 2026-10,3.942
+173,unemployment,2025-11 to 2026-10,2.8
+175,unemployment,2025-11 to 2026-10,3.367
+183,unemployment,2025-11 to 2026-10,4.75
+185,unemployment,2025-11 to 2026-10,2.6
+187,unemployment,2025-11 to 2026-10,3.017
+190,unemployment,2025-11 to 2026-10,2.742
+201,unemployment,2025-11 to 2026-10,1.842
+210,unemployment,2025-11 to 2026-10,2.558
+217,unemployment,2025-11 to 2026-10,2.808
+219,unemployment,2025-11 to 2026-10,2.525
+223,unemployment,2025-11 to 2026-10,2.717
+230,unemployment,2025-11 to 2026-10,2.567
+240,unemployment,2025-11 to 2026-10,2.45
+250,unemployment,2025-11 to 2026-10,2.508
+253,unemployment,2025-11 to 2026-10,2.658
+259,unemployment,2025-11 to 2026-10,2.517
+260,unemployment,2025-11 to 2026-10,2.858
+265,unemployment,2025-11 to 2026-10,2.575
+269,unemployment,2025-11 to 2026-10,2.467
+270,unemployment,2025-11 to 2026-10,2.225
+306,unemployment,2025-11 to 2026-10,2.617
+316,unemployment,2025-11 to 2026-10,2.2
+320,unemployment,2025-11 to 2026-10,2.933
+326,unemployment,2025-11 to 2026-10,2.175
+329,unemployment,2025-11 to 2026-10,2.892
+330,unemployment,2025-11 to 2026-10,3.133
+336,unemployment,2025-11 to 2026-10,3.108
+340,unemployment,2025-11 to 2026-10,2.683
+350,unemployment,2025-11 to 2026-10,2.225
+360,unemployment,2025-11 to 2026-10,2.358
+370,unemployment,2025-11 to 2026-10,2.825
+376,unemployment,2025-11 to 2026-10,2.9
+390,unemployment,2025-11 to 2026-10,3.017
+400,unemployment,2025-11 to 2026-10,2.133
+000,municipal_tax,2027,25.07
+101,municipal_tax,2027,23.39
+147,municipal_tax,2027,24.5
+151,municipal_tax,2027,25.5
+153,municipal_tax,2027,24.3
+155,municipal_tax,2027,24.8
+157,municipal_tax,2027,24.04
+159,municipal_tax,2027,23.5
+161,municipal_tax,2027,24.6
+163,municipal_tax,2027,23.7
+165,municipal_tax,2027,25.6
+167,municipal_tax,2027,25.4
+169,municipal_tax,2027,24.6
+173,municipal_tax,2027,24.38
+175,municipal_tax,2027,25.7
+183,municipal_tax,2027,25.0
+185,municipal_tax,2027,24.1
+187,municipal_tax,2027,25.6
+190,municipal_tax,2027,24.88
+201,municipal_tax,2027,25.3
+210,municipal_tax,2027,25.9
+217,municipal_tax,2027,25.82
+219,municipal_tax,2027,25.6
+223,municipal_tax,2027,24.4
+230,municipal_tax,2027,23.47
+240,municipal_tax,2027,25.7
+250,municipal_tax,2027,25.5
+253,municipal_tax,2027,24.59
+259,municipal_tax,2027,25.26
+260,municipal_tax,2027,25.7
+265,municipal_tax,2027,25.2
+269,municipal_tax,2027,24.99
+270,municipal_tax,2027,25.4
+306,municipal_tax,2027,26.3
+316,municipal_tax,2027,25.3
+320,municipal_tax,2027,25.8
+326,municipal_tax,2027,24.6
+329,municipal_tax,2027,26.1
+330,municipal_tax,2027,26.1
+336,municipal_tax,2027,26.0
+340,municipal_tax,2027,26.3
+350,municipal_tax,2027,25.31
+360,municipal_tax,2027,26.3
+370,municipal_tax,2027,25.0
+376,municipal_tax,2027,25.8
+390,municipal_tax,2027,26.3
+400,municipal_tax,2027,26.2
+000,land_tax,2027,7.41
+101,land_tax,2027,5.1
+147,land_tax,2027,3.1
+151,land_tax,2027,8.3
+153,land_tax,2027,4.9
+155,land_tax,2027,8.1
+157,land_tax,2027,5.1
+159,land_tax,2027,5.9
+161,land_tax,2027,6.5
+163,land_tax,2027,5.4
+165,land_tax,2027,9.1
+167,land_tax,2027,6.5
+169,land_tax,2027,6.3
+173,land_tax,2027,6.7
+175,land_tax,2027,7.8
+183,land_tax,2027,6.5
+185,land_tax,2027,6.0
+187,land_tax,2027,8.6
+190,land_tax,2027,7.0
+201,land_tax,2027,8.0
+210,land_tax,2027,8.3
+217,land_tax,2027,9.5
+219,land_tax,2027,6.6
+223,land_tax,2027,8.5
+230,land_tax,2027,9.4
+240,land_tax,2027,8.8
+250,land_tax,2027,12.0
+253,land_tax,2027,5.5
+259,land_tax,2027,5.3
+260,land_tax,2027,10.9
+265,land_tax,2027,7.4
+269,land_tax,2027,7.9
+270,land_tax,2027,11.1
+306,land_tax,2027,12.3
+316,land_tax,2027,8.1
+320,land_tax,2027,8.0
+326,land_tax,2027,16.6
+329,land_tax,2027,7.0
+330,land_tax,2027,11.1
+336,land_tax,2027,8.3
+340,land_tax,2027,9.8
+350,land_tax,2027,9.6
+360,land_tax,2027,17.4
+370,land_tax,2027,9.8
+376,land_tax,2027,15.9
+390,land_tax,2027,13.5
+400,land_tax,2027,10.7
+000,population,2026 Q4,6044001.0
+084,population,2026 Q4,1954759.0
+085,population,2026 Q4,860130.0
+101,population,2026 Q4,674381.0
+147,population,2026 Q4,106479.0
+151,population,2026 Q4,53980.0
+153,population,2026 Q4,40825.0
+155,population,2026 Q4,14526.0
+157,population,2026 Q4,75119.0
+159,population,2026 Q4,70930.0
+161,population,2026 Q4,26262.0
+163,population,2026 Q4,32103.0
+165,population,2026 Q4,29808.0
+167,population,2026 Q4,54267.0
+169,population,2026 Q4,60963.0
+173,population,2026 Q4,58825.0
+175,population,2026 Q4,45254.0
+183,population,2026 Q4,25177.0
+185,population,2026 Q4,44178.0
+187,population,2026 Q4,18721.0
+190,population,2026 Q4,43117.0
+201,population,2026 Q4,26510.0
+210,population,2026 Q4,42515.0
+217,population,2026 Q4,64542.0
+219,population,2026 Q4,55398.0
+223,population,2026 Q4,25400.0
+230,population,2026 Q4,58423.0
+240,population,2026 Q4,46592.0
+250,population,2026 Q4,48065.0
+253,population,2026 Q4,54347.0
+259,population,2026 Q4,64438.0
+260,population,2026 Q4,31810.0
+265,population,2026 Q4,93162.0
+269,population,2026 Q4,25135.0
+270,population,2026 Q4,42016.0
+306,population,2026 Q4,31917.0
+316,population,2026 Q4,75588.0
+320,population,2026 Q4,38282.0
+326,population,2026 Q4,47809.0
+329,population,2026 Q4,36212.0
+330,population,2026 Q4,80957.0
+336,population,2026 Q4,24023.0
+340,population,2026 Q4,31067.0
+350,population,2026 Q4,30144.0
+360,population,2026 Q4,38048.0
+370,population,2026 Q4,85226.0
+376,population,2026 Q4,58946.0
+390,population,2026 Q4,44829.0
+400,population,2026 Q4,38484.0
+000,population_growth,2026 Q4,3.01
+084,population_growth,2026 Q4,4.752
+085,population_growth,2026 Q4,2.071
+101,population_growth,2026 Q4,4.781
+147,population_growth,2026 Q4,2.599
+151,population_growth,2026 Q4,9.584
+153,population_growth,2026 Q4,14.997
+155,population_growth,2026 Q4,-0.616
+157,population_growth,2026 Q4,1.143
+159,population_growth,2026 Q4,2.596
+161,population_growth,2026 Q4,11.549
+163,population_growth,2026 Q4,11.206
+165,population_growth,2026 Q4,8.745
+167,population_growth,2026 Q4,1.858
+169,population_growth,2026 Q4,15.675
+173,population_growth,2026 Q4,1.714
+175,population_growth,2026 Q4,9.789
+183,population_growth,2026 Q4,8.845
+185,population_growth,2026 Q4,3.549
+187,population_growth,2026 Q4,13.454
+190,population_growth,2026 Q4,4.248
+201,population_growth,2026 Q4,2.426
+210,population_growth,2026 Q4,3.312
+217,population_growth,2026 Q4,2.29
+219,population_growth,2026 Q4,5.108
+223,population_growth,2026 Q4,2.622
+230,population_growth,2026 Q4,1.873
+240,population_growth,2026 Q4,5.35
+250,population_growth,2026 Q4,4.849
+253,population_growth,2026 Q4,7.191
+259,population_growth,2026 Q4,4.427
+260,population_growth,2026 Q4,1.096
+265,population_growth,2026 Q4,4.432
+269,population_growth,2026 Q4,6.518
+270,population_growth,2026 Q4,1.911
+306,population_growth,2026 Q4,-3.164
+316,population_growth,2026 Q4,4.027
+320,population_growth,2026 Q4,3.292
+326,population_growth,2026 Q4,-1.282
+329,population_growth,2026 Q4,3.071
+330,population_growth,2026 Q4,1.649
+336,population_growth,2026 Q4,2.693
+340,population_growth,2026 Q4,3.66
+350,population_growth,2026 Q4,5.288
+360,population_growth,2026 Q4,-5.45
+370,population_growth,2026 Q4,1.884
+376,population_growth,2026 Q4,-2.273
+390,population_growth,2026 Q4,-1.208
+400,population_growth,2026 Q4,-2.843
+000,under_18,2026 Q4,18.703
+084,under_18,2026 Q4,18.749
+085,under_18,2026 Q4,18.217
+101,under_18,2026 Q4,16.327
+147,under_18,2026 Q4,15.912
+151,under_18,2026 Q4,20.672
+153,under_18,2026 Q4,20.11
+155,under_18,2026 Q4,22.284
+157,under_18,2026 Q4,20.815
+159,under_18,2026 Q4,21.327
+161,under_18,2026 Q4,19.435
+163,under_18,2026 Q4,21.014
+165,under_18,2026 Q4,20.384
+167,under_18,2026 Q4,21.626
+169,under_18,2026 Q4,20.632
+173,under_18,2026 Q4,19.99
+175,under_18,2026 Q4,20.831
+183,under_18,2026 Q4,20.896
+185,under_18,2026 Q4,21.708
+187,under_18,2026 Q4,23.07
+190,under_18,2026 Q4,23.478
+201,under_18,2026 Q4,23.448
+210,under_18,2026 Q4,20.993
+217,under_18,2026 Q4,18.506
+219,under_18,2026 Q4,20.239
+223,under_18,2026 Q4,19.516
+230,under_18,2026 Q4,21.895
+240,under_18,2026 Q4,22.935
+250,under_18,2026 Q4,17.672
+253,under_18,2026 Q4,21.37
+259,under_18,2026 Q4,19.54
+260,under_18,2026 Q4,15.957
+265,under_18,2026 Q4,19.599
+269,under_18,2026 Q4,22.745
+270,under_18,2026 Q4,16.477
+306,under_18,2026 Q4,14.249
+316,under_18,2026 Q4,18.917
+320,under_18,2026 Q4,17.58
+326,under_18,2026 Q4,16.541
+329,under_18,2026 Q4,19.179
+330,under_18,2026 Q4,17.42
+336,under_18,2026 Q4,17.641
+340,under_18,2026 Q4,19.371
+350,under_18,2026 Q4,21.275
+360,under_18,2026 Q4,14.387
+370,under_18,2026 Q4,17.96
+376,under_18,2026 Q4,16.103
+390,under_18,2026 Q4,15.7
+400,under_18,2026 Q4,15.879
+000,over_65,2026 Q4,21.284
+084,over_65,2026 Q4,17.866
+085,over_65,2026 Q4,24.633
+101,over_65,2026 Q4,11.181
+147,over_65,2026 Q4,17.781
+151,over_65,2026 Q4,19.498
+153,over_65,2026 Q4,17.815
+155,over_65,2026 Q4,25.898
+157,over_65,2026 Q4,22.464
+159,over_65,2026 Q4,17.571
+161,over_65,2026 Q4,17.219
+163,over_65,2026 Q4,18.241
+165,over_65,2026 Q4,18.435
+167,over_65,2026 Q4,18.18
+169,over_65,2026 Q4,16.164
+173,over_65,2026 Q4,20.211
+175,over_65,2026 Q4,18.261
+183,over_65,2026 Q4,16.054
+185,over_65,2026 Q4,19.659
+187,over_65,2026 Q4,17.585
+190,over_65,2026 Q4,22.293
+201,over_65,2026 Q4,22.501
+210,over_65,2026 Q4,24.744
+217,over_65,2026 Q4,26.713
+219,over_65,2026 Q4,20.42
+223,over_65,2026 Q4,29.335
+230,over_65,2026 Q4,23.951
+240,over_65,2026 Q4,19.239
+250,over_65,2026 Q4,25.929
+253,over_65,2026 Q4,21.022
+259,over_65,2026 Q4,20.986
+260,over_65,2026 Q4,29.711
+265,over_65,2026 Q4,21.006
+269,over_65,2026 Q4,20.394
+270,over_65,2026 Q4,30.286
+306,over_65,2026 Q4,34.703
+316,over_65,2026 Q4,23.539
+320,over_65,2026 Q4,24.722
+326,over_65,2026 Q4,26.763
+329,over_65,2026 Q4,19.745
+330,over_65,2026 Q4,23.7
+336,over_65,2026 Q4,27.428
+340,over_65,2026 Q4,23.826
+350,over_65,2026 Q4,23.182
+360,over_65,2026 Q4,32.814
+370,over_65,2026 Q4,23.821
+376,over_65,2026 Q4,29.223
+390,over_65,2026 Q4,30.726
+400,over_65,2026 Q4,32.543
+000,higher_education,2025,46.878
+084,higher_education,2025,57.833
+085,higher_education,2025,36.909
+101,higher_education,2025,66.831
+147,higher_education,2025,70.522
+151,higher_education,2025,47.004
+153,higher_education,2025,38.839
+155,higher_education,2025,53.265
+157,higher_education,2025,70.642
+159,higher_education,2025,57.224
+161,higher_education,2025,44.808
+163,higher_education,2025,48.03
+165,higher_education,2025,39.51
+167,higher_education,2025,45.359
+169,higher_education,2025,43.071
+173,higher_education,2025,69.045
+175,higher_education,2025,47.839
+183,higher_education,2025,37.029
+185,higher_education,2025,40.76
+187,higher_education,2025,50.107
+190,higher_education,2025,63.04
+201,higher_education,2025,62.294
+210,higher_education,2025,51.746
+217,higher_education,2025,45.739
+219,higher_education,2025,51.961
+223,higher_education,2025,62.814
+230,higher_education,2025,68.318
+240,higher_education,2025,49.183
+250,higher_education,2025,38.034
+253,higher_education,2025,41.713
+259,higher_education,2025,39.053
+260,higher_education,2025,32.725
+265,higher_education,2025,52.059
+269,higher_education,2025,46.36
+270,higher_education,2025,37.412
+306,higher_education,2025,26.612
+316,higher_education,2025,37.109
+320,higher_education,2025,29.389
+326,higher_education,2025,30.231
+329,higher_education,2025,36.614
+330,higher_education,2025,33.492
+336,higher_education,2025,33.399
+340,higher_education,2025,37.949
+350,higher_education,2025,45.534
+360,higher_education,2025,23.878
+370,higher_education,2025,34.919
+376,higher_education,2025,31.301
+390,higher_education,2025,34.689
+400,higher_education,2025,32.643
+101,net_moves,2025,-9.541
+147,net_moves,2025,-7.072
+151,net_moves,2025,8.596
+153,net_moves,2025,0.318
+155,net_moves,2025,4.406
+157,net_moves,2025,-1.864
+159,net_moves,2025,-4.949
+161,net_moves,2025,19.382
+163,net_moves,2025,22.49
+165,net_moves,2025,21.873
+167,net_moves,2025,1.806
+169,net_moves,2025,5.003
+173,net_moves,2025,-9.554
+175,net_moves,2025,-3.911
+183,net_moves,2025,-10.089
+185,net_moves,2025,1.675
+187,net_moves,2025,-2.137
+190,net_moves,2025,5.288
+201,net_moves,2025,13.165
+210,net_moves,2025,2.517
+217,net_moves,2025,4.106
+219,net_moves,2025,2.184
+223,net_moves,2025,11.181
+230,net_moves,2025,4.142
+240,net_moves,2025,8.199
+250,net_moves,2025,8.676
+253,net_moves,2025,6.017
+259,net_moves,2025,2.84
+260,net_moves,2025,4.024
+265,net_moves,2025,8.984
+269,net_moves,2025,8.395
+270,net_moves,2025,3.594
+306,net_moves,2025,1.034
+316,net_moves,2025,7.104
+320,net_moves,2025,9.796
+326,net_moves,2025,-6.17
+329,net_moves,2025,-6.628
+330,net_moves,2025,4.743
+336,net_moves,2025,11.572
+340,net_moves,2025,4.764
+350,net_moves,2025,6.867
+360,net_moves,2025,-11.012
+370,net_moves,2025,2.957
+376,net_moves,2025,1.663
+390,net_moves,2025,3.368
+400,net_moves,2025,-6.21
+000,commute,2025,22.7
+01,commute,2025,13.2
+02,commute,2025,14.7
+03,commute,2025,22.3
+04,commute,2025,26.2
+05,commute,2025,24.3
+06,commute,2025,31.3
+084,commute,2025,15.9
+085,commute,2025,29.0
+101,commute,2025,13.2
+147,commute,2025,12.4
+151,commute,2025,14.9
+153,commute,2025,14.0
+155,commute,2025,18.1
+157,commute,2025,15.2
+159,commute,2025,13.0
+161,commute,2025,13.7
+163,commute,2025,13.1
+165,commute,2025,14.3
+167,commute,2025,13.9
+169,commute,2025,18.6
+173,commute,2025,15.3
+175,commute,2025,12.7
+183,commute,2025,16.2
+185,commute,2025,13.9
+187,commute,2025,15.6
+190,commute,2025,17.5
+201,commute,2025,19.9
+210,commute,2025,23.2
+217,commute,2025,24.3
+219,commute,2025,20.9
+223,commute,2025,21.6
+230,commute,2025,19.5
+240,commute,2025,20.6
+250,commute,2025,24.9
+253,commute,2025,20.7
+259,commute,2025,26.6
+260,commute,2025,25.8
+265,commute,2025,23.1
+269,commute,2025,24.5
+270,commute,2025,27.9
+306,commute,2025,30.3
+316,commute,2025,29.6
+320,commute,2025,33.3
+326,commute,2025,26.0
+329,commute,2025,31.7
+330,commute,2025,31.1
+336,commute,2025,32.1
+340,commute,2025,33.9
+350,commute,2025,30.2
+360,commute,2025,31.9
+370,commute,2025,30.8
+376,commute,2025,32.0
+390,commute,2025,37.3
+400,commute,2025,26.1
+000,crime,2025 Q4 to 2026 Q3,67.965
+084,crime,2025 Q4 to 2026 Q3,79.432
+085,crime,2025 Q4 to 2026 Q3,54.235
+101,crime,2025 Q4 to 2026 Q3,113.684
+147,crime,2025 Q4 to 2026 Q3,71.986
+151,crime,2025 Q4 to 2026 Q3,81.252
+153,crime,2025 Q4 to 2026 Q3,61.923
+155,crime,2025 Q4 to 2026 Q3,35.729
+157,crime,2025 Q4 to 2026 Q3,56.071
+159,crime,2025 Q4 to 2026 Q3,54.208
+161,crime,2025 Q4 to 2026 Q3,73.643
+163,crime,2025 Q4 to 2026 Q3,62.985
+165,crime,2025 Q4 to 2026 Q3,79.039
+167,crime,2025 Q4 to 2026 Q3,66.707
+169,crime,2025 Q4 to 2026 Q3,65.302
+173,crime,2025 Q4 to 2026 Q3,60.875
+175,crime,2025 Q4 to 2026 Q3,67.287
+183,crime,2025 Q4 to 2026 Q3,79.438
+185,crime,2025 Q4 to 2026 Q3,144.122
+187,crime,2025 Q4 to 2026 Q3,64.74
+190,crime,2025 Q4 to 2026 Q3,53.645
+201,crime,2025 Q4 to 2026 Q3,42.135
+210,crime,2025 Q4 to 2026 Q3,44.408
+217,crime,2025 Q4 to 2026 Q3,62.084
+219,crime,2025 Q4 to 2026 Q3,62.692
+223,crime,2025 Q4 to 2026 Q3,52.362
+230,crime,2025 Q4 to 2026 Q3,43.493
+240,crime,2025 Q4 to 2026 Q3,34.577
+250,crime,2025 Q4 to 2026 Q3,46.853
+253,crime,2025 Q4 to 2026 Q3,57.298
+259,crime,2025 Q4 to 2026 Q3,57.342
+260,crime,2025 Q4 to 2026 Q3,42.817
+265,crime,2025 Q4 to 2026 Q3,55.42
+269,crime,2025 Q4 to 2026 Q3,41.575
+270,crime,2025 Q4 to 2026 Q3,47.077
+306,crime,2025 Q4 to 2026 Q3,55.707
+316,crime,2025 Q4 to 2026 Q3,47.124
+320,crime,2025 Q4 to 2026 Q3,40.985
+326,crime,2025 Q4 to 2026 Q3,44.448
+329,crime,2025 Q4 to 2026 Q3,50.619
+330,crime,2025 Q4 to 2026 Q3,70.519
+336,crime,2025 Q4 to 2026 Q3,35.133
+340,crime,2025 Q4 to 2026 Q3,43.937
+350,crime,2025 Q4 to 2026 Q3,34.932
+360,crime,2025 Q4 to 2026 Q3,80.372
+370,crime,2025 Q4 to 2026 Q3,54.232
+376,crime,2025 Q4 to 2026 Q3,63.635
+390,crime,2025 Q4 to 2026 Q3,52.711
+400,crime,2025 Q4 to 2026 Q3,37.86
+000,burglary,2025 Q4 to 2026 Q3,2.811
+084,burglary,2025 Q4 to 2026 Q3,2.893
+085,burglary,2025 Q4 to 2026 Q3,2.419
+101,burglary,2025 Q4 to 2026 Q3,1.472
+147,burglary,2025 Q4 to 2026 Q3,1.324
+151,burglary,2025 Q4 to 2026 Q3,4.205
+153,burglary,2025 Q4 to 2026 Q3,1.862
+155,burglary,2025 Q4 to 2026 Q3,2.823
+157,burglary,2025 Q4 to 2026 Q3,6.323
+159,burglary,2025 Q4 to 2026 Q3,4.314
+161,burglary,2025 Q4 to 2026 Q3,2.551
+163,burglary,2025 Q4 to 2026 Q3,3.676
+165,burglary,2025 Q4 to 2026 Q3,3.019
+167,burglary,2025 Q4 to 2026 Q3,2.985
+169,burglary,2025 Q4 to 2026 Q3,1.968
+173,burglary,2025 Q4 to 2026 Q3,4.913
+175,burglary,2025 Q4 to 2026 Q3,3.138
+183,burglary,2025 Q4 to 2026 Q3,2.582
+185,burglary,2025 Q4 to 2026 Q3,2.06
+187,burglary,2025 Q4 to 2026 Q3,5.342
+190,burglary,2025 Q4 to 2026 Q3,5.242
+201,burglary,2025 Q4 to 2026 Q3,3.093
+210,burglary,2025 Q4 to 2026 Q3,4.445
+217,burglary,2025 Q4 to 2026 Q3,6.647
+219,burglary,2025 Q4 to 2026 Q3,2.455
+223,burglary,2025 Q4 to 2026 Q3,7.362
+230,burglary,2025 Q4 to 2026 Q3,7.275
+240,burglary,2025 Q4 to 2026 Q3,3.434
+250,burglary,2025 Q4 to 2026 Q3,3.287
+253,burglary,2025 Q4 to 2026 Q3,3.643
+259,burglary,2025 Q4 to 2026 Q3,1.521
+260,burglary,2025 Q4 to 2026 Q3,1.446
+265,burglary,2025 Q4 to 2026 Q3,1.868
+269,burglary,2025 Q4 to 2026 Q3,2.825
+270,burglary,2025 Q4 to 2026 Q3,2.213
+306,burglary,2025 Q4 to 2026 Q3,3.603
+316,burglary,2025 Q4 to 2026 Q3,2.619
+320,burglary,2025 Q4 to 2026 Q3,1.829
+326,burglary,2025 Q4 to 2026 Q3,2.301
+329,burglary,2025 Q4 to 2026 Q3,1.574
+330,burglary,2025 Q4 to 2026 Q3,2.112
+336,burglary,2025 Q4 to 2026 Q3,1.832
+340,burglary,2025 Q4 to 2026 Q3,2.833
+350,burglary,2025 Q4 to 2026 Q3,1.891
+360,burglary,2025 Q4 to 2026 Q3,3.496
+370,burglary,2025 Q4 to 2026 Q3,2.875
+376,burglary,2025 Q4 to 2026 Q3,2.121
+390,burglary,2025 Q4 to 2026 Q3,2.833
+400,burglary,2025 Q4 to 2026 Q3,0.572
+000,nursery_ratio,2025,2.9
+084,nursery_ratio,2025,2.9
+085,nursery_ratio,2025,2.9
+101,nursery_ratio,2025,2.9
+147,nursery_ratio,2025,3.0
+151,nursery_ratio,2025,2.7
+153,nursery_ratio,2025,2.7
+155,nursery_ratio,2025,3.0
+157,nursery_ratio,2025,2.8
+159,nursery_ratio,2025,2.8
+161,nursery_ratio,2025,2.8
+163,nursery_ratio,2025,2.9
+165,nursery_ratio,2025,2.8
+167,nursery_ratio,2025,2.8
+169,nursery_ratio,2025,2.8
+173,nursery_ratio,2025,2.8
+175,nursery_ratio,2025,2.9
+183,nursery_ratio,2025,3.0
+185,nursery_ratio,2025,2.9
+187,nursery_ratio,2025,2.8
+190,nursery_ratio,2025,3.0
+201,nursery_ratio,2025,2.8
+210,nursery_ratio,2025,2.9
+217,nursery_ratio,2025,2.9
+219,nursery_ratio,2025,2.8
+223,nursery_ratio,2025,2.9
+230,nursery_ratio,2025,2.9
+240,nursery_ratio,2025,2.9
+250,nursery_ratio,2025,2.9
+253,nursery_ratio,2025,2.9
+259,nursery_ratio,2025,2.8
+260,nursery_ratio,2025,2.8
+265,nursery_ratio,2025,2.8
+269,nursery_ratio,2025,3.0
+270,nursery_ratio,2025,2.9
+306,nursery_ratio,2025,2.8
+316,nursery_ratio,2025,2.9
+320,nursery_ratio,2025,3.0
+326,nursery_ratio,2025,3.0
+329,nursery_ratio,2025,3.0
+330,nursery_ratio,2025,2.8
+336,nursery_ratio,2025,2.6
+340,nursery_ratio,2025,2.9
+350,nursery_ratio,2025,2.9
+360,nursery_ratio,2025,2.6
+370,nursery_ratio,2025,2.7
+376,nursery_ratio,2025,3.0
+390,nursery_ratio,2025,3.0
+400,nursery_ratio,2025,3.2
+000,kindergarten_ratio,2025,5.8
+084,kindergarten_ratio,2025,5.7
+085,kindergarten_ratio,2025,5.8
+101,kindergarten_ratio,2025,5.9
+147,kindergarten_ratio,2025,5.9
+151,kindergarten_ratio,2025,5.4
+153,kindergarten_ratio,2025,5.3
+155,kindergarten_ratio,2025,6.0
+157,kindergarten_ratio,2025,5.8
+159,kindergarten_ratio,2025,5.7
+161,kindergarten_ratio,2025,6.0
+163,kindergarten_ratio,2025,5.5
+165,kindergarten_ratio,2025,5.8
+167,kindergarten_ratio,2025,5.5
+169,kindergarten_ratio,2025,5.5
+173,kindergarten_ratio,2025,5.4
+175,kindergarten_ratio,2025,5.6
+183,kindergarten_ratio,2025,5.7
+185,kindergarten_ratio,2025,5.7
+187,kindergarten_ratio,2025,5.6
+190,kindergarten_ratio,2025,5.8
+201,kindergarten_ratio,2025,5.6
+210,kindergarten_ratio,2025,5.9
+217,kindergarten_ratio,2025,5.8
+219,kindergarten_ratio,2025,5.6
+223,kindergarten_ratio,2025,5.6
+230,kindergarten_ratio,2025,5.8
+240,kindergarten_ratio,2025,5.8
+250,kindergarten_ratio,2025,5.6
+253,kindergarten_ratio,2025,5.7
+259,kindergarten_ratio,2025,5.7
+260,kindergarten_ratio,2025,5.6
+265,kindergarten_ratio,2025,5.7
+269,kindergarten_ratio,2025,5.8
+270,kindergarten_ratio,2025,5.4
+306,kindergarten_ratio,2025,5.4
+316,kindergarten_ratio,2025,5.9
+320,kindergarten_ratio,2025,5.9
+326,kindergarten_ratio,2025,6.0
+329,kindergarten_ratio,2025,6.1
+330,kindergarten_ratio,2025,5.7
+336,kindergarten_ratio,2025,5.7
+340,kindergarten_ratio,2025,5.9
+350,kindergarten_ratio,2025,5.6
+360,kindergarten_ratio,2025,5.3
+370,kindergarten_ratio,2025,5.8
+376,kindergarten_ratio,2025,6.0
+390,kindergarten_ratio,2025,5.9
+400,kindergarten_ratio,2025,5.2
+000,class_size,2025,20.7
+084,class_size,2025,21.7
+085,class_size,2025,20.1
+101,class_size,2025,22.6
+147,class_size,2025,22.0
+151,class_size,2025,22.2
+153,class_size,2025,20.9
+155,class_size,2025,22.2
+157,class_size,2025,22.5
+159,class_size,2025,22.3
+161,class_size,2025,20.2
+163,class_size,2025,20.0
+165,class_size,2025,21.3
+167,class_size,2025,21.7
+169,class_size,2025,20.3
+173,class_size,2025,21.8
+175,class_size,2025,21.3
+183,class_size,2025,21.2
+185,class_size,2025,21.1
+187,class_size,2025,22.4
+190,class_size,2025,22.5
+201,class_size,2025,21.3
+210,class_size,2025,21.9
+217,class_size,2025,21.4
+219,class_size,2025,20.3
+223,class_size,2025,21.6
+230,class_size,2025,21.9
+240,class_size,2025,22.8
+250,class_size,2025,19.4
+253,class_size,2025,22.0
+259,class_size,2025,21.4
+260,class_size,2025,19.9
+265,class_size,2025,20.6
+269,class_size,2025,23.1
+270,class_size,2025,19.8
+306,class_size,2025,17.0
+316,class_size,2025,19.2
+320,class_size,2025,19.1
+326,class_size,2025,16.3
+329,class_size,2025,19.4
+330,class_size,2025,21.0
+336,class_size,2025,20.4
+340,class_size,2025,19.2
+350,class_size,2025,20.6
+360,class_size,2025,18.6
+370,class_size,2025,20.4
+376,class_size,2025,19.3
+390,class_size,2025,19.8
+400,class_size,2025,18.7
+000,nature,2024,24.801
+084,nature,2024,28.984
+085,nature,2024,19.095
+101,nature,2024,11.674
+147,nature,2024,2.299
+151,nature,2024,17.109
+153,nature,2024,16.268
+155,nature,2024,23.295
+157,nature,2024,10.937
+159,nature,2024,15.261
+161,nature,2024,18.797
+163,nature,2024,7.438
+165,nature,2024,42.308
+167,nature,2024,9.211
+169,nature,2024,15.217
+173,nature,2024,40.979
+175,nature,2024,4.918
+183,nature,2024,17.939
+185,nature,2024,49.367
+187,nature,2024,18.478
+190,nature,2024,44.894
+201,nature,2024,32.444
+210,nature,2024,31.133
+217,nature,2024,35.383
+219,nature,2024,39.391
+223,nature,2024,30.99
+230,nature,2024,40.246
+240,nature,2024,24.165
+250,nature,2024,22.29
+253,nature,2024,10.982
+259,nature,2024,24.35
+260,nature,2024,34.704
+265,nature,2024,14.549
+269,nature,2024,11.471
+270,nature,2024,35.029
+306,nature,2024,20.521
+316,nature,2024,19.664
+320,nature,2024,24.259
+326,nature,2024,18.714
+329,nature,2024,22.667
+330,nature,2024,16.911
+336,nature,2024,12.575
+340,nature,2024,26.677
+350,nature,2024,22.645
+360,nature,2024,13.187
+370,nature,2024,20.009
+376,nature,2024,18.407
+390,nature,2024,21.563
+400,nature,2024,26.531
+000,forest,2024,13.385
+084,forest,2024,16.17
+085,forest,2024,11.903
+101,forest,2024,1.872
+147,forest,2024,2.299
+151,forest,2024,7.965
+153,forest,2024,11.962
+155,forest,2024,13.068
+157,forest,2024,6.641
+159,forest,2024,7.631
+161,forest,2024,15.038
+163,forest,2024,3.306
+165,forest,2024,29.915
+167,forest,2024,3.947
+169,forest,2024,7.673
+173,forest,2024,21.649
+175,forest,2024,3.279
+183,forest,2024,6.489
+185,forest,2024,3.956
+187,forest,2024,6.522
+190,forest,2024,19.894
+201,forest,2024,19.259
+210,forest,2024,17.038
+217,forest,2024,24.094
+219,forest,2024,22.436
+223,forest,2024,16.613
+230,forest,2024,23.192
+240,forest,2024,11.208
+250,forest,2024,11.934
+253,forest,2024,5.158
+259,forest,2024,20.0
+260,forest,2024,11.102
+265,forest,2024,5.668
+269,forest,2024,3.741
+270,forest,2024,17.264
+306,forest,2024,10.756
+316,forest,2024,12.058
+320,forest,2024,18.577
+326,forest,2024,7.286
+329,forest,2024,15.134
+330,forest,2024,10.563
+336,forest,2024,8.971
+340,forest,2024,17.115
+350,forest,2024,14.274
+360,forest,2024,8.437
+370,forest,2024,12.999
+376,forest,2024,12.246
+390,forest,2024,12.86
+400,forest,2024,20.918

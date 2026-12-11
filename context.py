@@ -1,0 +1,315 @@
+"""Everything about an area besides house prices, and the national economy.
+
+All figures come from Statistics Denmark's StatBank (some of its tables are compiled
+by Danmarks Nationalbank). ``QUERIES`` says what is asked for, ``check`` what an answer
+must look like, ``area_indicators`` and ``economy`` what the page reads.
+"""
+
+import io
+from typing import NamedTuple
+
+import pandas as pd
+
+AGES_25_TO_64 = [f"{a}-{a + 4}" for a in range(25, 65, 5)]
+HIGHER = ["H40", "H50", "H60", "H70", "H80"]  # short, medium and long higher education
+NATURE = ["E", "F1", "F2", "G1", "G2"]  # forest, dry and wet open nature, lakes, streams
+LATEST = ["(1)"]
+
+# File the answer is kept under -> (table, selection). "(-n+4)" is the latest four
+# periods, "(21)" the one twenty quarters before the latest.
+QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
+    "folk1a_ages.csv": ("FOLK1A", {"OMRÅDE": ["*"], "KØN": ["TOT"], "ALDER": ["*"],
+                                   "CIVILSTAND": ["TOT"], "Tid": LATEST}),
+    "folk1a_before.csv": ("FOLK1A", {"OMRÅDE": ["*"], "KØN": ["TOT"], "ALDER": ["IALT"],
+                                     "CIVILSTAND": ["TOT"], "Tid": ["(21)"]}),
+    "bev107.csv": ("BEV107", {"OMRÅDE": ["*"], "BEVÆGELSE": ["B07"], "KØN": ["M", "K"],
+                              "Tid": LATEST}),
+    "indkp106.csv": ("INDKP106", {"OMRÅDE": ["*"], "ENHED": ["118"], "KOEN": ["MOK"],
+                                  "ALDER1": ["00"], "INDKINTB": ["000"], "Tid": LATEST}),
+    "aup01.csv": ("AUP01", {"OMRÅDE": ["*"], "ALDER": ["TOT"], "KØN": ["TOT"],
+                            "Tid": ["(-n+12)"]}),
+    "hfudd11.csv": ("HFUDD11", {"BOPOMR": ["*"], "HERKOMST": ["TOT"], "HFUDD": ["TOT", *HIGHER],
+                                "ALDER": AGES_25_TO_64, "KØN": ["TOT"], "Tid": LATEST}),
+    "afstb4.csv": ("AFSTB4", {"BOPOMR": ["*"], "SOCIO": ["02"], "KØN": ["TOT"], "Tid": LATEST}),
+    "pskat.csv": ("PSKAT", {"OMRÅDE": ["*"], "SKATPCT": ["KOM", "GRUND"], "Tid": LATEST}),
+    "straf11.csv": ("STRAF11", {"OMRÅDE": ["*"], "OVERTRÆD": ["TOT", "1320"],
+                                "Tid": ["(-n+4)"]}),
+    "boern8.csv": ("BOERN8", {"KOMMUNEDK": ["*"], "PASKAT": ["2", "3"], "Tid": LATEST}),
+    "kvotien.csv": ("KVOTIEN", {"OMRÅDE": ["*"], "KLASSE": ["0000"], "SKTPE": ["ANTAL1012"],
+                                "Tid": LATEST}),
+    "arealdk2.csv": ("AREALDK2", {"ARE1": ["TOT", *NATURE], "OMRÅDE": ["*"], "ENHED": ["8120"],
+                                  "Tid": LATEST}),
+    "dnrnuri.csv": ("DNRNURI", {"DATA": ["AL51EFFR"], "INDSEK": ["1430"], "VALUTA": ["Z01"],
+                                "LØBETID1": ["ALLE"], "RENTFIX": ["ALLE", "M1A", "S10A"],
+                                "LAANSTR": ["ALLE"], "Tid": ["*"]}),
+    "dnrentm.csv": ("DNRENTM", {"INSTRUMENT": ["OIBNAA"], "LAND": ["DK"], "OPGOER": ["E"],
+                                "Tid": ["*"]}),
+    "pris01.csv": ("PRIS01", {"VAREGR": ["000000"], "ENHED": ["100", "300"], "Tid": ["*"]}),
+}
+TABLES = sorted({table for table, _ in QUERIES.values()})
+
+
+class Indicator(NamedTuple):
+    key: str
+    domain: str
+    label: str
+    unit: str
+    decimals: int
+    table: str
+    low: float  # bounds that catch a changed unit or a shifted column
+    high: float
+    covers: float  # share of the municipalities shown that must have a figure
+    help: str
+
+
+DOMAINS = {
+    "money": "Money",
+    "people": "People",
+    "daily": "Daily life and safety",
+    "nature": "Nature",
+}
+
+INDICATORS = [
+    Indicator("income", "money", "Average disposable income", "DKK a year", 0, "INDKP106",
+              80_000, 2_000_000, 1.0,
+              "Income after tax per person aged 15 or over, not per household."),
+    Indicator("unemployment", "money", "Unemployment", "% of labour force", 1, "AUP01",
+              0, 40, 1.0, "Average of the latest twelve months."),
+    Indicator("municipal_tax", "money", "Municipal income tax", "%", 2, "PSKAT", 15, 35, 1.0,
+              "The rate the municipality adds to your income tax."),
+    Indicator("land_tax", "money", "Land tax rate", "per 1,000 of land value", 1, "PSKAT",
+              0, 60, 1.0,
+              "Paid every year by the owner on the value of the ground, not the building."),
+    Indicator("population", "people", "Residents", "people", 0, "FOLK1A", 50, 7_000_000, 1.0,
+              "Latest quarter."),
+    Indicator("population_growth", "people", "Population change in five years", "%", 1, "FOLK1A",
+              -40, 80, 1.0, "More residents usually means more demand for homes."),
+    Indicator("under_18", "people", "Children under 18", "% of residents", 1, "FOLK1A", 0, 45, 1.0,
+              "A sign of how many families live there."),
+    Indicator("over_65", "people", "Aged 65 or over", "% of residents", 1, "FOLK1A", 0, 60, 1.0,
+              "A sign of how many retired people live there."),
+    Indicator("higher_education", "people", "With higher education", "% aged 25 to 64", 1,
+              "HFUDD11", 5, 95, 1.0,
+              "A short, medium or long education after upper secondary school."),
+    Indicator("net_moves", "people", "Net moves from the rest of Denmark",
+              "per 1,000 residents", 1, "BEV107", -150, 150, 0.9,
+              "Moved in minus moved out within Denmark in a year. Above zero: more arrive."),
+    Indicator("commute", "daily", "Average distance to work", "km one way", 1, "AFSTB4",
+              1, 150, 1.0, "For employed residents."),
+    Indicator("crime", "daily", "Reported offences", "per 1,000 residents a year", 0, "STRAF11",
+              0, 1000, 0.95,
+              "All reported offences. City centres score high because visitors count too."),
+    Indicator("burglary", "daily", "Home burglaries", "per 1,000 residents a year", 1, "STRAF11",
+              0, 100, 0.95, "Reported burglaries in homes."),
+    Indicator("nursery_ratio", "daily", "Nursery: children per adult", "ages 0 to 2", 1, "BOERN8",
+              1, 20, 0.8, "Fewer children per adult means more attention for each."),
+    Indicator("kindergarten_ratio", "daily", "Kindergarten: children per adult", "ages 3 to 5", 1,
+              "BOERN8", 2, 30, 0.8, "Fewer children per adult means more attention for each."),
+    Indicator("class_size", "daily", "Pupils per school class", "state schools", 1, "KVOTIEN",
+              5, 35, 0.9, "Average in the municipal primary and lower secondary schools."),
+    Indicator("nature", "nature", "Land that is forest, open nature or water", "% of area", 1,
+              "AREALDK2", 0, 90, 1.0,
+              "Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."),
+    Indicator("forest", "nature", "Land that is forest", "% of area", 1, "AREALDK2", 0, 80, 1.0,
+              "Share of the land area covered by forest."),
+]
+BY_KEY = {i.key: i for i in INDICATORS}
+
+NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
+              "over_65", "higher_education", "commute", "crime", "nursery_ratio",
+              "kindergarten_ratio", "class_size"}
+
+RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
+SERIES = {
+    "mortgage_average": ("New mortgage loans, average", "DNRNURI", -5, 25),
+    "mortgage_variable": ("Rate fixed for up to 1 year", "DNRNURI", -5, 25),
+    "mortgage_fixed": ("Rate fixed for over 10 years", "DNRNURI", -5, 25),
+    "policy_rate": ("Danmarks Nationalbank's rate", "DNRENTM", -5, 25),
+    "inflation": ("Consumer prices, change in a year", "PRIS01", -10, 40),
+    "consumer_prices": ("Consumer price index", "PRIS01", 10, 1000),
+}
+
+
+class Bad(Exception):
+    """An answer that must not be used."""
+
+
+def _read(raw: dict[str, str], name: str) -> pd.DataFrame:
+    """One answer as text columns, with ``value`` as a number (".." is missing)."""
+    table, selection = QUERIES[name]
+    text = raw.get(name, "").lstrip("﻿").lstrip()
+    if not text or text.startswith(("<", "{")):
+        raise Bad(f"{name} is empty or not a table")
+    frame = pd.read_csv(io.StringIO(text), sep=";", dtype=str)
+    wanted = [*(c.upper() for c in selection), "INDHOLD"]
+    lost = [c for c in wanted if c not in frame.columns]
+    if lost:
+        raise Bad(f"{name} has lost the column {', '.join(lost)}")
+    cells = frame.INDHOLD.fillna("..")
+    value = pd.to_numeric(cells.where(cells != ".."), errors="coerce")
+    odd = cells[(cells != "..") & value.isna()]
+    if len(odd):
+        raise Bad(f"{name} holds values that are not numbers: {', '.join(odd.unique()[:5])}")
+    if frame.duplicated([c for c in frame.columns if c != "INDHOLD"]).any():
+        raise Bad(f"{name} gives a figure twice")
+    frame["value"] = value
+    return frame
+
+
+def check(raw: dict[str, str]) -> None:
+    """Raise ``Bad`` unless every answer is there and readable."""
+    for name in QUERIES:
+        _read(raw, name)
+
+
+def _by_area(frame: pd.DataFrame, **chosen) -> pd.Series:
+    """The figure per area for the rows matching ``chosen``, summed over other columns.
+
+    An area with any missing part has no total.
+    """
+    area = next(c for c in ("OMRÅDE", "BOPOMR", "KOMMUNEDK") if c in frame.columns)
+    for column, wanted in chosen.items():
+        wanted = [wanted] if isinstance(wanted, str) else wanted
+        frame = frame[frame[column].isin(wanted)]
+    grouped = frame.groupby(area).value
+    return grouped.sum(min_count=1).where(grouped.count() == grouped.size())
+
+
+def _period(frame: pd.DataFrame) -> str:
+    """The period a figure covers, as the reader would write it."""
+    def plain(code: str) -> str:
+        if "K" in code:
+            return f"{code[:4]} Q{code[-1]}"
+        if "M" in code:
+            return f"{code[:4]}-{code[-2:]}"
+        return code
+
+    first, last = frame.TID.min(), frame.TID.max()
+    return plain(last) if first == last else f"{plain(first)} to {plain(last)}"
+
+
+def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
+    """One row per area and indicator that has a figure: area_code, indicator, period, value."""
+    t = {name.removesuffix(".csv"): _read(raw, name) for name in QUERIES}
+    ages = t["folk1a_ages"]
+    people = _by_area(ages, ALDER="IALT")
+    years = pd.to_numeric(ages.ALDER, errors="coerce")
+    share = lambda rows: _by_area(ages[rows], ALDER=ages.ALDER[rows].unique().tolist()) / people * 100
+    per_1000 = lambda count: count / people * 1000
+
+    land = t["arealdk2"]
+    area_of = {code: _by_area(land, ARE1=code) for code in ("TOT", *NATURE)}
+    # The table has no figure for the whole country; its five regions add up to it.
+    for code, series in area_of.items():
+        regions = series.reindex(["081", "082", "083", "084", "085"])
+        if "000" not in series.index and regions.notna().all():
+            area_of[code] = pd.concat([series, pd.Series({"000": regions.sum()})])
+    nature = sum(area_of[code] for code in NATURE) / area_of["TOT"] * 100
+
+    education = t["hfudd11"]
+    series = {
+        "income": (_by_area(t["indkp106"]), t["indkp106"]),
+        "unemployment": (t["aup01"].groupby("OMRÅDE").value.mean(), t["aup01"]),
+        "municipal_tax": (_by_area(t["pskat"], SKATPCT="KOM"), t["pskat"]),
+        "land_tax": (_by_area(t["pskat"], SKATPCT="GRUND"), t["pskat"]),
+        "population": (people, ages),
+        "population_growth": ((people / _by_area(t["folk1a_before"]) - 1) * 100, ages),
+        "under_18": (share(years < 18), ages),
+        "over_65": (share(years >= 65), ages),
+        "higher_education": (
+            _by_area(education, HFUDD=HIGHER) / _by_area(education, HFUDD="TOT") * 100,
+            education,
+        ),
+        "net_moves": (per_1000(_by_area(t["bev107"])), t["bev107"]),
+        "commute": (_by_area(t["afstb4"]), t["afstb4"]),
+        "crime": (per_1000(_by_area(t["straf11"], OVERTRÆD="TOT")), t["straf11"]),
+        "burglary": (per_1000(_by_area(t["straf11"], OVERTRÆD="1320")), t["straf11"]),
+        "nursery_ratio": (_by_area(t["boern8"], PASKAT="2"), t["boern8"]),
+        "kindergarten_ratio": (_by_area(t["boern8"], PASKAT="3"), t["boern8"]),
+        "class_size": (_by_area(t["kvotien"]), t["kvotien"]),
+        "nature": (nature, land),
+        "forest": (area_of["E"] / area_of["TOT"] * 100, land),
+    }
+    rows = []
+    for indicator in INDICATORS:
+        values, source = series[indicator.key]
+        values = values.reindex(areas).dropna()
+        # StatBank writes 0 where a figure does not apply (a region levies no municipal
+        # tax; a place with no nursery has no ratio). For these measures 0 cannot be real.
+        if indicator.key in NEVER_ZERO:
+            values = values[values > 0]
+        rows.append(pd.DataFrame({
+            "area_code": values.index,
+            "indicator": indicator.key,
+            "period": _period(source),
+            "value": values.round(3).to_numpy(),
+        }))
+    return pd.concat(rows, ignore_index=True)
+
+
+def economy(raw: dict[str, str]) -> pd.DataFrame:
+    """National rates and inflation by month: series, month, value."""
+    loans = _read(raw, "dnrnuri.csv")
+    policy = _read(raw, "dnrentm.csv")
+    prices = _read(raw, "pris01.csv")
+    parts = [(name, loans[loans.RENTFIX == code]) for code, name in RATES.items()]
+    parts += [
+        ("policy_rate", policy),
+        ("inflation", prices[prices.ENHED == "300"]),
+        ("consumer_prices", prices[prices.ENHED == "100"]),
+    ]
+    frames = [
+        pd.DataFrame({
+            "series": name,
+            "month": part.TID.str.replace("M", "-", regex=False),
+            "value": part.value,
+        }).dropna()
+        for name, part in parts
+    ]
+    return pd.concat(frames).sort_values(["series", "month"], ignore_index=True)
+
+
+def check_tables(areas: pd.DataFrame, national: pd.DataFrame, municipalities: set[str]) -> None:
+    """Every indicator covers enough municipalities and every figure is plausible."""
+    for i in INDICATORS:
+        part = areas[areas.indicator == i.key]
+        found = len(municipalities & set(part.area_code))
+        if found < i.covers * len(municipalities):
+            raise Bad(f"{i.key}: figures for only {found} of {len(municipalities)} municipalities")
+        bad = part[(part.value < i.low) | (part.value > i.high)]
+        if len(bad):
+            raise Bad(f"{i.key}: {bad.value.iloc[0]} for area {bad.area_code.iloc[0]} "
+                      f"is outside {i.low} to {i.high}")
+    for name, (_, _, low, high) in SERIES.items():
+        part = national[national.series == name]
+        if len(part) < 24:
+            raise Bad(f"{name}: only {len(part)} months")
+        bad = part[(part.value < low) | (part.value > high)]
+        if len(bad):
+            raise Bad(f"{name}: {bad.value.iloc[0]} in {bad.month.iloc[0]} "
+                      f"is outside {low} to {high}")
+
+
+def compare(held_areas: pd.DataFrame, areas: pd.DataFrame,
+            held_national: pd.DataFrame, national: pd.DataFrame) -> None:
+    """Nothing published may disappear or move back in time."""
+    lost = held_areas.merge(areas, on=["area_code", "indicator"], how="left", indicator=True,
+                            suffixes=("_old", ""))
+    gone = int((lost._merge == "left_only").sum())
+    if gone > 0.02 * len(held_areas):
+        raise Bad(f"{gone} published area figures are now missing")
+    old_periods = held_areas.groupby("indicator").period.max()
+    new_periods = areas.groupby("indicator").period.max()
+    for key, period in old_periods.items():
+        if key in new_periods and new_periods[key] < period:
+            raise Bad(f"{key} now ends on {new_periods[key]}, older than the published {period}")
+    for name, part in held_national.groupby("series"):
+        new = national[national.series == name]
+        if len(new) < len(part) or new.month.max() < part.month.max():
+            raise Bad(f"{name} is shorter or older than what is published")
+
+
+def dictionary() -> pd.DataFrame:
+    """The indicators and what they mean, for the page."""
+    columns = ["key", "domain", "label", "unit", "decimals", "table", "help"]
+    return pd.DataFrame([{c: getattr(i, c) for c in columns} for i in INDICATORS])

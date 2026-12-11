@@ -1,0 +1,19 @@
+key,domain,label,unit,decimals,table,help
+income,money,Average disposable income,DKK a year,0,INDKP106,"Income after tax per person aged 15 or over, not per household."
+unemployment,money,Unemployment,% of labour force,1,AUP01,Average of the latest twelve months.
+municipal_tax,money,Municipal income tax,%,2,PSKAT,The rate the municipality adds to your income tax.
+land_tax,money,Land tax rate,"per 1,000 of land value",1,PSKAT,"Paid every year by the owner on the value of the ground, not the building."
+population,people,Residents,people,0,FOLK1A,Latest quarter.
+population_growth,people,Population change in five years,%,1,FOLK1A,More residents usually means more demand for homes.
+under_18,people,Children under 18,% of residents,1,FOLK1A,A sign of how many families live there.
+over_65,people,Aged 65 or over,% of residents,1,FOLK1A,A sign of how many retired people live there.
+higher_education,people,With higher education,% aged 25 to 64,1,HFUDD11,"A short, medium or long education after upper secondary school."
+net_moves,people,Net moves from the rest of Denmark,"per 1,000 residents",1,BEV107,Moved in minus moved out within Denmark in a year. Above zero: more arrive.
+commute,daily,Average distance to work,km one way,1,AFSTB4,For employed residents.
+crime,daily,Reported offences,"per 1,000 residents a year",0,STRAF11,All reported offences. City centres score high because visitors count too.
+burglary,daily,Home burglaries,"per 1,000 residents a year",1,STRAF11,Reported burglaries in homes.
+nursery_ratio,daily,Nursery: children per adult,ages 0 to 2,1,BOERN8,Fewer children per adult means more attention for each.
+kindergarten_ratio,daily,Kindergarten: children per adult,ages 3 to 5,1,BOERN8,Fewer children per adult means more attention for each.
+class_size,daily,Pupils per school class,state schools,1,KVOTIEN,Average in the municipal primary and lower secondary schools.
+nature,nature,"Land that is forest, open nature or water",% of area,1,AREALDK2,"Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."
+forest,nature,Land that is forest,% of area,1,AREALDK2,Share of the land area covered by forest.

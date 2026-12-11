@@ -22,11 +22,13 @@ from pathlib import Path
 import pandas as pd
 
 import checks
+import context
 import extract
 import housing
 import market
 
 FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
+AREA_FACTS, ECONOMY = "fact_area_indicators.csv", "fact_economy.csv"
 TIME_LIMIT = 20 * 60
 
 
@@ -73,7 +75,11 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
             for code, (name, group) in housing.AREAS.items()
         ),
         "dim_municipality.csv": towns,
+        "dim_indicator.csv": context.dictionary(),
     }
+    every_area = sorted(set(towns.area_code) | set(housing.AREAS))
+    gold[AREA_FACTS] = context.area_indicators(raw, every_area)
+    gold[ECONOMY] = context.economy(raw)
     areas = {
         "fact_housing_prices.csv": set(housing.AREAS),
         "fact_square_metre_prices.csv": {
@@ -133,6 +139,16 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     for warning in checks.responses(raw):
         log(f"warning: {warning}")
     silver, gold, areas = build(raw)
+    municipalities = gold["dim_municipality.csv"]
+    municipalities = set(municipalities.area_code[municipalities.level == "municipality"])
+    try:
+        context.check_tables(gold[AREA_FACTS], gold[ECONOMY], municipalities)
+        if (root / "gold" / AREA_FACTS).exists():
+            context.compare(_held(root, AREA_FACTS), gold[AREA_FACTS],
+                            _held(root, ECONOMY), gold[ECONOMY])
+    except context.Bad as reason:
+        raise checks.Refused(str(reason)) from reason
+
     waiting = None
     try:
         checks.tables({name: gold[name] for name in FACTS}, areas, accept_revisions)

@@ -12,6 +12,7 @@ import urllib.request
 
 import pandas as pd
 
+import context
 import housing
 import market
 
@@ -83,6 +84,21 @@ def _table(table: str, extra: dict[str, list[str]]) -> str:
     )
 
 
+def _context(table: str, selection: dict[str, list[str]]) -> str:
+    # "CSV", not "BULK": the compact format leaves out cells that are zero, and a missing
+    # row would then read as "not known".
+    return _get(
+        f"{API}/data",
+        {
+            "table": table,
+            "format": "CSV",
+            "lang": "en",
+            "valuePresentation": "Code",
+            "variables": [{"code": k, "values": v} for k, v in selection.items()],
+        },
+    )
+
+
 def _updated(table: str) -> str:
     return json.loads(_get(f"{API}/tableinfo/{table}?lang=en&format=JSON"))["updated"]
 
@@ -140,7 +156,9 @@ class Publishers:
     def releases(self) -> dict:
         """When each table was last updated: a few small requests, no full download."""
         return {
-            "table_updated": {table: _updated(table) for table in ("EJ56", "EJEN77")},
+            "table_updated": {
+                table: _updated(table) for table in ("EJ56", "EJEN77", *context.TABLES)
+            },
             "finans_danmark_released": market.released(_px("BM010", "1", ["00"])),
         }
 
@@ -154,6 +172,8 @@ class Publishers:
             "ejen77.csv": _table("EJEN77", {"BNØGLE": ["2", "3"], "OVERDRAG": ["1"]}),
             "nuts_v1_2007_dk.csv": nuts,
         }
+        for name, (table, selection) in context.QUERIES.items():
+            files[name] = _context(table, selection)
         areas = market_areas(nuts)
         for table in FD_TABLES:
             for category in market.PROPERTY_CODES:

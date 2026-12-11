@@ -4,6 +4,7 @@ import io
 
 import pandas as pd
 
+import context
 import housing
 import market
 
@@ -26,7 +27,7 @@ PX_VARIABLES = {
     "bm030": ["property category", "area", "time"],
 }
 PX_FILES = [f"{table}_{category}.px" for table in PX_VARIABLES for category in market.PROPERTY_CODES]
-EXPECTED = [*DST_COLUMNS, "nuts_v1_2007_dk.csv", *PX_FILES]
+EXPECTED = [*DST_COLUMNS, "nuts_v1_2007_dk.csv", *PX_FILES, *context.QUERIES]
 MISSING = ".."  # how both publishers write "no figure"
 NUMBER = r"-?\d+(\.\d+)?"
 # Wide bounds: they catch a shifted column or a changed unit, not an unusual market.
@@ -100,6 +101,10 @@ def responses(raw: dict[str, str]) -> list[str]:
         odd = _unreadable(tokens)
         if odd:
             raise Refused(f"{name} holds values that are not numbers: {', '.join(odd)}")
+    try:
+        context.check(raw)
+    except context.Bad as reason:
+        raise Refused(str(reason)) from reason
     return warnings
 
 
