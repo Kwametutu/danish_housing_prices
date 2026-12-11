@@ -4,9 +4,9 @@ The shared filters, and which views show them:
 
 | Control | Question it answers        | Default    | Views                              |
 |:--------|:---------------------------|:-----------|:-----------------------------------|
-| Area    | What about my area?        | Copenhagen | prices, find, profile, afford      |
+| Area    | What about my area?        | Copenhagen | prices, find, profile, afford, tax |
 | Type    | Houses, flats or cottages? | Houses     | prices, find, afford, economy      |
-| Compare | Against which other area?  | none       | prices, profile                    |
+| Compare | Against which other area?  | none       | prices, profile, tax               |
 
 Local choices sit on the view they change. Every choice is kept when the view changes
 and is written into the address, so a link reproduces the page. The one exception is the
@@ -18,7 +18,7 @@ from pathlib import Path
 
 # A push updates the running app in place: drop our modules if their files changed.
 _OURS = ("housing", "market", "context", "theme", "views", "finder", "area_profile",
-         "costs", "outlook", "sources")
+         "costs", "taxes", "outlook", "sources")
 if any(
     (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
     for n in _OURS
@@ -37,6 +37,7 @@ import housing  # noqa: E402
 import market  # noqa: E402
 import outlook  # noqa: E402
 import sources  # noqa: E402
+import taxes  # noqa: E402
 import theme  # noqa: E402
 import views  # noqa: E402
 
@@ -54,6 +55,7 @@ DRAW = {
     "find": finder.draw,
     "profile": area_profile.draw,
     "afford": costs.draw,
+    "tax": taxes.draw,
     "economy": outlook.draw,
     "sources": sources.draw,
 }
@@ -62,6 +64,7 @@ FILTERS = {
     "find": ("area", "type"),
     "profile": ("area", "vs"),
     "afford": ("area", "type"),
+    "tax": ("area", "vs"),
     "economy": ("type",),
     "sources": (),
 }

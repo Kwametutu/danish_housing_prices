@@ -29,7 +29,8 @@ MEASURES = {
 SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_education": "Educated",
          "unemployment": "Jobless", "commute": "km", "crime": "Crime", "burglary": "Burglary",
          "nature": "Green", "land_tax": "Land tax", "municipal_tax": "Tax", "population_growth": "Growth",
-         "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class"}
+         "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class",
+         "district_heating": "District heat", "old_homes": "Pre-1960", "gp_distance": "Doctor km"}
 GROUPS = {"all": "Everywhere", "gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen"}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
 NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0}

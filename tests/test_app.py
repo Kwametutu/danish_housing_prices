@@ -2,6 +2,7 @@
 
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -14,6 +15,7 @@ import finder
 import housing
 import market
 import outlook
+import taxes
 import views
 
 
@@ -292,3 +294,45 @@ def test_funen_can_be_chosen_on_its_own():
     keep, _ = finder.matches(frame, "funen", 15.0, 40, 150, 0)
     names = set(frame[keep].name)
     assert len(names) == 10 and {"Odense", "Svendborg", "Ærø"} <= names
+
+
+@pytest.mark.parametrize("view", list(views.VIEWS))
+@pytest.mark.parametrize("area", ["101", "461"])
+def test_no_view_prints_an_unfilled_placeholder(view, area):
+    """A string that lost its f once printed "{len(data.towns)}" to the reader."""
+    app = open_app()
+    app.selectbox(key="area").set_value(area).run()
+    go(app, view)
+    words = [e.value for group in (app.markdown, app.caption, app.info, app.warning, app.success,
+                                   app.error) for e in group if not e.value.startswith("<style")]
+    for text_ in words:
+        assert not re.search(r"\{[a-z_]+[\w.\[\]()'\"]*(:[^{}]*)?\}", text_), (view, text_[:200])
+
+
+# --- taxes -------------------------------------------------------------------------------
+
+def test_the_tax_page_shows_the_newest_rates_of_the_chosen_municipality():
+    data = load()
+    year = int(data.taxes.year.max())
+    app = open_app()
+    app.selectbox(key="area").set_value("461").run()  # Odense
+    go(app, "tax")
+    shown = {m.label: m.value for m in app.metric}
+    rate = taxes.history(data, "461", "land")[year]
+    assert shown[f"Land tax {year}"] == f"{rate:.1f} per 1,000"
+
+
+def test_a_wider_area_says_it_has_no_rate_and_still_lists_everyone():
+    app = open_app()
+    app.selectbox(key="area").set_value("07").run()
+    go(app, "tax")
+    assert "Pick a municipality" in app.info[0].value
+    assert not app.metric
+    assert len(app.dataframe[0].value) == len(load().towns)
+
+
+def test_the_tax_table_has_every_municipality_cheapest_first():
+    table = taxes.every_municipality(load())
+    assert len(table) == len(load().towns)
+    assert table["Land tax"].is_monotonic_increasing
+    assert table[["Land tax", "Income tax %", "Church tax %"]].notna().all().all()

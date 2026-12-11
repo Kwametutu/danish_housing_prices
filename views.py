@@ -17,6 +17,7 @@ VIEWS = {
     "find": "🗺️ Find an area",
     "profile": "👥 Area profile",
     "afford": "💰 Can I afford it?",
+    "tax": "🧾 Taxes",
     "economy": "📈 Economy",
     "sources": "📚 Sources",
 }
@@ -50,6 +51,7 @@ class Data:
     periods: dict
     economy: pd.DataFrame
     geo: dict
+    taxes: pd.DataFrame
 
 
 @dataclass
@@ -101,6 +103,7 @@ def load(version: str) -> Data:
         periods=indicators.groupby("indicator").period.max().to_dict(),
         economy=pd.read_csv(housing.GOLD / "fact_economy.csv", dtype={"month": str}),
         geo=outlines(),
+        taxes=pd.read_csv(housing.GOLD / "fact_tax_rates.csv", dtype={"area_code": str}),
         m2=m2,
         index=index,
         areas=areas,
@@ -131,6 +134,7 @@ def option(data: Data, code: str) -> str:
 def wider_with_price(data: Data, code: str, kind: str) -> str | None:
     """The smallest area around ``code`` that does have a latest price."""
     province = data.provinces[code]
+    # Funen's region reaches into Jutland, so it is not offered.
     region = {"01": "084", "02": "084", "03": "084", "04": "084", "05": "085", "06": "085"}.get(province)
     for wider in (province, region, "000"):
         if wider and wider != code and pd.notna(data.latest[kind].price_per_m2.get(wider)):

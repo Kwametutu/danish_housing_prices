@@ -85,7 +85,7 @@ def draw(data, pick) -> None:
     else:
         notable = stands_out(data, pick.area)
         if notable:
-            st.markdown("**What stands out**, among the {len(data.towns)} municipalities:\n\n"
+            st.markdown(f"**What stands out**, among the {len(data.towns)} municipalities:\n\n"
                         + "\n".join(f"- {line}" for line in notable))
     legend = f'<span style="--dot:{colour["area"]}">{html.escape(name)}</span>'
     if pick.other:
