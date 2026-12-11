@@ -49,8 +49,11 @@ flowchart LR
 The log is `~/Library/Logs/danish_housing_refresh.log`.
 
 What stops a publication: a file that is empty, a web page, missing a column, holding a value that
-is not a number or a figure twice; an implausible figure; fewer rows, an older latest quarter, or
-published figures gone blank; or more than 5% of settled history changed.
+is not a number or a figure twice; an implausible figure; a newest quarter with under 80% of the
+usual figures; prices moving more than 30% in a quarter for the country or many areas; fewer rows,
+an older latest quarter, or published figures gone blank; or settled history rewritten (over 5% of
+a table, or over 20% of one area's quarters). A new quarter with one table still to come is not an
+error: the log says `waiting:` and the next day's run tries again.
 
 | If the log says | Do this |
 |:---|:---|
@@ -58,6 +61,7 @@ published figures gone blank; or more than 5% of settled history changed.
 | `failed: refused, ...` (anything else) | Open the named file at the publisher. If their format changed, change `checks.py` or the shaping code, with a test |
 | `failed: URLError` or `HTTPError` | Usually passes by itself; it was already retried. If it persists, the address or the form changed (`extract.py`) |
 | `failed: ... offered no file` | Finans Danmark's table server has no data API and its form changed (`extract.py`) |
+| `waiting: ...` for more than two weeks | One table has not been released. Look at the publisher's page |
 | nothing for two days | `launchctl print gui/$(id -u)/com.kwametutu.housing-refresh` |
 
 After cloning, run `git config core.hooksPath .githooks` so that tests run before each push.

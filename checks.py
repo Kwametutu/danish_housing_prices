@@ -12,6 +12,10 @@ class Refused(Exception):
     """The delivery is not published; what is already published stays."""
 
 
+class Waiting(Exception):
+    """A publisher has started a new quarter but one of its tables is not there yet."""
+
+
 DST_COLUMNS = {
     "ej56.csv": ["OMRÅDE", "EJENDOMSKATE", "TAL", "TID", "INDHOLD"],
     "ejen77.csv": ["OMRÅDE", "EJENDOMSKATE", "BNØGLE", "OVERDRAG", "TID", "INDHOLD"],
@@ -37,6 +41,16 @@ BOUNDS = {
 KEY = ["area_code", "property_code", "year", "quarter"]
 LOST_VALUES = 0.01  # share of published figures a new delivery may leave blank
 HISTORY_REWRITTEN = 0.05  # share of final figures that may change without a person's yes
+# Calibrated on 2005-2026: the newest quarter never had under 90% as many figures as the
+# four before it, the national price never moved more than 12% in a quarter, and at most
+# 6% of the areas moved more than 30%.
+QUARTER_COVERAGE = 0.8
+NATIONAL_MOVE = 0.30
+AREAS_MOVING = 0.20  # share of areas that may move more than NATIONAL_MOVE in one quarter
+BIG_REVISION = 0.25
+BIG_REVISIONS = 0.10  # share of recent (preliminary) prices that may change that much
+SERIES_REWRITTEN = 0.20  # share of one area's final figures that may change
+PRICES = ("price_per_m2", "price_index", "avg_price_dkk_thousand")
 
 
 def _unreadable(values: pd.Series) -> list[str]:
@@ -89,8 +103,72 @@ def responses(raw: dict[str, str]) -> list[str]:
     return warnings
 
 
-def tables(facts: dict[str, pd.DataFrame], areas: dict[str, set[str]]) -> None:
-    """Check the shaped tables: one row per key, every area there, figures plausible."""
+def _quarter(frame: pd.DataFrame) -> pd.Series:
+    return frame.year * 4 + frame.quarter - 1
+
+
+def _name(quarter: int) -> str:
+    return f"{quarter // 4} Q{quarter % 4 + 1}"
+
+
+def _newest_quarter(name: str, fact: pd.DataFrame) -> list[str]:
+    """The newest quarter holds about as many figures as the ones before it.
+
+    Returns the measures that are not there at all yet.
+    """
+    absent = []
+    when = _quarter(fact)
+    last = int(when.max())
+    for measure in (c for c in BOUNDS if c in fact):
+        counts = fact[measure].notna().groupby(when).sum()
+        usual = counts.loc[last - 4 : last - 1].median()
+        found = int(counts.get(last, 0))
+        if not usual > 0:
+            continue
+        if found == 0:
+            absent.append(f"{name} has no {measure} for {_name(last)} yet")
+        elif found < QUARTER_COVERAGE * usual:
+            raise Refused(
+                f"{name}: only {found} {measure} figures for {_name(last)}, "
+                f"usually about {usual:.0f}"
+            )
+    return absent
+
+
+def _sudden_move(name: str, fact: pd.DataFrame, accept_revisions: bool) -> None:
+    """Prices do not jump across the board in one quarter."""
+    when = _quarter(fact)
+    last = int(when.max())
+    for measure in (c for c in PRICES if c in fact):
+        wide = (
+            fact.assign(t=when)[lambda f: f.t >= last - 1]
+            .pivot(index=["area_code", "property_code"], columns="t", values=measure)
+            .astype("float64")
+        )
+        if last not in wide or last - 1 not in wide:
+            continue
+        move = (wide[last] / wide[last - 1] - 1).abs().dropna()
+        if not len(move):
+            continue
+        national = move[move.index.get_level_values("area_code") == "000"]
+        if (
+            (national > NATIONAL_MOVE).any() or (move > NATIONAL_MOVE).mean() > AREAS_MOVING
+        ) and not accept_revisions:
+            raise Refused(
+                f"{name}: {measure} moved more than {NATIONAL_MOVE:.0%} in {_name(last)} for "
+                "the country or many areas. If that is real, run again with --accept-revisions"
+            )
+
+
+def tables(
+    facts: dict[str, pd.DataFrame], areas: dict[str, set[str]], accept_revisions: bool = False
+) -> None:
+    """Check the shaped tables: one row per key, every area there, figures plausible.
+
+    Raises ``Waiting`` only when nothing else is wrong and part of a new quarter is
+    still to come.
+    """
+    absent = []
     for name, fact in facts.items():
         if fact[KEY].isna().any().any():
             raise Refused(f"{name} has a row with no area, property type or quarter")
@@ -110,6 +188,34 @@ def tables(facts: dict[str, pd.DataFrame], areas: dict[str, set[str]]) -> None:
                     f"{name}: {len(bad)} {column} outside {low} to {high}, first "
                     f"{row[column]} for area {row.area_code}, {row.year} Q{row.quarter}"
                 )
+        _sudden_move(name, fact, accept_revisions)
+        absent += _newest_quarter(name, fact)
+    if absent:
+        raise Waiting("; ".join(absent))
+
+
+def _rewrites(name: str, measure: str, before: pd.Series, after: pd.Series, final: pd.Series) -> None:
+    """Catch what a table-wide share misses: one area rewritten, or recent prices off."""
+    both = before.notna() & after.notna()
+    move = ((after - before) / before).abs()
+    recent = both & ~final
+    if recent.sum() >= 20 and (move[recent] > BIG_REVISION).mean() > BIG_REVISIONS:
+        share = (move[recent] > BIG_REVISION).mean()
+        raise Refused(
+            f"{name}: {share:.0%} of recent {measure} figures changed by more than "
+            f"{BIG_REVISION:.0%}. If the publisher meant it, run again with --accept-revisions"
+        )
+    settled = both & final
+    series = (move[settled] > 0.01).groupby(level=["area_code", "property_code"])
+    rewritten = series.sum()
+    rewritten = rewritten[(rewritten >= 8) & (series.mean() > SERIES_REWRITTEN)]
+    if len(rewritten):
+        area, kind = rewritten.index[0]
+        raise Refused(
+            f"{name}: the settled {measure} history of area {area}, type {kind} was rewritten "
+            f"({int(rewritten.iloc[0])} quarters). If the publisher meant it, run again with "
+            "--accept-revisions"
+        )
 
 
 def compare(name: str, held: pd.DataFrame, new: pd.DataFrame, accept_revisions: bool) -> pd.DataFrame:
@@ -144,6 +250,8 @@ def compare(name: str, held: pd.DataFrame, new: pd.DataFrame, accept_revisions: 
                 f"{name}: {rewritten} settled {measure} figures changed. If the publisher "
                 "meant it, run again with --accept-revisions"
             )
+        if measure in PRICES and not accept_revisions:
+            _rewrites(name, measure, before, after, final)
         changed = pd.DataFrame({"old": before[differs], "new": after[differs]}).reset_index()
         changed.insert(0, "table", name)
         changed.insert(5, "measure", measure)

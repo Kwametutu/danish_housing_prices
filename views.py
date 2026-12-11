@@ -13,7 +13,8 @@ import market
 BLUE, ORANGE, GREY = "#2a78d6", "#e0662a", "#898781"
 VIEWS = {"price": "Price", "ranking": "Ranking", "official": "Official index", "about": "About"}
 PERIODS = {"5y": "5 years", "2004": "Since 2004", "1992": "Since 1992"}
-GROUPS = {"gc": "Greater Copenhagen", "zealand": "Sjælland", "all": "All shown here"}
+GROUPS = {"gc": "Greater Copenhagen", "zealand": "Sjælland", "all": "All 46"}
+FEW_SALES = 20  # below this a price can swing a lot from one quarter to the next
 # key -> (label, column, True when the highest comes first, how the order reads)
 SORTS = {
     "price": ("Price per m²", "price_per_m2", True, "highest price first"),
@@ -100,13 +101,16 @@ def group_of(data: Data, code: str) -> str:
     return {"Greater Copenhagen": "gc", "Sjælland": "zealand"}.get(data.groups[code], "all")
 
 
-def option(data: Data, code: str, kind: str) -> str:
-    """An area as listed in a drop-down, saying so when it has no latest price."""
+def option(data: Data, code: str) -> str:
+    """An area as listed in a drop-down.
+
+    This text is also what a link to the page holds, so it must not depend on any other
+    choice: a label that changed with the property type sent readers back to Copenhagen.
+    """
     name = data.names[code]
     if data.levels[code] == "municipality":
         name = f"{name} · {data.groups[code]}"
-    price = data.latest[kind].price_per_m2.get(code)
-    return name if pd.notna(price) else f"{name} (no price)"
+    return name
 
 
 def wider_with_price(data: Data, code: str, kind: str) -> str | None:
@@ -146,6 +150,18 @@ def _percent(now, before):
 
 def _fmt(value, pattern: str) -> str:
     return housing.fmt(value, pattern)
+
+
+def _yearly(change, pattern: str):
+    """A change in a year in words, or None when there is nothing to compare with."""
+    if change is None:
+        return None
+    if round(change) == 0:
+        return "no change in a year"
+    text = pattern.format(change)
+    if abs(round(change)) == 1:
+        text = text.replace(" days", " day")
+    return f"{text} in a year"
 
 
 def _period(frame: pd.DataFrame, key: str) -> pd.DataFrame:
@@ -218,9 +234,11 @@ def price(data: Data, pick: Selection) -> None:
     st.markdown(f"#### {kind} in {name}, {quarter_of(when)}")
 
     if now is None:
+        count = _value(latest, pick.area, "sales")
+        few = count is not None and count < 5
         st.warning(
-            f"No price per square metre is published for {kind.lower()} in {name} this "
-            "quarter, because there were fewer than five sales."
+            f"No price per square metre is published for {kind.lower()} in {name} this quarter"
+            + (", because there were fewer than five sales." if few else ".")
         )
         wider = wider_with_price(data, pick.area, pick.kind)
         if wider:
@@ -234,19 +252,21 @@ def price(data: Data, pick: Selection) -> None:
     sold_change = _percent(sold, _years_back(data, pick.area, pick.kind, 1, "sales"))
     days = _value(latest, pick.area, "days_on_market")
     days_before = _years_back(data, pick.area, pick.kind, 1, "days_on_market")
-    with st.container(horizontal=True):
-        st.metric("Price per m², DKK", _fmt(now, "{:,.0f}"), border=True,
+    with st.container(horizontal=True, key="cards"):
+        # A rising price is good news to an owner and bad to a buyer, so it has no colour.
+        st.metric("Price per m², DKK", _fmt(now, "{:,.0f}"), border=True, delta_color="off",
                   delta=None if change is None else f"{change:+.1f}% in a year")
         st.metric("Homes sold", _fmt(sold, "{:,.0f}"), border=True, delta_color="off",
-                  delta=None if sold_change is None else f"{sold_change:+.0f}% in a year")
-        st.metric("Days on market", _fmt(days, "{:,.0f}"), border=True, delta_color="inverse",
+                  delta=_yearly(sold_change, "{:+.0f}%"))
+        st.metric("Days on market", _fmt(days, "{:,.0f}"), border=True, delta_color="off",
                   delta=None if days is None or days_before is None
-                  else f"{days - days_before:+.0f} day{'' if abs(days - days_before) == 1 else 's'} in a year")
+                  else _yearly(days - days_before, "{:+.0f} days"))
         if pick.area == "000":
             st.metric("Price over 5 years", _fmt(five, "{:+.0f}%"), border=True)
         else:
-            st.metric("Against all Denmark", _fmt(against, "{:+.0f}%"), border=True,
-                      help="This area's price per square metre compared with the national one.")
+            st.metric("All Denmark, DKK per m²", _fmt(national, "{:,.0f}"), border=True,
+                      delta_color="off", delta_arrow="off",
+                      delta=None if against is None else f"here {against:+.0f}%")
 
     if now is not None and change is not None:
         words = f"{kind} in {name} sold for DKK {now:,.0f} per m², " + (
@@ -254,7 +274,10 @@ def price(data: Data, pick: Selection) -> None:
             else f"{abs(change):.1f}% {'more' if change > 0 else 'less'} than a year earlier"
         )
         if pick.area != "000" and against is not None:
-            words += f" and {abs(against):.0f}% {'above' if against > 0 else 'below'} the Danish average"
+            words += (
+                f" and {now / national:.1f} times the Danish average" if against >= 100
+                else f" and {abs(against):.0f}% {'above' if against > 0 else 'below'} the Danish average"
+            )
         if five is not None:
             words += f". Over five years the price has {'risen' if five > 0 else 'fallen'} {abs(five):.0f}%"
         st.markdown(words + ".")
@@ -331,12 +354,13 @@ def ranking(data: Data, pick: Selection) -> None:
 
     def line(place, code):
         row = latest.reindex([code]).iloc[0]
+        few = pd.notna(row.price_per_m2) and pd.notna(row.sales) and row.sales < FEW_SALES
         cells = [
             place,
             data.names[code],
             _fmt(row.price_per_m2, "{:,.0f}"),
             _fmt(row.change_1y, "{:+.1f}%"),
-            _fmt(row.sales, "{:,.0f}"),
+            _fmt(row.sales, "{:,.0f}") + (" ⚠" if few else ""),
             _fmt(row.days_on_market, "{:,.0f}"),
         ]
         if code in marked:
@@ -354,7 +378,10 @@ def ranking(data: Data, pick: Selection) -> None:
     without = int(ranked.price_per_m2.isna().sum())
     note = f"{len(ranked)} municipalities, {order_words}."
     if without:
-        note += f" {without} had fewer than five sales, so no price (—)."
+        note += f" {without} had too few sales for a price (—)."
+    shaky = ranked[ranked.price_per_m2.notna() & (ranked.sales < FEW_SALES)]
+    if len(shaky):
+        note += f" ⚠ fewer than {FEW_SALES} sales: read that price and its change with care."
     if outside:
         note += f" {', '.join(data.names[c] for c in outside)}: outside this group, shown at the end."
     if data.levels[pick.area] != "municipality":
@@ -364,7 +391,7 @@ def ranking(data: Data, pick: Selection) -> None:
     st.caption(
         "Greater Copenhagen: the municipalities of City of Copenhagen, Copenhagen environs and "
         "North Zealand. Sjælland: those of Region Zealand, including Lolland, Falster and Møn. "
-        "Bornholm is under All shown here."
+        "Bornholm is only under All 46."
     )
 
 
@@ -388,6 +415,15 @@ def official(data: Data, pick: Selection) -> None:
         st.caption(
             f"Statistics Denmark publishes no figures for single municipalities, so this is "
             f"{names[area]}, which includes {data.names[pick.area]}."
+        )
+    if pick.other and other == area:
+        st.caption(
+            f"{data.names[pick.other]} is in the same area, so there is nothing to compare here. "
+            "The Price view compares the two."
+        )
+    elif other and other != pick.other:
+        st.caption(
+            f"For the comparison, {data.names[pick.other]} is shown as {names[other]}."
         )
     before = fact[order == order.max() - 4].set_index("area_code")
     average = _value(latest, area, "avg_price_dkk_million")
@@ -451,8 +487,8 @@ def about(data: Data, pick: Selection) -> None:
     st.markdown("#### Reading the figures")
     st.markdown(
         "- Prices are from completed sales, not asking prices.\n"
-        "- No price per square metre is published for a municipality with fewer than five "
-        "sales in a quarter. A figure resting on few sales can jump.\n"
+        "- No price per square metre is published where a municipality had too few sales in "
+        "a quarter. A figure resting on few sales can jump.\n"
         "- A price per square metre also moves with which homes were sold.\n"
         "- The latest four quarters are preliminary and can change. Statistics Denmark says "
         "preliminary average prices are underestimated, and finds no significant bias in the "
@@ -482,7 +518,7 @@ def about(data: Data, pick: Selection) -> None:
     st.markdown("#### Updates")
     st.markdown(
         "The publishers are checked every day and the page is updated when they release a new "
-        f"quarter. The last update revised {data.revised:,} earlier figures."
+        "quarter." + (f" The last update revised {data.revised:,} earlier figures." if data.revised else "")
     )
     st.markdown("#### Sources and terms")
     st.markdown(
@@ -501,11 +537,14 @@ def about(data: Data, pick: Selection) -> None:
 
 
 def overdue(data: Data, today: dt.date) -> bool:
-    """True when a newer quarter should have been published long ago."""
-    row = data.latest["0111"].iloc[0]
-    month = int(row.quarter) * 3
-    end = dt.date(int(row.year) + (month == 12), month % 12 + 1, 1) - dt.timedelta(days=1)
-    return (today - end).days > OVERDUE_DAYS
+    """True when either publisher's newer quarter should have been out long ago."""
+    for fact in (data.m2, data.index):
+        quarter = int((fact.year * 4 + fact.quarter - 1).max())
+        year, month = quarter // 4, quarter % 4 * 3 + 3
+        end = dt.date(year + (month == 12), month % 12 + 1, 1) - dt.timedelta(days=1)
+        if (today - end).days > OVERDUE_DAYS:
+            return True
+    return False
 
 
 def footer(data: Data) -> None:

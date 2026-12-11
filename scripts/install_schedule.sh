@@ -11,6 +11,11 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 
 git -C "$REPO" fetch -q origin main
 [ -d "$JOB" ] || git -C "$REPO" worktree add -q --detach "$JOB" origin/main
+git -C "$JOB" checkout -q --force --detach origin/main
+if [ ! -f "$JOB/scripts/refresh_job.sh" ]; then
+    echo "not installed: origin/main has no scripts/refresh_job.sh yet. Push the code first." >&2
+    exit 1
+fi
 
 cat > "$PLIST" <<PLIST_END
 <?xml version="1.0" encoding="UTF-8"?>

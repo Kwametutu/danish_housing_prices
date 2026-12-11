@@ -48,6 +48,7 @@ def test_every_view_draws(view, area):
     app = open_app()
     app.selectbox(key="area").set_value(area).run()
     for kind in housing.PROPERTY_TYPES:
+        go(app, "price")
         app.radio(key="type").set_value(kind).run()
         go(app, view)
 
@@ -135,5 +136,41 @@ def test_the_official_view_shows_a_municipality_as_its_province_and_says_so():
 
 def test_the_page_says_when_a_newer_quarter_should_be_out():
     data = views.load(views.data_version())
-    assert not views.overdue(data, dt.date(2026, 12, 11))
-    assert views.overdue(data, dt.date(2027, 6, 1))
+    row = data.latest["0111"].iloc[0]
+    end = dt.date(int(row.year), int(row.quarter) * 3, 28)
+    assert not views.overdue(data, end + dt.timedelta(days=90))
+    assert views.overdue(data, end + dt.timedelta(days=300))
+
+
+def test_the_about_view_has_no_filters_that_do_nothing():
+    app = open_app("about")
+    assert not app.selectbox and not app.radio
+
+
+def test_an_area_is_listed_by_the_same_words_whatever_else_is_chosen():
+    """A link stores these words; labels that changed sent readers back to Copenhagen."""
+    app = open_app()
+    before = app.selectbox(key="area").options
+    app.radio(key="type").set_value("0801").run()
+    assert app.selectbox(key="area").options == before
+
+
+def test_a_price_missing_despite_sales_is_not_blamed_on_too_few():
+    data = views.load(views.data_version())
+    for kind, latest in data.latest.items():
+        hidden = latest[latest.price_per_m2.isna() & (latest.sales >= 5)]
+        hidden = [c for c in hidden.index if c in data.codes]
+        if hidden:
+            app = open_app()
+            app.radio(key="type").set_value(kind).run()
+            app.selectbox(key="area").set_value(hidden[0]).run()
+            assert "No price" in app.warning[0].value
+            assert "fewer than five" not in app.warning[0].value
+            return
+
+
+def test_a_comparison_the_official_figures_cannot_show_is_explained():
+    app = open_app()
+    app.selectbox(key="vs").set_value("147").run()  # Frederiksberg, same province as Copenhagen
+    go(app, "official")
+    assert any("same area" in c.value for c in app.caption)

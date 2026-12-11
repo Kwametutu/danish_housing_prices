@@ -30,6 +30,14 @@ FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
 TIME_LIMIT = 20 * 60
 
 
+class TimeUp(Exception):
+    """The run took too long. Raised inside it, so that half-written files are put back."""
+
+
+def _time_up(*_):
+    raise TimeUp(f"stopped after {TIME_LIMIT // 60} minutes")
+
+
 def _csv(frame: pd.DataFrame) -> str:
     return frame.to_csv(index=False, lineterminator="\n")
 
@@ -125,7 +133,11 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     for warning in checks.responses(raw):
         log(f"warning: {warning}")
     silver, gold, areas = build(raw)
-    checks.tables({name: gold[name] for name in FACTS}, areas)
+    waiting = None
+    try:
+        checks.tables({name: gold[name] for name in FACTS}, areas, accept_revisions)
+    except checks.Waiting as reason:
+        waiting = reason
 
     texts = {name: _csv(frame) for name, frame in gold.items()}
     revisions = []
@@ -136,6 +148,8 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
                 pd.io.common.StringIO(texts[name]), dtype={"area_code": str, "property_code": str}
             )
             revisions.append(checks.compare(name, held, new, accept_revisions))
+    if waiting:
+        return f"waiting: {waiting}; nothing published yet"
     revised = pd.concat(revisions, ignore_index=True) if revisions else pd.DataFrame()
     changed = any(
         not (root / "gold" / name).exists()
@@ -177,6 +191,7 @@ def main(argv=None) -> int:
                         help="publish although much of the settled history changed")
     parser.add_argument("--data", type=Path, default=housing.DATA, help="data folder")
     options = parser.parse_args(argv)
+    signal.signal(signal.SIGALRM, _time_up)
     signal.alarm(TIME_LIMIT)
     try:
         result = run(options.data, extract.Publishers(), options.force, options.offline,

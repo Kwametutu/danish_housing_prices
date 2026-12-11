@@ -6,6 +6,11 @@
 set -uo pipefail
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
 cd "$(dirname "$0")/.." || exit 1
+# This script discards local changes, so it only ever runs in its own checkout.
+if [ "$(basename "$PWD")" != "refresh_job" ]; then
+    echo "refresh_job.sh runs only from .worktrees/refresh_job; here use: uv run python pipeline.py" >&2
+    exit 1
+fi
 LOG="${HOUSING_LOG:-$HOME/Library/Logs/danish_housing_refresh.log}"
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
@@ -14,22 +19,23 @@ notify() {
 }
 fail() { log "failed: $1"; notify "$1"; exit 1; }
 
-# One run at a time. A lock older than two hours was left by a run that was killed.
-LOCK="$(git rev-parse --git-dir)/refresh.lock"
-if ! mkdir "$LOCK" 2>/dev/null; then
-    if [ -z "$(find "$LOCK" -maxdepth 0 -mmin +120 2>/dev/null)" ]; then
-        log "skipped: another run is going"
-        exit 0
-    fi
-fi
-trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+# limit SECONDS COMMAND...: stop a step that hangs, so that it cannot block every later run.
+limit() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 
-git fetch -q origin main 2>>"$LOG" || fail "could not reach GitHub"
+# One run at a time. shlock takes over a lock whose process is gone, and only one run can.
+LOCK="$(git rev-parse --absolute-git-dir)/refresh.pid"
+if ! shlock -f "$LOCK" -p $$; then
+    log "skipped: another run is going"
+    exit 0
+fi
+trap 'rm -f "$LOCK"' EXIT
+
+limit 120 git fetch -q origin main 2>>"$LOG" || fail "could not reach GitHub"
 git checkout -q --force --detach origin/main 2>>"$LOG" || fail "could not update the code"
-uv sync -q --frozen 2>>"$LOG" || fail "could not set up Python"
+limit 600 uv sync -q --frozen 2>>"$LOG" || fail "could not set up Python"
 
 # pipeline.py writes its own line to the log, with the reason when it fails.
-if ! uv run python pipeline.py >>"$LOG" 2>&1; then
+if ! limit 1500 uv run python pipeline.py >>"$LOG" 2>&1; then
     notify "The refresh failed. The published data are unchanged. See $LOG"
     exit 1
 fi
@@ -38,12 +44,12 @@ if [ -z "$(git status --porcelain -- data/bronze data/gold)" ]; then
     log "ok: nothing to publish"
     exit 0
 fi
-if ! uv run pytest -q >>"$LOG" 2>&1; then
+if ! limit 600 uv run pytest -q >>"$LOG" 2>&1; then
     git checkout -q -- data
     fail "the new data failed the tests and were not published"
 fi
 git add data/bronze data/gold
 git commit -q -m "data: new release from the publishers" 2>>"$LOG" || fail "could not commit the new data"
-git push -q origin HEAD:main >>"$LOG" 2>&1 || fail "the new data could not be pushed"
+limit 600 git push -q origin HEAD:main >>"$LOG" 2>&1 || fail "the new data could not be pushed"
 log "published and pushed: $(git rev-parse --short HEAD)"
 notify "New housing figures are published."

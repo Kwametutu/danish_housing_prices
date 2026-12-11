@@ -3,3 +3,9 @@ gatherUsageStats = false
 
 [client]
 toolbarMode = "minimal"
+
+[theme.light]
+primaryColor = "#1c64b4"
+
+[theme.dark]
+primaryColor = "#7ab6ff"

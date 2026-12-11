@@ -1,0 +1,24 @@
+{
+  "fetched_at": "2026-12-11T07:30Z",
+  "releases": {
+    "table_updated": {
+      "EJ56": "2026-11-30T08:00:00",
+      "EJEN77": "2026-11-30T08:00:00"
+    },
+    "finans_danmark_released": "2026-09-18"
+  },
+  "sha256": {
+    "bm010_1.px": "b3f5ed3d3189035db26737973357c15eb88cfbd1e45aec440f8a9e283c12e274",
+    "bm010_2.px": "284970c4872d0eaafe456cb2f25d22fa03e461e8fc89fe2115b1380ef47e2ff5",
+    "bm010_3.px": "86eba1c85ca3de1d6503f5f9fff392a285a2279c8238db7867f64a90e65e0fed",
+    "bm020_1.px": "3ad6b9a4a3dfa1d4d1e0c6f79f3968a961c41b962609ef2f9c8731ad25cf533f",
+    "bm020_2.px": "385e33c968bef9c5a44e9533aa252593a0718e300cb2e51c5dbaf2ea2738d788",
+    "bm020_3.px": "b1bacfd4233cfb9d220da9615ff74f3572c731e0ad4d45ac431f7c6bd8d41d3b",
+    "bm030_1.px": "3d87c88f69c4496c6b5602bc0a435cafc4b6450d41c054fadc480c3bec6b2da5",
+    "bm030_2.px": "f0e4b6d60865366469b97171e8b393e089d503f5569952c96e36f15066b15e33",
+    "bm030_3.px": "65f50e9e0c3fedcd2b61500fcff599eafcb5232d171f1fac23c65ef544335421",
+    "ej56.csv": "05f7422e0960f3513b9bdd1e4bbceb1c6898691dd7e630aeb9759d4693b6f55c",
+    "ejen77.csv": "ff4011e01f30d3da0e32b69c9c15745ad88d9e0d04cf359002db57f8b58909c3",
+    "nuts_v1_2007_dk.csv": "5206b8b2275665f1513ef45cad96c0c52cfb8303503520fcbf96434d8adb920c"
+  }
+}

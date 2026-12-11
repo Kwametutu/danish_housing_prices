@@ -1,4 +1,6 @@
-"""The refresh, offline, on the real downloaded files, with faults planted one at a time.
+"""The refresh, offline, on a frozen set of real downloaded files, with faults planted.
+
+The files are a copy kept under ``fixtures``, so a new release cannot break a test.
 
 Check IDs (DP-...) are those of the pipeline checklist the project follows.
 """
@@ -18,8 +20,8 @@ import extract
 import pipeline
 
 REPO = Path(__file__).resolve().parent.parent
-REAL = {p.name: p.read_text(encoding="utf-8") for p in (REPO / "data/bronze").iterdir()
-        if p.suffix in (".csv", ".px")}
+REAL = {p.name: p.read_text(encoding="utf-8")
+        for p in (REPO / "tests/fixtures/bronze").iterdir() if p.suffix in (".csv", ".px")}
 
 
 class Fake:
@@ -193,3 +195,94 @@ def test_transient_failures_are_retried_and_others_are_not():
     with pytest.raises(urllib.error.URLError):
         extract.with_retries(call, sleep=lambda s: None)
     assert len(seen) == len(extract.WAITS) + 1
+
+
+# Faults an audit got past the first set of checks.
+
+def fact_of(held, name="fact_square_metre_prices.csv"):
+    return pd.read_csv(held / "gold" / name, dtype={"area_code": str, "property_code": str})
+
+
+def quarters(fact):
+    return fact.year * 4 + fact.quarter - 1
+
+
+def areas_of(fact):
+    return {"fact_square_metre_prices.csv": set(fact.area_code)}
+
+
+def check(fact):
+    checks.tables({"fact_square_metre_prices.csv": fact}, areas_of(fact))
+
+
+def test_a_mostly_blank_new_quarter_is_refused(held):
+    fact = fact_of(held)
+    newest = quarters(fact) == quarters(fact).max()
+    fact.loc[newest & ~fact.area_code.isin(["000", "101"]), "price_per_m2"] = None
+    with pytest.raises(checks.Refused, match="only .* price_per_m2"):
+        check(fact)
+
+
+def test_prices_that_triple_are_refused(held):
+    old = fact_of(held)
+    new = old.copy()
+    recent = quarters(new) > quarters(new).max() - 4
+    new.loc[recent, "price_per_m2"] *= 3
+    with pytest.raises(checks.Refused, match="recent price_per_m2"):
+        checks.compare("fact_square_metre_prices.csv", old, new, accept_revisions=False)
+    jump = old.copy()
+    jump.loc[quarters(jump) == quarters(jump).max(), "price_per_m2"] *= 3
+    with pytest.raises(checks.Refused, match="moved more than"):
+        check(jump)
+
+
+def test_one_area_with_its_history_rewritten_is_refused(held):
+    old = fact_of(held)
+    new = old.copy()
+    new.loc[new.area_code == "101", "price_per_m2"] *= 2
+    with pytest.raises(checks.Refused, match="area 101"):
+        checks.compare("fact_square_metre_prices.csv", old, new, accept_revisions=False)
+    checks.compare("fact_square_metre_prices.csv", old, new, accept_revisions=True)
+
+
+def without_newest(text):
+    lines = text.splitlines(keepends=True)
+    newest = max(line.split(";")[-2] for line in lines[1:])
+    return "".join([lines[0], *[ln for ln in lines[1:] if ln.split(";")[-2] != newest]])
+
+
+def test_a_quarter_with_a_whole_table_missing_waits(tmp_path):
+    earlier = edit("ej56.csv", without_newest)
+    earlier["ejen77.csv"] = without_newest(earlier["ejen77.csv"])
+    pipeline.run(tmp_path, Fake(earlier))
+    before = checksums(tmp_path)
+    # The price index for the new quarter is out; the table of sales is not.
+    half = edit("ejen77.csv", without_newest)
+    result = pipeline.run(tmp_path, Fake(half, stamp="2027-03-01T08:00:00"))
+    assert result.startswith("waiting:")
+    assert checksums(tmp_path) == before
+    assert pipeline.run(tmp_path, Fake(stamp="2027-03-02T08:00:00")).startswith("published")
+
+
+@pytest.mark.parametrize("name", ["fact_square_metre_prices.csv", "fact_housing_prices.csv"])
+def test_no_real_quarter_since_2006_would_have_been_stopped(held, name):
+    fact = fact_of(held, name)
+    for end in range(2006 * 4, int(quarters(fact).max()) + 1):
+        past = fact[quarters(fact) <= end]
+        checks.tables({name: past}, {name: set(past.area_code)})
+
+
+def test_running_out_of_time_while_publishing_leaves_everything_as_it_was(held, monkeypatch):
+    before, real_replace, calls = checksums(held), os.replace, []
+
+    def slow_on_the_fifth(source, target):
+        calls.append(target)
+        if len(calls) == 5:
+            pipeline._time_up()
+        real_replace(source, target)
+
+    monkeypatch.setattr(pipeline.os, "replace", slow_on_the_fifth)
+    changed = edit("ej56.csv", lambda t: t.replace(";40.5", ";40.6", 1))
+    with pytest.raises(pipeline.TimeUp):
+        pipeline.run(held, Fake(changed, stamp="2027-03-01T08:00:00"))
+    assert checksums(held) == before
