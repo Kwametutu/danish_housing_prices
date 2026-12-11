@@ -63,7 +63,7 @@ def test_the_nature_ranking_fits_a_phone_and_marks_the_chosen_town():
     go(app, "nature")
     table = next(m.value for m in app.markdown if m.value.startswith("| Municipality |"))
     assert table.splitlines()[0].count("|") == 5  # four columns
-    assert ":blue[●] **Odense**" in table
+    assert "**Odense** :blue[●]" in table
 
 
 @pytest.mark.parametrize("old, view", [

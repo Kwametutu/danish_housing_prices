@@ -84,3 +84,13 @@ def test_a_map_legend_has_numbered_breaks_and_room_below_the_map():
     # The numbers are drawn under the bar, so without a bottom margin they are cut off.
     assert theme.MAP_MARGIN["b"] >= 70
     assert bar["tickfont"]["size"] >= 12 and bar["title"]["font"]["size"] >= 12
+
+
+def test_the_marker_dot_follows_the_municipality_name_in_every_ranked_table():
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for name in ("homes.py", "finder.py", "nature.py", "views.py"):
+        source = (root / name).read_text()
+        assert not re.search(r"\[●\][^\n]{0,3}\*\*\{", source), name   # a dot before the name
+        assert "●]" in source, name

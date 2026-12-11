@@ -114,7 +114,7 @@ def ranked(data, chosen: str) -> str:
     frame = data.facts.reindex(data.towns).sort_values("sea_flood", ascending=False)
     rows = ["| Municipality | Flood % | Natura % | Beaches |", "|:---|---:|---:|---:|"]
     for code, row in frame.iterrows():
-        name = f":blue[●] **{data.names[code]}**" if code == chosen else data.names[code]
+        name = f"**{data.names[code]}** :blue[●]" if code == chosen else data.names[code]
         figures = (area_profile.text(row.sea_flood, 1), area_profile.text(row.natura, 1),
                    area_profile.text(row.bathing, 0))
         rows.append(f"| {name} | {' | '.join(figures)} |")

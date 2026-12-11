@@ -187,7 +187,7 @@ def ranked(data, pick) -> str:
     rows = ["| Municipality | Holiday homes | % of dwellings | With a resident |",
             "|:---|---:|---:|---:|"]
     for code in shown:
-        name = f":blue[●] **{data.names[code]}**" if code == pick.area else data.names[code]
+        name = f"**{data.names[code]}** :blue[●]" if code == pick.area else data.names[code]
         row = frame.loc[code]
         rows.append(f"| {order.index(code) + 1}. {name} | {holiday.get(code, 0):,.0f} | "
                     f"{area_profile.text(row.holiday_homes, 1)}% | "

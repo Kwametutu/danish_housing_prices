@@ -479,7 +479,7 @@ def official(data: Data, pick: Selection) -> None:
         ]
         if code in (area, other):
             cells = [f"**{c}**" for c in cells]
-            cells[0] = (":blue[●] " if code == area else ":orange[●] ") + cells[0]
+            cells[0] = cells[0] + (" :blue[●]" if code == area else " :orange[●]")
         rows.append("| " + " | ".join(cells) + " |")
     st.markdown("**All areas, latest quarter**")
     st.markdown("\n".join(rows))

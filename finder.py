@@ -226,7 +226,7 @@ def draw(data, pick) -> None:
     rows = ["| Municipality | " + SHORT.get(shade, "Value") + " | " + " | ".join(heads[c] for c in extra) + " |",
             "|:---|---:|" + "---:|" * len(extra)]
     for code, row in listed.iterrows():
-        name = f":orange[●] **{row['name']}**" if code == pick.area else row["name"]
+        name = f"**{row['name']}** :orange[●]" if code == pick.area else row["name"]
         rows.append("| " + " | ".join(
             [name, cell(row[shade], decimals), *(cell(row[c], digits[c]) for c in extra)]) + " |")
     explained = {
