@@ -3,41 +3,41 @@ income,money,Average disposable income,DKK a year,0,INDKP106,"Income after tax p
 unemployment,money,Unemployment,% of labour force,1,AUP01,Average of the latest twelve months.
 jobs,money,Jobs in the municipality,per 100 residents,0,ERHV2,Jobs located there. Higher than Denmark's figure means more work close to home.
 municipal_tax,money,Municipal income tax,%,2,PSKAT,The rate the municipality adds to your income tax.
-land_tax,money,Land tax rate,"per 1,000 of land value",1,PSKAT,"Paid every year by the owner on the value of the ground, not the building."
+land_tax,money,Land tax rate,"per 1,000 of land value",1,PSKAT,"Paid every year by the owner on the value of the land, not the building."
 district_heating,homes,Homes with district heating,% of homes,1,BOL102,"Heat piped in from a local plant. As registered by owners, so a recent change may be missing."
 oil_gas_heating,homes,Homes heated by oil or gas,% of homes,1,BOL102,Their own oil or natural gas boiler. Check what a particular home has: replacing a boiler is a cost to plan for.
 old_homes,homes,Homes built before 1960,% of homes,1,BOL102,"Older homes often need more spent on roof, windows, drains and insulation."
 new_homes,homes,New homes completed in a year,"per 1,000 residents",1,BYGV33,"More building means more to choose from. The newest quarters are often counted late, so recent figures run low."
-forced_sales,homes,Forced sales announced in a year,"per 10,000 residents",1,TVANG3,Properties put up for forced auction: a sign of owners in trouble.
+forced_sales,homes,Forced sales announced in a year,"per 10,000 residents",1,TVANG3,"Properties put up for forced auction, a sign that owners are in financial difficulty."
 population,people,Residents,people,0,FOLK1A,Latest quarter.
 population_growth,people,Population change in five years,%,1,FOLK1A,More residents usually means more demand for homes.
 population_forecast,people,Expected population change in ten years,%,1,FRKM126,Statistics Denmark's projection. A growing area tends to keep demand for homes up.
 under_18,people,Children under 18,% of residents,1,FOLK1A,A sign of how many families live there.
 over_65,people,Aged 65 or over,% of residents,1,FOLK1A,A sign of how many retired people live there.
-higher_education,people,With higher education,% aged 25 to 64,1,HFUDD11,"A short, medium or long education after upper secondary school."
-net_moves,people,Net moves from the rest of Denmark,"per 1,000 residents",1,BEV107,Moved in minus moved out within Denmark in a year. Above zero: more arrive.
+higher_education,people,With higher education,% of those aged 25 to 64,1,HFUDD11,"A short, medium or long education after upper secondary school."
+net_moves,people,Net moves from the rest of Denmark,"per 1,000 residents",1,BEV107,"People moving in minus people moving out, within Denmark, in a year. Above zero, more arrive than leave."
 commute,daily,Average distance to work,km one way,1,AFSTB4,For employed residents.
-daycare_distance,daily,Distance to the nearest day care,"km, straight line",1,OSM,"Straight-line distance from an address to the closest nursery or kindergarten on the map, averaged over the municipality's postcodes by their residents. Left out where too few of its day-care units are mapped for the figure to be fair."
+daycare_distance,daily,Distance to the nearest day care,"km, straight line",1,OSM,"Straight-line distance from an address to the nearest nursery or kindergarten on the map, averaged over the municipality's postcodes by their residents. Left out where too few of its day-care units are mapped for the figure to be fair."
 school_distance,daily,Distance to the nearest school,"km, straight line",1,OSM,"Straight-line distance from an address to the closest primary and lower secondary school on the map, averaged over the municipality's postcodes by their residents. By road it is longer."
-gp_distance,daily,Distance to the nearest doctor,km by road,1,SUNDAF01,Average distance from residents to the closest general practice. Statistics Denmark calls these figures experimental.
-crime,daily,Reported offences,"per 1,000 residents a year",0,STRAF11,All reported offences. City centres score high because visitors count too.
+gp_distance,daily,Distance to the nearest doctor,km by road,1,SUNDAF01,Average distance by road from residents to the nearest general practitioner (doctor). Statistics Denmark calls these figures experimental.
+crime,daily,Reported offences,"per 1,000 residents a year",0,STRAF11,All offences reported to the police. City centres have high figures because visitors are counted too.
 burglary,daily,Home burglaries,"per 1,000 residents a year",1,STRAF11,Reported burglaries in homes.
-road_injuries,daily,Hurt or killed on the roads,"per 1,000 residents a year",2,UHELDK1,"Police-reported, averaged over three years. Counted where it happened, so areas with motorways and visitors score higher."
+road_injuries,daily,Road injuries and deaths,"per 1,000 residents a year",2,UHELDK1,"Reported to the police, averaged over three years. Counted where it happened, so areas with motorways and visitors score higher."
 sports,daily,Sports facilities,"per 10,000 residents",0,IDRFAC01,"Halls, pitches, pools, golf courses and the like."
 nursing_wait,daily,Wait for a nursing home place,days on average,0,AED16,For those who take the general waiting list.
-nursery_ratio,daily,Nursery: children per adult,ages 0 to 2,1,BOERN8,Fewer children per adult means more attention for each.
-kindergarten_ratio,daily,Kindergarten: children per adult,ages 3 to 5,1,BOERN8,Fewer children per adult means more attention for each.
-class_size,daily,Pupils per school class,state schools,1,KVOTIEN,Average in the municipal primary and lower secondary schools.
+nursery_ratio,daily,Children per adult in nurseries,ages 0 to 2,1,BOERN8,Fewer children per adult means more attention for each.
+kindergarten_ratio,daily,Children per adult in kindergartens,ages 3 to 5,1,BOERN8,Fewer children per adult means more attention for each.
+class_size,daily,Pupils per school class,municipal schools,1,KVOTIEN,Average in the municipal primary and lower secondary schools.
 electric_cars,energy,Electric cars,% of private cars,1,BIL710,Fully electric cars among those owned by households on 1 January. Plug-in hybrids are not counted.
-broadband,energy,Homes that can get gigabit internet,% of homes,1,LABY51,"A fixed line of 1 gigabit a second can be had at the address, whether or not anyone buys it. Check yours before relying on it."
-solar_power,energy,Solar power installed,"kW per 1,000 residents",0,ENERGINET,"Panels on roofs and in fields together, so one large solar park can lift a rural area far above the rest."
+broadband,energy,Homes that can get gigabit internet,% of homes,1,LABY51,"A fixed line of 1 gigabit a second is available at the address, whether or not anyone buys it. Check yours before relying on it."
+solar_power,energy,Solar power installed,"kW per 1,000 residents",0,ENERGINET,"Panels on roofs and in fields together, so one large solar park can give a rural area far above the rest."
 wind_power,energy,Wind turbines on land,"kW per 1,000 residents",0,ENERGINET,"Capacity of the turbines standing on land. If living near one matters to you, check the local plan."
 nature,nature,"Land that is forest, open nature or water",% of area,1,AREALDK2,"Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."
 forest,nature,Land that is forest,% of area,1,AREALDK2,Share of the land area covered by forest.
-natura,nature,Land in Natura 2000 areas,% of area,1,NATURA,The EU's network of areas protected for rare nature and birds.
+natura,nature,Land in Natura 2000 areas,% of area,1,NATURA,The EU's network of areas protecting rare habitats and birds.
 preserved,nature,Land under a conservation order,% of area,1,PRESERVED,Protected against building and changes. Orders that only protect the view of a church are left out.
 bathing,nature,Bathing spots with excellent water,spots,0,BATHING,Official bathing sites rated excellent.
-sea_flood,nature,Could flood in a rare storm by 2150,% of area,1,SEAFLOOD,"A once-in-100-years storm surge with the sea level of 2150, from the state's draft map. It is not today's risk. Check the address too."
+sea_flood,nature,Land in the 2150 flood zone,% of area,1,SEAFLOOD,"A once-in-100-years storm surge with the sea level of 2150, from the state's draft map. It is not today's risk. Check the address too."
 holiday_homes,homes,Holiday homes,% of dwellings,1,BOL101,"Holiday cottages and summer houses as a share of all dwellings in the building register. Many are let out, so the area can be busy in summer and quiet in winter."
 holiday_lived_in,homes,Holiday homes with a resident,% of holiday homes,1,BOL101,Holiday homes where someone is registered as living. It is left out where the municipality has no holiday homes.
 empty_homes,homes,Homes with no one registered,% of homes,1,BOL101,"Homes where nobody is registered as living, on 1 January. They can be for sale, being rebuilt, kept as a second home or standing empty. Holiday homes are not counted."
@@ -46,7 +46,7 @@ terraced_homes,homes,Terraced and semi-detached houses,% of homes,1,BOL101,"Row 
 flats,homes,Flats,% of homes,1,BOL101,"Homes in buildings with several dwellings, as a share of all homes."
 pm25,nature,Fine particles in the air,µg per m³,1,AIR,"Yearly average (PM2.5), modelled on 1 km squares. It differs little between municipalities."
 temperature,climate,Average temperature,°C,1,DMI,"Day and night, all year, averaged over ten years."
-rain,climate,Rain and snow in a year,mm,0,DMI,"Average of ten years. More rain asks more of roofs, drains and basements."
+rain,climate,Rain and snow in a year,mm,0,DMI,"Average over ten years. More rain puts more strain on roofs, drains and basements."
 sunshine,climate,Sunshine in a year,hours,0,DMI,"Hours of bright sunshine, averaged over ten years."
-frost_days,climate,Days with frost,a year,0,DMI,"Days when it freezes at some point, averaged over ten years."
-summer_days,climate,Summer days,a year over 25°C,0,DMI,"Days that get warmer than 25°C, averaged over ten years."
+frost_days,climate,Days with frost,days a year,0,DMI,"Days when it freezes at some point, averaged over ten years."
+summer_days,climate,Summer days,days a year above 25°C,0,DMI,"Days that get warmer than 25°C, averaged over ten years."

@@ -28,7 +28,7 @@ AHEAD = {
     "rain": ("Rain and snow in a year", "%", 0,
              "More water for roofs, gutters and drains to carry away."),
     "cloudbursts": ("Cloudbursts", "%", 0,
-                    "Sudden heavy rain finds basements and low ground. Ask about past floods."),
+                    "Sudden heavy rain can flood basements and low-lying ground. Ask about past floods."),
     "heatwave_days": ("Heatwave days a year", "days", 1,
                       "Top floors and large south-facing windows get hot."),
     "frost_days": ("Days with frost a year", "days", 0,
@@ -75,7 +75,7 @@ def story(years: pd.Series, name: str) -> str | None:
     gap = last.mean() - first.mean()
     direction = "warmer" if gap > 0 else "colder"
     return (
-        f"The years {last.index[0]} to {last.index[-1]} averaged **{last.mean():.1f} °C** in "
+        f"In {last.index[0]}-{last.index[-1]}, the average temperature was **{last.mean():.1f} °C** in "
         f"{name}, **{abs(gap):.1f} °C {direction}** than {first.index[0]} to {first.index[-1]}."
     )
 
@@ -85,9 +85,9 @@ def rain_story(years: pd.Series, name: str) -> str:
     usual = years[(years.index >= USUAL[0]) & (years.index <= USUAL[1])].mean()
     last = years.iloc[-weather.AVERAGED:]
     gap = (last.mean() / usual - 1) * 100
-    against = ("about the same as usual" if abs(gap) < 1
+    against = ("about the same as the 1992-2020 average" if abs(gap) < 1
                else f"**{abs(gap):.0f}% {'more' if gap > 0 else 'less'}** than usual")
-    return (f"From {last.index[0]} to {last.index[-1]} {name} had {last.mean():,.0f} mm a year, "
+    return (f"From {last.index[0]} to {last.index[-1]}, {name} had {last.mean():,.0f} mm of rain and snow a year, "
             f"{against}.")
 
 
@@ -105,7 +105,7 @@ def draw_weather(data, pick) -> None:
     st.markdown(f"#### The weather in {name}")
     temperatures = _years(data, code, "temperature")
     if temperatures.empty:
-        st.info("DMI publishes weather for municipalities and all Denmark. Pick one under Area.")
+        st.info("DMI publishes weather for municipalities and for Denmark as a whole. Pick a municipality under Area.")
         return
     words = story(temperatures, name)
     if words:
@@ -120,9 +120,9 @@ def draw_weather(data, pick) -> None:
                 _against_denmark(data, code, key), delta_color="off", delta_arrow="off",
                 border=True, help=indicator.help,
             )
-    st.caption(f"A year on average, {data.periods.get('temperature', '')}.")
+    st.caption(f"Yearly figures, averaged over {data.periods.get('temperature', '')}.")
 
-    theme.section("Was the year warmer or colder than usual?", "climate", "device_thermostat")
+    theme.section("Yearly temperature compared with the 1992-2020 average", "climate", "device_thermostat")
     gap = usual_difference(temperatures)
     figure = go.Figure(go.Bar(
         x=gap.index, y=gap,
@@ -132,7 +132,7 @@ def draw_weather(data, pick) -> None:
     ))
     theme.plot(figure, 260, showlegend=False, bargap=0.18,
                yaxis={"ticksuffix": " °C", "tickformat": "+.1f", "zeroline": True})
-    st.caption(f"Red: warmer than the average of {USUAL[0]} to {USUAL[1]}. Blue: colder.")
+    st.caption(f"Red bars are warmer than the {USUAL[0]}-{USUAL[1]} average; blue bars are colder.")
 
     rain = _years(data, code, "rain")
     if not rain.empty:
@@ -147,7 +147,7 @@ def draw_weather(data, pick) -> None:
         # No label on the chart: on a phone it covered the early years.
         figure.add_hline(y=usual, line={"color": colour["ink"], "width": 2, "dash": "dot"})
         theme.plot(figure, 230, showlegend=False, bargap=0.18, yaxis={"tickformat": ",.0f"})
-        st.caption(f"Dotted line: the usual, {usual:,.0f} mm, which is the average of "
+        st.caption(f"Dotted line: the average of {usual:,.0f} mm for "
                    f"{USUAL[0]} to {USUAL[1]}.")
     with st.expander("Show as a table"):
         st.markdown(years_table(temperatures, rain))
@@ -174,12 +174,12 @@ def draw_future(data, pick) -> None:
     code, name = pick.area, data.names[pick.area]
     st.markdown(f"#### The climate ahead in {name}")
     if code not in set(data.ahead.area_code):
-        st.info("DMI's Climate Atlas is shown for municipalities and all Denmark. Pick one under Area.")
+        st.info("DMI's Climate Atlas is shown for municipalities and for Denmark as a whole. Pick a municipality under Area.")
         return
     st.markdown("A mortgage runs for 30 years. This is what DMI expects over that time and beyond.")
     left, right = st.columns([3, 2])
     scenario = left.radio(
-        "If the world's emissions are", list(SCENARIOS), format_func=SCENARIOS.get, index=1,
+        "Emissions scenario", list(SCENARIOS), format_func=SCENARIOS.get, index=1,
         horizontal=True, key="scenario", bind="query-params", persist_state="session",
     )
     period = right.radio(
@@ -210,7 +210,7 @@ def draw_future(data, pick) -> None:
         )
     st.markdown(f'<div class="tiles">{"".join(tiles)}</div>', unsafe_allow_html=True)
     first, last = period.split("-")
-    st.caption(f"Change from 1981 to 2010, in the years {first} to {last}. The range leaves out "
+    st.caption(f"Change from the 1981-2010 average to the {first}-{last} average. The range leaves out "
                "the lowest and highest tenth of model results.")
 
     theme.section("Average temperature, °C", "climate", "device_thermostat")
@@ -233,7 +233,7 @@ def draw_future(data, pick) -> None:
             hovertemplate="%{y:.1f} °C",
         )
     at = labels.index(period)
-    words = (f"With {SCENARIOS[scenario].lower()}, {name} goes from **{reference:.1f} °C** "
+    words = (f"With {SCENARIOS[scenario].lower()}, the average temperature in {name} changes from **{reference:.1f} °C** "
              f"(1981 to 2010) to **{paths[scenario][at]:.1f} °C** ({first} to {last}).")
     measured = _years(data, code, "temperature").iloc[-weather.AVERAGED:]
     if not measured.empty and measured.mean() > reference:

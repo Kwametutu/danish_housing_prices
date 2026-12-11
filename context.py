@@ -133,7 +133,7 @@ FIRST_TAX_YEAR = 2007
 
 DOMAINS = {
     "money": "Money",
-    "homes": "The homes there",
+    "homes": "Homes in the area",
     "people": "People",
     "daily": "Daily life and safety",
     "energy": "Energy, cars and internet",
@@ -154,7 +154,7 @@ INDICATORS = [
               "The rate the municipality adds to your income tax."),
     Indicator("land_tax", "money", "Land tax rate", "per 1,000 of land value", 1, "PSKAT",
               0, 60, 1.0,
-              "Paid every year by the owner on the value of the ground, not the building."),
+              "Paid every year by the owner on the value of the land, not the building."),
     Indicator("district_heating", "homes", "Homes with district heating", "% of homes", 1,
               "BOL102", 0, 100, 1.0,
               "Heat piped in from a local plant. As registered by owners, so a recent "
@@ -172,7 +172,7 @@ INDICATORS = [
               "counted late, so recent figures run low."),
     Indicator("forced_sales", "homes", "Forced sales announced in a year", "per 10,000 residents",
               1, "TVANG3", 0, 100, 1.0,
-              "Properties put up for forced auction: a sign of owners in trouble."),
+              "Properties put up for forced auction, a sign that owners are in financial difficulty."),
     Indicator("population", "people", "Residents", "people", 0, "FOLK1A", 50, 7_000_000, 1.0,
               "Latest quarter."),
     Indicator("population_growth", "people", "Population change in five years", "%", 1, "FOLK1A",
@@ -184,17 +184,17 @@ INDICATORS = [
               "A sign of how many families live there."),
     Indicator("over_65", "people", "Aged 65 or over", "% of residents", 1, "FOLK1A", 0, 60, 1.0,
               "A sign of how many retired people live there."),
-    Indicator("higher_education", "people", "With higher education", "% aged 25 to 64", 1,
+    Indicator("higher_education", "people", "With higher education", "% of those aged 25 to 64", 1,
               "HFUDD11", 5, 95, 1.0,
               "A short, medium or long education after upper secondary school."),
     Indicator("net_moves", "people", "Net moves from the rest of Denmark",
               "per 1,000 residents", 1, "BEV107", -150, 150, 0.9,
-              "Moved in minus moved out within Denmark in a year. Above zero: more arrive."),
+              "People moving in minus people moving out, within Denmark, in a year. Above zero, more arrive than leave."),
     Indicator("commute", "daily", "Average distance to work", "km one way", 1, "AFSTB4",
               1, 150, 1.0, "For employed residents."),
     Indicator("daycare_distance", "daily", "Distance to the nearest day care", "km, straight line",
               1, "OSM", 0.01, 30, 0.4,
-              "Straight-line distance from an address to the closest nursery or kindergarten on "
+              "Straight-line distance from an address to the nearest nursery or kindergarten on "
               "the map, averaged over the municipality's postcodes by their residents. Left "
               "out where too few of its day-care units are mapped for the figure to be fair."),
     Indicator("school_distance", "daily", "Distance to the nearest school", "km, straight line",
@@ -204,26 +204,26 @@ INDICATORS = [
               "residents. By road it is longer."),
     Indicator("gp_distance", "daily", "Distance to the nearest doctor", "km by road", 1,
               "SUNDAF01", 0.05, 40, 0.95,
-              "Average distance from residents to the closest general practice. "
+              "Average distance by road from residents to the nearest general practitioner (doctor). "
               "Statistics Denmark calls these figures experimental."),
     Indicator("crime", "daily", "Reported offences", "per 1,000 residents a year", 0, "STRAF11",
               0, 1000, 0.95,
-              "All reported offences. City centres score high because visitors count too."),
+              "All offences reported to the police. City centres have high figures because visitors are counted too."),
     Indicator("burglary", "daily", "Home burglaries", "per 1,000 residents a year", 1, "STRAF11",
               0, 100, 0.95, "Reported burglaries in homes."),
-    Indicator("road_injuries", "daily", "Hurt or killed on the roads", "per 1,000 residents a year",
+    Indicator("road_injuries", "daily", "Road injuries and deaths", "per 1,000 residents a year",
               2, "UHELDK1", 0, 20, 1.0,
-              "Police-reported, averaged over three years. Counted where it happened, so "
+              "Reported to the police, averaged over three years. Counted where it happened, so "
               "areas with motorways and visitors score higher."),
     Indicator("sports", "daily", "Sports facilities", "per 10,000 residents", 0, "IDRFAC01",
               0, 500, 1.0, "Halls, pitches, pools, golf courses and the like."),
     Indicator("nursing_wait", "daily", "Wait for a nursing home place", "days on average", 0,
               "AED16", 1, 800, 0.8, "For those who take the general waiting list."),
-    Indicator("nursery_ratio", "daily", "Nursery: children per adult", "ages 0 to 2", 1, "BOERN8",
+    Indicator("nursery_ratio", "daily", "Children per adult in nurseries", "ages 0 to 2", 1, "BOERN8",
               1, 20, 0.8, "Fewer children per adult means more attention for each."),
-    Indicator("kindergarten_ratio", "daily", "Kindergarten: children per adult", "ages 3 to 5", 1,
+    Indicator("kindergarten_ratio", "daily", "Children per adult in kindergartens", "ages 3 to 5", 1,
               "BOERN8", 2, 30, 0.8, "Fewer children per adult means more attention for each."),
-    Indicator("class_size", "daily", "Pupils per school class", "state schools", 1, "KVOTIEN",
+    Indicator("class_size", "daily", "Pupils per school class", "municipal schools", 1, "KVOTIEN",
               5, 35, 0.9, "Average in the municipal primary and lower secondary schools."),
     Indicator("electric_cars", "energy", "Electric cars", "% of private cars", 1, "BIL710",
               0.5, 95, 1.0,
@@ -231,11 +231,11 @@ INDICATORS = [
               "hybrids are not counted."),
     Indicator("broadband", "energy", "Homes that can get gigabit internet", "% of homes", 1,
               "LABY51", 0, 100, 1.0,
-              "A fixed line of 1 gigabit a second can be had at the address, whether or not "
+              "A fixed line of 1 gigabit a second is available at the address, whether or not "
               "anyone buys it. Check yours before relying on it."),
     Indicator("solar_power", "energy", "Solar power installed", "kW per 1,000 residents", 0,
               "ENERGINET", 0, 200_000, 1.0,
-              "Panels on roofs and in fields together, so one large solar park can lift a "
+              "Panels on roofs and in fields together, so one large solar park can give a "
               "rural area far above the rest."),
     Indicator("wind_power", "energy", "Wind turbines on land", "kW per 1,000 residents", 0,
               "ENERGINET", 0, 200_000, 1.0,
@@ -247,14 +247,14 @@ INDICATORS = [
     Indicator("forest", "nature", "Land that is forest", "% of area", 1, "AREALDK2", 0, 80, 1.0,
               "Share of the land area covered by forest."),
     Indicator("natura", "nature", "Land in Natura 2000 areas", "% of area", 1, "NATURA",
-              0, 100, 1.0, "The EU's network of areas protected for rare nature and birds."),
+              0, 100, 1.0, "The EU's network of areas protecting rare habitats and birds."),
     Indicator("preserved", "nature", "Land under a conservation order", "% of area", 1,
               "PRESERVED", 0, 100, 1.0,
               "Protected against building and changes. Orders that only protect the view of "
               "a church are left out."),
     Indicator("bathing", "nature", "Bathing spots with excellent water", "spots", 0, "BATHING",
               0, 1000, 1.0, "Official bathing sites rated excellent."),
-    Indicator("sea_flood", "nature", "Could flood in a rare storm by 2150", "% of area", 1,
+    Indicator("sea_flood", "nature", "Land in the 2150 flood zone", "% of area", 1,
               "SEAFLOOD", 0, 100, 1.0,
               "A once-in-100-years storm surge with the sea level of 2150, from the state's "
               "draft map. It is not today's risk. Check the address too."),
@@ -283,12 +283,12 @@ INDICATORS = [
     Indicator("temperature", "climate", "Average temperature", "°C", 1, "DMI", 4, 14, 1.0,
               "Day and night, all year, averaged over ten years."),
     Indicator("rain", "climate", "Rain and snow in a year", "mm", 0, "DMI", 300, 1600, 1.0,
-              "Average of ten years. More rain asks more of roofs, drains and basements."),
+              "Average over ten years. More rain puts more strain on roofs, drains and basements."),
     Indicator("sunshine", "climate", "Sunshine in a year", "hours", 0, "DMI", 900, 2800, 1.0,
               "Hours of bright sunshine, averaged over ten years."),
-    Indicator("frost_days", "climate", "Days with frost", "a year", 0, "DMI", 1, 200, 1.0,
+    Indicator("frost_days", "climate", "Days with frost", "days a year", 0, "DMI", 1, 200, 1.0,
               "Days when it freezes at some point, averaged over ten years."),
-    Indicator("summer_days", "climate", "Summer days", "a year over 25°C", 0, "DMI",
+    Indicator("summer_days", "climate", "Summer days", "days a year above 25°C", 0, "DMI",
               0, 100, 1.0, "Days that get warmer than 25°C, averaged over ten years."),
 ]
 BY_KEY = {i.key: i for i in INDICATORS}
@@ -301,10 +301,10 @@ NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
-    "mortgage_average": ("New mortgage loans, average", "DNRNURI", -5, 25),
+    "mortgage_average": ("Average rate on new mortgage loans", "DNRNURI", -5, 25),
     "mortgage_variable": ("Rate fixed for up to 1 year", "DNRNURI", -5, 25),
     "mortgage_fixed": ("Rate fixed for over 10 years", "DNRNURI", -5, 25),
-    "policy_rate": ("Danmarks Nationalbank's rate", "DNRENTM", -5, 25),
+    "policy_rate": ("Danmarks Nationalbank's policy rate", "DNRENTM", -5, 25),
     "inflation": ("Consumer prices, change in a year", "PRIS01", -10, 40),
     "consumer_prices": ("Consumer price index", "PRIS01", 10, 1000),
 }

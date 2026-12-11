@@ -18,7 +18,7 @@ LAYERS = housing.DATA / "geo" / "nature"
 OUTLINES = housing.DATA / "geo" / "municipalities.geojson"
 # key -> (name on the button, fill colour). Checked to stay apart for colour-blind readers.
 SHAPES = {
-    "sea_flood": ("Flood zone 2150", "#2563eb"),
+    "sea_flood": ("2150 flood zone", "#2563eb"),
     "natura": ("Natura 2000", "#16a34a"),
     "preserved": ("Conservation areas", "#c2185b"),
 }
@@ -32,7 +32,7 @@ MEANING = (
     "**Flood zone 2150**: land the sea would reach in a storm surge expected once in 100 "
     "years, with the sea level of 2150 if emissions stay high. It is the state's draft map "
     "and counts today's dikes. It leaves out flooding from rain, rivers and groundwater.\n\n"
-    "**Natura 2000**: the EU's network of areas protected for rare nature and birds. "
+    "**Natura 2000**: the EU's network of areas protecting rare habitats and birds. "
     "**Conservation areas**: land protected by a conservation order, which limits what may "
     "be built there. **Bathing spots**: official sites and their latest water rating."
 )
@@ -112,7 +112,7 @@ def _map(code: str, chosen: list[str]) -> None:
 def ranked(data, chosen: str) -> str:
     """Every municipality by the share of its land the sea could flood, as a narrow table."""
     frame = data.facts.reindex(data.towns).sort_values("sea_flood", ascending=False)
-    rows = ["| Municipality | Flood % | Natura % | Beaches |", "|:---|---:|---:|---:|"]
+    rows = ["| Municipality | Flood % | Natura % | Bathing |", "|:---|---:|---:|---:|"]
     for code, row in frame.iterrows():
         name = f"**{data.names[code]}** :blue[●]" if code == chosen else data.names[code]
         figures = (area_profile.text(row.sea_flood, 1), area_profile.text(row.natura, 1),
@@ -135,7 +135,7 @@ def land(data, pick) -> None:
     one = data.levels[code] == "municipality"
     published = any(area_profile.value(data, code, key) is not None for key, _ in CARDS)
     if not published:
-        st.info(f"These land figures are worked out for each municipality, not for {name}. "
+        st.info(f"These land figures are calculated for each municipality, not for {name}. "
                 "Pick a municipality under Area.")
     with st.container(key="cards_nature"):
         for key, unit in CARDS if published else ():
@@ -167,14 +167,14 @@ def land(data, pick) -> None:
     elif published:
         st.info("Pick a municipality under Area to see its map.")
 
-    theme.section("Check the exact address", "nature", "search")
-    wanted = ("Can it flood?", "Is it noisy?", "Is the soil polluted?")
+    theme.section("Check the address itself", "nature", "search")
+    wanted = ("Flood risk", "Noise", "Soil pollution")
     st.markdown("\n".join(
         f"- {question} {', '.join(f'[{label}]({url})' for label, url in tools)}"
         for question, tools in checklist.LOOK_UP if question.startswith(wanted)
     ))
     with st.expander(f"All {len(data.towns)} municipalities, most exposed to the sea first"):
         st.caption("Flood %: land a rare storm could flood by 2150 (draft map). Natura %: land "
-                   "in Natura 2000 areas. Beaches: bathing spots rated excellent. A dash: not "
+                   "in Natura 2000 areas. Bathing: spots with excellent water. A dash: not "
                    "published.")
         st.markdown(ranked(data, code))

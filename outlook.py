@@ -43,9 +43,9 @@ def draw(data, pick) -> None:
     economy = data.economy
     st.markdown("#### Interest rates, inflation and what they mean for prices")
     shown = (
-        ("mortgage_average", "New mortgage, average"),
-        ("mortgage_variable", "Rate fixed up to 1 year"),
-        ("mortgage_fixed", "Rate fixed over 10 years"),
+        ("mortgage_average", "Average rate on new mortgage loans"),
+        ("mortgage_variable", "Rate fixed for up to 1 year"),
+        ("mortgage_fixed", "Rate fixed for over 10 years"),
         ("inflation", "Inflation, last 12 months"),
     )
     with st.container(horizontal=True, key="cards_economy"):
@@ -55,22 +55,22 @@ def draw(data, pick) -> None:
             st.metric(
                 label, f"{values.iloc[-1]:.2f}%" if key != "inflation" else f"{values.iloc[-1]:.1f}%",
                 border=True, delta_color="off",
-                delta=None if change is None else f"{change:+.2f} points in a year",
-                help=f"{values.index[-1]:%B %Y}",
+                delta=None if change is None else f"{change:+.2f} percentage points in a year",
+                help=f"Latest month: {values.index[-1]:%B %Y}",
             )
 
     theme.section("Mortgage rates", "money", "account_balance")
     figure = go.Figure()
     since = series(economy, "mortgage_average").index[0]
-    _line(figure, series(economy, "mortgage_average"), "Average new mortgage", colour["area"])
-    _line(figure, series(economy, "mortgage_variable"), "Fixed up to 1 year", colour["other"], "dash")
+    _line(figure, series(economy, "mortgage_average"), "Average rate on new mortgage loans", colour["area"])
+    _line(figure, series(economy, "mortgage_variable"), "Rate fixed for up to 1 year", colour["other"], "dash")
     _line(figure, series(economy, "mortgage_fixed"), "Fixed over 10 years", colour["third"], "dashdot")
     policy = series(economy, "policy_rate")
-    _line(figure, policy[policy.index >= since], "Nationalbank's rate", colour["grey"], "dot")
+    _line(figure, policy[policy.index >= since], "Nationalbank's policy rate", colour["grey"], "dot")
     theme.plot(figure, 340, hovermode="x unified", yaxis={"ticksuffix": "%"})
     st.caption(
         "New mortgage loans to households, including the mortgage bank's fee. A rate fixed for "
-        "longer costs more but cannot rise on you. Source: Danmarks Nationalbank."
+        "longer is usually higher but cannot rise during that period. Source: Danmarks Nationalbank."
     )
 
     theme.section("Inflation", "daily", "shopping_cart")
@@ -83,7 +83,7 @@ def draw(data, pick) -> None:
     st.caption("How much consumer prices rose over the previous twelve months. Source: Statistics Denmark.")
 
     kind = housing.PROPERTY_TYPES[pick.kind]
-    theme.section(f"{kind}: have prices really risen?", "nature", "trending_up")
+    theme.section(f"{kind}: prices in today's money", "nature", "trending_up")
     frame = real_prices(data, pick.kind)
     figure = go.Figure()
     _line(figure, frame.set_index("date").paid, "Price paid", colour["area"], unit=" DKK")

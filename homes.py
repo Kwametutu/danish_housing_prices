@@ -22,7 +22,7 @@ TREND = {
     "empty_homes": ("Homes with no one registered", "% of homes"),
 }
 MIX = [("detached_homes", "Detached"), ("terraced_homes", "Terraced"), ("flats", "Flats")]
-GAP = "The table has no figures for 2021 and 2022: lines join 2020 to 2023 and bars leave a gap."
+GAP = "The table has no figures for 2021 and 2022, so lines join 2020 to 2023 and bars leave a gap."
 
 
 @st.cache_data(show_spinner=False)
@@ -65,7 +65,7 @@ def cards(data, pick) -> None:
     holiday = mine.with_resident + mine.without_resident
     with st.container(key="cards_homes"):
         st.metric(f"Homes, 1 January {latest}", f"{mine.homes:,.0f}",
-                  f"Holiday homes are counted apart: {holiday:,.0f}", delta_color="off",
+                  f"Holiday homes, counted separately: {holiday:,.0f}", delta_color="off",
                   delta_arrow="off", border=True,
                   help="Dwellings in the building register, not holiday homes.")
         for key, label in (("detached_homes", "Detached houses"), ("flats", "Flats")):
@@ -197,7 +197,7 @@ def ranked(data, pick) -> str:
 
 def draw(data, pick) -> None:
     name = data.names[pick.area]
-    st.markdown(f"#### What kind of homes are in {name}?")
+    st.markdown(f"#### Home types in {name}")
     if pick.area not in set(data.stock.area_code):
         st.info(f"The building register has no counts for {name}. Pick another area.")
         return
@@ -211,6 +211,6 @@ def draw(data, pick) -> None:
     holiday_map(data, pick)
     st.markdown(ranked(data, pick))
     st.caption(
-        "A holiday home with a resident registered is one where someone lives, at least on paper. "
+        "A holiday home with a resident registered is one where someone is registered as living. "
         "The count is of buildings, not of how often they are used or let.\n\n"
         "Source: Statistics Denmark, table BOL101 (the building register on 1 January).")

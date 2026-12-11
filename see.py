@@ -5,7 +5,7 @@ The header introduces the three, and the area profile is laid out under them.
 
 # side -> (name, colour that white text reads on, what it covers here, its groups of measures)
 SIDES = {
-    "social": ("Social", "#6a4bd6", "Schools, childcare, health care, safety and commuting",
+    "social": ("Social", "#6a4bd6", "Schools, day care, health care, safety and commuting",
                ("daily", "people")),
     "environmental": ("Environmental", "#157a41", "Flood risk, nature, air, weather and energy",
                       ("nature", "climate", "energy")),

@@ -28,8 +28,8 @@ def every_municipality(data) -> pd.DataFrame:
     frame = pd.DataFrame({
         "Municipality": [data.names[c] for c in wide.index],
         "Land tax": wide[("land", year)],
-        "Change": wide[("land", year)] - wide[("land", year - 1)],
-        "Income tax %": wide[("municipal", year)],
+        "Land tax, change": wide[("land", year)] - wide[("land", year - 1)],
+        "Municipal income tax %": wide[("municipal", year)],
         "Church tax %": wide[("church", year)],
     })
     return frame.sort_values(["Land tax", "Municipality"], ignore_index=True)
@@ -70,7 +70,7 @@ def reset() -> None:
 
 def calculator(data, pick, rate, year: int) -> None:
     """The two yearly property taxes on one home, from its public valuation."""
-    theme.section("What would the property taxes be on a home?", "homes", "calculate")
+    theme.section("Property taxes on one home", "homes", "calculate")
     st.markdown(
         "Look up the address on the "
         "[public valuation portal](https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/) "
@@ -93,7 +93,7 @@ def calculator(data, pick, rate, year: int) -> None:
         st.metric("Both, a year, DKK", "—" if total is None else f"{total:,.0f}", border=True)
         st.metric("Both, a month, DKK", "—" if total is None else f"{total / 12:,.0f}", border=True)
     if rate is None:
-        st.caption("Pick a municipality above: land tax depends on where the home is.")
+        st.caption("Pick a municipality above, because land tax depends on where the home is.")
     note = (
         f"{year} rules. Both taxes are charged on {rules.TAXABLE_SHARE:.0%} of the public "
         f"valuation. Property value tax is {rules.VALUE_TAX_LOW} per 1,000, and "
@@ -155,7 +155,7 @@ def draw(data, pick) -> None:
     _chart(data, lines, "land", " per 1,000", split=True)
     st.caption(
         f"Paid every year on the value of the ground. In {REFORM} the tax moved to new land "
-        "valuations, so a rate before that year cannot be compared with one after it: a lower "
+        "valuations, so a rate before that year cannot be compared with one after it, and a lower "
         "rate does not by itself mean a lower bill. Source: Statistics Denmark, PSKAT."
     )
 
@@ -172,7 +172,7 @@ def draw(data, pick) -> None:
         column_config={
             "Land tax": st.column_config.NumberColumn(format="%g", help="Per 1,000"),
             "Land tax, change": st.column_config.NumberColumn(format="%+g", help=f"Since {year - 1}"),
-            "Income tax %": st.column_config.NumberColumn(format="%g"),
+            "Municipal income tax %": st.column_config.NumberColumn(format="%g"),
             "Church tax %": st.column_config.NumberColumn(
                 format="%g", help="Paid only by members of the Church of Denmark"
             ),

@@ -44,7 +44,7 @@ AREAS = {
     "01": ("City of Copenhagen", "Greater Copenhagen"),
     "02": ("Copenhagen environs", "Greater Copenhagen"),
     "03": ("North Zealand", "Greater Copenhagen"),
-    "084": ("Capital Region (incl. Bornholm)", "Capital Region"),
+    "084": ("Capital Region (including Bornholm)", "Capital Region"),
     "04": ("Bornholm", "Capital Region"),
     "085": ("Region Zealand", "Zealand"),
     "05": ("East Zealand", "Zealand"),

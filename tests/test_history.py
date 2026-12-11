@@ -136,7 +136,7 @@ def test_a_rebuild_gives_the_same_bytes(published, tmp_path):
 # --- the page -------------------------------------------------------------------------------
 
 def test_change_is_in_points_for_a_share_and_per_cent_otherwise():
-    assert trends.change(20.0, 23.2, "% of homes") == "+3.2 points"
+    assert trends.change(20.0, 23.2, "% of homes") == "+3.2 percentage points"
     assert trends.change(200.0, 250.0, "DKK a year") == "+25%"
     assert trends.change(0.0, 5.0, "DKK a year") == "no change to compare"
     assert list(trends.indexed(pd.Series([50, 55, 60]))) == pytest.approx([100, 110, 120])

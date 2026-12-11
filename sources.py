@@ -65,7 +65,7 @@ def freshness(releases: dict, today: dt.date) -> str:
 def draw(data, pick) -> None:
     st.markdown("#### Where the figures come from")
     st.markdown(
-        "Everything here is official or industry statistics that is free to use. Thank you to:\n\n"
+        "All figures here come from official or industry statistics that are free to use. Thanks to:\n\n"
         "- **[Finans Danmark](https://finansdanmark.dk)**, the Danish banking and mortgage "
         "association: sale prices, sales and days on the market.\n"
         "- **[Statistics Denmark](https://www.dst.dk/en)**: the official price index and "
@@ -128,10 +128,10 @@ def draw(data, pick) -> None:
     )
     st.caption(f"The legal figures were read in the originals on {rules.CHECKED}.")
 
-    theme.section("How fresh is it?", "nature", "update")
+    theme.section("How up to date the figures are", "nature", "update")
     st.markdown(freshness(data.releases, dt.date.today()))
     st.markdown(
-        "The publishers are asked three times a day, and only what they have newly released "
+        "The publishers' websites are checked three times a day, and only newly released figures "
         "is fetched." + (f" The last update revised {data.revised:,} earlier figures." if data.revised else "")
     )
 
@@ -139,13 +139,13 @@ def draw(data, pick) -> None:
     st.markdown(
         "- Prices are from completed sales, not asking prices.\n"
         "- No price per square metre is published where a municipality had too few sales in "
-        "a quarter. A figure resting on few sales can jump.\n"
+        "a quarter. A price based on few sales can change sharply.\n"
         "- A price per square metre also moves with which homes were sold.\n"
         "- The latest four quarters are preliminary and can change. Statistics Denmark says "
         "preliminary average prices are underestimated, and finds no significant bias in the "
         "preliminary index.\n"
-        "- Figures about an area describe everyone in it, not your street.\n"
-        "- These are averages of many sales and say nothing about one home. The public "
+        "- Figures for an area describe the area as a whole, not one street.\n"
+        "- These are averages of many sales and say little about one home. The public "
         "valuation of an address is on "
         "[Vurderingsportalen](https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/); "
         "it is not a sale price."
@@ -154,7 +154,7 @@ def draw(data, pick) -> None:
         "**Not covered here, and worth checking for a particular address:** whether that "
         "home can flood, also from rain and groundwater "
         "([Klimatilpasning](https://klimatilpasning.dk)), noise, soil pollution, planned "
-        "building near by, school results, public transport, and the condition of the home."
+        "building nearby, school results, public transport, and the condition of the home."
     )
     st.markdown(
         "| Here | Finans Danmark | Statistics Denmark |\n|:---|:---|:---|\n"

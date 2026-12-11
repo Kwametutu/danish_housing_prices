@@ -256,7 +256,7 @@ def test_the_page_shows_the_sum_for_the_chosen_home():
 
 def test_the_button_takes_you_to_the_map_with_your_budget():
     app = open_app("afford")
-    app.button[[b.label for b in app.button].index("Show them on the map")].click().run()
+    app.button[[b.label for b in app.button].index("Show these municipalities on the map")].click().run()
     assert app.session_state["view"] == "find"
     assert app.slider(key="budget").value < 15
 
@@ -349,7 +349,7 @@ def test_the_tax_table_has_every_municipality_cheapest_first():
     table = taxes.every_municipality(load())
     assert len(table) == len(load().towns)
     assert table["Land tax"].is_monotonic_increasing
-    assert table[["Land tax", "Income tax %", "Church tax %"]].notna().all().all()
+    assert table[["Land tax", "Municipal income tax %", "Church tax %"]].notna().all().all()
 
 
 # --- buying: costs, taxes on one home, checklist -------------------------------------------
@@ -428,7 +428,7 @@ def test_the_flood_card_shows_the_published_figure():
     app.selectbox(key="area").set_value("155").run()
     go(app, "nature")
     shown = {m.label: m.value for m in app.metric}
-    assert shown["Could flood in a rare storm by 2150"] == f"{data.facts.at['155', 'sea_flood']:.1f}%"
+    assert shown["Land in the 2150 flood zone"] == f"{data.facts.at['155', 'sea_flood']:.1f}%"
     assert not app.exception
 
 
@@ -438,7 +438,7 @@ def test_a_wider_area_has_figures_and_asks_for_a_municipality_for_the_map():
     go(app, "nature")
     assert not app.exception
     assert "Pick a municipality" in app.info[0].value
-    assert {m.label: m.value for m in app.metric}["Could flood in a rare storm by 2150"] != "—"
+    assert {m.label: m.value for m in app.metric}["Land in the 2150 flood zone"] != "—"
 
 
 def test_the_map_is_framed_around_the_municipality_even_far_to_the_east():
@@ -472,7 +472,7 @@ def test_the_map_shows_as_many_municipalities_as_the_affordability_page_counted(
     app = open_app("afford")
     app.number_input(key="pay").set_value(income).run()
     promised = re.search(r"\*\*(\d+) of \d+ municipalities\*\*", words(app)).group(1)
-    press(app, "Show them on the map")
+    press(app, "Show these municipalities on the map")
     found = re.search(r"\*\*(\d+) of \d+ municipalities\*\* match", words(app)).group(1)
     assert found == promised
 
@@ -482,7 +482,7 @@ def test_a_filter_left_over_from_before_does_not_change_that_count():
     app.slider(key="safe").set_value(40).run()
     go(app, "afford")
     promised = re.search(r"\*\*(\d+) of \d+ municipalities\*\*", words(app)).group(1)
-    press(app, "Show them on the map")
+    press(app, "Show these municipalities on the map")
     assert re.search(r"\*\*(\d+) of \d+ municipalities\*\* match", words(app)).group(1) == promised
 
 
@@ -542,7 +542,7 @@ def test_the_link_after_show_them_on_the_map_keeps_the_budget(after_a_visit_to_t
     app = open_app("find" if after_a_visit_to_the_finder else "afford")
     if after_a_visit_to_the_finder:
         go(app, "afford")
-    press(app, "Show them on the map")
+    press(app, "Show these municipalities on the map")
     budget = app.slider(key="budget").value
     assert float(np.ravel(app.query_params["budget"])[0]) == budget
 

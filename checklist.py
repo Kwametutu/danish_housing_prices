@@ -9,7 +9,7 @@ import theme
 STEPS = {
     "Get these from the seller": [
         ("condition", "Condition report (tilstandsrapport)",
-         "A surveyor's list of damage. It must be less than 6 months old when you get it."),
+         "A surveyor's report on the condition of the building. It must be less than 6 months old when you receive it."),
         ("electrical", "Electrical report (elinstallationsrapport)",
          "The state of the wiring. Less than 1 year old."),
         ("insurance", "Offer of change-of-ownership insurance (ejerskifteforsikring)",
@@ -25,12 +25,12 @@ STEPS = {
          f"Know your limit before you bid. Lenders normally want {rules.MIN_DOWN_PAYMENT}% of "
          "the price from you."),
         ("fees", "Cash for the fees",
-         "Registering the deed and the loan costs real money on the day. See Can I afford it?"),
+         "Registering the deed and the loan has fees, payable at the purchase. See Affordability."),
         ("taxes", "The property taxes you will pay, not the seller's",
          "A seller who bought before 2024 may have a tax rebate. It does not pass to you."),
-        ("preliminary", "Is the public valuation preliminary?",
+        ("preliminary", "Check whether the public valuation is preliminary",
          "If so, the tax bill can be corrected later, up or down."),
-        ("tax_loan", "Does the seller have a property tax loan (indefrysningslån)?",
+        ("tax_loan", "Check whether the seller has a property tax loan (indefrysningslån)",
          "Ask your adviser to make sure it is settled as part of the sale."),
     ],
     "Before you sign": [
@@ -43,23 +43,23 @@ STEPS = {
 
 # Checks on one address: question -> [(name of the free tool, address)]
 LOOK_UP = [
-    ("What is it publicly valued at?",
+    ("Public valuation",
      [("Valuation portal", "https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/")]),
     ("Size, age, roof and heating as registered", [("BBR", "https://bbr.dk/se-bbr-oplysninger")]),
     ("Owner, mortgages and rights others hold over it",
      [("Land register", "https://www.tinglysning.dk/")]),
-    ("What may be built next door?", [("Plans map", "https://kort.plandata.dk/spatialmap")]),
-    ("Can it flood?", [("Climate screening", "https://kamp.klimatilpasning.dk/"),
+    ("Planned building nearby", [("Plans map", "https://kort.plandata.dk/spatialmap")]),
+    ("Flood risk", [("Climate screening", "https://kamp.klimatilpasning.dk/"),
                        ("Flood risk areas", "https://oversvommelse.kyst.dk/")]),
-    ("Is it noisy? (major roads, railways and cities only)",
+    ("Noise (major roads, railways and cities only)",
      [("Noise map", "https://miljoegis.mim.dk/spatialmap?profile=noise")]),
-    ("Is the soil polluted? (unmapped land can be too)",
+    ("Soil pollution (land not on the map can be polluted too)",
      [("Environment portal", "https://danmarksarealinformation.miljoeportal.dk/")]),
     ("Broadband and mobile signal", [("Tjek dit net", "https://tjekditnet.dk/")]),
     ("Quality of the drinking water",
      [("borger.dk", "https://www.borger.dk/miljoe-og-energi/Drikkevand-og-vandforbrug")]),
-    ("How long to get to work?", [("Journey planner", "https://www.rejseplanen.dk/")]),
-    ("How do the local schools do?",
+    ("Journey time to work", [("Journey planner", "https://www.rejseplanen.dk/")]),
+    ("Results of the local schools",
      [("School statistics", "https://uddannelsesstatistik.dk/pages/topics/13.aspx")]),
 ]
 

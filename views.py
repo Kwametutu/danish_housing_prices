@@ -20,12 +20,12 @@ import theme
 # Page -> its name. Listed section by section: the menu hides pages by their position.
 VIEWS = {
     "price": "Home prices",
-    "economy": "Rates & economy",
+    "economy": "Rates and economy",
     "find": "Find an area",
     "profile": "Area profile",
     "homes": "Home types",
-    "nature": "Climate & nature",
-    "afford": "Can I afford it?",
+    "nature": "Climate and nature",
+    "afford": "Affordability",
     "tax": "Taxes",
     "buy": "Before you buy",
     "sources": "Sources",
@@ -39,7 +39,8 @@ SECTIONS = {
     "guide": ("Buying guide", "checklist", ("buy", "sources")),
 }
 # Names pages have had before, so that a shared link still opens them.
-EARLIER = {"Prices": "price", "Economy": "economy", "Nature & risk": "nature"}
+EARLIER = {"Prices": "price", "Economy": "economy", "Nature & risk": "nature", "Rates & economy": "economy",
+           "Climate & nature": "nature", "Can I afford it?": "afford"}
 
 
 def section_of(view: str) -> str:
@@ -57,10 +58,10 @@ def view_of(link: str) -> str | None:
     return EARLIER.get(words)
 
 
-PERIODS = {"5y": "5 years", "2004": "Since 2004", "1992": "Since 1992"}
+PERIODS = {"5y": "Last 5 years", "2004": "Since 2004", "1992": "Since 1992"}
 MEASURES = {
-    "index": ("Price index", "price_index", ".1f", "Price index, 2022 = 100"),
-    "average": ("Average price", "avg_price_dkk_million", ".2f", "Average price per sale, DKK million"),
+    "index": ("Price index", "price_index", ".1f", "Price index (2022 = 100)"),
+    "average": ("Average price", "avg_price_dkk_million", ".2f", "Average price, DKK million"),
 }
 # A quarter is normally out within three months of its end; past this the page says so.
 OVERDUE_DAYS = 200
@@ -339,12 +340,12 @@ def price(data: Data, pick: Selection) -> None:
                   delta=None if days is None or days_before is None
                   else _yearly(days - days_before, "{:+.0f} days"))
         if pick.area == "000":
-            st.metric("Price over 5 years", _fmt(five, "{:+.0f}%"), border=True)
+            st.metric("Price change over 5 years", _fmt(five, "{:+.0f}%"), border=True)
         else:
             st.metric("All Denmark, DKK per m²", _fmt(national, "{:,.0f}"), border=True,
                       delta_color="off", delta_arrow="off",
                       delta=None if against is None else
-                      f"here: {abs(against):.0f}% {'higher' if against >= 0 else 'lower'}")
+                      f"this area: {abs(against):.0f}% {'higher' if against >= 0 else 'lower'}")
 
     if now is not None and change is not None:
         words = f"{kind} in {name} sold for DKK {now:,.0f} per m², " + (
@@ -368,7 +369,7 @@ def price(data: Data, pick: Selection) -> None:
     if pick.other:
         side_by_side(data, pick)
 
-    theme.section("Sale price per square metre, DKK", "money", "trending_up")
+    theme.section("Sale price per m², DKK", "money", "trending_up")
     period = _period_control()
     chosen = _period(data.m2[data.m2.property_code == pick.kind], period)
     lines = _lines(data, pick.area, pick.other)
@@ -377,7 +378,7 @@ def price(data: Data, pick: Selection) -> None:
             st.caption(f"No price is published for {label} in this period.")
     chart(chosen, "price_per_m2", lines, ",.0f", 360)
     st.caption(
-        "Shaded: the latest four quarters, which are preliminary. A gap is a quarter with "
+        "The shaded band marks the latest four quarters, which are preliminary. A gap is a quarter with "
         "no published figure." + (" Figures before 2004 use another method." if period == "1992" else "")
     )
 
@@ -429,7 +430,7 @@ def official(data: Data, pick: Selection) -> None:
     st.markdown(f"**{kind} in {names[area]}, {quarter_of(when)}**")
     if area != pick.area:
         st.caption(
-            f"Statistics Denmark publishes no figures for single municipalities, so this is "
+            f"Statistics Denmark publishes no figures for individual municipalities, so this is "
             f"{names[area]}, which includes {data.names[pick.area]}."
         )
     if pick.other and other == area:
@@ -470,11 +471,11 @@ def official(data: Data, pick: Selection) -> None:
         lines.append(("000", names["000"], colour["grey"], "dot"))
     chart(_period(fact, st.session_state.get("from", "2004")), column, lines, value_format, 320)
     st.caption(
-        "Shaded: the latest four quarters, which are preliminary. Use the index to follow how "
-        "prices have moved; the average also moves with which homes happened to be sold."
+        "The shaded band marks the latest four quarters, which are preliminary. Use the index to follow how "
+        "prices have moved; the average also depends on which homes were sold."
     )
 
-    rows = ["| Area | Index | 1 year | DKK m | Sales |", "|:---|---:|---:|---:|---:|"]
+    rows = ["| Area | Index | 1 year | DKK million | Sales |", "|:---|---:|---:|---:|---:|"]
     for code in names:
         row = latest.reindex([code]).iloc[0]
         cells = [
@@ -517,15 +518,15 @@ def latest_quarter(data: Data) -> str:
 def header(data: Data) -> None:
     theme.hero(
         "SEE before you buy a home",
-        "A good home is more than its price. Compare places to live across Denmark from three sides.",
+        "Compare Denmark's municipalities on social, environmental and economic measures, not only on price.",
         (f"{len(data.towns)} municipalities", f"Prices to {latest_quarter(data)}",
-         f"Released {_day(data.released)}"),
+         f"Data released {_day(data.released)}"),
     )
 
 
 def footer(data: Data) -> None:
     if overdue(data, dt.date.today()):
-        st.info("A newer quarter should be out by now, so these figures may be behind.")
+        st.info("A newer quarter should be out by now, so these figures may be out of date.")
     theme.footer(
         f"Finans Danmark, Boligmarkedsstatistikken (released {_day(data.released)}); Statistics "
         f"Denmark (updated {_day(data.updated)}); Danmarks Nationalbank; DMI; Energinet "

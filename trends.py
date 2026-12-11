@@ -126,11 +126,11 @@ def panel(data, pick) -> None:
     else:
         st.caption(f"No yearly figures are published for {data.names[pick.area]}; the others are shown.")
     chart(i, found)
-    note = ("Index, 2016 = 100, so that a town and the country share a scale." if i.key in INDEXED
+    note = ("Index (2016 = 100), so that a municipality and the country share a scale." if i.key in INDEXED
             else f"{i.unit[0].upper()}{i.unit[1:]}." if i.unit else "")
     rest = []
     if i.key in {"municipal_tax", "land_tax"}:
-        rest.append("The latest year is the rate set for next year.")
+        rest.append("The latest point is the rate set for the following year.")
     if i.key in {"temperature", "rain", "sunshine", "summer_days", "frost_days"}:
         rest.append("Each point is one year; the figure in the profile above averages ten years.")
     if i.key in {"crime", "burglary", "new_homes", "unemployment", "road_injuries"}:
@@ -146,5 +146,5 @@ def panel(data, pick) -> None:
 
 def draw(data, pick) -> None:
     theme.section("How it has changed, year by year", "money", "show_chart")
-    st.caption(f"Is {data.names[pick.area]} moving the same way as Denmark? Pick a subject and a measure.")
+    st.caption(f"Compare how {data.names[pick.area]} and Denmark have changed. Pick a subject and a measure.")
     panel(data, pick)

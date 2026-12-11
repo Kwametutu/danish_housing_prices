@@ -128,7 +128,7 @@ def everything(app) -> str:
 def test_the_page_shows_the_postcodes_of_a_municipality():
     shown = everything(page("101"))
     assert "How far to day care and school, by postcode" in shown
-    assert "Day care, average" in shown and "School, average" in shown
+    assert "Average distance to day care" in shown and "Average distance to school" in shown
     assert "Source: OpenStreetMap contributors, map of" in shown and "2026" in shown
     assert "furthest tenth" in shown
 
@@ -139,8 +139,8 @@ def test_the_page_says_so_where_the_map_has_too_little_day_care():
     app = page(thin)
     shown = everything(app)
     assert "No day-care distance is given for" in shown
-    assert "School, average" in shown  # school is still shown
-    assert not [m for m in app.metric if m.label.startswith("Day care, average") and "km" in m.value]
+    assert "Average distance to school" in shown  # school is still shown
+    assert not [m for m in app.metric if m.label.startswith("Average distance to day care") and "km" in m.value]
 
 
 def test_day_care_is_published_exactly_where_the_map_holds_enough_of_it():

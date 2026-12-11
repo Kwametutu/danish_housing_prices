@@ -16,29 +16,29 @@ MEASURES = {
     "income": ("Average disposable income, DKK", 0, True),
     "higher_education": ("With higher education, %", 1, True),
     "unemployment": ("Unemployment, %", 1, False),
-    "commute": ("Distance to work, km", 1, False),
-    "crime": ("Reported offences per 1,000", 0, False),
+    "commute": ("Average distance to work, km", 1, False),
+    "crime": ("Reported offences per 1,000 residents", 0, False),
     "burglary": ("Home burglaries per 1,000", 1, False),
-    "nature": ("Forest, open nature and water, %", 1, True),
+    "nature": ("Land that is forest, open nature or water, %", 1, True),
     "land_tax": ("Land tax, per 1,000", 1, False),
     "municipal_tax": ("Municipal income tax, %", 2, False),
     "population_growth": ("Population change in five years, %", 1, True),
     "under_18": ("Children under 18, %", 1, True),
-    "kindergarten_ratio": ("Kindergarten: children per adult", 1, False),
+    "kindergarten_ratio": ("Children per adult in kindergartens", 1, False),
     "class_size": ("Pupils per school class", 1, False),
-    "population_forecast": ("Expected population change, ten years, %", 1, True),
+    "population_forecast": ("Expected population change in ten years, %", 1, True),
     "jobs": ("Jobs per 100 residents", 0, True),
     "district_heating": ("Homes with district heating, %", 1, True),
     "new_homes": ("New homes per 1,000 residents", 1, True),
-    "gp_distance": ("Distance to a doctor, km", 1, False),
-    "daycare_distance": ("Distance to day care, km", 1, False),
-    "school_distance": ("Distance to a school, km", 1, False),
-    "road_injuries": ("Road injuries per 1,000", 2, False),
+    "gp_distance": ("Distance to the nearest doctor, km", 1, False),
+    "daycare_distance": ("Distance to the nearest day care, km", 1, False),
+    "school_distance": ("Distance to the nearest school, km", 1, False),
+    "road_injuries": ("Road injuries and deaths per 1,000 residents", 2, False),
     "nursing_wait": ("Wait for a nursing home, days", 0, False),
     "sports": ("Sports facilities per 10,000", 0, True),
-    "sea_flood": ("Could flood in a rare storm by 2150, %", 1, False),
+    "sea_flood": ("Land in the 2150 flood zone, %", 1, False),
     "natura": ("Land in Natura 2000 areas, %", 1, True),
-    "bathing": ("Excellent bathing spots", 0, True),
+    "bathing": ("Bathing spots with excellent water", 0, True),
     "electric_cars": ("Electric cars, % of private cars", 1, True),
     "broadband": ("Homes that can get gigabit internet, %", 1, True),
     "solar_power": ("Solar power, kW per 1,000 residents", 0, True),
@@ -48,15 +48,15 @@ MEASURES = {
     "rain": ("Rain and snow a year, mm", 0, False),
 }
 # The chosen measure's column heading, short enough for a phone.
-SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_education": "Educated",
-         "unemployment": "Jobless", "commute": "km", "crime": "Crime", "burglary": "Burglary",
-         "nature": "Green", "land_tax": "Land tax", "municipal_tax": "Tax", "population_growth": "Growth",
+SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_education": "Education",
+         "unemployment": "Unemployed", "commute": "km", "crime": "Offences", "burglary": "Burglaries",
+         "nature": "Nature", "land_tax": "Land tax", "municipal_tax": "Tax", "population_growth": "Growth",
          "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class",
          "district_heating": "District heat", "gp_distance": "Doctor km", "daycare_distance": "Day care km",
          "school_distance": "School km",
          "population_forecast": "Forecast", "jobs": "Jobs", "new_homes": "New homes",
          "road_injuries": "Injuries", "nursing_wait": "Wait", "sports": "Sports",
-         "sea_flood": "Flood %", "natura": "Natura %", "bathing": "Beaches",
+         "sea_flood": "Flood %", "natura": "Natura %", "bathing": "Bathing",
          "electric_cars": "Electric %", "broadband": "Gigabit %", "solar_power": "Solar kW",
          "wind_power": "Wind kW", "temperature": "°C", "sunshine": "Sun hours", "rain": "Rain mm"}
 GROUPS = {"all": "Everywhere", **housing.GROUPS}
@@ -195,8 +195,8 @@ def draw(data, pick) -> None:
                          help="At 40 there is no limit.")
             safe = _slider(st, "Most reported offences per 1,000 residents", 35, 150, "safe", 5,
                            help="At 150 there is no limit.")
-            green = _slider(st, "Least forest, open nature and water, %", 0, 40, "green", 1)
-            flood = _slider(st, "Most land a rare storm could flood by 2150, %", 0, 75, "flood", 5,
+            green = _slider(st, "Least land that is forest, open nature or water, %", 0, 40, "green", 1)
+            flood = _slider(st, "Most land in the 2150 flood zone, %", 0, 75, "flood", 5,
                             help="From the state's draft sea-flood map. At 75 there is no limit.")
             st.button("Clear all filters", on_click=reset)
 
@@ -212,8 +212,8 @@ def draw(data, pick) -> None:
             st.info("Nothing matches. Raise the price limit or clear a filter.")
         _map(data, frame, keep, shade, pick.area)
         st.caption(
-            "Click a municipality to choose it; the chosen one has an orange outline. Bornholm is "
-            "drawn nearer than it is."
+            "Click a municipality to choose it; it then has an orange outline. Bornholm is "
+            "drawn closer to the mainland than it lies."
         )
     if not found:
         return
@@ -224,7 +224,7 @@ def draw(data, pick) -> None:
         st.caption(f"{data.names[pick.area]}, the area you chose, does not pass these filters, "
                    "so it is not in the list.")
     extra = [c for c in ("home", "commute", "crime", "nature") if c != shade]
-    heads = {"home": "Home", "commute": "km", "crime": "Crime", "nature": "Green"}
+    heads = {"home": "Home", "commute": "km", "crime": "Offences", "nature": "Nature"}
     digits = {"home": 2, "commute": 0, "crime": 0, "nature": 0}
     cell = lambda v, d: area_profile.text(v, d)
     rows = ["| Municipality | " + SHORT.get(shade, "Value") + " | " + " | ".join(heads[c] for c in extra) + " |",
@@ -234,10 +234,10 @@ def draw(data, pick) -> None:
         rows.append("| " + " | ".join(
             [name, cell(row[shade], decimals), *(cell(row[c], digits[c]) for c in extra)]) + " |")
     explained = {
-        "home": f"**Home**: a {size} m² home at the latest price per m², DKK million",
+        "home": f"**Home**: price of a {size} m² home at the latest price per m², DKK million",
         "commute": "**km**: average distance to work",
-        "crime": "**Crime**: reported offences per 1,000 residents a year",
-        "nature": "**Green**: % of land that is forest, open nature or water",
+        "crime": "**Offences**: reported offences per 1,000 residents a year",
+        "nature": "**Nature**: % of land that is forest, open nature or water",
     }
     st.markdown(f"**The matches, {'highest' if highest_first else 'lowest'} first**")
     st.caption(

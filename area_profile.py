@@ -54,7 +54,7 @@ def change(first: float, last: float, unit: str) -> str:
     """How far a figure moved, in the unit a reader would use: points for a share, else per cent."""
     if unit.startswith("%"):
         points = last - first
-        return f"{points:+.1f} points"
+        return f"{points:+.1f} percentage points"
     if first == 0:
         return "no change to compare"
     return f"{(last / first - 1) * 100:+.0f}%"
@@ -179,7 +179,7 @@ def draw(data, pick) -> None:
         legend += f'<span style="--dot:{colour["other"]}">{html.escape(data.names[pick.other])}</span>'
     if pick.area != "000":
         legend += '<span class="bar">All Denmark</span>'
-    legend += '<span style="--dot:rgba(128,128,128,.55)">each other municipality: a tick</span>'
+    legend += '<span style="--dot:rgba(128,128,128,.55)">one tick for each other municipality</span>'
     st.markdown(f'<div class="key">{legend}</div>', unsafe_allow_html=True)
 
     shown = chosen(audience)
@@ -201,7 +201,7 @@ def draw(data, pick) -> None:
                             for i in shown if i.domain == domain)
             st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
     st.caption(
-        "High is not always good: read what each measure counts. Figures: Statistics Denmark; "
+        "A higher figure is not always better, so read what each measure counts. Figures: Statistics Denmark; "
         "weather from DMI; solar and wind from Energinet (www.energidataservice.dk), per "
         "resident by our calculation; nature, bathing, air and flood figures from Danmarks "
         "Miljøportal, Aarhus University and the state's draft flood maps."

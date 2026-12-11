@@ -48,7 +48,7 @@ def test_the_second_area_gets_its_own_line_and_bar():
 
 def test_a_wider_area_draws_its_counts_too():
     shown = everything(page("000"))
-    assert "What kind of homes are in All Denmark?" in shown
+    assert "Home types in All Denmark" in shown
     assert "Holiday homes" in shown
 
 

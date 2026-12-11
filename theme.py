@@ -207,7 +207,7 @@ def hero(title: str, subtitle: str, facts: tuple[str, ...]) -> None:
     )
     chips = "".join(f"<span>{html.escape(fact)}</span>" for fact in facts)
     st.markdown(
-        '<div class="hero"><div class="kicker">Home buyer\'s dashboard for Denmark</div>'
+        '<div class="hero"><div class="kicker">Dashboard for home buyers in Denmark</div>'
         f"<h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p>"
         f'<div class="sides">{sides}</div><div class="chips">{chips}</div></div>',
         unsafe_allow_html=True,
@@ -256,7 +256,7 @@ def footer(sources: str, sources_page: str) -> None:
         f'<div><img alt="Qidcas partners" src="data:image/svg+xml;base64,{logo}">'
         f'<p class="motto">{motto}</p></div>'
         '<div><div class="head">About</div>'
-        "<p>Free to use. Official figures that update by themselves when the publishers release "
+        "<p>Free to use. The figures are official and update automatically when the publishers release "
         "new ones.</p><p>A guide for comparing places, not financial advice.</p></div>"
         f'<div><div class="head">Data</div><p>{html.escape(sources)}</p>'
         f'<p><a href="?view={sources_page}" target="_self">Sources, method and terms</a></p></div>'

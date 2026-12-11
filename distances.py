@@ -129,7 +129,7 @@ def cards(data, pick) -> None:
                     if pick.other else "Straight line, to the nearest")
             if average is None:
                 note = "Too few sites mapped"
-            st.metric(f"{KINDS[kind]}, average",
+            st.metric(f"Average distance to {KINDS[kind].lower()}",
                       "—" if average is None else f"{average:,.1f} km", note,
                       delta_color="off", delta_arrow="off", border=True,
                       help=context.BY_KEY[key].help)
@@ -173,7 +173,7 @@ def chart(found: pd.DataFrame) -> None:
 
 def table(found: pd.DataFrame) -> str:
     """Four columns, so that it fits a phone: the typical address, its range and who is near."""
-    rows = ["| Postcode | Typical (average) | Range | Within 1 km |", "|:---|---:|---:|---:|"]
+    rows = ["| Postcode | Typical (average in brackets) | Range | Within 1 km |", "|:---|---:|---:|---:|"]
     rows += [f"| {r.label} | {read_km(r.median_m)} ({read_km(r.mean_m)}) | "
              f"{r.p10_m / 1000:.1f}-{r.p90_m / 1000:.1f} km | {r.within_1km:.0f}% |"
              for r in found.itertuples()]
@@ -191,7 +191,7 @@ def draw(data, pick) -> None:
     kinds = [kind for kind, found in available.items() if not found.empty]
     if "daycare" not in kinds:
         st.caption(
-            f"No day-care distance is given for {name}: the map holds too few of its "
+            f"No day-care distance is given for {name}, because the map holds too few of its "
             "day-care units for the figure to be fair, and it would overstate the distance.")
     if not kinds:
         return
@@ -204,10 +204,10 @@ def draw(data, pick) -> None:
     when = pd.Timestamp(found.map_date.iloc[0]).strftime("%-d %B %Y")
     holiday = area_profile.value(data, pick.area, "holiday_homes")
     notes = [f"Straight line to the nearest {KINDS[kind].lower()}. Each line runs from the nearest "
-             "tenth of a postcode's addresses to the furthest tenth."]
+             "10% of a postcode's addresses to the furthest 10%."]
     if holiday is not None and holiday >= HOLIDAY_HEAVY:
         notes.append(f"Holiday homes are {holiday:.0f}% of dwellings here, so these distances "
-                     "read further than residents' own.")
+                     "are longer than residents' own.")
     if (found.share < WHOLE).any():
         notes.append("* The postcode reaches into a neighbouring municipality.")
     notes.append(f"Source: OpenStreetMap contributors, map of {when}.")

@@ -144,7 +144,7 @@ if shown:
         area = columns["area"].selectbox(
             "Area", data.codes, key="area", format_func=lambda code: views.option(data, code),
             bind="query-params", persist_state="session",
-            help=f"Type to search: {len(data.towns)} municipalities, the wider areas and all Denmark.",
+            help=f"Type to search. The list holds {len(data.towns)} municipalities, the wider areas and all of Denmark.",
         )
     if "type" in shown:
         kind = columns["type"].radio(

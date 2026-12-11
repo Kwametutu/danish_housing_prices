@@ -165,7 +165,7 @@ def test_the_climate_pages_draw_for_every_kind_of_area(part, area):
     shown = text(app) + "\n".join(i.value for i in app.info)
     assert "nan" not in shown.lower().split()
     if area in ("07", "084"):
-        assert "Pick one under Area" in shown
+        assert "Pick a municipality under Area" in shown
 
 
 @pytest.mark.parametrize("scenario", list(climate.SCENARIOS))

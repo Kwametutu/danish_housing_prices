@@ -102,7 +102,7 @@ def draw(data, pick) -> None:
     kind = housing.PROPERTY_TYPES[pick.kind]
     name = data.names[pick.area]
     latest = data.latest[pick.kind]
-    st.markdown(f"#### Can you afford a home in {name}?")
+    st.markdown(f"#### Affordability in {name}")
     average, month = latest_rate(data.economy, "mortgage_average")
 
     # An income is personal: it stays in this visit and is never put into the address.
@@ -146,11 +146,11 @@ def draw(data, pick) -> None:
                       help="Down payment and the two registration fees, broken down below.")
         takes = f"the loan payment takes {share:.0%} of {yours}, before property taxes and bills"
         if share <= COMFORTABLE:
-            st.success(f"Comfortable: {takes}. 30% is often used as a guide.")
+            st.success(f"Comfortable: {takes}. A limit of 30% is often used as a guide.")
         elif share <= STRETCHED:
-            st.warning(f"A stretch: {takes}. That is above the 30% often used as a guide.")
+            st.warning(f"Tight: {takes}. That is above the 30% often used as a guide.")
         else:
-            st.error(f"Heavy: {takes}.")
+            st.error(f"Very tight: {takes}. That is above 40%.")
         covered = rules.LOAN_LIMIT[pick.kind]
         by_bank = price - cash - price * covered / 100
         if by_bank > 0:
@@ -162,13 +162,13 @@ def draw(data, pick) -> None:
             )
 
         rows = ["| If the rate is | A month, DKK | Of your income |", "|:---|---:|---:|"]
-        for step, words in ((-1, "1 point lower"), (0, "as chosen"), (1, "1 point higher"), (2, "2 points higher")):
+        for step, words in ((-1, "1 percentage point lower"), (0, "as chosen"), (1, "1 percentage point higher"), (2, "2 percentage points higher")):
             other = max(rate + step, 0)
             payment = monthly_payment(price - cash, other, years)
             rows.append(f"| {other:.2f}% ({words}) | {payment:,.0f} | {payment / income:.0%} |")
         st.markdown("\n".join(rows).replace("Of your income", "Of the income"))
 
-        theme.section("Cash you need on the day", "homes", "calculate")
+        theme.section("Cash needed at purchase", "homes", "calculate")
         st.markdown(
             "| What | DKK |\n|:---|---:|\n"
             f"| Down payment ({down}%) | {cash:,.0f} |\n"
@@ -184,15 +184,15 @@ def draw(data, pick) -> None:
     limit = affordable_price(income, rate, years, down)
     budget = budget_for(limit)
     within, priced = within_budget(data, pick.kind, size, budget)
-    theme.section("Where your income reaches", "money", "map")
+    theme.section("What your income can buy", "money", "map")
     st.markdown(
         f"To keep the loan payment within 30% of {yours}, a home can cost up to about "
-        f"**DKK {limit / 1e6:.2f} million**. At DKK {budget:.2f} million or less, a {size} m² "
-        f"home is typical in **{within} of {priced} municipalities** with a price."
+        f"**DKK {limit / 1e6:.2f} million**. With a budget of DKK {budget:g} million, a {size} m² "
+        f"home is within reach at the typical price in **{within} of {priced} municipalities** with a price."
     )
-    st.button("Show them on the map", on_click=_show_matches, args=(budget, size))
+    st.button("Show these municipalities on the map", on_click=_show_matches, args=(budget, size))
 
-    theme.section("Already own a home here?", "people", "real_estate_agent")
+    theme.section("If you already own a home here", "people", "real_estate_agent")
     last = int(latest.year.iloc[0])
     options = list(range(2004, last))
     if "bought" not in st.session_state and "bought" not in st.query_params:
@@ -209,7 +209,7 @@ def draw(data, pick) -> None:
         with st.container(horizontal=True, key="cards_own"):
             st.metric(f"Per m² in {year}, DKK", f"{then:,.0f}", border=True)
             st.metric("Per m² now, DKK", f"{now:,.0f}", border=True)
-            st.metric("Change", housing.signed(nominal), border=True)
+            st.metric("Price change", housing.signed(nominal), border=True)
             st.metric("Change after inflation", housing.signed(real), border=True,
                       help="What is left once the general rise in consumer prices is taken out.")
         st.caption(

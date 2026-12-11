@@ -1,6 +1,6 @@
 area_code,area_name,area_group,level,province_code
 000,All Denmark,Denmark,country,
-084,Capital Region (incl. Bornholm),Capital Region,region,
+084,Capital Region (including Bornholm),Capital Region,region,
 01,City of Copenhagen,Greater Copenhagen,province,01
 101,Copenhagen,Greater Copenhagen,municipality,01
 147,Frederiksberg,Greater Copenhagen,municipality,01

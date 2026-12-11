@@ -76,7 +76,7 @@ def table(found: pd.DataFrame) -> str:
 def draw(data, pick) -> None:
     name = data.names[pick.area]
     kind = housing.PROPERTY_TYPES[pick.kind]
-    theme.section("Which part of town? Prices by postcode", "homes", "location_on")
+    theme.section("Prices by postcode", "homes", "location_on")
     if data.levels[pick.area] != "municipality":
         st.caption("Pick a municipality under Area to compare its postcodes.")
         return
@@ -121,7 +121,7 @@ def draw(data, pick) -> None:
              "on the year before."]
     if few.any():
         notes.append(f"† Few sales (faded): fewer than {postcodes.FEW_SALES} homes sold in the "
-                     "year, so read with care.")
+                     "year, so treat the price with caution.")
     if partly.any():
         notes.append("* The postcode reaches into a neighbouring municipality, and the figure "
                      "covers all of it.")
