@@ -65,7 +65,7 @@ def test_the_latest_rates_and_inflation_are_there(published):
 @pytest.mark.parametrize("name, change, reason", [
     ("aup01.csv", lambda t: "<html>busy</html>", "aup01.csv"),
     ("indkp106.csv", lambda t: t.replace("INDHOLD", "VALUE", 1), "INDHOLD"),
-    ("afstb4.csv", lambda t: "\n".join(t.splitlines()[:20]) + "\n", "commute"),
+    ("afstb4.csv", lambda t: "\n".join(t.splitlines()[:20]) + "\n", "afstb4"),
     # Income given in thousands instead of kroner.
     ("indkp106.csv", lambda t: "\n".join(
         [t.splitlines()[0], *[";".join([*p[:-1], p[-1][:-3] or "0"]) for p in
@@ -88,10 +88,10 @@ def test_figures_never_move_back_in_time(published):
     older = frame.copy()
     older.loc[older.indicator == "income", "period"] = "2019"
     with pytest.raises(context.Bad, match="older"):
-        context.compare(frame, older, economy, economy)
+        context.compare(frame, older, economy, economy, set())
     short = economy[~((economy.series == "inflation") & (economy.month == economy.month.max()))]
     with pytest.raises(context.Bad, match="inflation"):
-        context.compare(frame, frame, economy, short)
+        context.compare(frame, frame, economy, short, set())
 
 
 # --- tax rates over time -------------------------------------------------------------------

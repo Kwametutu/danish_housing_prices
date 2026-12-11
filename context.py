@@ -6,6 +6,8 @@ must look like, ``area_indicators`` and ``economy`` what the page reads.
 """
 
 import io
+import math
+import re
 from typing import NamedTuple
 
 import pandas as pd
@@ -205,8 +207,59 @@ def _read(raw: dict[str, str], name: str) -> pd.DataFrame:
         raise Bad(f"{name} holds values that are not numbers: {', '.join(odd.unique()[:5])}")
     if frame.duplicated([c for c in frame.columns if c != "INDHOLD"]).any():
         raise Bad(f"{name} gives a figure twice")
+    _check_grid(frame, name, selection)
     frame["value"] = value
     return frame
+
+
+def _check_grid(frame: pd.DataFrame, name: str, selection: dict[str, list[str]]) -> None:
+    """The answer holds every code and period asked for, in every combination.
+
+    Without this, a total made from part of its parts looks like a real, smaller figure.
+    """
+    for code, wanted in selection.items():
+        column = code.upper()
+        if code == "Tid":
+            asked = re.fullmatch(r"\(-n\+(\d+)\)|\(\d+\)", wanted[0])
+            periods = int(asked.group(1) or 1) if asked else None
+            if periods and frame.TID.nunique() != periods:
+                raise Bad(f"{name} holds {frame.TID.nunique()} periods, not the {periods} asked for")
+        elif wanted != ["*"]:
+            missing = sorted(set(wanted) - set(frame[column]))
+            if missing:
+                raise Bad(f"{name} is missing {column} {', '.join(missing[:5])}")
+    dimensions = [c for c in frame.columns if c != "INDHOLD"]
+    if len(frame) != math.prod(frame[c].nunique() for c in dimensions):
+        raise Bad(f"{name} has rows missing")
+
+
+def lost_categories(held: dict[str, str], raw: dict[str, str]) -> list[str]:
+    """Codes that a question asking for all of them used to get and no longer does."""
+    lost = []
+    for name, (_, selection) in QUERIES.items():
+        if name not in held or held[name] == raw.get(name):
+            continue
+        try:
+            before = _read(held, name)
+        except Bad:  # a damaged copy cannot say what there used to be
+            continue
+        now = _read(raw, name)
+        for code, wanted in selection.items():
+            if code != "Tid" and wanted == ["*"]:
+                gone = sorted(set(before[code.upper()]) - set(now[code.upper()]))
+                if gone:
+                    lost.append(f"{name} no longer holds {code.upper()} {', '.join(gone[:4])}")
+    return lost
+
+
+def unknown_columns(raw: dict[str, str]) -> list[str]:
+    """Columns an answer has gained: harmless today, worth knowing about."""
+    found = []
+    for name, (_, selection) in QUERIES.items():
+        known = {*(c.upper() for c in selection), "INDHOLD"}
+        header = raw[name].lstrip("\ufeff").split("\n", 1)[0].strip().split(";")
+        found += [f"{name} has a new column {c}" for c in header if c not in known]
+    return found
 
 
 def check(raw: dict[str, str]) -> None:
@@ -373,13 +426,37 @@ def check_taxes(taxes: pd.DataFrame, municipalities: set[str]) -> None:
             raise Bad(f"{name} tax: years missing for {len(short)} municipalities")
 
 
-def compare_taxes(held: pd.DataFrame, taxes: pd.DataFrame) -> None:
-    """A rate that has been set does not change or disappear."""
+# The largest move from one year to the next that is published without a person's yes.
+TAX_STEP = {"municipal": 3.0, "land": 10.0, "church": 0.5}
+
+
+def _revisions(table: str, rows) -> pd.DataFrame:
+    """Rows for revisions.csv: (area_code, period, measure, old, new)."""
+    frame = pd.DataFrame(rows, columns=["area_code", "year", "measure", "old", "new"])
+    return frame.assign(table=table)
+
+
+def compare_taxes(held: pd.DataFrame, taxes: pd.DataFrame, accept: bool = False) -> pd.DataFrame:
+    """A rate that has been set does not change or disappear; return what did.
+
+    A new year's rate may not leap from the year before.
+    """
     both = held.merge(taxes, on=["area_code", "tax", "year"], how="left", suffixes=("_old", ""))
-    gone = int(both.rate.isna().sum())
-    changed = int(((both.rate - both.rate_old).abs() > 0.005).sum())
-    if gone or changed > 0.02 * len(held):
-        raise Bad(f"tax history rewritten: {gone} rates gone, {changed} changed")
+    gone = both[both.rate.isna()]
+    changed = both[(both.rate - both.rate_old).abs() > 0.005]
+    if (len(gone) or len(changed)) and not accept:
+        example = changed.iloc[0] if len(changed) else gone.iloc[0]
+        raise Bad(f"tax history rewritten: {len(gone)} rates gone, {len(changed)} changed, e.g. "
+                  f"{example.tax} tax in area {example.area_code} for {example.year}: "
+                  f"{example.rate_old} to {example.rate}")
+    ordered = taxes.sort_values("year")
+    step = ordered.rate - ordered.groupby(["area_code", "tax"]).rate.shift()
+    leap = ordered[(ordered.year > held.year.max()) & (step.abs() > ordered.tax.map(TAX_STEP))]
+    if len(leap) and not accept:
+        first = leap.iloc[0]
+        raise Bad(f"{first.tax} tax in area {first.area_code} leaps to {first.rate} in {first.year}")
+    return _revisions("fact_tax_rates.csv", zip(
+        changed.area_code, changed.year, changed.tax, changed.rate_old, changed.rate))
 
 
 def economy(raw: dict[str, str]) -> pd.DataFrame:
@@ -425,23 +502,65 @@ def check_tables(areas: pd.DataFrame, national: pd.DataFrame, municipalities: se
                       f"is outside {low} to {high}")
 
 
+# Measures that are positive levels: the typical municipality cannot move far in one step.
+# (A change or a count of rare events can, so it is left to its bounds.)
+LEVELS = NEVER_ZERO
+SAME_PERIOD = (0.9, 1.1)   # the median new / old when a figure is restated
+NEW_PERIOD = (0.67, 1.5)   # and when it moves on to a newer period
+
+
 def compare(held_areas: pd.DataFrame, areas: pd.DataFrame,
-            held_national: pd.DataFrame, national: pd.DataFrame) -> None:
-    """Nothing published may disappear or move back in time."""
-    lost = held_areas.merge(areas, on=["area_code", "indicator"], how="left", indicator=True,
-                            suffixes=("_old", ""))
-    gone = int((lost._merge == "left_only").sum())
-    if gone > 0.02 * len(held_areas):
-        raise Bad(f"{gone} published area figures are now missing")
+            held_national: pd.DataFrame, national: pd.DataFrame,
+            municipalities: set[str], accept: bool = False) -> pd.DataFrame:
+    """Nothing published may disappear, move back in time or be quietly rewritten.
+
+    Returns the restated figures, old and new.
+    """
+    both = held_areas.merge(areas, on=["area_code", "indicator"], how="left", suffixes=("_old", ""))
+    both = both[both.indicator.isin(BY_KEY)]  # a measure we have retired is not a loss
+    gone = both[both.value.isna()]
+    # Some small municipalities report some measures only now and then; the coverage rule
+    # limits how many. A region, the country or a measure everyone has may not vanish.
+    patchy = gone.area_code.isin(municipalities) & gone.indicator.map(
+        lambda key: BY_KEY[key].covers < 1)
+    serious = gone[~patchy]
+    if len(serious) and not accept:
+        first = serious.iloc[0]
+        raise Bad(f"{len(serious)} published area figures are now missing, e.g. "
+                  f"{first.indicator} for area {first.area_code}")
     old_periods = held_areas.groupby("indicator").period.max()
     new_periods = areas.groupby("indicator").period.max()
     for key, period in old_periods.items():
         if key in new_periods and new_periods[key] < period:
             raise Bad(f"{key} now ends on {new_periods[key]}, older than the published {period}")
+
+    here = both.dropna(subset=["value"])
+    for key, part in here[here.indicator.isin(LEVELS) & (here.value_old > 0)].groupby("indicator"):
+        ratio = float((part.value / part.value_old).median())
+        low, high = SAME_PERIOD if (part.period == part.period_old).all() else NEW_PERIOD
+        if not low <= ratio <= high and not accept:
+            raise Bad(f"{key}: the typical figure is {ratio:.2f} times what is published")
+    restated = here[(here.period == here.period_old) & ((here.value - here.value_old).abs() > 0.005)]
+    found = [_revisions("fact_area_indicators.csv", zip(
+        restated.area_code, restated.period, restated.indicator,
+        restated.value_old, restated.value))]
+
     for name, part in held_national.groupby("series"):
         new = national[national.series == name]
         if len(new) < len(part) or new.month.max() < part.month.max():
             raise Bad(f"{name} is shorter or older than what is published")
+        months = part.merge(new, on="month", suffixes=("_old", ""))
+        moved = (months.value - months.value_old).abs()
+        changed = months[moved > 0.005]
+        # An index moves in per cent, a rate or inflation in points.
+        large = moved / months.value_old.abs() > 0.02 if name == "consumer_prices" else moved > 1
+        if (large.any() or len(changed) > 0.1 * len(months)) and not accept:
+            raise Bad(f"{name}: {len(changed)} published months have changed, by up to "
+                      f"{moved.max():.2f}")
+        found.append(_revisions("fact_economy.csv", zip(
+            ["000"] * len(changed), changed.month, [name] * len(changed),
+            changed.value_old, changed.value)))
+    return pd.concat(found, ignore_index=True)
 
 
 def dictionary() -> pd.DataFrame:

@@ -98,12 +98,14 @@ def requests() -> dict[str, tuple[str | None, str]]:
     """
     found = {NUTS_FILE: (None, NUTS_URL)}
     for name, (table, extra) in PRICE_QUERIES.items():
-        found[name] = (table, json.dumps([table, _price_selection(extra)], ensure_ascii=False))
+        question = [table, "BULK", "en", _price_selection(extra)]
+        found[name] = (table, json.dumps(question, ensure_ascii=False))
     for name, (table, selection) in context.QUERIES.items():
-        found[name] = (table, json.dumps([table, selection], ensure_ascii=False))
+        found[name] = (table, json.dumps([table, "CSV", "en", selection], ensure_ascii=False))
     for name, (table, category) in _px_files().items():
         covered = [sorted(housing.AREAS), sorted(housing.PROVINCES)]
-        found[name] = (FINANS_DANMARK, json.dumps([table, category, *covered]))
+        question = [table, FD_TABLES[table], category, *covered]
+        found[name] = (FINANS_DANMARK, json.dumps(question))
     return found
 
 
@@ -192,11 +194,12 @@ class Publishers:
 
     def releases(self) -> dict:
         """When each table was last updated: a few small requests, no full download."""
+        updated = {table: _updated(table) for table in ("EJ56", "EJEN77", *context.TABLES)}
+        prices = {table: market.released(_px(table, "1", ["00"])) for table in FD_TABLES}
         return {
-            "table_updated": {
-                table: _updated(table) for table in ("EJ56", "EJEN77", *context.TABLES)
-            },
-            "finans_danmark_released": market.released(_px("BM010", "1", ["00"])),
+            "table_updated": updated,
+            "finans_danmark_released": max(prices.values()),
+            "finans_danmark_tables": prices,
         }
 
     def download(self, names) -> dict[str, str]:

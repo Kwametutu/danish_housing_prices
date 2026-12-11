@@ -49,7 +49,9 @@ class Fake:
     def releases(self):
         first = self.stamp == "2026-11-30T08:00:00"
         return {"table_updated": {t: self.stamp for t in ("EJ56", "EJEN77", *context.TABLES)},
-                "finans_danmark_released": "2026-09-18" if first else self.stamp[:10]}
+                "finans_danmark_released": "2026-09-18" if first else self.stamp[:10],
+                "finans_danmark_tables": {t: "2026-09-18" if first else self.stamp[:10]
+                                          for t in ("BM010", "BM020", "BM030")}}
 
     def download(self, names):
         self.downloads += 1
@@ -322,7 +324,7 @@ def test_only_what_changed_is_downloaded(held):
 
 def test_a_changed_question_is_asked_again_although_nothing_was_released(held, monkeypatch):
     table, selection = context.QUERIES["afstb4.csv"]
-    monkeypatch.setitem(context.QUERIES, "afstb4.csv", (table, {**selection, "KØN": ["TOT", "M"]}))
+    monkeypatch.setitem(context.QUERIES, "afstb4.csv", (table, {**selection, "KØN": ["*"]}))
     source = Fake()
     pipeline.run(held, source)
     assert source.asked == [["afstb4.csv", "nuts_v1_2007_dk.csv"]]

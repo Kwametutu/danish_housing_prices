@@ -31,6 +31,7 @@ FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
 AREA_FACTS, ECONOMY = "fact_area_indicators.csv", "fact_economy.csv"
 TAX_RATES = "fact_tax_rates.csv"
 TIME_LIMIT = 20 * 60
+PRICES_MAY_WAIT = 10  # days between a quarter's first and last price table
 
 
 class TimeUp(Exception):
@@ -126,8 +127,19 @@ def outdated(root: Path, releases: dict, force: bool = False) -> list[str]:
 
 def _stamp(releases: dict, source: str) -> str | None:
     if source == extract.FINANS_DANMARK:
-        return releases.get("finans_danmark_released")
+        # One date per table, so that a correction to any of the three is noticed.
+        tables = releases.get("finans_danmark_tables")
+        return json.dumps(tables, sort_keys=True) if tables else releases.get("finans_danmark_released")
     return releases.get("table_updated", {}).get(source)
+
+
+def gone_back(published: dict, releases: dict) -> list[str]:
+    """Sources whose latest release is older than the one already published."""
+    old = {**published.get("table_updated", {}), **published.get("finans_danmark_tables", {}),
+           "finans_danmark": published.get("finans_danmark_released", "")}
+    new = {**releases.get("table_updated", {}), **releases.get("finans_danmark_tables", {}),
+           "finans_danmark": releases.get("finans_danmark_released", "")}
+    return sorted(name for name, stamp in old.items() if name in new and new[name] < stamp)
 
 
 def _held(root: Path, name: str) -> pd.DataFrame | None:
@@ -173,6 +185,8 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         releases = published
     else:
         releases = source.releases()
+        if published and not accept_revisions and (back := gone_back(published, releases)):
+            raise checks.Refused(f"{', '.join(back)} shows an older release than the one published")
         for name, days in checks.overdue(releases, dt.date.today()):
             log(f"stale: {name} has released nothing for {days} days ({checks.RHYTHM[name]})")
         wanted = outdated(root, releases, force)
@@ -184,17 +198,28 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
 
     for warning in checks.responses(raw):
         log(f"warning: {warning}")
-    silver, gold, areas = build(raw)
+    for warning in context.unknown_columns(raw):
+        log(f"warning: {warning}")
+    held_raw = {n: _bronze(root, n) for n in context.QUERIES if (root / "bronze" / n).exists()}
+    if not accept_revisions and (lost := context.lost_categories(held_raw, raw)):
+        raise checks.Refused("; ".join(lost))
+    try:
+        silver, gold, areas = build(raw)
+    except context.Bad as reason:
+        raise checks.Refused(str(reason)) from reason
     municipalities = gold["dim_municipality.csv"]
     municipalities = set(municipalities.area_code[municipalities.level == "municipality"])
     try:
         context.check_tables(gold[AREA_FACTS], gold[ECONOMY], municipalities)
         context.check_taxes(gold[TAX_RATES], municipalities)
+        restated = []
         if (root / "gold" / TAX_RATES).exists():
-            context.compare_taxes(_held(root, TAX_RATES), gold[TAX_RATES])
+            restated.append(context.compare_taxes(
+                _held(root, TAX_RATES), gold[TAX_RATES], accept_revisions))
         if (root / "gold" / AREA_FACTS).exists():
-            context.compare(_held(root, AREA_FACTS), gold[AREA_FACTS],
-                            _held(root, ECONOMY), gold[ECONOMY])
+            restated.append(context.compare(
+                _held(root, AREA_FACTS), gold[AREA_FACTS], _held(root, ECONOMY), gold[ECONOMY],
+                municipalities, accept_revisions))
     except context.Bad as reason:
         raise checks.Refused(str(reason)) from reason
 
@@ -214,7 +239,14 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
             )
             revisions.append(checks.compare(name, held, new, accept_revisions))
     if waiting:
+        released = releases.get("finans_danmark_released")
+        if not offline and released:
+            days = (dt.date.today() - dt.date.fromisoformat(released[:10])).days
+            if days > PRICES_MAY_WAIT:
+                log(f"stale: the new prices have been incomplete for {days} days")
         return f"waiting: {waiting}; nothing published yet"
+    revisions += restated
+    revisions = [r for r in revisions if len(r)]
     revised = pd.concat(revisions, ignore_index=True) if revisions else pd.DataFrame()
     changed = any(
         not (root / "gold" / name).exists()

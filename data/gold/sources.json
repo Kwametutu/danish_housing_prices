@@ -26,5 +26,10 @@
     "TVANG3": "2026-01-06T08:00:00",
     "UHELDK1": "2026-09-18T08:00:00"
   },
-  "finans_danmark_released": "2026-09-18"
+  "finans_danmark_released": "2026-09-18",
+  "finans_danmark_tables": {
+    "BM010": "2026-09-18",
+    "BM020": "2026-09-18",
+    "BM030": "2026-09-18"
+  }
 }
