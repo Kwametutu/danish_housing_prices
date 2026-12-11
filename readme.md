@@ -1,18 +1,31 @@
-# Danish housing prices: Sjælland and Greater Copenhagen
+# Where should you buy? Zealand and Funen
 
-A Streamlit dashboard of quarterly housing prices: sale price per square metre down to the
-municipality (Finans Danmark) and the official price index by area (Statistics Denmark). One set of
-filters (area, property type, comparison) applies to every view and is written into the address, so
-a link reproduces the page. It is free to run: the figures are free to copy with attribution, and the
-page reads files held in this repository, with no network call when it loads.
-
-## Open it
+A free dashboard for people buying or owning a home on Zealand (with Copenhagen,
+Lolland-Falster, Møn and Bornholm) or Funen. It reads official and industry figures held in this
+repository, refreshes them by itself and makes no data call when a page loads.
 
 Live and public: <https://danish-housing-prices.streamlit.app> (Streamlit Community Cloud, free).
 A push to `main` updates it in place; the host may put it to sleep when nobody visits, and a
 visitor can then wake it. The repository is public so that it can be hosted.
 
-To run it on this computer:
+## What it answers
+
+| View | Question |
+|:---|:---|
+| Prices | What do homes sell for, how many are sold, how long do they take? |
+| Find an area | Which municipalities fit my budget, commute, safety, nature and flood limits? |
+| Area profile | What is it like there: money, homes, people, daily life, nature? |
+| Nature & risk | How much could the sea flood, and where is the protected nature and the bathing? |
+| Can I afford it? | What would it cost a month, and in cash on the day? |
+| Taxes | What are the tax rates, how have they changed, what would I pay on this home? |
+| Before you buy | What must I get from the seller, sort out and check? |
+| Economy | Where are interest rates and inflation, and have prices really risen? |
+| Sources | Where does every figure come from, and how fresh is it? |
+
+Choices are written into the address, so a link reproduces the page. The reader's income is never
+put in the address.
+
+## Run it on this computer
 
 ```bash
 uv run streamlit run app.py --server.address localhost
@@ -20,20 +33,26 @@ uv run streamlit run app.py --server.address localhost
 
 Then open <http://localhost:8501>. The address option keeps it to this computer.
 
+```bash
+uv run pytest -q
+```
+
+After cloning, run `git config core.hooksPath .githooks` so that tests run before each push.
+
 ## How the data stay current
 
-A job on the owner's Mac runs every day (cost: nothing; no paid runner). Both publishers release
-quarterly, so on most days it asks, hears "nothing new" and stops.
+A job on the owner's Mac runs at 08:20, 12:20 and 18:20 (cost: nothing; no paid runner). It asks
+each publisher when each table last changed, and downloads only what moved.
 
 ```mermaid
 flowchart LR
-    A[Ask both publishers<br>what is new] -->|nothing| Z[Stop]
-    A -->|new release| B[Download<br>data/bronze]
-    B --> C{Checks}
-    C -->|fail| X[Notify, publish nothing]
-    C -->|pass| D[Shape<br>data/silver, data/gold]
+    A[Ask when each table<br>last changed] -->|nothing moved| Z[Stop]
+    A -->|something moved| B[Download those files<br>data/bronze]
+    B --> C{Is each answer<br>complete and readable?}
+    C -->|no| X[Notify, publish nothing]
+    C -->|yes| D[Shape<br>data/silver, data/gold]
     D --> E{Compare with<br>what is published}
-    E -->|rows lost, older,<br>history rewritten| X
+    E -->|lost, older,<br>rewritten| X
     E -->|pass| F[Replace all files<br>or none]
     F --> G[Tests, commit, push:<br>the app updates]
 ```
@@ -41,128 +60,138 @@ flowchart LR
 | Task | Command |
 |:---|:---|
 | Refresh by hand | `uv run python pipeline.py` |
-| Download again although nothing is new | `uv run python pipeline.py --force` |
+| Download everything again | `uv run python pipeline.py --force` |
 | Rebuild from the files already downloaded | `uv run python pipeline.py --offline` |
-| Set up the daily job on a Mac | `./scripts/install_schedule.sh` |
-| Run the daily job now | `launchctl kickstart gui/$(id -u)/com.kwametutu.housing-refresh` |
+| Publish a revision you have checked | `uv run python pipeline.py --accept-revisions` |
+| Set up the scheduled job on a Mac | `./scripts/install_schedule.sh` |
+| Run the scheduled job now | `launchctl kickstart gui/$(id -u)/com.kwametutu.housing-refresh` |
 
 The log is `~/Library/Logs/danish_housing_refresh.log`.
 
-What stops a publication: a file that is empty, a web page, missing a column, holding a value that
-is not a number or a figure twice; an implausible figure; a newest quarter with under 80% of the
-usual figures; prices moving more than 30% in a quarter for the country or many areas; fewer rows,
-an older latest quarter, or published figures gone blank; or settled history rewritten (over 5% of
-a table, or over 20% of one area's quarters). A new quarter with one table still to come is not an
-error: the log says `waiting:` and the next day's run tries again.
+### What stops a publication
+
+- A file that is empty, a web page, or missing a column.
+- A value that is not a number, a figure given twice, or an implausible figure.
+- An answer with anything missing: a code or period that was asked for, a category it used to hold,
+  or a gap in the grid. A total made from part of its parts looks like a real, smaller figure.
+- A release older than the one published.
+- Published figures gone missing, fewer rows or an older latest period.
+- History rewritten: price history beyond small revisions, any change to a tax rate already set,
+  a national rate or inflation series that moved, or a measure whose typical value jumped.
+- A newest price quarter with under 80% of the usual figures, or prices moving more than 30% in a
+  quarter for the country or many areas.
+
+A new price quarter with one table still to come is not an error: the log says `waiting:` and the
+next run tries again. Every figure that did change is listed, old and new, in
+`data/gold/revisions.csv`.
+
+### When something is wrong
 
 | If the log says | Do this |
 |:---|:---|
-| `failed: refused, ... accept-revisions` | Check the publisher announced a revision or a new index year, then run `uv run python pipeline.py --accept-revisions`, look at `data/gold/revisions.csv`, commit and push |
-| `failed: refused, ...` (anything else) | Open the named file at the publisher. If their format changed, change `checks.py` or the shaping code, with a test |
-| `failed: URLError` or `HTTPError` | Usually passes by itself; it was already retried. If it persists, the address or the form changed (`extract.py`) |
+| `failed: refused, ... history rewritten`, `... months have changed`, `... times what is published` | Check that the publisher announced a revision, run with `--accept-revisions`, read `data/gold/revisions.csv`, commit and push |
+| `failed: refused, ... rows missing`, `... missing ...`, `... no longer holds ...` | The publisher sent part of a table or changed its codes. Wait one run; if it persists, open the table at the publisher and adjust `context.py`, with a test |
+| `failed: refused, ... older release` | The publisher's server is behind. It normally clears by itself |
+| `failed: refused, ... missing areas ['084', '085']` | From 2027 Region Hovedstaden and Region Sjælland become Region Østdanmark (086). Add it in `housing.py` and retire the two old codes |
+| `failed: URLError` or `HTTPError` | Usually passes by itself; it was already retried. If it persists, the address changed (`extract.py`) |
 | `failed: ... offered no file` | Finans Danmark's table server has no data API and its form changed (`extract.py`) |
-| `waiting: ...` for more than two weeks | One table has not been released. Look at the publisher's page |
+| `stale: X has released nothing for N days` | Look at the publisher's page. A yearly table may have been replaced by a new table number |
 | nothing for two days | `launchctl print gui/$(id -u)/com.kwametutu.housing-refresh` |
 
-After cloning, run `git config core.hooksPath .githooks` so that tests run before each push.
+## Upkeep once a year
+
+| What | How |
+|:---|:---|
+| Tax rates, fees and buying rules | Check each source listed in `rules.py`, change the figures, `CHECKED` and `LAST_YEAR`. The page warns once `LAST_YEAR` has passed |
+| Population projection | It gets a new table number each year: change `FRKM126` in `context.py`, `checks.py` |
+| Nature, air and flood figures | `uv run --with geopandas --with pyogrio python scripts/build_environment.py /tmp/env`, then `uv run python pipeline.py --offline`, test, commit |
+| Municipal borders | Only if they change: `uv run --with geopandas python scripts/build_map.py /tmp/env` |
+
+## Adding to it
+
+- **A measure from Statistics Denmark:** add the question to `context.QUERIES`, a line to
+  `context.INDICATORS`, its calculation in `context.area_indicators`, and the table's rhythm to
+  `checks.RHYTHM`. The profile, the Sources page, the checks and the refresh pick it up; add it to
+  `finder.MEASURES` to rank by it.
+- **An area:** add its province to `housing.PROVINCES`, run the pipeline with `--force`, then
+  `scripts/build_map.py` and `scripts/build_environment.py`.
 
 ## What the areas include
 
 Municipalities follow Statistics Denmark's
-[NUTS classification](https://www.dst.dk/en/Statistik/dokumentation/nomenklaturer/nuts); the full
-list for each area is on the dashboard.
+[NUTS classification](https://www.dst.dk/en/Statistik/dokumentation/nomenklaturer/nuts).
 
-| Name on the page | Statistics Denmark areas | Note |
-|:---|:---|:---|
-| Greater Copenhagen | provinces City of Copenhagen, Copenhagen environs, North Zealand | Bornholm is not included. No combined figure is published, so none is shown. |
-| Sjælland | Region Zealand (provinces East Zealand, West and South Zealand) | Includes Lolland, Falster and Møn; not Copenhagen or North Zealand. |
-| Capital Region | Region Hovedstaden | Greater Copenhagen as above, plus Bornholm and Christiansø. |
+| Group on the page | Provinces |
+|:---|:---|
+| Greater Copenhagen | City of Copenhagen, Copenhagen environs, North Zealand, Bornholm |
+| Zealand | East Zealand, West and South Zealand (with Lolland, Falster and Møn) |
+| Funen | Funen (with Langeland and Ærø) |
 
-"Greater Copenhagen" has other, wider uses elsewhere; the meaning above is this dashboard's.
+Christiansø, which is not a municipality, is left out.
 
 ## Figures
 
-| Figure | Table | Note |
-|:---|:---|:---|
-| Sale price per m², DKK, from 1992 | Finans Danmark `BM010` | Realised transaction prices. Latest four quarters preliminary. |
-| Homes sold, from 2004 | Finans Danmark `BM020` | |
-| Days on market, from 2004 | Finans Danmark `BM030` | A published 0 is treated as missing. |
-| 1-year change in the price per m² | our own calculation from `BM010` | Same quarter a year before; missing if either price is. |
-| Price index, 2022 = 100, and its change on a year before | Statistics Denmark `EJ56` | Latest four quarters preliminary. |
-| Average price per property and the number of sales behind it | Statistics Denmark `EJEN77` | Ordinary free trade only. Preliminary average prices are underestimated, says Statistics Denmark. |
+The Sources page lists every measure with its table and period; `data/gold/dim_indicator.csv` holds
+what each means. A figure that is not published shows as a dash, never as 0.
 
-A figure that is not published shows as a dash. A price published as 0 is treated as missing, and
-so is an average price of 0 with no sale behind it.
+The price per m² (Finans Danmark) counts open-market sales that were advertised online; none is
+published for fewer than five trades, and the latest four quarters are preliminary
+([method note](https://finansdanmark.dk/tal-og-data/boligstatistik/definitioner-og-metode/metodenotat-boligmarkedsstatistikken/),
+in Danish). It is not set against Statistics Denmark's price index, which measures differently.
 
-The page uses one name per kind of home. Houses are Finans Danmark's detached and terraced houses
-and Statistics Denmark's one-family houses; holiday homes are the latter's weekend cottages. The two
-publishers measure differently, so their figures are not set against each other.
+The sea-flood share is the part of a municipality's land inside the state's **draft** hazard map for
+a once-in-100-years storm surge with the sea level of 2150 under high emissions, existing dikes
+included. It says nothing about rain, rivers or groundwater.
 
-### What to know about the square metre prices
+### Left out, and why
 
-From Finans Danmark's
-[method note](https://finansdanmark.dk/tal-og-data/boligstatistik/definitioner-og-metode/metodenotat-boligmarkedsstatistikken/)
-(in Danish), read 5 December 2026:
-
-- Only open-market sales of properties that were advertised on the internet and have a registry
-  record are counted.
-- No price per m² is published at postcode or municipality level with fewer than five trades in the
-  period.
-- Figures are recalculated for a year and are then final.
-- Figures before 2004 are indexed back from the first quarter of 2004 and use another definition.
-  The chart starts in 2004 unless the reader asks for 1992.
-
-A single address is not covered. The dashboard links to the tax authority's
-[public valuations](https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/) instead.
+| What | Why |
+|:---|:---|
+| The national biodiversity map | Its catalogue states no licence; ask Miljøstyrelsen before showing it |
+| Noise maps | No licence found for the data service; the page links to the official map |
+| Drinking water analyses (GEUS) | The terms forbid republishing |
+| Rain-flood depth | Too large for this app, and no licence found for the layer tested |
+| Anything about one address | Free official tools do it better; the checklist links to them |
 
 ## Lineage
 
 | File | Made by | From |
 |:---|:---|:---|
-| `data/bronze/ej56.csv`, `ejen77.csv` | `extract.py` | `https://api.statbank.dk/v1/data`, tables `EJ56`, `EJEN77` |
+| `data/bronze/ej56.csv`, `ejen77.csv` | `extract.py` | Statistics Denmark API, tables `EJ56`, `EJEN77` |
+| `data/bronze/bm0{1,2,3}0_{1,2,3}.px` | `extract.py` | `https://rkr.statbank.dk/statbank5a`, tables `BM010`, `BM020`, `BM030`; the download time is stripped |
 | `data/bronze/nuts_v1_2007_dk.csv` | `extract.py` | NUTS classification download |
-| `data/bronze/bm0{1,2,3}0_{1,2,3}.px` | `extract.py` | `https://rkr.statbank.dk/statbank5a`, tables `BM010`, `BM020`, `BM030`, one file per property type; the download time is stripped |
-| `data/bronze/manifest.json` | `pipeline.py` | a checksum of each file and when the set was fetched |
-| `data/silver/*.csv` (not committed) | `housing.silver`, `market.silver` | one typed table per publisher table |
+| `data/bronze/*.csv` (the rest) | `extract.py` | Statistics Denmark API, one file per question in `context.QUERIES` |
+| `data/bronze/manifest.json` | `pipeline.py` | a checksum and the question behind each file |
+| `data/silver/*.csv` (not committed) | `housing.silver`, `market.silver` | one typed table per price table |
 | `data/gold/fact_housing_prices.csv` | `housing.shape` | `ej56.csv`, `ejen77.csv` |
 | `data/gold/fact_square_metre_prices.csv` | `market.shape` | the nine `.px` files |
+| `data/gold/fact_area_indicators.csv` | `context.area_indicators` | the bronze context files and `data/reference/environment.csv` |
+| `data/gold/fact_economy.csv` | `context.economy` | `dnrnuri.csv`, `dnrentm.csv`, `pris01.csv` |
+| `data/gold/fact_tax_rates.csv` | `context.tax_rates` | `pskat.csv` |
 | `data/gold/dim_area.csv` | `pipeline.build` | the classification file |
 | `data/gold/dim_municipality.csv` | `market.dim_areas` | `bm010_1.px`, the classification file |
-| `data/gold/revisions.csv` | `checks.compare` | earlier figures changed by the last delivery, old and new |
-| `data/gold/sources.json` | `pipeline.py` | the tables' update and release times; moves only on publication |
+| `data/gold/dim_indicator.csv` | `context.dictionary` | `context.INDICATORS` |
+| `data/gold/revisions.csv` | `pipeline.py` | figures changed by the last delivery, old and new |
+| `data/gold/sources.json` | `pipeline.py` | each table's release time; moves only on publication |
+| `data/reference/environment.csv` | `scripts/build_environment.py` | Danmarks Miljøportal, DCE, the state's flood maps; borders from OpenStreetMap |
+| `data/geo/nature/*.json` | `scripts/build_environment.py` | the same, one map file per municipality |
+| `data/geo/municipalities.geojson` | `scripts/build_map.py` | OpenStreetMap through the Overpass service |
 
-The municipality table covers All Denmark, the two regions, their six provinces and 46
-municipalities. Christiansø, which is not a municipality, is left out.
+## Sources and licences
 
-## Source and licence
+| Source | Used for | Terms |
+|:---|:---|:---|
+| [Statistics Denmark](https://www.dst.dk/en/presse/kildeangivelse) | Prices, people, taxes, safety, homes, land | Free with the source named (CC BY 4.0); further processing is ours |
+| Danmarks Nationalbank, through Statistics Denmark | Mortgage and policy rates | As above |
+| [Finans Danmark](https://finansdanmark.dk/en/disclaimer/) | Price per m², sales, days on market | Free to copy with Finance Denmark named; content not to be altered. See the open point |
+| [Danmarks Miljøportal](https://arealdata.miljoeportal.dk) | Natura 2000, conservation areas, bathing water | CC0; credit "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data" |
+| Aarhus University, DCE | Fine particles | CC BY 4.0 |
+| [Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning) | Draft sea-flood maps | CC BY 4.0 |
+| [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Municipal borders | ODbL |
+| Danish law and public guidance | Taxes, fees, buying rules | Cited one by one in `rules.py` |
 
-### Statistics Denmark
+The background map tiles are CARTO's, loaded by the reader's browser on the Nature & risk view.
 
-Source: Statistics Denmark, [StatBank.dk/ej56](https://www.statbank.dk/ej56) and
-[StatBank.dk/ejen77](https://www.statbank.dk/ejen77). Selection and unit conversion are our own.
-
-From Statistics Denmark's page
-[Source references and use of our logo](https://www.dst.dk/en/presse/kildeangivelse), read
-5 December 2026:
-
-> All statistics on Statistikbanken.dk and the website dst.dk can be used free of charge
-> commercially as well as non-commercially. It is, however, required to indicate the source. This
-> corresponds to the license known as Creative Commons, CC 4.0 BY
-
-The same page asks that further processing be stated, and does not allow use of the logo.
-
-### Finans Danmark
-
-Source: Finans Danmark, Boligmarkedsstatistikken, tables `BM010`, `BM020` and `BM030`. Selection,
-ranking and the 1-year change are our own; the published values are not altered, except that a 0
-standing for no figure is shown as missing.
-
-From Finans Danmark's [disclaimer](https://finansdanmark.dk/en/disclaimer/), read 5 December 2026:
-
-> It is allowed to copy material from the website free of charge - both electronically and in paper
-> form - provided that Finance Denmark is expressly stated as source. It is not allowed to change or
-> distort the content.
-
-**Open point.** That page names the websites `finansdanmark.dk` and `fida.dk`. The tables are served
-from `rkr.statbank.dk`, which it does not name. This project reads the terms as covering them; Finans
-Danmark has not confirmed it. `stat@fida.dk` is the statistics contact to ask.
+**Open point.** Finans Danmark's terms name the websites `finansdanmark.dk` and `fida.dk`. The tables
+are served from `rkr.statbank.dk`, which they do not name. This project reads the terms as covering
+them; Finans Danmark has not confirmed it. `stat@fida.dk` is the statistics contact to ask.
