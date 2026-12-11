@@ -56,15 +56,15 @@ CSS = """<style>
 .hero .sides > div { display: flex; align-items: stretch; border-radius: 12px; overflow: hidden;
   background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); }
 .hero .sides b { flex: none; width: 4.6rem; display: flex; align-items: center;
-  justify-content: center; background: var(--side); color: #fff; font-size: 3.8rem;
+  justify-content: center; background: var(--side); color: #fff; font-size: 5.2rem;
   font-weight: 800; line-height: 1; }
 .hero .sides span { padding: .7rem .85rem; align-self: center; }
 .hero .sides strong { display: block; font-size: .95rem; color: #fff; }
 .hero .sides small { display: block; font-size: .78rem; line-height: 1.35; color: #dbe8f5; }
 .side { display: flex; align-items: stretch; gap: .8rem; margin: 1.5rem 0 0; font-size: 1.35rem;
   font-weight: 750; border-bottom: 3px solid var(--side); }
-.side b { flex: none; width: 3.4rem; min-height: 3.1rem; display: flex; align-items: center;
-  justify-content: center; background: var(--side); color: #fff; font-size: 2.7rem; font-weight: 800;
+.side b { flex: none; width: 3.4rem; min-height: 3.5rem; display: flex; align-items: center;
+  justify-content: center; background: var(--side); color: #fff; font-size: 3.5rem; font-weight: 800;
   line-height: 1; border-radius: 10px 10px 0 0; }
 .side span { align-self: center; padding: .4rem 0; }
 .hero .chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
@@ -172,7 +172,7 @@ CSS = """<style>
   /* A phone gets the three letters and names, so the figures start sooner. */
   .hero .sides { gap: .35rem; margin-top: .65rem; }
   .hero .sides > div { flex-direction: column; }
-  .hero .sides b { width: 100%; height: 2.9rem; font-size: 2.5rem; }
+  .hero .sides b { width: 100%; height: 3.4rem; font-size: 3.4rem; }
   .hero .sides span { padding: .35rem .2rem .45rem; align-self: auto; }
   .hero .sides strong { font-size: .76rem; text-align: center; }
   .hero .sides small { display: none; }
