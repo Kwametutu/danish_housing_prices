@@ -23,6 +23,7 @@ import pandas as pd
 
 import checks
 import context
+import distances
 import extract
 import housing
 import market
@@ -36,6 +37,8 @@ HOME_STOCK = context.HOME_STOCK
 WEATHER, OUTLOOK = "fact_weather_years.csv", "fact_climate_outlook.csv"
 # From DMI's Climate Atlas, which is published about once a year (scripts/build_outlook.py).
 OUTLOOK_SOURCE = housing.DATA / "reference" / "climate_outlook.csv"
+# From OpenStreetMap, once a year or less (scripts/build_distances.py).
+DISTANCES_SOURCE = housing.DATA / "reference" / "distances_postcode.csv"
 TIME_LIMIT = 20 * 60
 PRICES_MAY_WAIT = 10  # days between a quarter's first and last price table
 
@@ -97,6 +100,7 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
         set(towns.area_code[towns.level == "municipality"]))
     years = weather.yearly(raw)
     gold[WEATHER] = years[years.area_code.isin(every_area)].reset_index(drop=True)
+    gold[distances.FACT] = pd.read_csv(DISTANCES_SOURCE, dtype={"postcode": str, "area_code": str})
     outlook = pd.read_csv(OUTLOOK_SOURCE, dtype={"area_code": str})
     gold[OUTLOOK] = outlook[outlook.area_code.isin(every_area)].reset_index(drop=True)
     areas = {
@@ -238,6 +242,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         context.check_taxes(gold[TAX_RATES], municipalities)
         context.check_home_stock(gold[HOME_STOCK], municipalities)
         postcodes.check(gold[postcodes.FACT])
+        distances.check(gold[distances.FACT], gold[postcodes.DIM])
         restated = []
         if (root / "gold" / postcodes.FACT).exists():
             restated.append(postcodes.compare(

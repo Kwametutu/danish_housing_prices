@@ -20,7 +20,7 @@ from pathlib import Path
 # A push updates the running app in place: drop our modules if their files changed.
 _OURS = ("housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
-         "checklist", "outlook", "sources", "homes")
+         "checklist", "outlook", "sources", "homes", "distances")
 if any(
     (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
     for n in _OURS
@@ -33,6 +33,7 @@ import streamlit as st  # noqa: E402
 
 import area_profile  # noqa: E402
 import homes  # noqa: E402
+import distances  # noqa: E402
 import checklist  # noqa: E402
 import checks  # noqa: E402, F401
 import context  # noqa: E402
@@ -58,10 +59,16 @@ st.html(theme.CSS)
 
 data = views.load(views.data_version())
 DEFAULTS = {"area": "101", "type": "0111", "vs": None}
+def _profile(data, pick) -> None:
+    """What the area is like, then how far its postcodes are from day care and school."""
+    area_profile.draw(data, pick)
+    distances.draw(data, pick)
+
+
 DRAW = {
     "price": views.price,
     "find": finder.draw,
-    "profile": area_profile.draw,
+    "profile": _profile,
     "homes": homes.draw,
     "nature": nature.draw,
     "afford": costs.draw,

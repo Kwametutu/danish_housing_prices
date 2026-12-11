@@ -1,0 +1,12 @@
+{
+  "source": "OpenStreetMap contributors, Geofabrik extract of Denmark (ODbL)",
+  "extract_file": "denmark.osm.pbf",
+  "extract_timestamp": "2026-12-10T21:21:06Z",
+  "extract_sha256": "446b9360acbfd9826efca6110cae624e4a5de5957e2143b378c6d6058e752423",
+  "addresses": 2616337,
+  "daycare_sites": 3119,
+  "school_sites": 2718,
+  "official_daycare_units": 3913,
+  "min_share": 0.75,
+  "municipalities_without_daycare_distance": 55
+}

@@ -18,7 +18,7 @@ The menu has four sections, in the order a buyer asks.
 | Prices | Home prices | What do homes sell for, which postcodes cost more, how many are sold? |
 | Prices | Rates & economy | Where are interest rates and inflation, and have prices really risen? |
 | Areas | Find an area | Which municipalities fit my budget, commute, safety, nature and flood limits? |
-| Areas | Area profile | What is it like there, in full or for a family, a commuter, someone retiring, a green or a careful buyer? |
+| Areas | Area profile | What is it like there, in full or for a family, a commuter, someone retiring, a green or a careful buyer? How far is it to day care and school, postcode by postcode? |
 | Areas | Home types | What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes? |
 | Areas | Climate & nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
 | Costs | Can I afford it? | What would it cost a month, and in cash on the day? |
@@ -202,6 +202,8 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/gold/sources.json` | `pipeline.py` | each table's release time; moves only on publication |
 | `data/reference/environment.csv` | `scripts/build_environment.py` | Danmarks Miljøportal, DCE, the state's flood maps; borders from OpenStreetMap |
 | `data/geo/nature/*.json` | `scripts/build_environment.py` | the same, one map file per municipality |
+| `data/reference/distances_postcode.csv`, `distances.csv`, `distances_coverage.csv`, `care_sites.csv`, `distances_source.json` | `scripts/build_distances.py` | OpenStreetMap (Geofabrik extract of Denmark): the nearest day care and school to every address; each municipality's day care tested against Statistics Denmark's count of units (BOERN4) |
+| `data/gold/fact_postcode_distances.csv` | `pipeline.build` | `data/reference/distances_postcode.csv`, checked by `distances.check` |
 | `data/geo/municipalities.geojson` | `scripts/build_map.py` | OpenStreetMap (Nominatim lookup); municipality codes from Wikidata |
 | `assets/qidcas_partners_logo_white.svg` | copied by hand | The Qidcas partners brand files; the footer shows it with the motto |
 | `see.py` (`LETTERS`) | outlines of S and E at weight 600 | Source Serif 4 (SIL Open Font License 1.1), as shipped with Streamlit; the header badges fill their blocks with them |
@@ -219,7 +221,7 @@ included. It says nothing about rain, rivers or groundwater.
 | [Danmarks Miljøportal](https://arealdata.miljoeportal.dk) | Natura 2000, conservation areas, bathing water | CC0; credit "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data" |
 | Aarhus University, DCE | Fine particles | CC BY 4.0 |
 | [Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning) | Draft sea-flood maps | CC BY 4.0 |
-| [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Municipal borders | ODbL |
+| [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Municipal borders; the addresses and the day-care and school sites for the distances | ODbL |
 | Danish law and public guidance | Taxes, fees, buying rules | Cited one by one in `rules.py` |
 
 The background map tiles are CARTO's, loaded by the reader's browser on the Climate & nature view.

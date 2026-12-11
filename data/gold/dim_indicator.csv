@@ -17,6 +17,8 @@ over_65,people,Aged 65 or over,% of residents,1,FOLK1A,A sign of how many retire
 higher_education,people,With higher education,% aged 25 to 64,1,HFUDD11,"A short, medium or long education after upper secondary school."
 net_moves,people,Net moves from the rest of Denmark,"per 1,000 residents",1,BEV107,Moved in minus moved out within Denmark in a year. Above zero: more arrive.
 commute,daily,Average distance to work,km one way,1,AFSTB4,For employed residents.
+daycare_distance,daily,Distance to the nearest day care,"km, straight line",1,OSM,"Straight-line distance from an address to the closest nursery or kindergarten on the map, averaged over the municipality's postcodes by their residents. Left out where too few of its day-care units are mapped for the figure to be fair."
+school_distance,daily,Distance to the nearest school,"km, straight line",1,OSM,"Straight-line distance from an address to the closest primary and lower secondary school on the map, averaged over the municipality's postcodes by their residents. By road it is longer."
 gp_distance,daily,Distance to the nearest doctor,km by road,1,SUNDAF01,Average distance from residents to the closest general practice. Statistics Denmark calls these figures experimental.
 crime,daily,Reported offences,"per 1,000 residents a year",0,STRAF11,All reported offences. City centres score high because visitors count too.
 burglary,daily,Home burglaries,"per 1,000 residents a year",1,STRAF11,Reported burglaries in homes.

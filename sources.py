@@ -83,7 +83,8 @@ def draw(data, pick) -> None:
         "- **[Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning)**: "
         "the state's draft sea-flood maps (CC BY 4.0).\n"
         "- **[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)**: municipal "
-        "borders (ODbL). The background maps are by CARTO."
+        "borders, and the addresses and the day-care and school sites behind the distances "
+        "to them (ODbL). The background maps are by CARTO."
     )
 
     theme.section("Prices", "money", "home")

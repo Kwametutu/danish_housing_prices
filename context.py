@@ -78,9 +78,12 @@ TABLES = sorted({table for table, _ in QUERIES.values()})
 
 # Figures computed from open map data, once a year or less (scripts/build_environment.py).
 ENVIRONMENT = Path(__file__).resolve().parent / "data" / "reference" / "environment.csv"
+# Distances from every address to the nearest day care and school (scripts/build_distances.py).
+DISTANCES = ENVIRONMENT.with_name("distances.csv")
 MAPS = "https://arealdata.miljoeportal.dk"
 # Publishers other than Statistics Denmark: the "table" of a measure -> (name, address)
 OTHER_SOURCES = {
+    "OSM": ("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
     "DMI": ("DMI climate data", "https://www.dmi.dk/friedata/dokumentation/climate-data"),
     "ENERGINET": ("Energinet, Energi Data Service", "https://www.energidataservice.dk"),
     "NATURA": ("Danmarks Miljøportal, Natura 2000", MAPS),
@@ -170,6 +173,16 @@ INDICATORS = [
               "Moved in minus moved out within Denmark in a year. Above zero: more arrive."),
     Indicator("commute", "daily", "Average distance to work", "km one way", 1, "AFSTB4",
               1, 150, 1.0, "For employed residents."),
+    Indicator("daycare_distance", "daily", "Distance to the nearest day care", "km, straight line",
+              1, "OSM", 0.01, 30, 0.4,
+              "Straight-line distance from an address to the closest nursery or kindergarten on "
+              "the map, averaged over the municipality's postcodes by their residents. Left "
+              "out where too few of its day-care units are mapped for the figure to be fair."),
+    Indicator("school_distance", "daily", "Distance to the nearest school", "km, straight line",
+              1, "OSM", 0.01, 30, 1.0,
+              "Straight-line distance from an address to the closest primary and lower secondary "
+              "school on the map, averaged over the municipality's postcodes by their "
+              "residents. By road it is longer."),
     Indicator("gp_distance", "daily", "Distance to the nearest doctor", "km by road", 1,
               "SUNDAF01", 0.05, 40, 0.95,
               "Average distance from residents to the closest general practice. "
@@ -263,7 +276,8 @@ BY_KEY = {i.key: i for i in INDICATORS}
 
 NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
               "over_65", "higher_education", "commute", "crime", "nursery_ratio",
-              "kindergarten_ratio", "class_size", "gp_distance", "jobs", "nursing_wait", "pm25",
+              "kindergarten_ratio", "class_size", "gp_distance", "daycare_distance",
+              "school_distance", "jobs", "nursing_wait", "pm25",
               "electric_cars", "temperature", "rain", "sunshine", "frost_days"}
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
@@ -572,7 +586,8 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     year = int(stock.year.max())
     series |= {key: (values, str(year)) for key, values in home_shares(stock, year).items()}
     series |= weather.indicators(raw, people)
-    mapped = pd.read_csv(ENVIRONMENT, dtype={"area_code": str, "period": str})
+    mapped = pd.concat([pd.read_csv(path, dtype={"area_code": str, "period": str})
+                        for path in (ENVIRONMENT, DISTANCES)], ignore_index=True)
     for key, part in mapped.groupby("indicator"):
         series[key] = (part.set_index("area_code").value, str(part.period.iloc[0]))
     rows = []

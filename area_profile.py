@@ -15,7 +15,7 @@ AUDIENCES = {
     "all": ("Everything", ()),
     "families": ("Families", (
         "nursery_ratio", "kindergarten_ratio", "class_size", "under_18", "crime", "burglary",
-        "road_injuries", "sports", "nature", "gp_distance")),
+        "road_injuries", "sports", "nature", "gp_distance", "daycare_distance", "school_distance")),
     "commuters": ("Commuters", (
         "commute", "jobs", "unemployment", "income", "municipal_tax", "broadband",
         "road_injuries", "electric_cars")),
