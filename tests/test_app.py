@@ -16,6 +16,7 @@ import costs
 import finder
 import housing
 import market
+import nature
 import outlook
 import rules
 import sources
@@ -296,7 +297,7 @@ def test_the_map_has_every_municipality_the_right_way_round():
 
 def test_the_sources_view_names_every_table():
     page = text(open_app("sources"))
-    for table in {*context.TABLES, "EJ56", "EJEN77", "BM010", "geoBoundaries"}:
+    for table in {*context.TABLES, "EJ56", "EJEN77", "BM010", "OpenStreetMap"}:
         assert table in page, table
 
 
@@ -405,3 +406,49 @@ def test_every_source_is_listed_with_when_it_last_released():
     page = sources.freshness(load().releases, dt.date.today())
     for table in context.TABLES:
         assert table in page, table
+
+
+# --- nature and flood risk ------------------------------------------------------------------
+
+def test_every_municipality_has_every_nature_figure_and_a_map():
+    data = load()
+    figures = pd.read_csv(context.ENVIRONMENT, dtype={"area_code": str})
+    for key in ("natura", "preserved", "bathing", "sea_flood", "pm25"):
+        assert set(data.towns) <= set(figures.area_code[figures.indicator == key]), key
+    for code in data.towns:
+        found = json.loads((nature.LAYERS / f"{code}.json").read_text(encoding="utf-8"))
+        assert found["type"] == "FeatureCollection", code
+        assert {f["properties"]["layer"] for f in found["features"]} <= set(nature.CHOICES), code
+
+
+def test_the_flood_card_shows_the_published_figure():
+    data = load()
+    app = open_app()
+    app.selectbox(key="area").set_value("155").run()
+    go(app, "nature")
+    shown = {m.label: m.value for m in app.metric}
+    assert shown["Land the sea could flood"] == f"{data.facts.at['155', 'sea_flood']:.1f}%"
+    assert not app.exception
+
+
+def test_a_wider_area_has_figures_and_asks_for_a_municipality_for_the_map():
+    app = open_app()
+    app.selectbox(key="area").set_value("07").run()
+    go(app, "nature")
+    assert not app.exception
+    assert "Pick a municipality" in app.info[0].value
+    assert {m.label: m.value for m in app.metric}["Land the sea could flood"] != "—"
+
+
+def test_the_map_is_framed_around_the_municipality_even_far_to_the_east():
+    centre, zoom = nature.frame_of(nature.outline("400", 0)["geometry"])
+    assert 14.6 < centre["lon"] < 15.2 and 54.9 < centre["lat"] < 55.4
+    assert 7 < zoom < 12
+
+
+def test_the_flood_limit_removes_the_most_exposed():
+    data = load()
+    frame = finder.table(data, "0111", 100)
+    keep, _ = finder.matches(frame, "all", 15.0, 40, 150, 0, 25)
+    assert "155" not in set(frame.index[keep])
+    assert (frame.sea_flood[keep] <= 25).all()

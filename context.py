@@ -8,6 +8,7 @@ must look like, ``area_indicators`` and ``economy`` what the page reads.
 import io
 import math
 import re
+from pathlib import Path
 from typing import NamedTuple
 
 import pandas as pd
@@ -63,6 +64,18 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
 }
 TABLES = sorted({table for table, _ in QUERIES.values()})
 
+# Figures computed from open map data, once a year or less (scripts/build_environment.py).
+ENVIRONMENT = Path(__file__).resolve().parent / "data" / "reference" / "environment.csv"
+MAPS = "https://arealdata.miljoeportal.dk"
+MAP_SOURCES = {  # the "table" of each such measure -> (who publishes it, where)
+    "NATURA": ("Danmarks Miljøportal, Natura 2000", MAPS),
+    "PRESERVED": ("Danmarks Miljøportal, conservation orders", MAPS),
+    "SEAFLOOD": ("State draft sea-flood maps",
+                 "https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning"),
+    "AIR": ("Aarhus University (DCE), via Danmarks Miljøportal", MAPS),
+    "BATHING": ("Danmarks Miljøportal, bathing water", MAPS),
+}
+
 
 class Indicator(NamedTuple):
     key: str
@@ -86,7 +99,7 @@ DOMAINS = {
     "homes": "The homes there",
     "people": "People",
     "daily": "Daily life and safety",
-    "nature": "Nature",
+    "nature": "Nature, air and flood risk",
 }
 
 INDICATORS = [
@@ -167,12 +180,27 @@ INDICATORS = [
               "Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."),
     Indicator("forest", "nature", "Land that is forest", "% of area", 1, "AREALDK2", 0, 80, 1.0,
               "Share of the land area covered by forest."),
+    Indicator("natura", "nature", "Land in Natura 2000 areas", "% of land", 1, "NATURA",
+              0, 100, 1.0, "The EU's network of areas protected for rare nature and birds."),
+    Indicator("preserved", "nature", "Land under a conservation order", "% of land", 1,
+              "PRESERVED", 0, 100, 1.0,
+              "Protected against building and changes. Orders that only protect the view of "
+              "a church are left out."),
+    Indicator("bathing", "nature", "Bathing spots with excellent water", "spots", 0, "BATHING",
+              0, 1000, 1.0, "Official bathing sites rated excellent."),
+    Indicator("sea_flood", "nature", "Land the sea could flood", "% of land", 1, "SEAFLOOD",
+              0, 100, 1.0,
+              "In a once-in-100-years storm surge with the sea level of 2150, from the "
+              "state's draft map. Check the address too."),
+    Indicator("pm25", "nature", "Fine particles in the air", "µg per m³", 1, "AIR", 1, 40, 1.0,
+              "Yearly average (PM2.5), modelled on 1 km squares. It differs little between "
+              "municipalities."),
 ]
 BY_KEY = {i.key: i for i in INDICATORS}
 
 NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
               "over_65", "higher_education", "commute", "crime", "nursery_ratio",
-              "kindergarten_ratio", "class_size", "gp_distance", "jobs", "nursing_wait"}
+              "kindergarten_ratio", "class_size", "gp_distance", "jobs", "nursing_wait", "pm25"}
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
@@ -377,6 +405,9 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "sports": (_by_area(collected(t["idrfac01"], "IDRFAC")) / people * 10_000, t["idrfac01"]),
         "nursing_wait": (_by_area(t["aed16"]), t["aed16"]),
     }
+    mapped = pd.read_csv(ENVIRONMENT, dtype={"area_code": str, "period": str})
+    for key, part in mapped.groupby("indicator"):
+        series[key] = (part.set_index("area_code").value, str(part.period.iloc[0]))
     rows = []
     for indicator in INDICATORS:
         values, source = series[indicator.key]
@@ -388,7 +419,7 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         rows.append(pd.DataFrame({
             "area_code": values.index,
             "indicator": indicator.key,
-            "period": _period(source),
+            "period": source if isinstance(source, str) else _period(source),
             "value": values.round(3).to_numpy(),
         }))
     return pd.concat(rows, ignore_index=True)

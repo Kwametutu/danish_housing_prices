@@ -28,3 +28,8 @@ kindergarten_ratio,daily,Kindergarten: children per adult,ages 3 to 5,1,BOERN8,F
 class_size,daily,Pupils per school class,state schools,1,KVOTIEN,Average in the municipal primary and lower secondary schools.
 nature,nature,"Land that is forest, open nature or water",% of area,1,AREALDK2,"Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."
 forest,nature,Land that is forest,% of area,1,AREALDK2,Share of the land area covered by forest.
+natura,nature,Land in Natura 2000 areas,% of land,1,NATURA,The EU's network of areas protected for rare nature and birds.
+preserved,nature,Land under a conservation order,% of land,1,PRESERVED,Protected against building and changes. Orders that only protect the view of a church are left out.
+bathing,nature,Bathing spots with excellent water,spots,0,BATHING,Official bathing sites rated excellent.
+sea_flood,nature,Land the sea could flood,% of land,1,SEAFLOOD,"In a once-in-100-years storm surge with the sea level of 2150, from the state's draft map. Check the address too."
+pm25,nature,Fine particles in the air,µg per m³,1,AIR,"Yearly average (PM2.5), modelled on 1 km squares. It differs little between municipalities."

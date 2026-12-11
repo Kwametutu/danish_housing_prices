@@ -32,6 +32,9 @@ MEASURES = {
     "road_injuries": ("Road injuries per 1,000", 2, False),
     "nursing_wait": ("Wait for a nursing home, days", 0, False),
     "sports": ("Sports facilities per 10,000", 0, True),
+    "sea_flood": ("Land the sea could flood, %", 1, False),
+    "natura": ("Land in Natura 2000 areas, %", 1, True),
+    "bathing": ("Excellent bathing spots", 0, True),
 }
 # The chosen measure's column heading, short enough for a phone.
 SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_education": "Educated",
@@ -40,10 +43,11 @@ SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_edu
          "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class",
          "district_heating": "District heat", "gp_distance": "Doctor km",
          "population_forecast": "Forecast", "jobs": "Jobs", "new_homes": "New homes",
-         "road_injuries": "Injuries", "nursing_wait": "Wait", "sports": "Sports"}
+         "road_injuries": "Injuries", "nursing_wait": "Wait", "sports": "Sports",
+         "sea_flood": "Flood %", "natura": "Natura %", "bathing": "Beaches"}
 GROUPS = {"all": "Everywhere", **housing.GROUPS}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
-NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0}
+NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0, "flood": 75}
 DEFAULT_SIZE = 100
 
 
@@ -65,7 +69,8 @@ def table(data, kind: str, size: int) -> pd.DataFrame:
     return frame
 
 
-def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int, green: int):
+def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int, green: int,
+            flood: int = NO_LIMIT["flood"]):
     """Which municipalities pass, and how many fail only because a figure is missing.
 
     A municipality with no figure for an active filter is left out: it cannot be shown
@@ -80,6 +85,7 @@ def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int,
         ("commute", km, NO_LIMIT["km"], True),
         ("crime", safe, NO_LIMIT["safe"], True),
         ("nature", green, NO_LIMIT["green"], False),
+        ("sea_flood", flood, NO_LIMIT["flood"], True),
     ):
         if limit == free:
             continue
@@ -164,10 +170,12 @@ def draw(data, pick) -> None:
             safe = _slider(st, "Most reported offences per 1,000 residents", 35, 150, "safe", 5,
                            help="At 150 there is no limit.")
             green = _slider(st, "Least forest, open nature and water, %", 0, 40, "green", 1)
+            flood = _slider(st, "Most land the sea could flood, %", 0, 75, "flood", 5,
+                            help="By 2150, from the state's draft map. At 75 there is no limit.")
             st.button("Clear all filters", on_click=reset)
 
     frame = table(data, pick.kind, size)
-    keep, unknown = matches(frame, within, budget, km, safe, green)
+    keep, unknown = matches(frame, within, budget, km, safe, green, flood)
     found = int(keep.sum())
     with results:
         note = f"**{found} of {len(frame)} municipalities** match."

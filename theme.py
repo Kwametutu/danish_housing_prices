@@ -76,10 +76,15 @@ CSS = """<style>
 .key span::before { content: ''; display: inline-block; width: .75rem; height: .75rem;
   border-radius: 50%; margin-right: .35rem; background: var(--dot); vertical-align: -1px; }
 .key span.bar::before { width: 3px; border-radius: 0; background: currentColor; }
+/* Nine views fit one row on a wide screen when the buttons are a little tighter. */
+@media (min-width: 901px) {
+  .st-key-view [data-testid='stButtonGroup'] button { padding-left: .5rem; padding-right: .5rem; }
+  .st-key-view [data-testid='stButtonGroup'] button * { font-size: .82rem; }
+}
 /* Four cards in a row need a wide screen; a tablet gets two. */
 @media (max-width: 900px) {
   .st-key-view [data-testid='stButtonGroup'] > div { display: grid !important; gap: 5px;
-    grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .st-key-view [data-testid='stButtonGroup'] button { width: 100%; height: 100%; margin: 0 !important;
     border-radius: 9px !important; padding: .35rem .2rem; justify-content: center; }
   .st-key-view [data-testid='stButtonGroup'] button * { white-space: normal !important;
@@ -87,6 +92,7 @@ CSS = """<style>
   [class*='st-key-cards'] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
 }
 @media (max-width: 640px) {
+  .st-key-view [data-testid='stButtonGroup'] > div { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   [data-testid='stMainBlockContainer'] { padding-left: 1rem; padding-right: 1rem; }
   .hero { padding: .85rem 1rem; border-radius: 12px; }
   .hero h1 { font-size: 1.3rem !important; }

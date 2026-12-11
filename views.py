@@ -16,6 +16,7 @@ VIEWS = {
     "price": "🏠 Prices",
     "find": "🗺️ Find an area",
     "profile": "👥 Area profile",
+    "nature": "🌳 Nature & risk",
     "afford": "💰 Can I afford it?",
     "tax": "🧾 Taxes",
     "buy": "✅ Before you buy",
@@ -443,6 +444,6 @@ def footer(data: Data) -> None:
         st.info("A newer quarter should be out by now, so these figures may be behind.")
     st.caption(
         f"Sources: Finans Danmark (released {_day(data.released)}), Statistics Denmark "
-        f"(updated {_day(data.updated)}), Danmarks Nationalbank; map outlines from "
-        "geoBoundaries. Details and terms are under Sources."
+        f"(updated {_day(data.updated)}), Danmarks Nationalbank; maps from Danmarks "
+        "Miljøportal and OpenStreetMap contributors. Details and terms are under Sources."
     )

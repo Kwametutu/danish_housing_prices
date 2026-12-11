@@ -4,7 +4,7 @@ The shared filters, and which views show them:
 
 | Control | Question it answers        | Default    | Views                              |
 |:--------|:---------------------------|:-----------|:-----------------------------------|
-| Area    | What about my area?        | Copenhagen | prices, find, profile, afford, tax |
+| Area    | What about my area?        | Copenhagen | all but buy, economy and sources   |
 | Type    | Houses, flats or cottages? | Houses     | prices, find, afford, economy      |
 | Compare | Against which other area?  | none       | prices, profile, tax               |
 
@@ -18,7 +18,7 @@ from pathlib import Path
 
 # A push updates the running app in place: drop our modules if their files changed.
 _OURS = ("housing", "market", "context", "checks", "rules", "theme", "views", "finder",
-         "area_profile", "costs", "taxes", "checklist", "outlook", "sources")
+         "area_profile", "nature", "costs", "taxes", "checklist", "outlook", "sources")
 if any(
     (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
     for n in _OURS
@@ -37,6 +37,7 @@ import costs  # noqa: E402
 import finder  # noqa: E402
 import housing  # noqa: E402
 import market  # noqa: E402
+import nature  # noqa: E402
 import outlook  # noqa: E402
 import rules  # noqa: E402, F401
 import sources  # noqa: E402
@@ -57,6 +58,7 @@ DRAW = {
     "price": views.price,
     "find": finder.draw,
     "profile": area_profile.draw,
+    "nature": nature.draw,
     "afford": costs.draw,
     "tax": taxes.draw,
     "buy": checklist.draw,
@@ -67,6 +69,7 @@ FILTERS = {
     "price": ("area", "type", "vs"),
     "find": ("area", "type"),
     "profile": ("area", "vs"),
+    "nature": ("area",),
     "afford": ("area", "type"),
     "tax": ("area", "vs"),
     "buy": (),

@@ -29,6 +29,9 @@ def day(text: str) -> str:
 
 
 def link(table: str) -> str:
+    if table in context.MAP_SOURCES:
+        name, url = context.MAP_SOURCES[table]
+        return f"[{name}]({url})"
     return f"[{table}](https://www.statbank.dk/{table.lower()})"
 
 
@@ -57,8 +60,14 @@ def draw(data, pick) -> None:
         "everything about people, income, taxes, safety, schools, land and consumer prices.\n"
         "- **[Danmarks Nationalbank](https://www.nationalbanken.dk/en)**: mortgage rates and "
         "its own interest rate.\n"
-        "- **[geoBoundaries](https://www.geoboundaries.org)** and Wikimedia Commons: the "
-        "outlines on the map (public domain)."
+        "- **[Danmarks Miljøportal](https://arealdata.miljoeportal.dk)**: Natura 2000, "
+        "conservation areas and bathing water (CC0). Indeholder data, som benyttes i henhold "
+        "til vilkår for brug af danske offentlige data.\n"
+        "- **Aarhus University, DCE**: fine particles in the air (CC BY 4.0).\n"
+        "- **[Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning)**: "
+        "the state's draft sea-flood maps (CC BY 4.0).\n"
+        "- **[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)**: municipal "
+        "borders (ODbL). The background maps are by CARTO."
     )
 
     theme.section("Prices", "money", "🏠")

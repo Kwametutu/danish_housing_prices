@@ -41,7 +41,8 @@ def stands_out(data, code: str) -> list[str]:
         mine = value(data, code, i.key)
         everyone = data.facts.reindex(data.towns)[i.key].dropna() if i.key in data.facts else []
         # A count of residents says how big a place is, not what it is like.
-        if mine is None or len(everyone) < 20 or i.key == "population":
+        # Fine particles differ too little for a rank among them to mean anything.
+        if mine is None or len(everyone) < 20 or i.key in ("population", "pm25"):
             continue
         higher, lower = int((everyone > mine).sum()), int((everyone < mine).sum())
         if higher < 5:
