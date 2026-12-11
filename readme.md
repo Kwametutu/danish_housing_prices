@@ -183,7 +183,7 @@ included. It says nothing about rain, rivers or groundwater.
 |:---|:---|:---|
 | [Statistics Denmark](https://www.dst.dk/en/presse/kildeangivelse) | Prices, people, taxes, safety, homes, land | Free with the source named (CC BY 4.0); further processing is ours |
 | Danmarks Nationalbank, through Statistics Denmark | Mortgage and policy rates | As above |
-| [Finans Danmark](https://finansdanmark.dk/en/disclaimer/) | Price per m², sales, days on market | Free to copy with Finance Denmark named; content not to be altered. See the open point |
+| [Finans Danmark](https://finansdanmark.dk/en/disclaimer/), Boligmarkedsstatistikken | Price per m², sales, days on market | May be quoted with the source named; see below |
 | [Danmarks Miljøportal](https://arealdata.miljoeportal.dk) | Natura 2000, conservation areas, bathing water | CC0; credit "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data" |
 | Aarhus University, DCE | Fine particles | CC BY 4.0 |
 | [Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning) | Draft sea-flood maps | CC BY 4.0 |
@@ -192,6 +192,17 @@ included. It says nothing about rain, rivers or groundwater.
 
 The background map tiles are CARTO's, loaded by the reader's browser on the Nature & risk view.
 
-**Open point.** Finans Danmark's terms name the websites `finansdanmark.dk` and `fida.dk`. The tables
-are served from `rkr.statbank.dk`, which they do not name. This project reads the terms as covering
-them; Finans Danmark has not confirmed it. `stat@fida.dk` is the statistics contact to ask.
+### What Finans Danmark allows
+
+Read on 11 December 2026, on `finansdanmark.dk`:
+
+- [Questions and answers on the housing statistics](https://finansdanmark.dk/tal-og-data/boligstatistik/boligmarkedsstatistikken/spoergsmaal-og-svar-om-boligmarkedsstatistikken/),
+  question 20: the statistics may be quoted, and naming "Boligmarkedsstatistikken" as the source is
+  sufficient. Question 16: all price and sales figures are available to extract.
+- [Disclaimer](https://finansdanmark.dk/en/disclaimer/): material on `finansdanmark.dk` and
+  `fida.dk` may be copied free of charge with Finance Denmark stated as source, unchanged.
+- [The statistics page](https://finansdanmark.dk/tal-og-data/boligstatistik/boligmarkedsstatistikken/)
+  sends readers to the statistics bank, which this project reads, to extract figures.
+
+**Open point.** None of these mentions downloading by a program, or keeping copies of the files in a
+public repository (`data/bronze/*.px`). Their address for questions is `mail@finansdanmark.dk`.

@@ -451,7 +451,7 @@ def footer(data: Data) -> None:
     if overdue(data, dt.date.today()):
         st.info("A newer quarter should be out by now, so these figures may be behind.")
     st.caption(
-        f"Sources: Finans Danmark (released {_day(data.released)}), Statistics Denmark "
+        f"Sources: Finans Danmark, Boligmarkedsstatistikken (released {_day(data.released)}); Statistics Denmark "
         f"(updated {_day(data.updated)}), Danmarks Nationalbank; maps from Danmarks "
         "Miljøportal and OpenStreetMap contributors. Details and terms are under Sources."
     )

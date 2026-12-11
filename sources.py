@@ -14,6 +14,10 @@ FD_LICENCE = (
     "electronically and in paper form - provided that Finance Denmark is expressly "
     "stated as source. It is not allowed to change or distort the content."
 )
+FD_QUESTIONS = (
+    "https://finansdanmark.dk/tal-og-data/boligstatistik/boligmarkedsstatistikken/"
+    "spoergsmaal-og-svar-om-boligmarkedsstatistikken/"
+)
 DST_LICENCE = (
     "All statistics on Statistikbanken.dk and the website dst.dk can be used free of "
     "charge commercially as well as non-commercially. It is, however, required to "
@@ -73,7 +77,7 @@ def draw(data, pick) -> None:
     theme.section("Prices", "money", "🏠")
     st.markdown(
         "| What | Publisher and table | Last released |\n|:---|:---|:---|\n"
-        "| Price per m², sales, days on market | Finans Danmark, "
+        "| Price per m², sales, days on market | Finans Danmark, Boligmarkedsstatistikken, "
         f"[BM010, BM020, BM030](https://rkr.statbank.dk/statbank5a) | {day(data.released)} |\n"
         f"| Price index and average price | Statistics Denmark, {link('EJ56')}, {link('EJEN77')} "
         f"| {day(data.updated)} |"
@@ -148,7 +152,9 @@ def draw(data, pick) -> None:
     theme.section("Terms of use", "money", "📜")
     st.markdown(
         f"**Finans Danmark's** terms for its website: “{FD_LICENCE}” "
-        "([source](https://finansdanmark.dk/en/disclaimer/))."
+        "([source](https://finansdanmark.dk/en/disclaimer/)). Its questions and answers on the "
+        "housing statistics add that you may quote them, naming “Boligmarkedsstatistikken” as "
+        f"the source ([question 20, in Danish]({FD_QUESTIONS}))."
     )
     st.markdown(
         f"**Statistics Denmark's** licence: “{DST_LICENCE}” "

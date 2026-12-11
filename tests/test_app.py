@@ -550,3 +550,9 @@ def test_the_link_after_show_them_on_the_map_keeps_the_budget(after_a_visit_to_t
 def test_the_key_above_the_list_keeps_the_currency_in_capitals():
     app = open_app("find")
     assert "price per m², DKK" in words(app) and "dkk" not in words(app)
+
+
+@pytest.mark.parametrize("view", ["price", "sources"])
+def test_the_square_metre_prices_are_credited_the_way_finans_danmark_asks(view):
+    """Their FAQ, question 20: naming "Boligmarkedsstatistikken" as the source is sufficient."""
+    assert "Finans Danmark, Boligmarkedsstatistikken" in words(open_app(view))
