@@ -6,7 +6,8 @@ repository, refreshes them by itself and makes no data call when a page loads.
 
 Live and public: <https://danish-housing-prices.streamlit.app> (Streamlit Community Cloud, free).
 A push to `main` updates it in place; the host may put it to sleep when nobody visits, and a
-visitor can then wake it. The repository is public so that it can be hosted.
+visitor can then wake it. The app is public whether or not the repository is: after changing the
+repository's visibility, check under the app's Sharing settings that the app is still public.
 
 ## What it answers
 
@@ -204,5 +205,7 @@ Read on 11 December 2026, on `finansdanmark.dk`:
 - [The statistics page](https://finansdanmark.dk/tal-og-data/boligstatistik/boligmarkedsstatistikken/)
   sends readers to the statistics bank, which this project reads, to extract figures.
 
-**Open point.** None of these mentions downloading by a program, or keeping copies of the files in a
-public repository (`data/bronze/*.px`). Their address for questions is `mail@finansdanmark.dk`.
+**Confirmed by the owner, 11 December 2026.** The owner was told on a call that showing the figures
+is allowed with the correct reference and credits, and confirms that downloading them automatically
+is allowed. So that copies of the downloaded files (`data/bronze/*.px`) are not published, the
+repository is to be private. Their address for questions is `mail@finansdanmark.dk`.
