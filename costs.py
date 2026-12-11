@@ -7,6 +7,7 @@ import pandas as pd
 import streamlit as st
 
 import housing
+import rules
 import theme
 import views
 
@@ -76,11 +77,12 @@ def draw(data, pick) -> None:
 
     a, b = st.columns(2)
     size = _number(f"Size of home, m² ({kind.lower()})", "size", 100, 40, 220, 5, a)
-    down = _number("Down payment, % of the price", "down", 5, 5, 50, 1, b,
-                   help="Lenders normally ask for at least 5%.")
+    down = _number("Down payment, % of the price", "down", rules.MIN_DOWN_PAYMENT,
+                   rules.MIN_DOWN_PAYMENT, 50, 1, b,
+                   help=f"Lenders normally ask for at least {rules.MIN_DOWN_PAYMENT}%.")
     rate = _number("Interest rate, % a year", "rate", round(average * 20) / 20, 0.5, 10.0, 0.05, a,
                    fmt="%.2f", help=f"Starts at the average for new mortgage loans, {average:.2f}% in {month}.")
-    years = _number("Years to repay", "years", 30, 10, 30, 5, b)
+    years = _number("Years to repay", "years", rules.MAX_YEARS, 10, rules.MAX_YEARS, 5, b)
     # An income is personal: it stays in this visit and is never put into the address.
     if "pay" not in st.session_state:
         st.session_state["pay"] = DEFAULT_INCOME
@@ -99,13 +101,15 @@ def draw(data, pick) -> None:
     else:
         price = float(price_m2) * size
         cash = price * down / 100
+        deed, mortgage = rules.deed_fee(price), rules.mortgage_fee(price - cash)
         monthly = monthly_payment(price - cash, rate, years)
         share = monthly / income
         with st.container(horizontal=True, key="cards_cost"):
             st.metric("Price of this home, DKK", f"{price:,.0f}", border=True)
             st.metric("Mortgage a month, DKK", f"{monthly:,.0f}", border=True)
             st.metric("Share of your income", f"{share:.0%}", border=True)
-            st.metric("Cash up front, DKK", f"{cash:,.0f}", border=True)
+            st.metric("Cash to buy, DKK", f"{cash + deed + mortgage:,.0f}", border=True,
+                      help="Down payment and the two registration fees, broken down below.")
         if share <= COMFORTABLE:
             st.success(f"Comfortable: the mortgage takes {share:.0%} of your income, within the 30% often used as a guide.")
         elif share <= STRETCHED:
@@ -119,6 +123,21 @@ def draw(data, pick) -> None:
             payment = monthly_payment(price - cash, other, years)
             rows.append(f"| {other:.2f}% ({words}) | {payment:,.0f} | {payment / income:.0%} |")
         st.markdown("\n".join(rows))
+
+        theme.section("Cash you need on the day", "homes", "🧮")
+        st.markdown(
+            "| What | DKK |\n|:---|---:|\n"
+            f"| Down payment ({down}%) | {cash:,.0f} |\n"
+            f"| Registering the deed ({rules.DEED_FEE[1]:.1%} + {rules.DEED_FEE[0]:,}) | {deed:,.0f} |\n"
+            f"| Registering the loan ({rules.MORTGAGE_FEE[1]:.2%} + {rules.MORTGAGE_FEE[0]:,}) | {mortgage:,.0f} |\n"
+            f"| **Together** | **{cash + deed + mortgage:,.0f}** |"
+        )
+        st.caption(
+            "Also set money aside for your own adviser, your half of the change-of-ownership "
+            "insurance and moving. A mortgage-credit loan covers at most "
+            f"{rules.LOAN_LIMIT[pick.kind]}% of the value of {kind.lower()}; the rest above your "
+            "down payment is usually a bank loan at a higher rate."
+        )
 
     limit = affordable_price(income, rate, years, down)
     prices = latest.price_per_m2.reindex(data.towns).dropna() * size
@@ -156,8 +175,9 @@ def draw(data, pick) -> None:
             f"The typical price of {kind.lower()} sold in {name}, not the value of your own home."
         )
     st.caption(
-        "An estimate, not an offer of credit or advice. It uses one rate for the whole loan, "
-        "although the part above 80% of the price is usually a dearer bank loan, and leaves "
-        "out property taxes, insurance, heating and the costs of buying. Prices: Finans "
-        "Danmark. Rates: Danmarks Nationalbank. Inflation: Statistics Denmark."
+        "An estimate, not an offer of credit or advice. It uses one rate for the whole loan "
+        "and leaves out property taxes (see Taxes), insurance and heating. If your debts "
+        f"come to more than {rules.HIGH_DEBT} times your yearly income before tax, some loan "
+        "types are normally refused. Prices: Finans Danmark. Rates: Danmarks Nationalbank. "
+        "Inflation: Statistics Denmark. Fees and limits: Danish law, see Sources."
     )

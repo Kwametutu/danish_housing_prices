@@ -9,12 +9,15 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
+import checklist
 import context
 import costs
 import finder
 import housing
 import market
 import outlook
+import rules
+import sources
 import taxes
 import views
 
@@ -327,7 +330,8 @@ def test_a_wider_area_says_it_has_no_rate_and_still_lists_everyone():
     app.selectbox(key="area").set_value("07").run()
     go(app, "tax")
     assert "Pick a municipality" in app.info[0].value
-    assert not app.metric
+    assert not any(m.label.startswith(("Land tax 2", "Municipal income tax", "Church tax"))
+                   for m in app.metric)
     assert len(app.dataframe[0].value) == len(load().towns)
 
 
@@ -336,3 +340,60 @@ def test_the_tax_table_has_every_municipality_cheapest_first():
     assert len(table) == len(load().towns)
     assert table["Land tax"].is_monotonic_increasing
     assert table[["Land tax", "Income tax %", "Church tax %"]].notna().all().all()
+
+
+# --- buying: costs, taxes on one home, checklist -------------------------------------------
+
+def test_the_cash_to_buy_adds_the_fees_to_the_down_payment():
+    data = load()
+    price = data.latest["0111"].price_per_m2["461"] * 100
+    app = open_app()
+    app.selectbox(key="area").set_value("461").run()
+    go(app, "afford")
+    shown = {m.label: m.value for m in app.metric}
+    cash = price * 0.05 + rules.deed_fee(price) + rules.mortgage_fee(price * 0.95)
+    assert shown["Cash to buy, DKK"] == f"{cash:,.0f}"
+
+
+def test_the_property_tax_calculator_uses_the_municipality_chosen():
+    data = load()
+    rate = taxes.history(data, "461", "land")[int(data.taxes.year.max())]
+    app = open_app()
+    app.selectbox(key="area").set_value("461").run()
+    go(app, "tax")
+    app.number_input(key="valuation").set_value(3_000_000).run()
+    app.number_input(key="land_value").set_value(1_000_000).run()
+    shown = {m.label: m.value for m in app.metric}
+    assert shown["Property value tax a year, DKK"] == "12,240"
+    assert shown["Land tax a year, DKK"] == f"{rules.land_tax(1_000_000, rate):,.0f}"
+
+
+def test_without_a_municipality_there_is_no_land_tax_to_show():
+    app = open_app()
+    app.selectbox(key="area").set_value("07").run()
+    go(app, "tax")
+    shown = {m.label: m.value for m in app.metric}
+    assert shown["Land tax a year, DKK"] == "—" and shown["Both, a year, DKK"] == "—"
+
+
+def test_ticking_a_step_counts_and_survives_a_change_of_view():
+    app = open_app("buy")
+    app.checkbox(key="done_condition").check().run()
+    app.checkbox(key="done_approval").check().run()
+    go(app, "price")
+    go(app, "buy")
+    assert app.checkbox(key="done_condition").value and app.checkbox(key="done_approval").value
+
+
+def test_the_saved_checklist_shows_what_is_done():
+    words = checklist.as_text({"done_energy"})
+    assert "[x] Energy label" in words and "[ ] Condition report" in words
+    for _, tools in checklist.LOOK_UP:
+        for _, url in tools:
+            assert url in words
+
+
+def test_every_source_is_listed_with_when_it_last_released():
+    page = sources.freshness(load().releases, dt.date.today())
+    for table in context.TABLES:
+        assert table in page, table

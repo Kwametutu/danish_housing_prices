@@ -18,6 +18,7 @@ VIEWS = {
     "profile": "👥 Area profile",
     "afford": "💰 Can I afford it?",
     "tax": "🧾 Taxes",
+    "buy": "✅ Before you buy",
     "economy": "📈 Economy",
     "sources": "📚 Sources",
 }
@@ -52,6 +53,7 @@ class Data:
     economy: pd.DataFrame
     geo: dict
     taxes: pd.DataFrame
+    releases: dict
 
 
 @dataclass
@@ -102,6 +104,7 @@ def load(version: str) -> Data:
         facts=indicators.pivot(index="area_code", columns="indicator", values="value"),
         periods=indicators.groupby("indicator").period.max().to_dict(),
         economy=pd.read_csv(housing.GOLD / "fact_economy.csv", dtype={"month": str}),
+        releases=json.loads((housing.GOLD / "sources.json").read_text(encoding="utf-8")),
         geo=outlines(),
         taxes=pd.read_csv(housing.GOLD / "fact_tax_rates.csv", dtype={"area_code": str}),
         m2=m2,

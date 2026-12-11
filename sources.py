@@ -4,7 +4,9 @@ import datetime as dt
 
 import streamlit as st
 
+import checks
 import context
+import rules
 import theme
 
 FD_LICENCE = (
@@ -28,6 +30,21 @@ def day(text: str) -> str:
 
 def link(table: str) -> str:
     return f"[{table}](https://www.statbank.dk/{table.lower()})"
+
+
+def freshness(releases: dict, today: dt.date) -> str:
+    """When each source last released, and whether it is late."""
+    late = {name for name, _ in checks.overdue(releases, today)}
+    rows = ["| Source | Releases | Last release | |", "|:---|:---|:---|:---|"]
+    for source, rhythm in checks.RHYTHM.items():
+        released = checks.released_on(releases, source)
+        if not released:
+            continue
+        name = "Finans Danmark prices" if source == "finans_danmark" else link(source)
+        often = "now and then" if rhythm == "irregular" else rhythm
+        state = "⚠️ late" if source in late else "✅"
+        rows.append(f"| {name} | {often} | {day(released)} | {state} |")
+    return "\n".join(rows)
 
 
 def draw(data, pick) -> None:
@@ -66,6 +83,21 @@ def draw(data, pick) -> None:
         rows.append(f"| {label} | {publisher}, {link(table)} | {month} |")
     st.markdown("\n".join(rows))
 
+    theme.section("Taxes, fees and rights", "homes", "⚖️")
+    st.markdown(
+        "| What | Source |\n|:---|:---|\n"
+        f"| Tax rates by municipality since 2007 | Statistics Denmark, {link('PSKAT')} |\n"
+        + "\n".join(f"| {what} | [{name}]({url}) |" for what, (name, url) in rules.SOURCES.items())
+    )
+    st.caption(f"The legal figures were read in the originals on {rules.CHECKED}.")
+
+    theme.section("How fresh is it?", "nature", "🔄")
+    st.markdown(freshness(data.releases, dt.date.today()))
+    st.markdown(
+        "The publishers are asked three times a day, and only what they have newly released "
+        "is fetched." + (f" The last update revised {data.revised:,} earlier figures." if data.revised else "")
+    )
+
     theme.section("Reading the figures", "daily", "🔎")
     st.markdown(
         "- Prices are from completed sales, not asking prices.\n"
@@ -103,11 +135,7 @@ def draw(data, pick) -> None:
         for row in data.areas[data.areas.area_code != "000"].itertuples():
             st.markdown(f"**{row.area_name}:** {row.municipalities}")
 
-    theme.section("Updates and terms", "nature", "🔄")
-    st.markdown(
-        "The publishers are checked every day and the page is updated when they release "
-        "something new." + (f" The last update revised {data.revised:,} earlier figures." if data.revised else "")
-    )
+    theme.section("Terms of use", "money", "📜")
     st.markdown(
         f"**Finans Danmark's** terms for its website: “{FD_LICENCE}” "
         "([source](https://finansdanmark.dk/en/disclaimer/))."

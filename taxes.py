@@ -1,9 +1,12 @@
-"""Taxes: what a municipality charges and how that has changed since 2007."""
+"""Taxes: what a municipality charges, how that has changed, and what a home would pay."""
+
+import datetime as dt
 
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import rules
 import theme
 
 REFORM = 2024  # a new basis for land tax: rates before and after cannot be compared
@@ -57,6 +60,45 @@ def _chart(data, lines, tax: str, suffix: str, split: bool) -> None:
                                                  "ticksuffix": "" if split else "%"})
 
 
+def calculator(data, pick, rate, year: int) -> None:
+    """The two yearly property taxes on one home, from its public valuation."""
+    theme.section("What would the property taxes be on a home?", "homes", "🧮")
+    st.markdown(
+        "Look up the address on the "
+        "[public valuation portal](https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/) "
+        "and type in its two figures."
+    )
+    a, b = st.columns(2)
+    for key, start in (("valuation", 3_000_000), ("land_value", 1_000_000)):
+        if key not in st.session_state:
+            st.session_state[key] = start
+    valuation = a.number_input("Property value (ejendomsværdi), DKK", 0, 200_000_000, step=100_000,
+                               key="valuation", persist_state="session")
+    land_value = b.number_input("Land value (grundværdi), DKK", 0, 200_000_000, step=50_000,
+                                key="land_value", persist_state="session")
+    on_value = rules.value_tax(valuation)
+    on_land = None if rate is None else rules.land_tax(land_value, rate)
+    total = None if on_land is None else on_value + on_land
+    with st.container(horizontal=True, key="cards_bill"):
+        st.metric("Property value tax a year, DKK", f"{on_value:,.0f}", border=True)
+        st.metric("Land tax a year, DKK", "—" if on_land is None else f"{on_land:,.0f}", border=True)
+        st.metric("Both, a year, DKK", "—" if total is None else f"{total:,.0f}", border=True)
+        st.metric("Both, a month, DKK", "—" if total is None else f"{total / 12:,.0f}", border=True)
+    if rate is None:
+        st.caption("Pick a municipality above: land tax depends on where the home is.")
+    note = (
+        f"{year} rules. Both taxes are charged on {rules.TAXABLE_SHARE:.0%} of the public "
+        f"valuation. Property value tax is {rules.VALUE_TAX_LOW} per 1,000, and "
+        f"{rules.VALUE_TAX_HIGH:.0f} on the taxable amount above DKK "
+        f"{rules.VALUE_TAX_THRESHOLD:,}. As a new buyer you do not take over any tax rebate "
+        "the seller has. Reductions for pensioners are not included, and a preliminary "
+        "valuation can change the bill later."
+    )
+    st.caption(note)
+    if rules.out_of_date(dt.date.today()):
+        st.warning("These tax rules have not been checked this year and may have changed.")
+
+
 def draw(data, pick) -> None:
     colour = theme.colours()
     name = data.names[pick.area]
@@ -97,6 +139,8 @@ def draw(data, pick) -> None:
                 f"**{lower} of the other {len(table) - 1} municipalities** charge a lower land "
                 f"tax rate than {name}."
             )
+
+    calculator(data, pick, None if land.empty else land.get(year), year)
 
     theme.section("Land tax rate since 2007, per 1,000", "money", "🌍")
     _chart(data, lines, "land", " per 1,000", split=True)

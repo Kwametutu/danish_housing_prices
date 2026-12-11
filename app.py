@@ -17,8 +17,8 @@ import sys
 from pathlib import Path
 
 # A push updates the running app in place: drop our modules if their files changed.
-_OURS = ("housing", "market", "context", "theme", "views", "finder", "area_profile",
-         "costs", "taxes", "outlook", "sources")
+_OURS = ("housing", "market", "context", "checks", "rules", "theme", "views", "finder",
+         "area_profile", "costs", "taxes", "checklist", "outlook", "sources")
 if any(
     (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
     for n in _OURS
@@ -30,12 +30,15 @@ if any(
 import streamlit as st  # noqa: E402
 
 import area_profile  # noqa: E402
+import checklist  # noqa: E402
+import checks  # noqa: E402, F401
 import context  # noqa: E402
 import costs  # noqa: E402
 import finder  # noqa: E402
 import housing  # noqa: E402
 import market  # noqa: E402
 import outlook  # noqa: E402
+import rules  # noqa: E402, F401
 import sources  # noqa: E402
 import taxes  # noqa: E402
 import theme  # noqa: E402
@@ -56,6 +59,7 @@ DRAW = {
     "profile": area_profile.draw,
     "afford": costs.draw,
     "tax": taxes.draw,
+    "buy": checklist.draw,
     "economy": outlook.draw,
     "sources": sources.draw,
 }
@@ -65,6 +69,7 @@ FILTERS = {
     "profile": ("area", "vs"),
     "afford": ("area", "type"),
     "tax": ("area", "vs"),
+    "buy": (),
     "economy": ("type",),
     "sources": (),
 }
