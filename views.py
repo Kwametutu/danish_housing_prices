@@ -172,8 +172,16 @@ def option(data: Data, code: str) -> str:
     """
     name = data.names[code]
     if data.levels[code] == "municipality":
-        name = f"{name} · {data.groups[code]}"
+        # Bornholm is both a municipality and its own group.
+        group = "municipality" if data.groups[code] == name else data.groups[code]
+        name = f"{name} ({group})"
     return name
+
+
+def earlier_option(data: Data, code: str) -> str:
+    """How a link shared before 11 December 2026 named the area, with a dot before the group."""
+    name = data.names[code]
+    return f"{name} · {data.groups[code]}" if data.levels[code] == "municipality" else name
 
 
 def wider_with_price(data: Data, code: str, kind: str) -> str | None:
@@ -313,7 +321,7 @@ def price(data: Data, pick: Selection) -> None:
     with st.container(horizontal=True, key="cards"):
         # A rising price is good news to an owner and bad to a buyer, so it has no colour.
         st.metric("Price per m², DKK", _fmt(now, "{:,.0f}"), border=True, delta_color="off",
-                  delta=None if change is None else f"{change:+.1f}% in a year")
+                  delta=None if change is None else f"{housing.signed(change, 1)} in a year")
         st.metric("Homes sold", _fmt(sold, "{:,.0f}"), border=True, delta_color="off",
                   delta=_yearly(sold_change, "{:+.0f}%"))
         st.metric("Days on market", _fmt(days, "{:,.0f}"), border=True, delta_color="off",
@@ -431,9 +439,9 @@ def official(data: Data, pick: Selection) -> None:
     with st.container(horizontal=True, key="cards_official"):
         st.metric("Price index (2022 = 100)", _fmt(_value(latest, area, "price_index"), "{:.1f}"),
                   border=True, delta_color="off",
-                  delta=None if yearly is None else f"{yearly:+.1f}% in a year")
+                  delta=None if yearly is None else f"{housing.signed(yearly, 1)} in a year")
         st.metric("Average price, DKK million", _fmt(average, "{:.2f}"), border=True, delta_color="off",
-                  delta=None if average_change is None else f"{average_change:+.1f}% in a year")
+                  delta=None if average_change is None else f"{housing.signed(average_change, 1)} in a year")
         st.metric("Sales behind the average", _fmt(_value(latest, area, "sales_in_price"), "{:,.0f}"),
                   border=True)
 

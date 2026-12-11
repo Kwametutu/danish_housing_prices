@@ -6,6 +6,7 @@ No network access here: ``extract.py`` downloads, this module shapes and reads.
 import io
 import json
 import math
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -146,8 +147,19 @@ def alone(values: pd.Series) -> pd.Series:
     return held & ~held.shift(1, fill_value=False) & ~held.shift(-1, fill_value=False)
 
 
+_SIGN_ON_ZERO = re.compile(r"(?<![\d.])[+\-−](?=0(?:\.0+)?(?![\d.]))")
+
+
 def fmt(value, pattern: str) -> str:
-    """Format a figure, or give a dash when it is missing (never zero)."""
+    """Format a figure, or give a dash when it is missing (never zero).
+
+    A change that rounds to nothing is written 0, never -0 or +0.
+    """
     if value is None or pd.isna(value):
         return "—"
-    return pattern.format(value)
+    return _SIGN_ON_ZERO.sub("", pattern.format(value))
+
+
+def signed(value: float, decimals: int = 0, unit: str = "%") -> str:
+    """A change with its sign, such as +3%; one that rounds to nothing is a plain 0%."""
+    return fmt(value, "{:+,." + str(decimals) + "f}") + unit

@@ -49,7 +49,7 @@ def test_missing_is_never_zero():
 def test_formatting_shows_a_dash_for_a_missing_figure():
     assert housing.fmt(float("nan"), "{:.1f}") == "—"
     assert housing.fmt(None, "{:.1f}") == "—"
-    assert housing.fmt(0.0, "{:+.1f}%") == "+0.0%"
+    assert housing.fmt(0.0, "{:+.1f}%") == "0.0%"  # a change of nothing carries no sign
 
 
 def test_rows_are_sorted_so_a_rebuild_is_identical():

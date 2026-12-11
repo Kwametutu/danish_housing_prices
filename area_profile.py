@@ -119,7 +119,7 @@ def tile(data, i, area: str, other: str | None) -> str:
         f'<div class="tile" style="--accent:{theme.ACCENTS[i.domain]}">'
         f'<div class="name">{html.escape(i.label)}</div>'
         f'<div class="value">{text(mine, i.decimals)}<span class="unit">{html.escape(i.unit)}</span></div>'
-        f'<div class="note">{" · ".join(notes)}</div>'
+        f'<div class="note">{"<br>".join(notes)}</div>'
         f"{drawing}"
         f'<div class="note">{standing}{html.escape(i.help)} ({data.periods.get(i.key, "")})</div>'
         "</div>"

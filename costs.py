@@ -209,8 +209,8 @@ def draw(data, pick) -> None:
         with st.container(horizontal=True, key="cards_own"):
             st.metric(f"Per m² in {year}, DKK", f"{then:,.0f}", border=True)
             st.metric("Per m² now, DKK", f"{now:,.0f}", border=True)
-            st.metric("Change", f"{nominal:+.0f}%", border=True)
-            st.metric("Change after inflation", f"{real:+.0f}%", border=True,
+            st.metric("Change", housing.signed(nominal), border=True)
+            st.metric("Change after inflation", housing.signed(real), border=True,
                       help="What is left once the general rise in consumer prices is taken out.")
         st.caption(
             f"The typical price of {kind.lower()} sold in {name}, not the value of your own home."

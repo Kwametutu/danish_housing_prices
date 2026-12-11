@@ -54,15 +54,16 @@ CSS = """<style>
   margin-top: .85rem; }
 .hero .sides > div { display: flex; gap: .7rem; align-items: center; border-radius: 12px;
   background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); padding: .6rem .75rem; }
-.hero .sides b { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 10px; display: flex;
-  align-items: center; justify-content: center; background: var(--side); color: #fff;
-  font-size: 1.35rem; font-weight: 800; }
+/* The letter is drawn to fill its square, leaving only a thin margin. */
+.hero .sides b { flex: none; width: 3.3rem; height: 3.3rem; border-radius: 12px; display: block;
+  padding: .22rem; box-sizing: border-box; background: var(--side); }
+.hero .sides b svg, .side b svg { display: block; width: 100%; height: 100%; fill: #fff; }
 .hero .sides strong { display: block; font-size: .95rem; color: #fff; }
 .hero .sides small { display: block; font-size: .78rem; line-height: 1.35; color: #dbe8f5; }
 .side { display: flex; align-items: center; gap: .6rem; margin: 1.5rem 0 0; font-size: 1.35rem;
   font-weight: 750; padding-bottom: .4rem; border-bottom: 3px solid var(--side); }
-.side b { width: 2.1rem; height: 2.1rem; border-radius: 9px; display: flex; align-items: center;
-  justify-content: center; background: var(--side); color: #fff; font-size: 1.2rem; }
+.side b { width: 2.5rem; height: 2.5rem; border-radius: 10px; display: block; padding: .18rem;
+  box-sizing: border-box; background: var(--side); }
 .hero .chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
 .hero .chips span { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
   border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; color: #fff; }
@@ -168,7 +169,7 @@ CSS = """<style>
   /* A phone gets the three letters and names, so the figures start sooner. */
   .hero .sides { gap: .35rem; margin-top: .65rem; }
   .hero .sides > div { flex-direction: column; gap: .25rem; padding: .4rem .15rem; }
-  .hero .sides b { width: 1.9rem; height: 1.9rem; font-size: 1.1rem; }
+  .hero .sides b { width: 2.5rem; height: 2.5rem; border-radius: 10px; padding: .18rem; }
   .hero .sides strong { font-size: .76rem; text-align: center; }
   .hero .sides small { display: none; }
   [class*='st-key-cards'] { gap: .5rem; }
@@ -184,24 +185,31 @@ CSS = """<style>
 def hero(title: str, subtitle: str, facts: tuple[str, ...]) -> None:
     """The head of the page: what it is for, its three sides and how far its figures reach."""
     sides = "".join(
-        f'<div style="--side:{colour}"><b>{name[0]}</b><span><strong>{name}</strong>'
+        f'<div style="--side:{colour}"><b>{letter(name[0])}</b><span><strong>{name}</strong>'
         f"<small>{html.escape(covers)}</small></span></div>"
         for name, colour, covers, _ in see.SIDES.values()
     )
     chips = "".join(f"<span>{html.escape(fact)}</span>" for fact in facts)
     st.markdown(
-        '<div class="hero"><div class="kicker">Home buyer\'s dashboard · Denmark</div>'
+        '<div class="hero"><div class="kicker">Home buyer\'s dashboard for Denmark</div>'
         f"<h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p>"
         f'<div class="sides">{sides}</div><div class="chips">{chips}</div></div>',
         unsafe_allow_html=True,
     )
 
 
+def letter(char: str) -> str:
+    """A capital stretched to fill its square from edge to edge."""
+    width, height, outline = see.LETTERS[char]
+    return (f'<svg viewBox="0 0 {width} {height}" preserveAspectRatio="none" aria-hidden="true">'
+            f'<path d="{outline}"/></svg>')
+
+
 def side(key: str) -> None:
     """The heading over one of the three sides."""
     name, colour, _, _ = see.SIDES[key]
     st.markdown(
-        f'<div class="side" id="{key}" style="--side:{colour}"><b>{name[0]}</b>'
+        f'<div class="side" id="{key}" style="--side:{colour}"><b>{letter(name[0])}</b>'
         f"<span>{name}</span></div>",
         unsafe_allow_html=True,
     )

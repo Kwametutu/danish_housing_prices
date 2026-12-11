@@ -41,7 +41,7 @@ def bar_text(price: float, change: float, few: bool) -> str:
     """The words beside a bar, short enough not to run off a phone."""
     if few:
         return f"{price:,.0f} †"
-    return f"{price:,.0f}" + ("" if pd.isna(change) else f"  {change:+.0f}%")
+    return f"{price:,.0f}" + ("" if pd.isna(change) else f" ({housing.signed(change)})")
 
 
 def summary(found: pd.DataFrame, name: str) -> str | None:
@@ -66,7 +66,7 @@ def table(found: pd.DataFrame) -> str:
     """The chart's figures, dearest first, with the homes sold behind each."""
     rows = ["| Postcode | DKK per m² | 1 year | Sold |", "|:---|---:|---:|---:|"]
     rows += [
-        f"| {r.label} | {r.price:,.0f} | {'—' if pd.isna(r.change) else f'{r.change:+.0f}%'} "
+        f"| {r.label} | {r.price:,.0f} | {'—' if pd.isna(r.change) else housing.signed(r.change)} "
         f"| {'—' if pd.isna(r.sales) else f'{r.sales:,.0f}'} |"
         for r in found.itertuples()
     ]
@@ -114,11 +114,11 @@ def draw(data, pick) -> None:
     ))
     theme.plot(
         figure, 20 + 34 * len(bars), showlegend=False, bargap=0.28,
-        xaxis={"visible": False, "range": [0, bars.price.max() * 1.38]},
+        xaxis={"visible": False, "range": [0, bars.price.max() * 1.5]},
         yaxis={"autorange": "reversed", "ticksuffix": "  "},
     )
-    notes = [f"DKK per m², {kind.lower()}, {span(data)}; the percentage is the change on the "
-             "year before."]
+    notes = [f"DKK per m², {kind.lower()}, {span(data)}; the figure in brackets is the change "
+             "on the year before."]
     if few.any():
         notes.append(f"† Few sales (faded): fewer than {postcodes.FEW_SALES} homes sold in the "
                      "year, so read with care.")

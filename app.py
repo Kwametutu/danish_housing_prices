@@ -52,7 +52,7 @@ for _name in _OURS:
     _module = sys.modules[_name]
     _module._mtime = Path(_module.__file__).stat().st_mtime_ns
 
-st.set_page_config(page_title="SEE before you buy a home · Denmark", page_icon=":material/home_work:", layout="wide")
+st.set_page_config(page_title="SEE before you buy a home in Denmark", page_icon=":material/home_work:", layout="wide")
 st.html(theme.CSS)
 
 data = views.load(views.data_version())
@@ -124,9 +124,11 @@ if shown:
     )))
     if "area" in shown:
         known = {views.option(data, code) for code in data.codes}
-        if "area" not in st.session_state and st.query_params.get("area") not in known:
-            st.query_params.pop("area", None)  # an old or mistyped link
-            st.session_state["area"] = DEFAULTS["area"]
+        earlier = {views.earlier_option(data, code): code for code in data.codes}
+        asked = st.query_params.get("area")
+        if "area" not in st.session_state and asked not in known:
+            st.query_params.pop("area", None)  # an old link keeps its area; a mistyped one does not
+            st.session_state["area"] = earlier.get(asked, DEFAULTS["area"])
         area = columns["area"].selectbox(
             "Area", data.codes, key="area", format_func=lambda code: views.option(data, code),
             bind="query-params", persist_state="session",
@@ -139,6 +141,10 @@ if shown:
         )
     if "vs" in shown:
         others = [code for code in data.codes if code not in (area, "000")]
+        second = st.query_params.get("vs")
+        if "vs" not in st.session_state and second and second not in known:
+            st.query_params.pop("vs", None)
+            st.session_state["vs"] = earlier.get(second)
         if st.session_state.get("vs") not in (None, *others):
             st.session_state["vs"] = None
         other = columns["vs"].selectbox(
