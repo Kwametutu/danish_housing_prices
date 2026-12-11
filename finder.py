@@ -24,13 +24,23 @@ MEASURES = {
     "under_18": ("Children under 18, %", 1, True),
     "kindergarten_ratio": ("Kindergarten: children per adult", 1, False),
     "class_size": ("Pupils per school class", 1, False),
+    "population_forecast": ("Expected population change, ten years, %", 1, True),
+    "jobs": ("Jobs per 100 residents", 0, True),
+    "district_heating": ("Homes with district heating, %", 1, True),
+    "new_homes": ("New homes per 1,000 residents", 1, True),
+    "gp_distance": ("Distance to a doctor, km", 1, False),
+    "road_injuries": ("Road injuries per 1,000", 2, False),
+    "nursing_wait": ("Wait for a nursing home, days", 0, False),
+    "sports": ("Sports facilities per 10,000", 0, True),
 }
 # The chosen measure's column heading, short enough for a phone.
 SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_education": "Educated",
          "unemployment": "Jobless", "commute": "km", "crime": "Crime", "burglary": "Burglary",
          "nature": "Green", "land_tax": "Land tax", "municipal_tax": "Tax", "population_growth": "Growth",
          "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class",
-         "district_heating": "District heat", "old_homes": "Pre-1960", "gp_distance": "Doctor km"}
+         "district_heating": "District heat", "gp_distance": "Doctor km",
+         "population_forecast": "Forecast", "jobs": "Jobs", "new_homes": "New homes",
+         "road_injuries": "Injuries", "nursing_wait": "Wait", "sports": "Sports"}
 GROUPS = {"all": "Everywhere", **housing.GROUPS}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
 NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0}

@@ -37,6 +37,11 @@ RHYTHM = {
     "PRIS01": "monthly", "AUP01": "monthly", "DNRNURI": "monthly", "DNRENTM": "monthly",
     "INDKP106": "yearly", "AFSTB4": "yearly", "BEV107": "yearly", "BOERN8": "yearly",
     "BOL102": "yearly", "HFUDD11": "yearly", "KVOTIEN": "yearly", "PSKAT": "yearly",
+    "BYGV33": "quarterly",
+    # The population projection gets a new table number each year (FRKM126 is 2026's):
+    # when this one is reported late, point context.QUERIES at the next.
+    "FRKM126": "yearly", "UHELDK1": "yearly", "AED16": "yearly", "IDRFAC01": "yearly",
+    "TVANG3": "yearly", "ERHV2": "yearly",
     # No fixed rhythm: land cover is mapped now and then, the doctor figures are new.
     "AREALDK2": "irregular", "SUNDAF01": "irregular",
 }

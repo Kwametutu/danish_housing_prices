@@ -162,3 +162,50 @@ def test_heating_and_home_age_are_shares_of_the_homes_lived_in(published):
     assert value(frame, "101", "district_heating") == pytest.approx(expected, abs=0.001)
     assert 0 <= value(frame, "101", "old_homes") <= 100
     assert value(frame, "101", "gp_distance") > 0
+
+
+def test_the_forecast_is_ten_years_on_from_its_first_year(published):
+    frame = areas(published)
+    raw = context._read(REAL, "frkm126.csv")
+    town = raw[raw.KOMMUNEDK == "461"].set_index("TID").value
+    first = int(town.index.min())
+    expected = (town[str(first + 10)] / town[str(first)] - 1) * 100
+    assert value(frame, "461", "population_forecast") == pytest.approx(expected, abs=0.001)
+    assert frame.period[frame.indicator == "population_forecast"].iloc[0] == f"{first} to {first + 10}"
+
+
+def test_road_injuries_are_a_yearly_average_over_three_years(published):
+    frame = areas(published)
+    raw = context._read(REAL, "uheldk1.csv")
+    town = raw[raw["OMRÅDE"] == "461"]
+    assert town.TID.nunique() == 3
+    ages = context._read(REAL, "folk1a_ages.csv")
+    people = ages[(ages["OMRÅDE"] == "461") & (ages.ALDER == "IALT")].value.iloc[0]
+    assert value(frame, "461", "road_injuries") == pytest.approx(
+        town.value.sum() / 3 / people * 1000, abs=0.001)
+
+
+def test_a_kind_of_facility_nobody_publishes_does_not_blank_every_total():
+    raw = pd.DataFrame(
+        {"OMRÅDE": ["461", "461", "461", "000", "000", "000"],
+         "IDRFAC": ["FAC1", "FAC2", "FAC3"] * 2,
+         "value": [9.0, 1.0, None, 327.0, 61.0, None]}
+    )
+    assert context._by_area(context.collected(raw, "IDRFAC"))["461"] == 10
+
+
+def test_a_gap_in_one_municipality_still_leaves_it_without_a_total():
+    raw = pd.DataFrame(
+        {"OMRÅDE": ["461", "461", "101", "101"], "IDRFAC": ["FAC1", "FAC2"] * 2,
+         "value": [9.0, None, 4.0, 2.0]}
+    )
+    totals = context._by_area(context.collected(raw, "IDRFAC"))
+    assert pd.isna(totals["461"]) and totals["101"] == 6
+
+
+def test_denmarks_forecast_is_the_sum_of_every_municipality(published):
+    raw = context._read(REAL, "frkm126.csv")
+    years = raw.groupby("TID").value.sum()
+    first = int(years.index.min())
+    expected = (years[str(first + 10)] / years[str(first)] - 1) * 100
+    assert value(areas(published), "000", "population_forecast") == pytest.approx(expected, abs=0.001)

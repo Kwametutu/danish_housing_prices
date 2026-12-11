@@ -36,6 +36,13 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
                                       "Tid": LATEST}),
     "bol102_age.csv": ("BOL102", {"AMT": ["*"], "BEBO": ["1000"], "OPFØRELSESÅR": ["*"],
                                   "Tid": LATEST}),
+    "frkm126.csv": ("FRKM126", {"KOMMUNEDK": ["*"], "Tid": ["*"]}),
+    "uheldk1.csv": ("UHELDK1", {"OMRÅDE": ["*"], "UHELD": ["0"], "Tid": ["(-n+3)"]}),
+    "aed16.csv": ("AED16", {"MÆNGDE4": ["140"], "OMRÅDE": ["*"], "Tid": LATEST}),
+    "idrfac01.csv": ("IDRFAC01", {"OMRÅDE": ["*"], "IDRFAC": ["*"], "Tid": LATEST}),
+    "bygv33.csv": ("BYGV33", {"OMRÅDE": ["*"], "BYGFASE": ["3"], "Tid": ["(-n+4)"]}),
+    "tvang3.csv": ("TVANG3", {"OMRÅDE": ["*"], "Tid": LATEST}),
+    "erhv2.csv": ("ERHV2", {"OMRÅDE": ["*"], "TAL": ["ANSATTE"], "Tid": LATEST}),
     "sundaf01.csv": ("SUNDAF01", {"KOMMUNEDK": ["*"], "BNØGLE": ["0010"], "LIVSKONT": ["2005"],
                                   "KØN": ["00"], "ALDER": ["IALT"], "Tid": LATEST}),
     "straf11.csv": ("STRAF11", {"OMRÅDE": ["*"], "OVERTRÆD": ["TOT", "1320"],
@@ -86,6 +93,8 @@ INDICATORS = [
               "Income after tax per person aged 15 or over, not per household."),
     Indicator("unemployment", "money", "Unemployment", "% of labour force", 1, "AUP01",
               0, 40, 1.0, "Average of the latest twelve months."),
+    Indicator("jobs", "money", "Jobs in the municipality", "per 100 residents", 0, "ERHV2",
+              5, 300, 1.0, "How much work there is close to home. Above 50: many commute in."),
     Indicator("municipal_tax", "money", "Municipal income tax", "%", 2, "PSKAT", 15, 35, 1.0,
               "The rate the municipality adds to your income tax."),
     Indicator("land_tax", "money", "Land tax rate", "per 1,000 of land value", 1, "PSKAT",
@@ -102,10 +111,20 @@ INDICATORS = [
     Indicator("old_homes", "homes", "Homes built before 1960", "% of homes", 1, "BOL102",
               0, 100, 1.0,
               "Older homes often need more spent on roof, windows, drains and insulation."),
+    Indicator("new_homes", "homes", "New homes completed in a year", "per 1,000 residents", 1,
+              "BYGV33", 0, 100, 1.0,
+              "More building means more to choose from. The newest quarters are often "
+              "counted late, so recent figures run low."),
+    Indicator("forced_sales", "homes", "Forced sales announced in a year", "per 10,000 residents",
+              1, "TVANG3", 0, 100, 1.0,
+              "Properties put up for forced auction: a sign of owners in trouble."),
     Indicator("population", "people", "Residents", "people", 0, "FOLK1A", 50, 7_000_000, 1.0,
               "Latest quarter."),
     Indicator("population_growth", "people", "Population change in five years", "%", 1, "FOLK1A",
               -40, 80, 1.0, "More residents usually means more demand for homes."),
+    Indicator("population_forecast", "people", "Expected population change in ten years", "%", 1,
+              "FRKM126", -40, 80, 1.0,
+              "Statistics Denmark's projection. A growing area tends to keep demand for homes up."),
     Indicator("under_18", "people", "Children under 18", "% of residents", 1, "FOLK1A", 0, 45, 1.0,
               "A sign of how many families live there."),
     Indicator("over_65", "people", "Aged 65 or over", "% of residents", 1, "FOLK1A", 0, 60, 1.0,
@@ -127,6 +146,14 @@ INDICATORS = [
               "All reported offences. City centres score high because visitors count too."),
     Indicator("burglary", "daily", "Home burglaries", "per 1,000 residents a year", 1, "STRAF11",
               0, 100, 0.95, "Reported burglaries in homes."),
+    Indicator("road_injuries", "daily", "Hurt or killed on the roads", "per 1,000 residents a year",
+              2, "UHELDK1", 0, 20, 1.0,
+              "Police-reported, averaged over three years. Counted where it happened, so "
+              "areas with motorways and visitors score higher."),
+    Indicator("sports", "daily", "Sports facilities", "per 10,000 residents", 0, "IDRFAC01",
+              0, 500, 1.0, "Halls, pitches, pools, golf courses and the like."),
+    Indicator("nursing_wait", "daily", "Wait for a nursing home place", "days on average", 0,
+              "AED16", 1, 800, 0.8, "For those who take the general waiting list."),
     Indicator("nursery_ratio", "daily", "Nursery: children per adult", "ages 0 to 2", 1, "BOERN8",
               1, 20, 0.8, "Fewer children per adult means more attention for each."),
     Indicator("kindergarten_ratio", "daily", "Kindergarten: children per adult", "ages 3 to 5", 1,
@@ -143,7 +170,7 @@ BY_KEY = {i.key: i for i in INDICATORS}
 
 NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
               "over_65", "higher_education", "commute", "crime", "nursery_ratio",
-              "kindergarten_ratio", "class_size", "gp_distance"}
+              "kindergarten_ratio", "class_size", "gp_distance", "jobs", "nursing_wait"}
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
@@ -199,6 +226,16 @@ def _by_area(frame: pd.DataFrame, **chosen) -> pd.Series:
         frame = frame[frame[column].isin(wanted)]
     grouped = frame.groupby(area).value
     return grouped.sum(min_count=1).where(grouped.count() == grouped.size())
+
+
+def collected(frame: pd.DataFrame, column: str) -> pd.DataFrame:
+    """The rows of the categories that are published for at least one area.
+
+    A publisher can keep a category in a table after it stops counting it (curling halls in
+    IDRFAC01): blank everywhere is not a gap in any one place.
+    """
+    published = frame.groupby(column).value.count()
+    return frame[frame[column].isin(published[published > 0].index)]
 
 
 def _period(frame: pd.DataFrame) -> str:
@@ -266,6 +303,26 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "class_size": (_by_area(t["kvotien"]), t["kvotien"]),
         "nature": (nature, land),
         "forest": (area_of["E"] / area_of["TOT"] * 100, land),
+    }
+    forecast = t["frkm126"]
+    # The projection lists every municipality but no total, so Denmark is their sum.
+    every = forecast.groupby("TID").value
+    whole = every.sum().where(every.count() == forecast.KOMMUNEDK.nunique()).reset_index()
+    forecast = pd.concat([forecast, whole.assign(KOMMUNEDK="000")], ignore_index=True)
+    first = int(forecast.TID.min())
+    ten_on = {year: _by_area(forecast[forecast.TID == str(year)]) for year in (first, first + 10)}
+    injuries = t["uheldk1"]
+    series |= {
+        "jobs": (_by_area(t["erhv2"]) / people * 100, t["erhv2"]),
+        "new_homes": (per_1000(_by_area(t["bygv33"])), t["bygv33"]),
+        "forced_sales": (_by_area(t["tvang3"]) / people * 10_000, t["tvang3"]),
+        "population_forecast": (
+            (ten_on[first + 10] / ten_on[first] - 1) * 100,
+            forecast[forecast.TID.isin([str(first), str(first + 10)])],
+        ),
+        "road_injuries": (per_1000(_by_area(injuries) / injuries.TID.nunique()), injuries),
+        "sports": (_by_area(collected(t["idrfac01"], "IDRFAC")) / people * 10_000, t["idrfac01"]),
+        "nursing_wait": (_by_area(t["aed16"]), t["aed16"]),
     }
     rows = []
     for indicator in INDICATORS:

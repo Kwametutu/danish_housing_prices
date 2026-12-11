@@ -129,6 +129,63 @@ area_code,indicator,period,value
 480,unemployment,2025-11 to 2026-10,3.525
 482,unemployment,2025-11 to 2026-10,3.667
 492,unemployment,2025-11 to 2026-10,1.925
+000,jobs,2024,57.8
+101,jobs,2024,77.966
+147,jobs,2024,48.553
+151,jobs,2024,101.388
+153,jobs,2024,75.035
+155,jobs,2024,27.736
+157,jobs,2024,65.64
+159,jobs,2024,84.97
+161,jobs,2024,88.104
+163,jobs,2024,84.634
+165,jobs,2024,82.602
+167,jobs,2024,67.428
+169,jobs,2024,71.519
+173,jobs,2024,70.494
+175,jobs,2024,44.904
+183,jobs,2024,45.653
+185,jobs,2024,74.236
+187,jobs,2024,35.217
+190,jobs,2024,40.311
+201,jobs,2024,64.67
+210,jobs,2024,37.173
+217,jobs,2024,42.148
+219,jobs,2024,73.409
+223,jobs,2024,46.811
+230,jobs,2024,51.671
+240,jobs,2024,30.565
+250,jobs,2024,38.926
+253,jobs,2024,41.872
+259,jobs,2024,56.684
+260,jobs,2024,33.656
+265,jobs,2024,56.169
+269,jobs,2024,30.261
+270,jobs,2024,34.88
+306,jobs,2024,40.706
+316,jobs,2024,44.801
+320,jobs,2024,40.904
+326,jobs,2024,52.534
+329,jobs,2024,53.496
+330,jobs,2024,49.805
+336,jobs,2024,29.867
+340,jobs,2024,45.727
+350,jobs,2024,33.622
+360,jobs,2024,55.94
+370,jobs,2024,43.423
+376,jobs,2024,45.073
+390,jobs,2024,42.381
+400,jobs,2024,48.477
+410,jobs,2024,52.005
+420,jobs,2024,43.722
+430,jobs,2024,41.181
+440,jobs,2024,49.26
+450,jobs,2024,39.948
+461,jobs,2024,59.729
+479,jobs,2024,44.474
+480,jobs,2024,38.024
+482,jobs,2024,40.766
+492,jobs,2024,44.741
 000,municipal_tax,2027,25.07
 101,municipal_tax,2027,23.39
 147,municipal_tax,2027,24.5
@@ -441,6 +498,124 @@ area_code,indicator,period,value
 480,old_homes,2026,44.517
 482,old_homes,2026,61.286
 492,old_homes,2026,68.632
+000,new_homes,2025 Q4 to 2026 Q3,3.625
+084,new_homes,2025 Q4 to 2026 Q3,3.486
+085,new_homes,2025 Q4 to 2026 Q3,4.256
+101,new_homes,2025 Q4 to 2026 Q3,5.498
+147,new_homes,2025 Q4 to 2026 Q3,1.55
+151,new_homes,2025 Q4 to 2026 Q3,1.538
+153,new_homes,2025 Q4 to 2026 Q3,0.343
+155,new_homes,2025 Q4 to 2026 Q3,2.203
+157,new_homes,2025 Q4 to 2026 Q3,1.318
+159,new_homes,2025 Q4 to 2026 Q3,0.479
+161,new_homes,2025 Q4 to 2026 Q3,1.028
+163,new_homes,2025 Q4 to 2026 Q3,0.903
+165,new_homes,2025 Q4 to 2026 Q3,0.034
+167,new_homes,2025 Q4 to 2026 Q3,2.801
+169,new_homes,2025 Q4 to 2026 Q3,5.134
+173,new_homes,2025 Q4 to 2026 Q3,0.646
+175,new_homes,2025 Q4 to 2026 Q3,7.778
+183,new_homes,2025 Q4 to 2026 Q3,5.521
+185,new_homes,2025 Q4 to 2026 Q3,0.747
+187,new_homes,2025 Q4 to 2026 Q3,5.181
+190,new_homes,2025 Q4 to 2026 Q3,3.085
+201,new_homes,2025 Q4 to 2026 Q3,0.566
+210,new_homes,2025 Q4 to 2026 Q3,0.306
+217,new_homes,2025 Q4 to 2026 Q3,0.713
+219,new_homes,2025 Q4 to 2026 Q3,3.321
+223,new_homes,2025 Q4 to 2026 Q3,1.063
+230,new_homes,2025 Q4 to 2026 Q3,2.225
+240,new_homes,2025 Q4 to 2026 Q3,6.482
+250,new_homes,2025 Q4 to 2026 Q3,6.429
+253,new_homes,2025 Q4 to 2026 Q3,2.65
+259,new_homes,2025 Q4 to 2026 Q3,3.29
+260,new_homes,2025 Q4 to 2026 Q3,8.362
+265,new_homes,2025 Q4 to 2026 Q3,4.519
+269,new_homes,2025 Q4 to 2026 Q3,2.268
+270,new_homes,2025 Q4 to 2026 Q3,1.333
+306,new_homes,2025 Q4 to 2026 Q3,3.54
+316,new_homes,2025 Q4 to 2026 Q3,5.967
+320,new_homes,2025 Q4 to 2026 Q3,7.079
+326,new_homes,2025 Q4 to 2026 Q3,6.902
+329,new_homes,2025 Q4 to 2026 Q3,3.424
+330,new_homes,2025 Q4 to 2026 Q3,4.644
+336,new_homes,2025 Q4 to 2026 Q3,3.413
+340,new_homes,2025 Q4 to 2026 Q3,6.695
+350,new_homes,2025 Q4 to 2026 Q3,3.616
+360,new_homes,2025 Q4 to 2026 Q3,9.435
+370,new_homes,2025 Q4 to 2026 Q3,1.971
+376,new_homes,2025 Q4 to 2026 Q3,2.663
+390,new_homes,2025 Q4 to 2026 Q3,1.762
+400,new_homes,2025 Q4 to 2026 Q3,0.468
+410,new_homes,2025 Q4 to 2026 Q3,5.195
+420,new_homes,2025 Q4 to 2026 Q3,2.316
+430,new_homes,2025 Q4 to 2026 Q3,1.738
+440,new_homes,2025 Q4 to 2026 Q3,0.699
+450,new_homes,2025 Q4 to 2026 Q3,6.21
+461,new_homes,2025 Q4 to 2026 Q3,2.158
+479,new_homes,2025 Q4 to 2026 Q3,2.178
+480,new_homes,2025 Q4 to 2026 Q3,3.883
+482,new_homes,2025 Q4 to 2026 Q3,0.934
+492,new_homes,2025 Q4 to 2026 Q3,0.524
+000,forced_sales,2025,1.952
+084,forced_sales,2025,0.639
+085,forced_sales,2025,2.848
+101,forced_sales,2025,0.371
+147,forced_sales,2025,0.47
+151,forced_sales,2025,0.371
+153,forced_sales,2025,0.49
+155,forced_sales,2025,0.688
+157,forced_sales,2025,0.799
+159,forced_sales,2025,0.141
+161,forced_sales,2025,0.381
+163,forced_sales,2025,0.311
+165,forced_sales,2025,0.0
+167,forced_sales,2025,0.0
+169,forced_sales,2025,1.312
+173,forced_sales,2025,0.17
+175,forced_sales,2025,0.442
+183,forced_sales,2025,0.0
+185,forced_sales,2025,0.453
+187,forced_sales,2025,0.534
+190,forced_sales,2025,0.0
+201,forced_sales,2025,0.0
+210,forced_sales,2025,1.176
+217,forced_sales,2025,1.859
+219,forced_sales,2025,0.542
+223,forced_sales,2025,1.969
+230,forced_sales,2025,0.513
+240,forced_sales,2025,0.859
+250,forced_sales,2025,1.456
+253,forced_sales,2025,0.736
+259,forced_sales,2025,0.466
+260,forced_sales,2025,3.458
+265,forced_sales,2025,0.859
+269,forced_sales,2025,0.398
+270,forced_sales,2025,3.094
+306,forced_sales,2025,5.013
+316,forced_sales,2025,2.117
+320,forced_sales,2025,3.135
+326,forced_sales,2025,6.066
+329,forced_sales,2025,0.828
+330,forced_sales,2025,3.088
+336,forced_sales,2025,4.163
+340,forced_sales,2025,3.219
+350,forced_sales,2025,0.663
+360,forced_sales,2025,7.096
+370,forced_sales,2025,3.051
+376,forced_sales,2025,5.259
+390,forced_sales,2025,4.908
+400,forced_sales,2025,1.039
+410,forced_sales,2025,5.636
+420,forced_sales,2025,8.466
+430,forced_sales,2025,3.628
+440,forced_sales,2025,0.411
+450,forced_sales,2025,2.767
+461,forced_sales,2025,0.607
+479,forced_sales,2025,1.496
+480,forced_sales,2025,7.56
+482,forced_sales,2025,11.888
+492,forced_sales,2025,5.241
 000,population,2026 Q4,6044001.0
 084,population,2026 Q4,1954759.0
 085,population,2026 Q4,860130.0
@@ -559,6 +734,63 @@ area_code,indicator,period,value
 480,population_growth,2026 Q4,-1.901
 482,population_growth,2026 Q4,-4.407
 492,population_growth,2026 Q4,-4.79
+000,population_forecast,2026 to 2036,2.59
+101,population_forecast,2026 to 2036,4.756
+147,population_forecast,2026 to 2036,-0.769
+151,population_forecast,2026 to 2036,12.934
+153,population_forecast,2026 to 2036,17.124
+155,population_forecast,2026 to 2036,-7.089
+157,population_forecast,2026 to 2036,-3.082
+159,population_forecast,2026 to 2036,2.71
+161,population_forecast,2026 to 2036,8.326
+163,population_forecast,2026 to 2036,13.369
+165,population_forecast,2026 to 2036,4.456
+167,population_forecast,2026 to 2036,2.051
+169,population_forecast,2026 to 2036,14.278
+173,population_forecast,2026 to 2036,-0.537
+175,population_forecast,2026 to 2036,10.969
+183,population_forecast,2026 to 2036,6.34
+185,population_forecast,2026 to 2036,3.61
+187,population_forecast,2026 to 2036,9.262
+190,population_forecast,2026 to 2036,3.093
+201,population_forecast,2026 to 2036,1.061
+210,population_forecast,2026 to 2036,2.827
+217,population_forecast,2026 to 2036,2.579
+219,population_forecast,2026 to 2036,4.71
+223,population_forecast,2026 to 2036,-0.181
+230,population_forecast,2026 to 2036,-1.905
+240,population_forecast,2026 to 2036,4.994
+250,population_forecast,2026 to 2036,4.573
+253,population_forecast,2026 to 2036,7.369
+259,population_forecast,2026 to 2036,4.293
+260,population_forecast,2026 to 2036,0.857
+265,population_forecast,2026 to 2036,3.667
+269,population_forecast,2026 to 2036,5.563
+270,population_forecast,2026 to 2036,1.24
+306,population_forecast,2026 to 2036,-6.577
+316,population_forecast,2026 to 2036,2.638
+320,population_forecast,2026 to 2036,1.555
+326,population_forecast,2026 to 2036,-3.875
+329,population_forecast,2026 to 2036,2.208
+330,population_forecast,2026 to 2036,0.967
+336,population_forecast,2026 to 2036,-0.596
+340,population_forecast,2026 to 2036,2.823
+350,population_forecast,2026 to 2036,4.207
+360,population_forecast,2026 to 2036,-8.066
+370,population_forecast,2026 to 2036,0.325
+376,population_forecast,2026 to 2036,-4.466
+390,population_forecast,2026 to 2036,-3.774
+400,population_forecast,2026 to 2036,-6.774
+410,population_forecast,2026 to 2036,3.077
+420,population_forecast,2026 to 2036,-3.305
+430,population_forecast,2026 to 2036,0.575
+440,population_forecast,2026 to 2036,-0.749
+450,population_forecast,2026 to 2036,-0.302
+461,population_forecast,2026 to 2036,5.357
+479,population_forecast,2026 to 2036,2.322
+480,population_forecast,2026 to 2036,-3.975
+482,population_forecast,2026 to 2036,-7.305
+492,population_forecast,2026 to 2036,-6.885
 000,under_18,2026 Q4,18.703
 084,under_18,2026 Q4,18.749
 085,under_18,2026 Q4,18.217
@@ -1033,6 +1265,177 @@ area_code,indicator,period,value
 480,burglary,2025 Q4 to 2026 Q3,2.99
 482,burglary,2025 Q4 to 2026 Q3,1.783
 492,burglary,2025 Q4 to 2026 Q3,0.349
+000,road_injuries,2023 to 2025,0.448
+084,road_injuries,2023 to 2025,0.38
+085,road_injuries,2023 to 2025,0.463
+101,road_injuries,2023 to 2025,0.466
+147,road_injuries,2023 to 2025,0.476
+151,road_injuries,2023 to 2025,0.21
+153,road_injuries,2023 to 2025,0.269
+155,road_injuries,2023 to 2025,0.367
+157,road_injuries,2023 to 2025,0.364
+159,road_injuries,2023 to 2025,0.244
+161,road_injuries,2023 to 2025,0.406
+163,road_injuries,2023 to 2025,0.228
+165,road_injuries,2023 to 2025,0.28
+167,road_injuries,2023 to 2025,0.19
+169,road_injuries,2023 to 2025,0.279
+173,road_injuries,2023 to 2025,0.249
+175,road_injuries,2023 to 2025,0.199
+183,road_injuries,2023 to 2025,0.265
+185,road_injuries,2023 to 2025,0.528
+187,road_injuries,2023 to 2025,0.32
+190,road_injuries,2023 to 2025,0.271
+201,road_injuries,2023 to 2025,0.302
+210,road_injuries,2023 to 2025,0.196
+217,road_injuries,2023 to 2025,0.305
+219,road_injuries,2023 to 2025,0.53
+223,road_injuries,2023 to 2025,0.289
+230,road_injuries,2023 to 2025,0.251
+240,road_injuries,2023 to 2025,0.279
+250,road_injuries,2023 to 2025,0.388
+253,road_injuries,2023 to 2025,0.209
+259,road_injuries,2023 to 2025,0.331
+260,road_injuries,2023 to 2025,0.493
+265,road_injuries,2023 to 2025,0.304
+269,road_injuries,2023 to 2025,0.159
+270,road_injuries,2023 to 2025,0.46
+306,road_injuries,2023 to 2025,0.48
+316,road_injuries,2023 to 2025,0.485
+320,road_injuries,2023 to 2025,0.601
+326,road_injuries,2023 to 2025,0.676
+329,road_injuries,2023 to 2025,0.331
+330,road_injuries,2023 to 2025,0.556
+336,road_injuries,2023 to 2025,0.361
+340,road_injuries,2023 to 2025,0.708
+350,road_injuries,2023 to 2025,0.354
+360,road_injuries,2023 to 2025,0.631
+370,road_injuries,2023 to 2025,0.524
+376,road_injuries,2023 to 2025,0.588
+390,road_injuries,2023 to 2025,0.55
+400,road_injuries,2023 to 2025,0.702
+410,road_injuries,2023 to 2025,0.376
+420,road_injuries,2023 to 2025,0.423
+430,road_injuries,2023 to 2025,0.382
+440,road_injuries,2023 to 2025,0.301
+450,road_injuries,2023 to 2025,0.594
+461,road_injuries,2023 to 2025,0.299
+479,road_injuries,2023 to 2025,0.488
+480,road_injuries,2023 to 2025,0.378
+482,road_injuries,2023 to 2025,0.368
+492,road_injuries,2023 to 2025,0.641
+000,sports,2026,21.337
+101,sports,2026,8.334
+147,sports,2026,9.673
+151,sports,2026,15.932
+153,sports,2026,14.942
+155,sports,2026,17.211
+157,sports,2026,14.643
+159,sports,2026,12.689
+161,sports,2026,11.804
+163,sports,2026,14.017
+165,sports,2026,17.11
+167,sports,2026,13.268
+169,sports,2026,17.06
+173,sports,2026,14.96
+175,sports,2026,12.817
+183,sports,2026,11.518
+185,sports,2026,16.071
+187,sports,2026,13.888
+190,sports,2026,17.858
+201,sports,2026,23.387
+210,sports,2026,19.523
+217,sports,2026,19.212
+219,sports,2026,18.051
+223,sports,2026,16.929
+230,sports,2026,17.63
+240,sports,2026,16.526
+250,sports,2026,22.262
+253,sports,2026,16.192
+259,sports,2026,19.243
+260,sports,2026,15.718
+265,sports,2026,18.355
+269,sports,2026,16.71
+270,sports,2026,25.942
+306,sports,2026,26.632
+316,sports,2026,20.241
+320,sports,2026,25.599
+326,sports,2026,25.518
+329,sports,2026,22.921
+330,sports,2026,20.752
+336,sports,2026,17.483
+340,sports,2026,28.648
+350,sports,2026,18.909
+360,sports,2026,31.539
+370,sports,2026,18.422
+376,sports,2026,27.483
+390,sports,2026,24.092
+400,sports,2026,41.316
+410,sports,2026,24.505
+420,sports,2026,33.613
+430,sports,2026,34.948
+440,sports,2026,23.021
+450,sports,2026,22.748
+461,sports,2026,16.537
+479,sports,2026,28.094
+480,sports,2026,31.959
+482,sports,2026,39.908
+492,sports,2026,38.435
+101,nursing_wait,2025,9.0
+147,nursing_wait,2025,23.0
+151,nursing_wait,2025,47.0
+153,nursing_wait,2025,10.0
+155,nursing_wait,2025,49.0
+157,nursing_wait,2025,13.0
+159,nursing_wait,2025,30.0
+161,nursing_wait,2025,52.0
+163,nursing_wait,2025,27.0
+165,nursing_wait,2025,44.0
+167,nursing_wait,2025,48.0
+169,nursing_wait,2025,40.0
+173,nursing_wait,2025,20.0
+175,nursing_wait,2025,51.0
+183,nursing_wait,2025,91.0
+185,nursing_wait,2025,9.0
+187,nursing_wait,2025,114.0
+190,nursing_wait,2025,25.0
+201,nursing_wait,2025,46.0
+210,nursing_wait,2025,24.0
+217,nursing_wait,2025,30.0
+219,nursing_wait,2025,23.0
+223,nursing_wait,2025,62.0
+230,nursing_wait,2025,19.0
+240,nursing_wait,2025,29.0
+250,nursing_wait,2025,51.0
+253,nursing_wait,2025,29.0
+259,nursing_wait,2025,10.0
+260,nursing_wait,2025,53.0
+265,nursing_wait,2025,54.0
+269,nursing_wait,2025,46.0
+270,nursing_wait,2025,16.0
+306,nursing_wait,2025,21.0
+316,nursing_wait,2025,46.0
+320,nursing_wait,2025,14.0
+326,nursing_wait,2025,7.0
+329,nursing_wait,2025,7.0
+330,nursing_wait,2025,27.0
+336,nursing_wait,2025,16.0
+340,nursing_wait,2025,18.0
+350,nursing_wait,2025,26.0
+360,nursing_wait,2025,13.0
+370,nursing_wait,2025,55.0
+376,nursing_wait,2025,4.0
+390,nursing_wait,2025,21.0
+400,nursing_wait,2025,9.0
+410,nursing_wait,2025,25.0
+420,nursing_wait,2025,18.0
+430,nursing_wait,2025,6.0
+440,nursing_wait,2025,10.0
+450,nursing_wait,2025,7.0
+461,nursing_wait,2025,28.0
+479,nursing_wait,2025,51.0
+480,nursing_wait,2025,26.0
+492,nursing_wait,2025,59.0
 000,nursery_ratio,2025,2.9
 084,nursery_ratio,2025,2.9
 085,nursery_ratio,2025,2.9
