@@ -1,0 +1,104 @@
+"""One area: money, people, daily life and nature, each against all 46 municipalities."""
+
+import html
+
+import pandas as pd
+import streamlit as st
+
+import context
+import theme
+
+
+def text(value, decimals: int) -> str:
+    """A figure as written on the page; a missing one is a dash, never 0."""
+    if value is None or pd.isna(value):
+        return "—"
+    return f"{value:,.{decimals}f}"
+
+
+def value(data, code: str, key: str):
+    if code not in data.facts.index or key not in data.facts.columns:
+        return None
+    found = data.facts.at[code, key]
+    return None if pd.isna(found) else float(found)
+
+
+def stands_out(data, code: str) -> list[str]:
+    """Measures where the area is among the five highest or five lowest municipalities."""
+    found = []
+    for i in context.INDICATORS:
+        mine = value(data, code, i.key)
+        everyone = data.facts.reindex(data.towns)[i.key].dropna() if i.key in data.facts else []
+        # A count of residents says how big a place is, not what it is like.
+        if mine is None or len(everyone) < 20 or i.key == "population":
+            continue
+        higher, lower = int((everyone > mine).sum()), int((everyone < mine).sum())
+        if higher < 5:
+            found.append((higher, f"**{i.label}**: among the 5 highest ({text(mine, i.decimals)})"))
+        elif lower < 5:
+            found.append((lower, f"**{i.label}**: among the 5 lowest ({text(mine, i.decimals)})"))
+    return [line for _, line in sorted(found, key=lambda pair: pair[0])][:6]
+
+
+def tile(data, i, area: str, other: str | None) -> str:
+    colour = theme.colours()
+    mine = value(data, area, i.key)
+    theirs = value(data, other, i.key) if other else None
+    country = value(data, "000", i.key)
+    everyone = data.facts.reindex(data.towns)[i.key].dropna().tolist() if i.key in data.facts else []
+    notes = []
+    if other:
+        notes.append(f"{html.escape(data.names[other])}: {text(theirs, i.decimals)}")
+    if country is not None and i.key != "population":
+        notes.append(f"Denmark: {text(country, i.decimals)}")
+    drawing = ""
+    # The country's total would sit far off any scale of single municipalities.
+    if everyone and i.key != "population":
+        marks = [(v, c) for v, c in ((mine, colour["area"]), (theirs, colour["other"])) if v is not None]
+        drawing = theme.strip(
+            everyone, marks, country,
+            f"lowest {text(min(everyone), i.decimals)}", f"highest {text(max(everyone), i.decimals)}",
+        )
+    standing = ""
+    if mine is not None and everyone and data.levels[area] == "municipality":
+        standing = f"Higher than {sum(v < mine for v in everyone)} of the other {len(everyone) - 1}. "
+    return (
+        f'<div class="tile" style="--accent:{theme.ACCENTS[i.domain]}">'
+        f'<div class="name">{html.escape(i.label)}</div>'
+        f'<div class="value">{text(mine, i.decimals)}<span class="unit">{html.escape(i.unit)}</span></div>'
+        f'<div class="note">{" · ".join(notes)}</div>'
+        f"{drawing}"
+        f'<div class="note">{standing}{html.escape(i.help)} ({data.periods.get(i.key, "")})</div>'
+        "</div>"
+    )
+
+
+def draw(data, pick) -> None:
+    colour = theme.colours()
+    name = data.names[pick.area]
+    st.markdown(f"#### What it is like in {name}")
+    if data.levels[pick.area] != "municipality":
+        st.caption(
+            "This is a wider area, so some measures are not published for it. Pick a "
+            "municipality for the full picture."
+        )
+    else:
+        notable = stands_out(data, pick.area)
+        if notable:
+            st.markdown("**What stands out**, among the 46 municipalities:\n\n"
+                        + "\n".join(f"- {line}" for line in notable))
+    legend = f'<span style="--dot:{colour["area"]}">{html.escape(name)}</span>'
+    if pick.other:
+        legend += f'<span style="--dot:{colour["other"]}">{html.escape(data.names[pick.other])}</span>'
+    legend += '<span class="bar">All Denmark</span><span style="--dot:rgba(128,128,128,.55)">each other municipality: a tick</span>'
+    st.markdown(f'<div class="key">{legend}</div>', unsafe_allow_html=True)
+
+    for domain, title in context.DOMAINS.items():
+        theme.section(title, domain)
+        tiles = "".join(
+            tile(data, i, pick.area, pick.other) for i in context.INDICATORS if i.domain == domain
+        )
+        st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
+    st.caption(
+        "All figures: Statistics Denmark. High is not always good: read what each measure counts."
+    )

@@ -1,98 +1,118 @@
-"""Danish housing prices. One set of filters, shared by every view; reads only data/gold.
+"""Buying a home on Sjælland: prices, areas, costs and the economy. Reads only data/.
 
-The shared filters:
+The shared filters, and which views show them:
 
-| Control | Question it answers        | Default    | What it changes                  |
-|:--------|:---------------------------|:-----------|:---------------------------------|
-| Area    | What about my area?        | Copenhagen | every view                       |
-| Type    | Houses, flats or cottages? | Houses     | every view                       |
-| Compare | Against which other area?  | none       | cards, table, charts and ranking |
+| Control | Question it answers        | Default    | Views                              |
+|:--------|:---------------------------|:-----------|:-----------------------------------|
+| Area    | What about my area?        | Copenhagen | prices, find, profile, afford      |
+| Type    | Houses, flats or cottages? | Houses     | prices, find, afford, economy      |
+| Compare | Against which other area?  | none       | prices, profile                    |
 
-Local choices (period, ranking group, sort, measure) sit on the panel they change.
-Every choice is kept when the view changes and is written into the address, so a
-link reproduces the page.
+Local choices sit on the view they change. Every choice is kept when the view changes
+and is written into the address, so a link reproduces the page. The one exception is the
+reader's income, which is never put in the address.
 """
 
 import sys
 from pathlib import Path
 
 # A push updates the running app in place: drop our modules if their files changed.
-for _name in ("housing", "market", "views"):
-    _module = sys.modules.get(_name)
-    if _module and getattr(_module, "_mtime", None) != Path(_module.__file__).stat().st_mtime_ns:
-        del sys.modules[_name]
+_OURS = ("housing", "market", "context", "theme", "views", "finder", "area_profile",
+         "costs", "outlook", "sources")
+if any(
+    (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
+    for n in _OURS
+):
+    # They import one another, so they go together.
+    for _name in _OURS:
+        sys.modules.pop(_name, None)
 
 import streamlit as st  # noqa: E402
 
+import area_profile  # noqa: E402
+import context  # noqa: E402
+import costs  # noqa: E402
+import finder  # noqa: E402
 import housing  # noqa: E402
 import market  # noqa: E402
+import outlook  # noqa: E402
+import sources  # noqa: E402
+import theme  # noqa: E402
 import views  # noqa: E402
 
-for _module in (housing, market, views):
+for _name in _OURS:
+    _module = sys.modules[_name]
     _module._mtime = Path(_module.__file__).stat().st_mtime_ns
 
 st.set_page_config(page_title="Danish housing prices", page_icon="🏠", layout="wide")
-st.html(
-    "<style>"
-    "[data-testid='stMainBlockContainer'] { max-width: 1080px; padding-top: 3.5rem; }"
-    "h1 { font-size: 2rem !important; }"
-    # The four cards share one row and one height; two by two on a phone.
-    ".st-key-cards { display: grid !important; grid-template-columns: repeat(4, 1fr); }"
-    ".st-key-cards > div { width: 100% !important; height: 100%; }"
-    ".st-key-cards [data-testid='stMetric'] { height: 100%; }"
-    "@media (max-width: 640px) {"
-    ".st-key-cards { grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }"
-    "h1 { font-size: 1.45rem !important; }"
-    "[data-testid='stMainBlockContainer'] { padding-left: 1rem; padding-right: 1rem; }"
-    "[data-testid='stMarkdownContainer'] table { font-size: 0.8rem; width: 100%; }"
-    "[data-testid='stMarkdownContainer'] :is(th, td) { padding: 0.25rem 0.3rem; }"
-    "[data-testid='stMetric'] { padding: 0.5rem 0.75rem; }"
-    "[data-testid='stMetricValue'] { font-size: 1.35rem; }"
-    "}</style>"
-)
+st.html(theme.CSS)
 
 data = views.load(views.data_version())
-DEFAULTS = {"area": "101", "type": "0111", "vs": None, "from": "2004", "sort": "price",
-            "measure": "index"}
+DEFAULTS = {"area": "101", "type": "0111", "vs": None}
+DRAW = {
+    "price": views.price,
+    "find": finder.draw,
+    "profile": area_profile.draw,
+    "afford": costs.draw,
+    "economy": outlook.draw,
+    "sources": sources.draw,
+}
+FILTERS = {
+    "price": ("area", "type", "vs"),
+    "find": ("area", "type"),
+    "profile": ("area", "vs"),
+    "afford": ("area", "type"),
+    "economy": ("type",),
+    "sources": (),
+}
 
 
 def reset() -> None:
-    for key, value in DEFAULTS.items():
+    for key, value in {**DEFAULTS, "from": "2004", "measure": "index"}.items():
         st.session_state[key] = value
-    st.session_state["group"] = views.group_of(data, DEFAULTS["area"])
-    st.session_state["_group_follows"] = DEFAULTS["area"]
+    finder.reset()
 
 
-st.title("Housing prices: Sjælland and Greater Copenhagen")
+theme.hero(
+    "Where should you buy? Sjælland and Greater Copenhagen",
+    "Prices, people, safety, nature and what it costs a month: official figures for 46 "
+    "municipalities, updated automatically.",
+)
 view = st.segmented_control(
     "View", list(views.VIEWS), format_func=views.VIEWS.get, default="price", required=True,
     key="view", bind="query-params", label_visibility="collapsed",
 )
 
 kind, area, other = DEFAULTS["type"], DEFAULTS["area"], None
-# The About view has nothing for the filters to change.
-if view != "about":
-    left, middle, right, last = st.columns([5, 7, 5, 2], vertical_alignment="bottom")
-    area = left.selectbox(
-        "Area", data.codes, index=data.codes.index(DEFAULTS["area"]), key="area",
-        format_func=lambda code: views.option(data, code), bind="query-params",
-        persist_state="session",
-        help="Type to search: 46 municipalities, the wider areas and all Denmark.",
-    )
-    kind = middle.radio(
-        "Property type", list(housing.PROPERTY_TYPES), format_func=housing.PROPERTY_TYPES.get,
-        horizontal=True, key="type", bind="query-params", persist_state="session",
-    )
-    others = [code for code in data.codes if code not in (area, "000")]
-    if st.session_state.get("vs") not in (None, *others):
-        st.session_state["vs"] = None
-    other = right.selectbox(
-        "Compare with", others, index=None, key="vs", placeholder="No second area",
-        format_func=lambda code: views.option(data, code), bind="query-params",
-        persist_state="session",
-    )
-    last.button("Reset", on_click=reset, help="Back to Copenhagen houses, nothing compared.")
+shown = FILTERS[view]
+if shown:
+    columns = dict(zip(shown, st.columns(
+        [{"area": 5, "type": 7, "vs": 5}[name] for name in shown], vertical_alignment="bottom"
+    )))
+    if "area" in shown:
+        if "area" not in st.session_state and "area" not in st.query_params:
+            st.session_state["area"] = DEFAULTS["area"]
+        area = columns["area"].selectbox(
+            "Area", data.codes, key="area", format_func=lambda code: views.option(data, code),
+            bind="query-params", persist_state="session",
+            help="Type to search: 46 municipalities, the wider areas and all Denmark.",
+        )
+    if "type" in shown:
+        kind = columns["type"].radio(
+            "Property type", list(housing.PROPERTY_TYPES), format_func=housing.PROPERTY_TYPES.get,
+            horizontal=True, key="type", bind="query-params", persist_state="session",
+        )
+    if "vs" in shown:
+        others = [code for code in data.codes if code not in (area, "000")]
+        if st.session_state.get("vs") not in (None, *others):
+            st.session_state["vs"] = None
+        other = columns["vs"].selectbox(
+            "Compare with", others, index=None, key="vs", placeholder="No second area",
+            format_func=lambda code: views.option(data, code), bind="query-params",
+            persist_state="session",
+        )
 
-selection = views.Selection(area=area, kind=kind, other=other)
-views.DRAW[view](data, selection)
+DRAW[view](data, views.Selection(area=area, kind=kind, other=other))
+if shown:
+    st.button("Reset all choices", on_click=reset, help="Back to Copenhagen houses and no filters.")
 views.footer(data)

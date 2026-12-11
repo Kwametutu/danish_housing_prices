@@ -27,6 +27,23 @@ def rounded(value):
     return [rounded(v) for v in value] if isinstance(value, list) else round(value, 4)
 
 
+def turns_clockwise(ring: list) -> bool:
+    return sum((b[0] - a[0]) * (b[1] + a[1]) for a, b in zip(ring, ring[1:] + ring[:1])) > 0
+
+
+def wound(geometry: dict) -> list:
+    """The map library reads an outline's direction: outer rings clockwise, holes the
+    other way. The wrong way round, one municipality is painted over the whole map."""
+    polygons = geometry["coordinates"]
+    if geometry["type"] == "Polygon":
+        polygons = [polygons]
+    fixed = [
+        [ring if turns_clockwise(ring) == (n == 0) else ring[::-1] for n, ring in enumerate(polygon)]
+        for polygon in polygons
+    ]
+    return fixed[0] if geometry["type"] == "Polygon" else fixed
+
+
 def main(downloaded: str) -> None:
     shapes = json.loads(Path(downloaded).read_text(encoding="utf-8"))["features"]
     towns = pd.read_csv(ROOT / "data/gold/dim_municipality.csv", dtype=str)
@@ -37,7 +54,7 @@ def main(downloaded: str) -> None:
             "id": codes[s["properties"]["shapeName"]],
             "properties": {"name": s["properties"]["shapeName"]},
             "geometry": {"type": s["geometry"]["type"],
-                         "coordinates": rounded(s["geometry"]["coordinates"])},
+                         "coordinates": rounded(wound(s["geometry"]))},
         }
         for s in shapes
         if s["properties"]["shapeName"] in codes

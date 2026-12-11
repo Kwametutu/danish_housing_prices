@@ -1,0 +1,200 @@
+"""Find an area: filter the 46 municipalities by what matters to you, on a map and a list."""
+
+import pandas as pd
+import plotly.graph_objects as go
+import streamlit as st
+
+import housing
+import theme
+
+# key -> (label, decimals, True when the list starts with the highest)
+MEASURES = {
+    "price": ("Price per m², DKK", 0, False),
+    "change": ("Price change in a year, %", 1, True),
+    "income": ("Average disposable income, DKK", 0, True),
+    "higher_education": ("With higher education, %", 1, True),
+    "unemployment": ("Unemployment, %", 1, False),
+    "commute": ("Distance to work, km", 1, False),
+    "crime": ("Reported offences per 1,000", 0, False),
+    "burglary": ("Home burglaries per 1,000", 1, False),
+    "nature": ("Forest, open nature and water, %", 1, True),
+    "land_tax": ("Land tax, per 1,000", 1, False),
+    "municipal_tax": ("Municipal income tax, %", 2, False),
+    "population_growth": ("Population change in five years, %", 1, True),
+    "under_18": ("Children under 18, %", 1, True),
+    "kindergarten_ratio": ("Kindergarten: children per adult", 1, False),
+    "class_size": ("Pupils per school class", 1, False),
+}
+# The chosen measure's column heading, short enough for a phone.
+SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_education": "Educated",
+         "unemployment": "Jobless", "commute": "km", "crime": "Crime", "burglary": "Burglary",
+         "nature": "Green", "land_tax": "Land tax", "municipal_tax": "Tax", "population_growth": "Growth",
+         "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class"}
+GROUPS = {"all": "All 46", "gc": "Greater Copenhagen", "zealand": "Sjælland"}
+# Filter key -> its "no limit" position. A filter left there removes nothing.
+NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0}
+DEFAULT_SIZE = 100
+
+
+def reset() -> None:
+    for key, value in {**NO_LIMIT, "size": DEFAULT_SIZE, "shade": "price"}.items():
+        st.session_state[key] = value
+
+
+def table(data, kind: str, size: int) -> pd.DataFrame:
+    """One row per municipality with the latest price and every indicator."""
+    frame = data.facts.reindex(data.towns).copy()
+    latest = data.latest[kind]
+    frame["price"] = latest.price_per_m2.reindex(data.towns)
+    frame["change"] = latest.change_1y.reindex(data.towns)
+    frame["home"] = frame.price * size / 1e6
+    frame["name"] = [data.names[c] for c in frame.index]
+    frame["group"] = [
+        {"Greater Copenhagen": "gc", "Sjælland": "zealand"}.get(data.groups[c], "") for c in frame.index
+    ]
+    return frame
+
+
+def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int, green: int):
+    """Which municipalities pass, and how many fail only because a figure is missing.
+
+    A municipality with no figure for an active filter is left out: it cannot be shown
+    to pass.
+    """
+    keep = pd.Series(True, index=frame.index)
+    unknown = pd.Series(False, index=frame.index)
+    if within != NO_LIMIT["within"]:
+        keep &= frame.group == within
+    for column, limit, free, is_maximum in (
+        ("home", budget, NO_LIMIT["budget"], True),
+        ("commute", km, NO_LIMIT["km"], True),
+        ("crime", safe, NO_LIMIT["safe"], True),
+        ("nature", green, NO_LIMIT["green"], False),
+    ):
+        if limit == free:
+            continue
+        passes = frame[column] <= limit if is_maximum else frame[column] >= limit
+        unknown |= keep & frame[column].isna()
+        keep &= passes.fillna(False)
+    return keep, int((unknown & ~keep).sum())
+
+
+def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> None:
+    colour = theme.colours()
+    label, decimals, _ = MEASURES[shade]
+    shown = frame[keep & frame[shade].notna()]
+    rest = frame[~frame.index.isin(shown.index)]
+    figure = go.Figure()
+    if len(rest):
+        figure.add_choropleth(
+            geojson=data.geo, locations=rest.index, z=[0] * len(rest), showscale=False,
+            colorscale=[[0, colour["land"]], [1, colour["land"]]],
+            marker={"line": {"color": colour["line"], "width": 0.8}},
+            text=rest["name"], hovertemplate="%{text}<br>filtered out or no figure<extra></extra>",
+        )
+    if len(shown):
+        ramp = [[i / 5, c] for i, c in enumerate(colour["ramp"])]
+        figure.add_choropleth(
+            geojson=data.geo, locations=shown.index, z=shown[shade], colorscale=ramp,
+            marker={"line": {"color": colour["line"], "width": 0.8}},
+            colorbar={"orientation": "h", "thickness": 10, "len": 0.7, "y": -0.04,
+                      "title": {"text": label, "side": "top"}},
+            text=shown["name"],
+            hovertemplate="%{text}<br>" + label + ": %{z:,." + str(decimals) + "f}<extra></extra>",
+        )
+    if area in frame.index:
+        figure.add_choropleth(
+            geojson=data.geo, locations=[area], z=[0], showscale=False, hoverinfo="skip",
+            colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
+            marker={"line": {"color": colour["other"], "width": 3}},
+        )
+    figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
+                       projection_type="mercator")
+    figure.update_layout(
+        height=520, margin={"l": 0, "r": 0, "t": 0, "b": 0}, paper_bgcolor="rgba(0,0,0,0)",
+        dragmode=False,
+    )
+    st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False},
+                    key="map", on_select=_picked, selection_mode="points")
+
+
+def _picked() -> None:
+    """A click on the map makes that municipality the chosen area."""
+    points = st.session_state.get("map", {}).get("selection", {}).get("points", [])
+    if points and points[0].get("location"):
+        st.session_state["area"] = points[0]["location"]
+
+
+def _slider(column, label, low, high, key, step, help=None, fmt=None):
+    default = {**NO_LIMIT, "size": DEFAULT_SIZE}[key]
+    if key not in st.session_state and key not in st.query_params:
+        st.session_state[key] = default
+    return column.slider(label, low, high, key=key, step=step, help=help, format=fmt,
+                         bind="query-params", persist_state="session")
+
+
+def draw(data, pick) -> None:
+    kind = housing.PROPERTY_TYPES[pick.kind]
+    st.markdown("#### Find the municipalities that suit you")
+    controls, results = st.columns([5, 7], gap="medium")
+    with controls:
+        shade = st.selectbox(
+            "Colour the map and order the list by", list(MEASURES),
+            format_func=lambda k: MEASURES[k][0], key="shade", bind="query-params",
+            persist_state="session",
+        )
+        with st.expander("Filter: budget, commute, safety, nature", expanded=True):
+            within = st.radio("Where", list(GROUPS), format_func=GROUPS.get, horizontal=True,
+                              key="within", bind="query-params", persist_state="session")
+            size = _slider(st, f"Size of home, m² ({kind.lower()})", 40, 220, "size", 5)
+            budget = _slider(st, "Highest price, DKK million", 0.5, 15.0, "budget", 0.25,
+                             help="At 15 there is no limit.", fmt="%.2f")
+            km = _slider(st, "Longest average distance to work, km", 12, 40, "km", 1,
+                         help="At 40 there is no limit.")
+            safe = _slider(st, "Most reported offences per 1,000 residents", 35, 150, "safe", 5,
+                           help="At 150 there is no limit.")
+            green = _slider(st, "Least forest, open nature and water, %", 0, 40, "green", 1)
+            st.button("Clear all filters", on_click=reset)
+
+    frame = table(data, pick.kind, size)
+    keep, unknown = matches(frame, within, budget, km, safe, green)
+    found = int(keep.sum())
+    with results:
+        note = f"**{found} of {len(frame)} municipalities** match."
+        if unknown:
+            note += f" {unknown} left out because a figure is missing."
+        st.markdown(note)
+        if not found:
+            st.info("Nothing matches. Raise the price limit or clear a filter.")
+        _map(data, frame, keep, shade, pick.area)
+        st.caption(
+            "Click a municipality to choose it; the chosen one has an orange outline. Bornholm is "
+            "drawn nearer than it is."
+        )
+    if not found:
+        return
+
+    label, decimals, highest_first = MEASURES[shade]
+    listed = frame[keep].sort_values(shade, ascending=not highest_first, na_position="last")
+    extra = [c for c in ("home", "commute", "crime", "nature") if c != shade]
+    heads = {"home": "Home", "commute": "km", "crime": "Crime", "nature": "Green"}
+    digits = {"home": 2, "commute": 0, "crime": 0, "nature": 0}
+    cell = lambda v, d: "—" if pd.isna(v) else f"{v:,.{d}f}"
+    rows = ["| Municipality | " + SHORT.get(shade, "Value") + " | " + " | ".join(heads[c] for c in extra) + " |",
+            "|:---|---:|" + "---:|" * len(extra)]
+    for code, row in listed.iterrows():
+        name = f"🟠 **{row['name']}**" if code == pick.area else row["name"]
+        rows.append("| " + " | ".join(
+            [name, cell(row[shade], decimals), *(cell(row[c], digits[c]) for c in extra)]) + " |")
+    st.markdown(f"**The matches, {'highest' if highest_first else 'lowest'} first**")
+    st.markdown("\n".join(rows))
+    explained = {
+        "home": f"**Home**: a {size} m² home at the latest price per m², DKK million",
+        "commute": "**km**: average distance to work",
+        "crime": "**Crime**: reported offences per 1,000 residents a year",
+        "nature": "**Green**: % of land that is forest, open nature or water",
+    }
+    st.caption(
+        f"**{SHORT.get(shade, 'Value')}**: {label.lower()}. " + ". ".join(explained[c] for c in extra)
+        + ". Real homes vary. Prices: Finans Danmark. Other figures: Statistics Denmark."
+    )

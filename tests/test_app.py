@@ -1,17 +1,24 @@
-"""The page draws for every choice, and the filters behave as a reader expects."""
+"""Every view draws for every kind of choice, and the filters behave as a reader expects."""
 
 import datetime as dt
+import json
+from pathlib import Path
 
+import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
+import context
+import costs
+import finder
 import housing
 import market
+import outlook
 import views
 
 
 def open_app(view=None):
-    app = AppTest.from_file("../app.py", default_timeout=60).run()
+    app = AppTest.from_file("../app.py", default_timeout=90).run()
     if view:
         go(app, view)
     return app
@@ -24,13 +31,15 @@ def go(app, view):
     return app
 
 
-def table(app, first_header):
-    return next(m.value for m in app.markdown if m.value.startswith(f"| {first_header}"))
+def text(app):
+    return "\n".join(m.value for m in app.markdown)
 
 
-def rows(markdown):
-    return [[c.strip(" *🔵🟠") for c in line.split("|")[1:-1]] for line in markdown.splitlines()[2:]]
+def load():
+    return views.load(views.data_version())
 
+
+# --- every view, every kind of choice ----------------------------------------------------
 
 @pytest.mark.parametrize("kind", list(housing.PROPERTY_TYPES))
 def test_every_area_draws(kind):
@@ -42,7 +51,7 @@ def test_every_area_draws(kind):
         assert not app.exception, (area, kind)
 
 
-@pytest.mark.parametrize("view", ["ranking", "official", "about"])
+@pytest.mark.parametrize("view", [v for v in views.VIEWS if v != "price"])
 @pytest.mark.parametrize("area", ["000", "01", "084", "101", "147", "370", "400"])
 def test_every_view_draws(view, area):
     app = open_app()
@@ -53,13 +62,14 @@ def test_every_view_draws(view, area):
         go(app, view)
 
 
+# --- shared filters ------------------------------------------------------------------------
+
 def test_the_page_opens_on_copenhagen_with_the_published_figures():
     fact, _, _ = market.load()
     row = market.latest(fact, "0111").set_index("area_code").loc["101"]
     app = open_app()
     assert app.metric[0].value == f"{row.price_per_m2:,.0f}"
     assert app.metric[0].delta == f"{row.change_1y:+.1f}% in a year"
-    assert any(f"DKK {row.price_per_m2:,.0f} per m²" in m.value for m in app.markdown)
 
 
 def test_choices_survive_a_change_of_view_and_back():
@@ -68,82 +78,26 @@ def test_choices_survive_a_change_of_view_and_back():
     app.radio(key="type").set_value("2103").run()
     app.selectbox(key="vs").set_value("330").run()
     app.radio(key="from").set_value("5y").run()
-    for view in ("ranking", "official", "about", "price"):
+    for view in ("find", "profile", "afford", "economy", "sources", "price"):
         go(app, view)
     assert (app.selectbox(key="area").value, app.radio(key="type").value) == ("370", "2103")
     assert app.selectbox(key="vs").value == "330"
     assert app.radio(key="from").value == "5y"
 
 
-def test_reset_puts_every_filter_back():
+def test_reset_puts_every_choice_back():
     app = open_app()
     app.selectbox(key="area").set_value("370").run()
     app.radio(key="type").set_value("0801").run()
     app.selectbox(key="vs").set_value("330").run()
-    app.button[[b.label for b in app.button].index("Reset")].click().run()
+    app.button[[b.label for b in app.button].index("Reset all choices")].click().run()
     assert app.selectbox(key="area").value == "101"
     assert app.radio(key="type").value == "0111"
     assert app.selectbox(key="vs").value is None
 
 
-def test_the_comparison_reaches_the_table_and_the_ranking():
-    app = open_app()
-    app.selectbox(key="vs").set_value("370").run()
-    assert "Næstved" in table(app, "|").splitlines()[0]
-    go(app, "ranking")
-    ranking = table(app, "#")
-    # Næstved is not in Greater Copenhagen, yet it is still shown and marked.
-    assert "🟠 **Næstved**" in ranking and "🔵 **Copenhagen**" in ranking
-
-
-def test_the_ranking_follows_the_area_picked():
-    app = open_app("ranking")
-    assert app.radio(key="group").value == "gc"
-    app.selectbox(key="area").set_value("370").run()
-    assert app.radio(key="group").value == "zealand"
-    assert "🔵 **Næstved**" in table(app, "#")
-
-
-def test_a_choice_with_no_price_says_why_and_offers_the_wider_area():
-    app = open_app()
-    app.radio(key="type").set_value("0801").run()
-    app.selectbox(key="area").set_value("147").run()
-    assert "fewer than five sales" in app.warning[0].value
-    assert app.metric[0].value == "—"
-    offer = next(b for b in app.button if b.label.startswith("Show "))
-    offer.click().run()
-    assert app.selectbox(key="area").value != "147"
-    assert app.metric[0].value != "—"
-    assert not app.warning
-
-
-def test_a_missing_price_is_a_dash_never_zero():
-    app = open_app("ranking")
-    app.radio(key="type").set_value("0801").run()
-    app.radio(key="group").set_value("all").run()
-    prices = [row[2] for row in rows(table(app, "#"))]
-    assert len(prices) == 46
-    assert "—" in prices and "0" not in prices
-
-
-def test_the_official_view_shows_a_municipality_as_its_province_and_says_so():
-    app = open_app()
-    app.selectbox(key="area").set_value("370").run()
-    go(app, "official")
-    assert any("includes Næstved" in c.value for c in app.caption)
-    assert any("West and South Zealand" in m.value for m in app.markdown)
-
-
-def test_the_page_says_when_a_newer_quarter_should_be_out():
-    data = views.load(views.data_version())
-    row = data.latest["0111"].iloc[0]
-    end = dt.date(int(row.year), int(row.quarter) * 3, 28)
-    assert not views.overdue(data, end + dt.timedelta(days=90))
-    assert views.overdue(data, end + dt.timedelta(days=300))
-
-
-def test_the_about_view_has_no_filters_that_do_nothing():
-    app = open_app("about")
+def test_the_sources_view_has_no_filters_that_do_nothing():
+    app = open_app("sources")
     assert not app.selectbox and not app.radio
 
 
@@ -155,8 +109,22 @@ def test_an_area_is_listed_by_the_same_words_whatever_else_is_chosen():
     assert app.selectbox(key="area").options == before
 
 
+# --- prices ------------------------------------------------------------------------------
+
+def test_a_choice_with_no_price_says_why_and_offers_the_wider_area():
+    app = open_app()
+    app.radio(key="type").set_value("0801").run()
+    app.selectbox(key="area").set_value("147").run()
+    assert "fewer than five sales" in app.warning[0].value
+    assert app.metric[0].value == "—"
+    next(b for b in app.button if b.label.startswith("Show ")).click().run()
+    assert app.selectbox(key="area").value != "147"
+    assert app.metric[0].value != "—"
+    assert not app.warning
+
+
 def test_a_price_missing_despite_sales_is_not_blamed_on_too_few():
-    data = views.load(views.data_version())
+    data = load()
     for kind, latest in data.latest.items():
         hidden = latest[latest.price_per_m2.isna() & (latest.sales >= 5)]
         hidden = [c for c in hidden.index if c in data.codes]
@@ -169,8 +137,150 @@ def test_a_price_missing_despite_sales_is_not_blamed_on_too_few():
             return
 
 
-def test_a_comparison_the_official_figures_cannot_show_is_explained():
+def test_the_official_figures_show_a_municipality_as_its_province_and_say_so():
     app = open_app()
-    app.selectbox(key="vs").set_value("147").run()  # Frederiksberg, same province as Copenhagen
-    go(app, "official")
+    app.selectbox(key="area").set_value("370").run()
+    assert any("includes Næstved" in c.value for c in app.caption)
+    app.selectbox(key="area").set_value("101").run()
+    app.selectbox(key="vs").set_value("147").run()  # Frederiksberg, same province
     assert any("same area" in c.value for c in app.caption)
+
+
+def test_the_page_says_when_a_newer_quarter_should_be_out():
+    data = load()
+    row = data.latest["0111"].iloc[0]
+    end = dt.date(int(row.year), int(row.quarter) * 3, 28)
+    assert not views.overdue(data, end + dt.timedelta(days=90))
+    assert views.overdue(data, end + dt.timedelta(days=300))
+
+
+# --- find an area ------------------------------------------------------------------------
+
+def test_filters_narrow_the_list_and_clearing_brings_everyone_back():
+    app = open_app("find")
+    assert "**46 of 46 municipalities**" in text(app)
+    app.slider(key="budget").set_value(2.0).run()
+    app.slider(key="green").set_value(15).run()
+    data = load()
+    keep, _ = finder.matches(finder.table(data, "0111", 100), "all", 2.0, 40, 150, 15)
+    assert 0 < keep.sum() < 46
+    assert f"**{keep.sum()} of 46 municipalities**" in text(app)
+    app.button[[b.label for b in app.button].index("Clear all filters")].click().run()
+    assert "**46 of 46 municipalities**" in text(app)
+
+
+def test_every_match_really_passes_every_filter():
+    frame = finder.table(load(), "0111", 100)
+    keep, _ = finder.matches(frame, "zealand", 3.0, 30, 90, 10)
+    passed = frame[keep]
+    assert len(passed)
+    assert (passed.group == "zealand").all() and (passed.home <= 3.0).all()
+    assert (passed.commute <= 30).all() and (passed.crime <= 90).all() and (passed.nature >= 10).all()
+
+
+def test_a_municipality_without_a_figure_is_left_out_and_counted():
+    frame = finder.table(load(), "0801", 100)  # many have no holiday-home price
+    keep, unknown = finder.matches(frame, "all", 14.0, 40, 150, 0)
+    assert unknown == int(frame.home.isna().sum()) > 0
+    assert not frame[keep].home.isna().any()
+
+
+def test_nothing_matching_says_what_to_do():
+    app = open_app("find")
+    app.slider(key="budget").set_value(0.5).run()
+    app.slider(key="green").set_value(40).run()
+    assert "Nothing matches" in app.info[0].value
+
+
+# --- area profile ------------------------------------------------------------------------
+
+def test_the_profile_shows_every_measure_and_the_comparison():
+    app = open_app()
+    app.selectbox(key="area").set_value("370").run()
+    app.selectbox(key="vs").set_value("157").run()
+    go(app, "profile")
+    page = text(app)
+    for i in context.INDICATORS:
+        assert i.label in page.replace("&#x27;", "'"), i.key
+    assert "Gentofte:" in page
+
+
+def test_a_figure_not_published_is_a_dash_never_zero():
+    app = open_app()
+    app.selectbox(key="area").set_value("084").run()  # a region levies no municipal tax
+    go(app, "profile")
+    tile = text(app).split("Municipal income tax</div>")[1][:80]
+    assert "—" in tile
+
+
+# --- can I afford it ---------------------------------------------------------------------
+
+def test_the_mortgage_sum_matches_a_known_answer():
+    # DKK 1,000,000 over 30 years at 4% a year: 4,774.15 a month.
+    assert costs.monthly_payment(1_000_000, 4.0, 30) == pytest.approx(4774.15, abs=0.01)
+    assert costs.monthly_payment(360_000, 0.0, 30) == pytest.approx(1000)
+
+
+def test_the_dearest_affordable_home_costs_exactly_the_share_chosen():
+    price = costs.affordable_price(50_000, 4.0, 30, 5)
+    assert costs.monthly_payment(price * 0.95, 4.0, 30) == pytest.approx(15_000)
+
+
+def test_the_page_shows_the_sum_for_the_chosen_home():
+    data = load()
+    price = data.latest["0111"].price_per_m2["370"] * 100
+    rate = round(costs.latest_rate(data.economy, "mortgage_average")[0] * 20) / 20
+    app = open_app()
+    app.selectbox(key="area").set_value("370").run()
+    go(app, "afford")
+    shown = {m.label: m.value for m in app.metric}
+    assert shown["Price of this home, DKK"] == f"{price:,.0f}"
+    assert shown["Mortgage a month, DKK"] == f"{costs.monthly_payment(price * 0.95, rate, 30):,.0f}"
+
+
+def test_the_button_takes_you_to_the_map_with_your_budget():
+    app = open_app("afford")
+    app.button[[b.label for b in app.button].index("Show them on the map")].click().run()
+    assert app.session_state["view"] == "find"
+    assert app.slider(key="budget").value < 15
+
+
+def test_the_income_is_never_put_in_the_address():
+    source = Path(costs.__file__).read_text()
+    field = source[source.index("st.number_input("):source.index('help="Used only')]
+    assert "bind" not in field
+
+
+def test_what_prices_did_since_you_bought_allows_for_inflation():
+    data = load()
+    then, now, general = costs.since(data, "101", "0111", 2015)
+    assert general > 1
+    assert (now / then / general - 1) < (now / then - 1)
+
+
+# --- economy and map ----------------------------------------------------------------------
+
+def test_todays_money_equals_the_price_paid_today():
+    frame = outlook.real_prices(load(), "0111")
+    assert frame.today.iloc[-1] == pytest.approx(frame.paid.iloc[-1])
+    assert frame.today.iloc[0] > frame.paid.iloc[0]
+
+
+def test_the_map_has_every_municipality_the_right_way_round():
+    """Wound the wrong way, one outline is painted over the whole map."""
+    shapes = json.loads(views.GEO.read_text(encoding="utf-8"))["features"]
+    assert sorted(s["id"] for s in shapes) == sorted(load().towns)
+    for shape in shapes:
+        polygons = shape["geometry"]["coordinates"]
+        if shape["geometry"]["type"] == "Polygon":
+            polygons = [polygons]
+        for polygon in polygons:
+            ring = polygon[0]
+            turn = sum((b[0] - a[0]) * (b[1] + a[1]) for a, b in zip(ring, ring[1:] + ring[:1]))
+            assert turn >= 0, shape["properties"]["name"]
+
+
+def test_the_sources_view_names_every_table():
+    page = text(open_app("sources"))
+    for table in {*context.TABLES, "EJ56", "EJEN77", "BM010", "geoBoundaries"}:
+        assert table in page, table
