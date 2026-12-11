@@ -102,6 +102,9 @@ def reset() -> None:
     costs.reset(data)
     taxes.reset()
     st.session_state["layers"] = list(nature.SHOWN_FIRST)
+    # Pickers that live in one panel: by prefix, so a new one is not forgotten.
+    for key in [k for k in st.session_state if str(k).startswith((trends.SUBJECT, trends.MEASURE, distances.KIND_KEY))]:
+        del st.session_state[key]
 
 
 def open_section() -> None:

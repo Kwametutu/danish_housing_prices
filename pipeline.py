@@ -234,6 +234,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     if not accept_revisions and (lost := context.lost_categories(held_raw, raw)):
         raise checks.Refused("; ".join(lost))
     try:
+        history.check_newest(raw)
         silver, gold, areas = build(raw)
     except context.Bad as reason:
         raise checks.Refused(str(reason)) from reason

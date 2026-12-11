@@ -76,19 +76,23 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
 }
 
 # The same questions asked for every year, for the trend in the area profile (history.py).
-# Population is asked for 1 October (the fourth quarter) of each year; the other tables by
-# year, quarter or month, as many as hold about the last ten years.
+# Every table is asked "from the first period on", so a year that has been published never
+# slides out of the window when a new one arrives (a window of the last n periods would drop
+# the oldest, and ``history.compare`` rightly refuses a year that vanishes). The first period
+# is 2016, or the table's own first where it starts later (checked against StatBank, Dec 2026).
+# Population is asked for 1 October (the fourth quarter) of every year since 2016; the
+# newest is read from the table's own list when it is fetched (``extract._context``).
 HISTORY_PREFIX = "history_"
 HISTORY_FIRST = 2016
-HISTORY_LAST = 2026  # the newest 1 October population; history.check says when it falls behind
-YEARS, QUARTERS_10, MONTHS = ["(-n+11)"], ["(-n+44)"], ["(-n+108)"]
+EVERY_K4 = f"every K4 from {HISTORY_FIRST}"  # a marker, not a StatBank expression
+FROM_2016, FROM_2016_Q, FROM_2018 = [f">={HISTORY_FIRST}"], [f">={HISTORY_FIRST}K1"], [">=2018"]
 HISTORY_WHEN = {
-    "folk1a_ages.csv": [f"{y}K4" for y in range(HISTORY_FIRST, HISTORY_LAST + 1)],
-    "indkp106.csv": YEARS, "hfudd11.csv": YEARS, "afstb4.csv": YEARS, "bev107.csv": YEARS,
-    "kvotien.csv": YEARS, "erhv2.csv": YEARS, "tvang3.csv": YEARS, "bil710.csv": ["(-n+9)"],
-    "laby51.csv": YEARS, "bol102_heating.csv": YEARS, "aed16.csv": YEARS,
-    "uheldk1.csv": YEARS,
-    "straf11.csv": QUARTERS_10, "bygv33.csv": QUARTERS_10, "aup01.csv": MONTHS,
+    "folk1a_ages.csv": [EVERY_K4],
+    "indkp106.csv": FROM_2016, "hfudd11.csv": FROM_2016, "afstb4.csv": FROM_2016,
+    "bev107.csv": FROM_2016, "kvotien.csv": FROM_2016, "erhv2.csv": FROM_2016,
+    "tvang3.csv": FROM_2016, "bil710.csv": FROM_2018, "laby51.csv": FROM_2016,
+    "bol102_heating.csv": FROM_2016, "aed16.csv": FROM_2016, "uheldk1.csv": FROM_2016,
+    "straf11.csv": FROM_2016_Q, "bygv33.csv": FROM_2016_Q, "aup01.csv": [">=2017M07"],
 }
 for _name, _when in HISTORY_WHEN.items():
     _table, _selection = QUERIES[_name]
@@ -333,6 +337,45 @@ def _read(raw: dict[str, str], name: str) -> pd.DataFrame:
     return frame
 
 
+def _steps(first: str, last: str, only_k4: bool = False) -> list[str]:
+    """Every period from ``first`` to ``last`` in the same frequency: 2016, 2016K1, 2017M07."""
+    year = int(first[:4])
+    if re.fullmatch(r"\d{4}", first):
+        return [str(y) for y in range(year, int(last[:4]) + 1)]
+    kind = re.fullmatch(r"\d{4}([KM])(\d+)", first)
+    if not kind:
+        raise Bad(f"cannot tell the frequency of the period {first}")
+    if only_k4:
+        return [f"{y}K4" for y in range(year, int(last[:4]) + 1)]
+    per_year = 4 if kind.group(1) == "K" else 12
+    start, end = int(kind.group(2)) - 1, (int(last[:4]) - year) * per_year + int(last[-2:].lstrip("KM") or 0) - 1
+    width = 1 if kind.group(1) == "K" else 2
+    return [f"{year + n // per_year}{kind.group(1)}{n % per_year + 1:0{width}d}"
+            for n in range(start, end + 1)]
+
+
+def _check_periods(frame: pd.DataFrame, name: str, wanted: list[str]) -> None:
+    """The periods that came back are the periods asked for, with none missing in between."""
+    held = sorted(frame.TID.unique())
+    asked = re.fullmatch(r"\(-n\+(\d+)\)|\(\d+\)", wanted[0])
+    if asked:
+        periods = int(asked.group(1) or 1)
+        if len(held) != periods:
+            raise Bad(f"{name} holds {len(held)} periods, not the {periods} asked for")
+    elif wanted == [EVERY_K4] or wanted[0].startswith(">="):
+        first = f"{HISTORY_FIRST}K4" if wanted == [EVERY_K4] else wanted[0][2:]
+        if not held or held[0] != first:
+            raise Bad(f"{name} starts at {held[0] if held else 'nothing'}, not at {first} as asked")
+        gone = sorted(set(_steps(first, held[-1], wanted == [EVERY_K4])) - set(held))
+        if gone:
+            raise Bad(f"{name} is missing the periods {', '.join(gone[:5])}")
+    elif all(re.fullmatch(r"\d{4}([KM]\d+)?", w) for w in wanted):
+        # An explicit list of periods: every one of them must have come back.
+        gone = sorted(set(wanted) - set(held))
+        if gone:
+            raise Bad(f"{name} is missing the periods {', '.join(gone[:5])}")
+
+
 def _check_grid(frame: pd.DataFrame, name: str, selection: dict[str, list[str]]) -> None:
     """The answer holds every code and period asked for, in every combination.
 
@@ -341,10 +384,7 @@ def _check_grid(frame: pd.DataFrame, name: str, selection: dict[str, list[str]])
     for code, wanted in selection.items():
         column = code.upper()
         if code == "Tid":
-            asked = re.fullmatch(r"\(-n\+(\d+)\)|\(\d+\)", wanted[0])
-            periods = int(asked.group(1) or 1) if asked else None
-            if periods and frame.TID.nunique() != periods:
-                raise Bad(f"{name} holds {frame.TID.nunique()} periods, not the {periods} asked for")
+            _check_periods(frame, name, wanted)
         elif wanted != ["*"]:
             missing = sorted(set(wanted) - set(frame[column]))
             if missing:

@@ -95,7 +95,7 @@ def test_the_history_that_is_whole_passes(published):
     (lambda f: pd.concat([f, f.iloc[:1]]), "twice"),
     (lambda f: f.assign(indicator=f.indicator.replace("income", "wages")), "unknown measure"),
     (lambda f: f[~((f.indicator == "commute") & (f.year > f.year.min() + 1))], "only 2 years"),
-    (lambda f: f[~((f.indicator == "population") & (f.year == context.HISTORY_LAST))], "raise context.HISTORY_LAST"),
+    (lambda f: f[~((f.indicator == "population") & (f.year == f[f.indicator == "population"].year.max()))], "before the published"),
     (lambda f: f[~((f.indicator == "crime") & (f.area_code.str[0] != "1"))], "municipalities"),
     (lambda f: f.assign(value=f.value.where(f.indicator != "crime", -5)), "outside"),
 ])
@@ -138,7 +138,13 @@ def test_a_rebuild_gives_the_same_bytes(published, tmp_path):
 def test_change_is_in_points_for_a_share_and_per_cent_otherwise():
     assert trends.change(20.0, 23.2, "% of homes") == "+3.2 percentage points"
     assert trends.change(200.0, 250.0, "DKK a year") == "+25%"
-    assert trends.change(0.0, 5.0, "DKK a year") == "no change to compare"
+    assert trends.change(0.0, 5.0, "DKK a year") == "0 to 5 DKK a year"
+    # From a base near zero or across zero a per cent is no size: give the two figures.
+    assert trends.change(-0.1, 4.6, "per 1,000") == "-0.1 to 4.6 per 1,000"
+    assert trends.change(7.0, 59.0, "days") == "7 to 59 days"
+    assert trends.change(100.0, 115.0, "days") == "+15%"
+    assert trends.change(25.5, 25.5, "% of income") == "no change"
+    assert trends.change(25.5, 25.5, "DKK") == "no change"
     assert list(trends.indexed(pd.Series([50, 55, 60]))) == pytest.approx([100, 110, 120])
 
 
@@ -220,3 +226,49 @@ def test_each_card_says_in_words_how_far_it_moved_and_how_far_denmark_did():
 
 def everything_on_profile() -> str:
     return text(profile())
+
+
+# --- the windows start at the first period and are checked period by period ----------------
+
+def frame_of(periods):
+    return pd.DataFrame({"TID": periods, "INDHOLD": ["1"] * len(periods)})
+
+
+def test_a_window_from_the_first_period_may_grow_but_not_lose_its_start_or_a_period():
+    ok = ["2016", "2017", "2018", "2019"]
+    context._check_periods(frame_of(ok), "x", [">=2016"])
+    context._check_periods(frame_of(ok + ["2020"]), "x", [">=2016"])  # a new year arrives: fine
+    for broken in (ok[1:], ["2016", "2018", "2019"]):                  # the start slid, a hole
+        with pytest.raises(context.Bad):
+            context._check_periods(frame_of(broken), "x", [">=2016"])
+    quarters = [f"{y}K{q}" for y in (2016, 2017) for q in (1, 2, 3, 4)] + ["2018K1"]
+    context._check_periods(frame_of(quarters), "x", [">=2016K1"])
+    with pytest.raises(context.Bad):
+        context._check_periods(frame_of([q for q in quarters if q != "2017K2"]), "x", [">=2016K1"])
+    months = [f"2017M{m:02d}" for m in range(7, 13)] + ["2018M01"]
+    context._check_periods(frame_of(months), "x", [">=2017M07"])
+    with pytest.raises(context.Bad):
+        context._check_periods(frame_of([m for m in months if m != "2017M09"]), "x", [">=2017M07"])
+
+
+def test_the_population_years_are_every_fourth_quarter_with_none_missing():
+    years = [f"{y}K4" for y in range(2016, 2027)]
+    context._check_periods(frame_of(years), "x", [context.EVERY_K4])
+    context._check_periods(frame_of(years + ["2027K4"]), "x", [context.EVERY_K4])
+    with pytest.raises(context.Bad, match="2020K4"):
+        context._check_periods(frame_of([y for y in years if y != "2020K4"]), "x", [context.EVERY_K4])
+
+
+def test_an_explicit_list_of_periods_must_come_back_whole():
+    with pytest.raises(context.Bad, match="2020"):
+        context._check_periods(frame_of(["2019", "2021"]), "x", ["2019", "2020", "2021"])
+
+
+def test_every_file_the_job_asks_for_is_in_the_committed_manifest():
+    """A source added without its manifest entry is fetched once more and announced as new."""
+    import json
+    import extract
+    held = json.loads((housing.DATA / "bronze" / "manifest.json").read_text())
+    assert set(extract.requests()) <= set(held["requests"])
+    assert all(held["requests"][name] == pipeline._checksum(question.encode("utf-8"))
+               for name, (_, question) in extract.requests().items())

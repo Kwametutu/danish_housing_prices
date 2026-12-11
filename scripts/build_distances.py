@@ -6,15 +6,17 @@
 The extract is Geofabrik's Denmark file of OpenStreetMap
 (https://download.geofabrik.de/europe/denmark-latest.osm.pbf). No Danish register of
 addresses and day care or school sites with coordinates is open without an account, so
-the sites and the addresses both come from the map. The map is incomplete, so the script
-also holds the number of day-care sites it found in each municipality against Statistics
+the addresses come from the map, and so do the sites, topped up with the day-care places of
+Overture Maps (``scripts/fetch_overture.py``; the rules for which are used are in
+``distances.extra_sites``), because the map alone holds under half of the day care in many
+rural municipalities. The sources are incomplete, so the script also holds the number of day-care sites it found in each municipality against Statistics
 Denmark's count of day-care units (BOERN4); a municipality with fewer than
 ``MIN_SHARE`` of them gets no day-care distance, because unmapped sites would make every
 address look further away than it is. Straight-line distance, in ETRS89 / UTM 32N metres.
 
 Writes, in ``data/reference``:
 
-- ``care_sites.csv``: every site used (kind, name, position, municipality);
+- ``care_sites.csv``: every site used (kind, name, position, municipality, source);
 - ``distances_postcode.csv``: per postcode and kind, the addresses and the mean, median,
   10th and 90th percentile distance in metres, the share within one kilometre, whether
   the figure can be relied on and the date of the map;
@@ -23,7 +25,8 @@ Writes, in ``data/reference``:
 - ``distances_source.json``: what the figures were made from.
 
 The source changes slowly, so this is run by hand about once a year, not by the daily job.
-The map is ODbL licensed: credit OpenStreetMap contributors where the figures are shown.
+The map is ODbL licensed: credit OpenStreetMap contributors where the figures are shown, and
+Overture Maps Foundation for the places it adds.
 """
 
 import csv
@@ -115,6 +118,22 @@ def municipality_of(lon: np.ndarray, lat: np.ndarray, polygons, codes: list[str]
     return found
 
 
+def add_overture(sites: pd.DataFrame, polygons, codes: list[str]) -> pd.DataFrame:
+    """The day-care sites with the Overture places added that the map lacks."""
+    found = pd.read_csv(OUT / "overture_daycare.csv")
+    to_metres = Transformer.from_crs(4326, 25832, always_xy=True)
+    found["x"], found["y"] = to_metres.transform(found.lon.to_numpy(), found.lat.to_numpy())
+    found["area_code"] = municipality_of(found.lon.to_numpy(), found.lat.to_numpy(), polygons, codes)
+    found = found[found.area_code != ""]
+    mapped = sites[sites.kind == "daycare"]
+    osm_xy = np.c_[to_metres.transform(mapped.lon.to_numpy(), mapped.lat.to_numpy())]
+    extra = distances.extra_sites(osm_xy, found)
+    extra = extra.assign(kind="daycare", source="Overture Maps")[
+        ["kind", "name", "lon", "lat", "area_code", "source"]]
+    extra["name"] = extra.name.fillna("")
+    return pd.concat([sites, extra], ignore_index=True)
+
+
 def official_units() -> pd.Series:
     """Statistics Denmark's count of day-care units in each municipality, newest year.
 
@@ -165,6 +184,8 @@ def main(extract: Path) -> None:
                     + "|" + sites.lat.round(3).astype(str))
     sites = sites.drop_duplicates("key").drop(columns="key")
     sites["area_code"] = municipality_of(sites.lon.to_numpy(), sites.lat.to_numpy(), polygons, codes)
+    sites["source"] = "OpenStreetMap"
+    sites = add_overture(sites, polygons, codes)
     addresses["area_code"] = municipality_of(
         addresses.lon.to_numpy(), addresses.lat.to_numpy(), polygons, codes)
 
@@ -215,7 +236,10 @@ def main(extract: Path) -> None:
     averages.to_csv(OUT / "distances.csv", index=False)
     coverage.rename_axis("area_code").reset_index().to_csv(OUT / "distances_coverage.csv", index=False)
     (OUT / "distances_source.json").write_text(json.dumps({
-        "source": "OpenStreetMap contributors, Geofabrik extract of Denmark (ODbL)",
+        "source": "OpenStreetMap contributors, Geofabrik extract of Denmark (ODbL); day care also "
+                  "from Overture Maps Foundation places, release " + json.loads(
+                      (OUT / "overture_source.json").read_text())["release"],
+        "daycare_sites_openstreetmap": int(((sites.kind == "daycare") & (sites.source == "OpenStreetMap")).sum()),
         "extract_file": extract.name,
         "extract_timestamp": stamp,
         "extract_sha256": hashlib.sha256(extract.read_bytes()).hexdigest(),

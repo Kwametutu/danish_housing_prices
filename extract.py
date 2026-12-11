@@ -159,6 +159,12 @@ def _table(table: str, extra: dict[str, list[str]]) -> str:
 
 
 def _context(table: str, selection: dict[str, list[str]]) -> str:
+    if selection.get("Tid") == [context.EVERY_K4]:
+        # The fourth quarter of each year, to the newest the table holds: no year to bump by hand.
+        info = json.loads(_get(f"{API}/tableinfo/{table}?lang=en&format=JSON"))
+        periods = [v["id"] for x in info["variables"] if x["id"] == "Tid" for v in x["values"]]
+        selection = {**selection, "Tid": [p for p in periods if p.endswith("K4")
+                                          and int(p[:4]) >= context.HISTORY_FIRST]}
     # "CSV", not "BULK": the compact format leaves out cells that are zero, and a missing
     # row would then read as "not known".
     return _get(

@@ -2,7 +2,8 @@
 
 The figures come from ``scripts/build_distances.py``: for every address on the OpenStreetMap
 map, the straight-line distance to the nearest day care and the nearest primary or lower
-secondary school, summed up by postcode. They are published as ``fact_postcode_distances.csv``.
+secondary school, summed up by postcode. Day-care sites come from OpenStreetMap and from
+Overture Maps (``scripts/fetch_overture.py``), held against Statistics Denmark's count. They are published as ``fact_postcode_distances.csv``.
 """
 
 import pandas as pd
@@ -17,11 +18,60 @@ from weather import Bad
 FACT = "fact_postcode_distances.csv"
 KINDS = {"daycare": "Day care", "school": "School"}
 NEAR = "within_1km"
+KIND_KEY = "distance_kind"
 WHOLE = 0.9  # a postcode with less of its residents here reaches into a neighbour
 COLUMNS = ["postcode", "area_code", "kind", "addresses", "mean_m", "median_m", "p10_m", "p90_m",
            NEAR, "reliable", "map_date"]
 HOLIDAY_HEAVY = 25  # % of dwellings: from here the page says that holiday homes bend the figures
 MOST_FAR = 60_000  # metres: above this the map or the join is wrong, not the place
+
+
+# Day-care sites from the second source (Overture Maps), added to those of OpenStreetMap.
+SAME_PLACE_M = 75  # a place this near an OpenStreetMap site is that site
+DUPLICATE_M = 40   # two Overture records this near each other are one place
+MIN_CONFIDENCE = 0.6
+# A place named like a day-care institution is used whatever else its record says.
+DAYCARE_WORDS = ("børnehave|bornehave|vuggestue|daginstitution|børnehus|bornehus|børnecenter|"
+                 "integreret|dagtilbud|naturbørne|kindergarten|nursery|preschool|børnenes|børneh")
+# Childminders, private minding at home, after-school clubs and schools are not day-care
+# institutions, and Statistics Denmark's unit count does not include them.
+NEVER = r"dagplej|pasningsord|børnepas|bornepas|sfo\b|fritid|skole\b|friskole"
+# A place with none of these in its name and a confident record is used too.
+UNLIKELY = (NEVER + r"|legestue|gæste|privat|husmoder|dagcenter|ungdom|klub|aktivitet|pleje|"
+            r"pension|ældre|plejehjem|senior|akademi|efterskole|højskole|bibliotek|kirke\b|musik|dans|sport|gym|ridning|svøm|lege|tandl")
+
+
+def extra_sites(osm_xy, found: pd.DataFrame) -> pd.DataFrame:
+    """The Overture places to add to the OpenStreetMap day-care sites.
+
+    ``osm_xy`` is an array of the OpenStreetMap sites' positions in metres (n by 2);
+    ``found`` has ``name``, ``confidence``, ``status`` and ``x``, ``y`` in the same metres.
+    Kept: places not closed and not within ``SAME_PLACE_M`` of an OpenStreetMap site, that
+    are named like a day-care institution, or have no name of something else and a record
+    of at least ``MIN_CONFIDENCE``, and are not childminders, after-school clubs or schools;
+    of any two places within ``DUPLICATE_M`` of each other, the more confident one.
+    """
+    import numpy as np
+    name = found.name.fillna("")
+    named = name.str.contains(DAYCARE_WORDS, case=False, regex=True)
+    never = name.str.contains(NEVER, case=False, regex=True)
+    unlikely = name.str.contains(UNLIKELY, case=False, regex=True)
+    sure = ~never & (named | (~unlikely & (found.confidence >= MIN_CONFIDENCE)))
+    here = found[sure & (found.status.fillna("open") != "closed")]
+    if len(osm_xy) and len(here):
+        far = np.ones(len(here), dtype=bool)
+        for k, (x, y) in enumerate(zip(here.x.to_numpy(), here.y.to_numpy())):
+            far[k] = np.hypot(osm_xy[:, 0] - x, osm_xy[:, 1] - y).min() >= SAME_PLACE_M
+        here = here[far]
+    here = here.sort_values(["confidence", "name"], ascending=[False, True], kind="stable")
+    keep, taken = [], np.empty((0, 2))
+    for row in here.itertuples():
+        point = np.array([[row.x, row.y]])
+        if len(taken) and np.hypot(*(taken - point).T).min() < DUPLICATE_M:
+            continue
+        keep.append(row.Index)
+        taken = np.vstack([taken, point])
+    return here.loc[keep].sort_index()
 
 
 def check(frame: pd.DataFrame, postcodes: pd.DataFrame) -> None:
@@ -109,6 +159,10 @@ def in_town(data, code: str, kind: str) -> pd.DataFrame:
     here = data.postcode_areas[data.postcode_areas.area_code == code].set_index("postcode")
     found = data.distances[data.distances.kind == kind].set_index("postcode")
     joined = here[["label", "share", "residents"]].join(found, how="inner")
+    # The same gate as the average card: a municipality without a day-care average has no
+    # day-care postcodes either, even where a postcode reaches into a better-mapped neighbour.
+    if kind == "daycare" and area_profile.value(data, code, "daycare_distance") is None:
+        return joined.iloc[0:0]
     return joined[joined.reliable].sort_values("median_m")
 
 
@@ -191,12 +245,12 @@ def draw(data, pick) -> None:
     kinds = [kind for kind, found in available.items() if not found.empty]
     if "daycare" not in kinds:
         st.caption(
-            f"No day-care distance is given for {name}, because the map holds too few of its "
+            f"No day-care distance is given for {name}, because the sites we hold cover too few of its "
             "day-care units for the figure to be fair, and it would overstate the distance.")
     if not kinds:
         return
     kind = st.pills("Show", kinds, format_func=KINDS.get, default=kinds[0], required=True,
-                    key="distance_kind", bind="query-params", persist_state="session")
+                    key=KIND_KEY, bind="query-params", persist_state="session")
     if kind not in kinds:
         kind = kinds[0]
     found = available[kind]
@@ -210,7 +264,7 @@ def draw(data, pick) -> None:
                      "are longer than residents' own.")
     if (found.share < WHOLE).any():
         notes.append("* The postcode reaches into a neighbouring municipality.")
-    notes.append(f"Source: OpenStreetMap contributors, map of {when}.")
+    notes.append(f"Source: OpenStreetMap contributors, map of {when}; day care also from Overture Maps Foundation.")
     st.caption(" ".join(notes))
     with st.expander("How these figures are made"):
         st.markdown(
@@ -220,9 +274,10 @@ def draw(data, pick) -> None:
             "- Addresses include holiday homes and businesses, which the map cannot tell from "
             "homes. A municipality's average counts each postcode as many times as it has "
             "residents.\n"
-            "- The map is not complete. Day care is only given for a municipality where the map "
-            "holds at least three quarters as many sites as Statistics Denmark counts day-care "
-            "units; schools are given everywhere.")
+            "- Sites come from OpenStreetMap and, for day care, also from Overture Maps; neither is "
+            "complete. Day care is only given for a municipality where we hold at least three "
+            "quarters as many sites as Statistics Denmark counts day-care units; schools are "
+            "given everywhere.")
     with st.expander("Show as a table"):
         st.markdown(table(found))
         st.caption("Range: from the nearest tenth of addresses to the furthest tenth. "

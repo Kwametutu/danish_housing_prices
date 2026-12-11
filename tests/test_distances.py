@@ -174,3 +174,72 @@ def test_the_table_has_four_columns_so_that_it_fits_a_phone():
     lines = distances.table(found).splitlines()
     assert lines[0].count("|") == 5 and len(lines) == len(found) + 2
     assert all(line.count("|") == 5 for line in lines)
+
+
+def places(*rows) -> pd.DataFrame:
+    """Overture places as (name, confidence, status, x, y) in metres."""
+    return pd.DataFrame(rows, columns=["name", "confidence", "status", "x", "y"])
+
+
+def test_overture_adds_what_the_map_lacks_and_not_what_it_has():
+    osm = np.array([[0.0, 0.0]])
+    found = places(("Børnehaven Solen", 0.9, "open", 10.0, 0.0),      # the map's site, 10 m off
+                   ("Børnehaven Månen", 0.9, "open", 500.0, 0.0),     # new
+                   ("Børnehaven Månen", 0.5, "open", 520.0, 0.0))     # the same place again
+    kept = distances.extra_sites(osm, found)
+    assert kept.name.tolist() == ["Børnehaven Månen"] and kept.x.tolist() == [500.0]
+
+
+def test_overture_keeps_childminders_clubs_and_schools_out():
+    found = places(("Rosengårdens Dagpleje", 0.9, "open", 1000.0, 0.0),
+                   ("Vidåens SFO 2", 0.9, "open", 2000.0, 0.0),
+                   ("Tønder Friskole", 0.9, "open", 3000.0, 0.0),
+                   ("Privat pasningsordning hos Liv", 0.9, "open", 4000.0, 0.0),
+                   ("Pinsekirkens Børnehave", 0.5, "open", 5000.0, 0.0),   # named like day care: kept
+                   ("Snejlehuset", 0.9, "open", 6000.0, 0.0),              # no name to judge: confidence
+                   ("Valmuen", 0.4, "open", 7000.0, 0.0),                  # no name, doubtful record
+                   ("Børnehaven Lukket", 0.9, "closed", 8000.0, 0.0))
+    kept = distances.extra_sites(np.empty((0, 2)), found)
+    assert sorted(kept.name) == ["Pinsekirkens Børnehave", "Snejlehuset"]
+
+
+def test_a_planted_fault_in_the_merge_is_caught():
+    """Without the nearness test every map site is counted twice; the first test must fail."""
+    osm = np.array([[0.0, 0.0]])
+    found = places(("Børnehaven Solen", 0.9, "open", 10.0, 0.0))
+    assert len(distances.extra_sites(osm, found)) == 0
+    assert len(distances.extra_sites(np.empty((0, 2)), found)) == 1  # the fault: no map sites given
+
+
+def test_the_second_source_is_recorded_and_lifts_the_municipalities_shown():
+    import json
+    reference = housing.DATA / "reference"
+    source = json.loads((reference / "distances_source.json").read_text())
+    sites = pd.read_csv(reference / "care_sites.csv")
+    assert set(sites.source) == {"OpenStreetMap", "Overture Maps"}
+    assert "Overture" in source["source"] and source["daycare_sites_openstreetmap"] < source["daycare_sites"]
+    coverage = pd.read_csv(reference / "distances_coverage.csv", dtype={"area_code": str})
+    # Map alone: 43 of 98 municipalities held three quarters of the official count.
+    assert coverage.daycare_reliable.sum() > 43
+    # A count several times the official one would mean places counted twice (the highest is the
+    # smallest municipalities, where two or three units are the whole count).
+    assert (coverage.daycare_share < 3).all()
+
+
+def test_the_day_care_cards_chart_and_table_agree_on_where_there_is_a_figure():
+    """A municipality without a day-care average has no day-care postcodes either."""
+    from test_app import load
+    data = load()
+    average = data.facts.get("daycare_distance")
+    for code in data.towns:
+        has_average = code in average.index and pd.notna(average.at[code]) if average is not None else False
+        listed = len(distances.in_town(data, code, "daycare"))
+        assert not (listed and not has_average), code
+
+
+def test_reset_clears_the_pickers_of_the_profile_panels():
+    app = open_app("profile")
+    app.session_state["distance_kind"] = "school"
+    app.run()
+    app.button[[b.label for b in app.button].index("Reset all choices")].click().run()
+    assert "distance_kind" not in app.session_state or app.session_state["distance_kind"] != "school"

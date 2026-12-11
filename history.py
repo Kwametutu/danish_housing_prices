@@ -161,7 +161,28 @@ def check(history: pd.DataFrame, areas: pd.DataFrame, municipalities: set[str]) 
     newest = areas[areas.indicator == "population"].period.iloc[0][:4]
     if population.year.max() < int(newest):
         raise context.Bad(f"the history of population ends in {population.year.max()}, "
-                          f"before the published {newest}: raise context.HISTORY_LAST")
+                          f"before the published {newest}")
+
+
+def check_newest(raw: dict[str, str]) -> None:
+    """A history file reaches the newest period of the file it repeats the question of.
+
+    A window that starts at the first period cannot tell by its length that the newest
+    quarter or month is missing, so it is held against the headline file asked at once.
+    """
+    import io
+    for name, when in context.HISTORY_WHEN.items():
+        if when == [context.EVERY_K4]:
+            continue  # one quarter a year: history.check ties it to the published year
+        held, headline = f"{context.HISTORY_PREFIX}{name}", raw.get(name)
+        if headline is None or held not in raw:
+            continue
+        ends = []
+        for text in (raw[held], headline):
+            frame = pd.read_csv(io.StringIO(text.lstrip("\ufeff")), sep=";", dtype=str, usecols=["TID"])
+            ends.append(frame.TID.max())
+        if ends[0] < ends[1]:
+            raise context.Bad(f"{held} ends in {ends[0]}, before the newest period {ends[1]} of {name}")
 
 
 def compare(held: pd.DataFrame, history: pd.DataFrame, accept: bool = False) -> pd.DataFrame:

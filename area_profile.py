@@ -51,13 +51,20 @@ def value(data, code: str, key: str):
 
 
 def change(first: float, last: float, unit: str) -> str:
-    """How far a figure moved, in the unit a reader would use: points for a share, else per cent."""
+    """How far a figure moved, in the unit a reader would use.
+
+    A share moves in percentage points. Anything else moves in per cent when that is
+    meaningful: the first figure is above zero and the figure has at most doubled or halved.
+    From a base near zero, or across zero, a per cent is not a size ("-4766%" for a rise from
+    -0.1 to 4.6), so the two figures are given in the unit instead.
+    """
     if unit.startswith("%"):
-        points = last - first
-        return f"{points:+.1f} percentage points"
-    if first == 0:
-        return "no change to compare"
-    return f"{(last / first - 1) * 100:+.0f}%"
+        points = round(last - first, 1)
+        return "no change" if points == 0 else f"{points:+.1f} percentage points"
+    percent = (last / first - 1) * 100 if first > 0 else None
+    if percent is None or abs(percent) > 100:
+        return f"{text(first, 1)} to {with_unit(text(last, 1), unit)}"
+    return "no change" if round(percent) == 0 else f"{percent:+.0f}%"
 
 
 def standing_among(mine: float, everyone: list[float]) -> str:

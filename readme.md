@@ -116,6 +116,7 @@ next run tries again. Every figure that did change is listed, old and new, in
 | Nature, air and flood figures | `uv run --with geopandas --with pyogrio python scripts/build_environment.py /tmp/env`, then `uv run python pipeline.py --offline`, test, commit |
 | Municipal borders | Only if they change: `uv run --with geopandas python scripts/build_map.py /tmp/env` |
 | DMI's Climate Atlas | When DMI releases a new version, download its "All-indicators" spreadsheet from [Zenodo](https://doi.org/10.5281/zenodo.17491764), run `uv run --no-project --with openpyxl python -I scripts/build_outlook.py SPREADSHEET`, change `VERSION` and `RETRIEVED` in `climate.py`, then `uv run python pipeline.py --offline`, test, commit |
+| Distances to day care and school | In December: download Geofabrik's [Denmark extract](https://download.geofabrik.de/europe/denmark-latest.osm.pbf), run `uv run --with duckdb python scripts/fetch_overture.py` after setting `RELEASE` in it to the newest [Overture release](https://docs.overturemaps.org/), then `uv run --with osmium --with pyproj --with scipy --with shapely --with pandas python scripts/build_distances.py denmark.osm.pbf`, `uv run python pipeline.py --offline --accept-revisions`, test, commit. The page shows the map date, so a missed year is visible there |
 
 ## Adding to it
 
@@ -123,6 +124,9 @@ next run tries again. Every figure that did change is listed, old and new, in
   `context.INDICATORS`, its calculation in `context.area_indicators`, and the table's rhythm to
   `checks.RHYTHM`. The profile, the Sources page, the checks and the refresh pick it up; add it to
   `finder.MEASURES` to rank by it, and to `area_profile.AUDIENCES` for the buyers it matters to.
+- **A trend for it:** add its table to `context.HISTORY_WHEN` (asked from the first period, so no
+  year slides out), its calculation to `history.measures`, and a note to `trends.panel` if its
+  headline is an average over years. The population year needs no bump: it is read from the table.
 - **An area:** add its province to `housing.PROVINCES`, run the pipeline with `--force`, then
   `scripts/build_map.py` and `scripts/build_environment.py`.
 
@@ -204,7 +208,7 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/gold/sources.json` | `pipeline.py` | each table's release time; moves only on publication |
 | `data/reference/environment.csv` | `scripts/build_environment.py` | Danmarks Miljøportal, DCE, the state's flood maps; borders from OpenStreetMap |
 | `data/geo/nature/*.json` | `scripts/build_environment.py` | the same, one map file per municipality |
-| `data/reference/distances_postcode.csv`, `distances.csv`, `distances_coverage.csv`, `care_sites.csv`, `distances_source.json` | `scripts/build_distances.py` | OpenStreetMap (Geofabrik extract of Denmark): the nearest day care and school to every address; each municipality's day care tested against Statistics Denmark's count of units (BOERN4) |
+| `data/reference/distances_postcode.csv`, `distances.csv`, `distances_coverage.csv`, `care_sites.csv`, `distances_source.json` | `scripts/build_distances.py` | OpenStreetMap (Geofabrik extract of Denmark) and, for day care, Overture Maps places (`scripts/fetch_overture.py` → `overture_daycare.csv`, pinned release in `overture_source.json`; rules in `distances.extra_sites`): the nearest day care and school to every address; each municipality's day care tested against Statistics Denmark's count of units (BOERN4) |
 | `data/gold/fact_postcode_distances.csv` | `pipeline.build` | `data/reference/distances_postcode.csv`, checked by `distances.check` |
 | `data/geo/municipalities.geojson` | `scripts/build_map.py` | OpenStreetMap (Nominatim lookup); municipality codes from Wikidata |
 | `assets/qidcas_partners_logo_white.svg` | copied by hand | The Qidcas partners brand files; the footer shows it with the motto |
@@ -224,6 +228,7 @@ included. It says nothing about rain, rivers or groundwater.
 | Aarhus University, DCE | Fine particles | CC BY 4.0 |
 | [Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning) | Draft sea-flood maps | CC BY 4.0 |
 | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Municipal borders; the addresses and the day-care and school sites for the distances | ODbL |
+| [Overture Maps Foundation](https://docs.overturemaps.org/guides/places/) | Day-care places added to those of the map, for the distances | CDLA Permissive 2.0, Apache 2.0 |
 | Danish law and public guidance | Taxes, fees, buying rules | Cited one by one in `rules.py` |
 
 The background map tiles are CARTO's, loaded by the reader's browser on the Climate & nature view.

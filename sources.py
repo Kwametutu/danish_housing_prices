@@ -84,7 +84,9 @@ def draw(data, pick) -> None:
         "the state's draft sea-flood maps (CC BY 4.0).\n"
         "- **[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)**: municipal "
         "borders, and the addresses and the day-care and school sites behind the distances "
-        "to them (ODbL). The background maps are by CARTO."
+        "to them (ODbL). The background maps are by CARTO.\n"
+        "- **[Overture Maps Foundation](https://docs.overturemaps.org/guides/places/)**: day-care places "
+        "that the map lacks, added to the distances to day care (CDLA Permissive 2.0 and Apache 2.0)."
     )
 
     theme.section("Prices", "money", "home")

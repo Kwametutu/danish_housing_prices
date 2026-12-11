@@ -1,12 +1,13 @@
 {
-  "source": "OpenStreetMap contributors, Geofabrik extract of Denmark (ODbL)",
+  "source": "OpenStreetMap contributors, Geofabrik extract of Denmark (ODbL); day care also from Overture Maps Foundation places, release 2026-11-18.0",
+  "daycare_sites_openstreetmap": 3119,
   "extract_file": "denmark.osm.pbf",
   "extract_timestamp": "2026-12-10T21:21:06Z",
   "extract_sha256": "446b9360acbfd9826efca6110cae624e4a5de5957e2143b378c6d6058e752423",
   "addresses": 2616337,
-  "daycare_sites": 3119,
+  "daycare_sites": 4250,
   "school_sites": 2718,
   "official_daycare_units": 3913,
   "min_share": 0.75,
-  "municipalities_without_daycare_distance": 55
+  "municipalities_without_daycare_distance": 14
 }

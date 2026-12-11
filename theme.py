@@ -146,7 +146,7 @@ CSS = """<style>
   box-shadow: 0 0 0 2px var(--background, #fff); }
 .strip .dk { position: absolute; top: 2px; width: 3px; height: 19px; margin-left: -1.5px;
   background: currentColor; opacity: .8; }
-.ends { display: flex; justify-content: space-between; font-size: .72rem; opacity: .65; }
+.ends { display: flex; justify-content: space-between; font-size: .78rem; opacity: .65; }
 .key { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .84rem; margin: .3rem 0; align-items: center; }
 .key span::before { content: ''; display: inline-block; width: .75rem; height: .75rem;
   border-radius: 50%; margin-right: .35rem; background: var(--dot); vertical-align: -1px; }

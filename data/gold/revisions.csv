@@ -1,1 +1,2 @@
 table,area_code,property_code,year,quarter,measure,old,new
+fact_area_indicators.csv,185,,2026,,daycare_distance,0.34,0.349

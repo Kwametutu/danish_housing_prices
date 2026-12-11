@@ -88,7 +88,7 @@ def chart(i, found) -> None:
                xaxis={"tickmode": "array", "tickvals": years[::2] if len(years) > 7 else years,
                       "title": None},
                yaxis={"title": None, "tickformat": ",", "ticksuffix": "" if index else (
-                   i.unit if i.unit.startswith("%") else "")})
+                   "%" if i.unit.startswith("%") else "")})
 
 
 def table(i, found) -> str:
