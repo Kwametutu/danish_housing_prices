@@ -2,6 +2,10 @@
 
 import datetime as dt
 import io
+import json
+import re
+from collections.abc import Callable
+from pathlib import Path
 
 import pandas as pd
 
@@ -18,6 +22,28 @@ class Refused(Exception):
 
 class Waiting(Exception):
     """A publisher has started a new quarter but one of its tables is not there yet."""
+
+
+# What a person may accept, one key for each guard that can be waived: ``--accept-<key>`` on
+# the command line. ``--accept-revisions`` accepts all of them. A key waives its own guard and
+# no other, so that a yearly rescue of one kind does not switch off the rest.
+ACCEPTS = {
+    "trimmed-history": "published yearly figures that have left the history (a window moved on)",
+    "older-release": "a publisher, or a reference table, showing an older release than published",
+    "lost-categories": "a category that a question asking for all of them no longer gets",
+    "rewritten-figures": "settled figures that are not prices having been rewritten",
+    "rewritten-prices": "prices having moved, or settled prices having been rewritten",
+    "reference-rebuild": "a rebuilt reference table (distances, climate outlook) that moved far or shrank",
+}
+
+
+def accepted(accept_revisions: bool, accept) -> Callable[[str], bool]:
+    """A function saying whether a person has accepted ``key``; unknown keys are an error."""
+    unknown = sorted(set(accept) - set(ACCEPTS))
+    if unknown:
+        raise ValueError(f"unknown key {unknown}: choose from "
+                         + ", ".join(f"accept-{k}" for k in ACCEPTS))
+    return lambda key: bool(accept_revisions) or key in accept
 
 
 DST_COLUMNS = {
@@ -52,6 +78,36 @@ RHYTHM = {
 }
 # The most days to wait before saying a source is late: its rhythm and a margin.
 PATIENCE = {"monthly": 50, "quarterly": 130, "yearly": 460}
+
+
+# Sources a person refreshes by hand: name -> (file in data/reference, field with the date, rhythm).
+# The rhythm is a key of PATIENCE. ``scripts/health_check.py`` reads this table; a new manual source
+# is added here, and a test holds every file and field to exist.
+MANUAL = {
+    "OpenStreetMap extract": ("distances_source.json", "extract_timestamp", "yearly"),
+    "Overture Maps release": ("overture_source.json", "release", "yearly"),
+    "DMI Climate Atlas": ("outlook_source.json", "retrieved", "yearly"),
+}
+QUIET_DAYS = 2  # the most days without a run that ended well, three runs a day
+# What the refresh writes as the last line of a run that ended well.
+RUN_ENDED_WELL = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (no change|published|waiting|ok:)")
+
+
+def manual_overdue(reference: Path, today: dt.date) -> list[tuple[str, int]]:
+    """Manual sources older than their rhythm allows: (name, days since the date they carry)."""
+    late = []
+    for name, (file, field, rhythm) in MANUAL.items():
+        stamp = json.loads((reference / file).read_text(encoding="utf-8"))[field]
+        age = (today - dt.date.fromisoformat(stamp[:10])).days
+        if age > PATIENCE[rhythm]:
+            late.append((name, age))
+    return sorted(late)
+
+
+def last_success(log_text: str) -> dt.datetime | None:
+    """When the last run that ended well finished, from the refresh's log."""
+    found = [m.group(1) for line in log_text.splitlines() if (m := RUN_ENDED_WELL.match(line))]
+    return dt.datetime.fromisoformat(found[-1]) if found else None
 
 
 def released_on(releases: dict, source: str) -> str | None:
@@ -206,7 +262,8 @@ def _sudden_move(name: str, fact: pd.DataFrame, accept_revisions: bool) -> None:
         ) and not accept_revisions:
             raise Refused(
                 f"{name}: {measure} moved more than {NATIONAL_MOVE:.0%} in {_name(last)} for "
-                "the country or many areas. If that is real, run again with --accept-revisions"
+                "the country or many areas. If that is real, run again with --accept-rewritten-prices "
+                "(or --accept-revisions for every guard)"
             )
 
 
@@ -253,7 +310,8 @@ def _rewrites(name: str, measure: str, before: pd.Series, after: pd.Series, fina
         share = (move[recent] > BIG_REVISION).mean()
         raise Refused(
             f"{name}: {share:.0%} of recent {measure} figures changed by more than "
-            f"{BIG_REVISION:.0%}. If the publisher meant it, run again with --accept-revisions"
+            f"{BIG_REVISION:.0%}. If the publisher meant it, run again with --accept-rewritten-prices "
+            "(or --accept-revisions for every guard)"
         )
     settled = both & final
     series = (move[settled] > 0.01).groupby(level=["area_code", "property_code"])
@@ -264,7 +322,7 @@ def _rewrites(name: str, measure: str, before: pd.Series, after: pd.Series, fina
         raise Refused(
             f"{name}: the settled {measure} history of area {area}, type {kind} was rewritten "
             f"({int(rewritten.iloc[0])} quarters). If the publisher meant it, run again with "
-            "--accept-revisions"
+            "--accept-rewritten-prices (or --accept-revisions for every guard)"
         )
 
 
@@ -298,7 +356,7 @@ def compare(name: str, held: pd.DataFrame, new: pd.DataFrame, accept_revisions: 
         if rewritten > HISTORY_REWRITTEN * max(int((had & final).sum()), 1) and not accept_revisions:
             raise Refused(
                 f"{name}: {rewritten} settled {measure} figures changed. If the publisher "
-                "meant it, run again with --accept-revisions"
+                "meant it, run again with --accept-rewritten-prices (or --accept-revisions for every guard)"
             )
         if measure in PRICES and not accept_revisions:
             _rewrites(name, measure, before, after, final)

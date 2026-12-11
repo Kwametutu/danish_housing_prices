@@ -185,15 +185,23 @@ def check_newest(raw: dict[str, str]) -> None:
             raise context.Bad(f"{held} ends in {ends[0]}, before the newest period {ends[1]} of {name}")
 
 
-def compare(held: pd.DataFrame, history: pd.DataFrame, accept: bool = False) -> pd.DataFrame:
-    """A year that has been published does not vanish or change much; return what changed."""
+def compare(held: pd.DataFrame, history: pd.DataFrame, accept: bool = False,
+            accept_trim: bool | None = None) -> pd.DataFrame:
+    """A year that has been published does not vanish or change much; return what changed.
+
+    ``accept_trim`` (default: the value of ``accept``) allows published figures to be gone;
+    ``accept`` allows a measure to have been rewritten. Figures that are gone are returned
+    with an empty new value, so that they reach ``revisions.csv``.
+    """
+    accept_trim = accept if accept_trim is None else accept_trim
     both = held.merge(history, on=["area_code", "indicator", "year"], how="left", suffixes=("_old", ""))
     both = both[both.indicator.isin(context.BY_KEY)]
     gone = both[both.value.isna()]
-    if len(gone) and not accept:
+    if len(gone) and not accept_trim:
         first = gone.iloc[0]
         raise context.Bad(f"{len(gone)} published yearly figures are now missing, e.g. "
-                          f"{first.indicator} for area {first.area_code} in {first.year}")
+                          f"{first.indicator} for area {first.area_code} in {first.year}. If "
+                          "the window of the history moved on, run again with --accept-trimmed-history")
     changed = both.dropna(subset=["value"])
     changed = changed[(changed.value - changed.value_old).abs() > 0.005]
     # One measure rewritten across the board is a changed unit or definition, not a correction.
@@ -201,6 +209,7 @@ def compare(held: pd.DataFrame, history: pd.DataFrame, accept: bool = False) -> 
     if (rewritten.dropna() > 0.5).any() and not accept:
         key = rewritten.idxmax()
         raise context.Bad(f"{key}: more than half of the published yearly figures have changed")
+    listed = pd.concat([changed, gone])
     return context._revisions(FACT, zip(
-        changed.area_code, changed.year.astype(str), changed.indicator,
-        changed.value_old, changed.value))
+        listed.area_code, listed.year.astype(str), listed.indicator,
+        listed.value_old, listed.value))
