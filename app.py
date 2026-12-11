@@ -94,7 +94,7 @@ FILTERS = {
 
 
 def reset() -> None:
-    local = {"from": "2004", "measure": "index", "for": "all", "part": "land",
+    local = {"from": "2004", "measure": "index", "for": "key", "part": "land",
              "scenario": "medium", "ahead": "2041-2070"}
     for key, value in {**DEFAULTS, **local}.items():
         st.session_state[key] = value
@@ -130,6 +130,7 @@ view = st.segmented_control(
     key="view", bind="query-params", label_visibility="collapsed",
 )
 theme.only(views.SECTIONS[section][2], list(views.VIEWS))
+st.caption(views.QUESTIONS[view])
 
 kind, area, other = DEFAULTS["type"], DEFAULTS["area"], None
 shown = FILTERS[view]

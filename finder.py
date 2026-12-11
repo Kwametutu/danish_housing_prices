@@ -212,8 +212,8 @@ def draw(data, pick) -> None:
             st.info("Nothing matches. Raise the price limit or clear a filter.")
         _map(data, frame, keep, shade, pick.area)
         st.caption(
-            "Click a municipality to choose it; it then has an orange outline. Bornholm is "
-            "drawn closer to the mainland than it lies."
+            "Click a municipality to choose it; it then has an orange outline. Grey: left out "
+            "by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies."
         )
     if not found:
         return

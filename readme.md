@@ -15,16 +15,16 @@ The menu has four sections, in the order a buyer asks.
 
 | Section | Page | Question |
 |:---|:---|:---|
-| Prices | Home prices | What do homes sell for, which postcodes cost more, how many are sold? |
-| Prices | Rates & economy | Where are interest rates and inflation, and have prices really risen? |
+| Prices | Home prices | What do homes sell for, which postcodes cost more, and how many are sold? |
+| Prices | Rates and economy | Where are interest rates and inflation, and have prices really risen? |
 | Areas | Find an area | Which municipalities fit my budget, commute, safety, nature and flood limits? |
-| Areas | Area profile | What is it like there, in full or for a family, a commuter, someone retiring, a green or a careful buyer? How has each measure moved year by year, against Denmark? How far is it to day care and school, postcode by postcode? |
+| Areas | Area profile | What is a municipality like, how has it changed, and how far is day care and school? |
 | Areas | Home types | What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes? |
-| Areas | Climate & nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
-| Costs | Can I afford it? | What would it cost a month, and in cash on the day? |
-| Costs | Taxes | What are the tax rates, how have they changed, what would I pay on this home? |
-| Buying guide | Before you buy | What must I get from the seller, sort out and check? |
-| Buying guide | Sources | Where does every figure come from, and how fresh is it? |
+| Areas | Climate and nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
+| Costs | Affordability | What would a home cost a month, and how much cash is needed on the day? |
+| Costs | Taxes | What are the tax rates, how have they changed, and what would I pay on this home? |
+| Buying guide | Before you buy | What must I get from the seller, sort out and check before I sign? |
+| Buying guide | Sources | Where does each figure come from, and how fresh is it? |
 
 The sections and their pages are listed in `views.SECTIONS`; a renamed page goes into
 `views.EARLIER`, so links already shared keep working.
@@ -231,7 +231,7 @@ included. It says nothing about rain, rivers or groundwater.
 | [Overture Maps Foundation](https://docs.overturemaps.org/guides/places/) | Day-care places added to those of the map, for the distances | CDLA Permissive 2.0, Apache 2.0 |
 | Danish law and public guidance | Taxes, fees, buying rules | Cited one by one in `rules.py` |
 
-The background map tiles are CARTO's, loaded by the reader's browser on the Climate & nature view.
+The background map tiles are CARTO's, loaded by the reader's browser on the Climate and nature page.
 
 ### What Finans Danmark allows
 

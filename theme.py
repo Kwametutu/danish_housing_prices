@@ -231,8 +231,8 @@ def side(key: str) -> None:
     """The heading over one of the three sides."""
     name, colour, _, _ = see.SIDES[key]
     st.markdown(
-        f'<div class="side" id="{key}" style="--side:{colour}"><b>{letter(name[0])}</b>'
-        f"<span>{name}</span></div>",
+        f'<div class="side" id="{key}" role="heading" aria-level="2" style="--side:{colour}">'
+        f"<b>{letter(name[0])}</b><span>{name}</span></div>",
         unsafe_allow_html=True,
     )
 
@@ -267,7 +267,7 @@ def footer(sources: str, sources_page: str) -> None:
 
 def section(title: str, domain: str = "money", icon: str = "") -> None:
     st.markdown(
-        f'<div class="section" style="--accent:{ACCENTS[domain]}">'
+        f'<div class="section" role="heading" aria-level="3" style="--accent:{ACCENTS[domain]}">'
         f'<span class="icon" aria-hidden="true">{icon or ICONS[domain]}</span>'
         f"<span>{html.escape(title)}</span></div>",
         unsafe_allow_html=True,
@@ -316,8 +316,11 @@ def strip(everyone: list[float], marks: list[tuple[float, str]], country: float 
 def spark(years: list[int], values: list[float], colour: str, label: str) -> str:
     """A small line of a measure by year, the last year marked; gaps in the years are not joined."""
     low, high = min(values), max(values)
+    # A swing under 6% of the level fills only part of the height: 25.5% flat is not a collapse.
+    span = max(high - low, 0.06 * abs(sum(values) / len(values))) or 1.0
+    middle = (high + low) / 2
     x = lambda year: (year - years[0]) / max(years[-1] - years[0], 1) * 100
-    y = lambda v: 12.0 if high == low else 22 - (v - low) / (high - low) * 20
+    y = lambda v: 12 - (v - middle) / span * 20
     runs, run = [], []
     for k, (year, v) in enumerate(zip(years, values)):
         if run and year - years[k - 1] > 1:

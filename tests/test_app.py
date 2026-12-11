@@ -208,6 +208,8 @@ def test_the_profile_shows_every_measure_and_the_comparison():
     app.selectbox(key="area").set_value("370").run()
     app.selectbox(key="vs").set_value("157").run()
     go(app, "profile")
+    app.session_state["for"] = "all"  # the default is the key figures; every measure is one click away
+    app.run()
     page = text(app)
     for i in context.INDICATORS:
         assert i.label in page.replace("&#x27;", "'"), i.key

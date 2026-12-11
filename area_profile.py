@@ -12,6 +12,9 @@ import theme
 
 # Who is looking -> (name on the button, the measures that matter most to them).
 AUDIENCES = {
+    "key": ("Key figures", (
+        "income", "unemployment", "municipal_tax", "land_tax", "population_growth", "commute",
+        "school_distance", "crime", "burglary", "nature", "sea_flood", "broadband")),
     "all": ("Everything", ()),
     "families": ("Families", (
         "nursery_ratio", "kindergarten_ratio", "class_size", "under_18", "crime", "burglary",
@@ -29,6 +32,10 @@ AUDIENCES = {
         "land_tax", "municipal_tax", "old_homes", "oil_gas_heating", "district_heating",
         "burglary", "sea_flood", "rain", "population_forecast", "broadband")),
 }
+
+
+# Measures whose headline figure averages several years or covers a different period than a year.
+AVERAGED = {"crime", "burglary", "new_homes", "unemployment", "road_injuries"}
 
 
 def digits(value: float, decimals: int) -> int:
@@ -120,7 +127,8 @@ def trend(i, mine: pd.Series | None, country: pd.Series | None, colour: str) -> 
     if mine is None or len(mine) < 3:
         return ""
     first, last = int(mine.index[0]), int(mine.index[-1])
-    words = f"{first} to {last}: {change(mine.iloc[0], mine.iloc[-1], i.unit)}"
+    years = "single years, " if i.domain == "climate" or i.key in AVERAGED else ""
+    words = f"{first} to {last}, {years}: {change(mine.iloc[0], mine.iloc[-1], i.unit)}".replace(", :", ":")
     if country is not None and {first, last} <= set(country.index):
         words += f" (Denmark {change(country[first], country[last], i.unit)})"
     line = theme.spark(list(map(int, mine.index)), list(mine), colour, html.escape(f"{i.label}, {words}"))
@@ -168,9 +176,9 @@ def draw(data, pick) -> None:
     st.markdown(f"#### What it is like in {name}")
     audience = st.pills(
         "Show what matters to", list(AUDIENCES), format_func=lambda k: AUDIENCES[k][0],
-        default=None if "for" in st.session_state else "all", key="for", bind="query-params",
+        default=None if "for" in st.session_state else "key", key="for", bind="query-params",
         persist_state="session", required=True,
-    ) or "all"
+    ) or "key"
     if data.levels[pick.area] != "municipality":
         st.caption(
             "This is a wider area, so some measures are not published for it. Pick a "

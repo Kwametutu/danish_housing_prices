@@ -30,6 +30,19 @@ VIEWS = {
     "buy": "Before you buy",
     "sources": "Sources",
 }
+# The question each page answers, written under the menu; the readme's page table repeats them.
+QUESTIONS = {
+    "price": "What do homes sell for, which postcodes cost more, and how many are sold?",
+    "economy": "Where are interest rates and inflation, and have prices really risen?",
+    "find": "Which municipalities fit my budget, commute, safety, nature and flood limits?",
+    "profile": "What is a municipality like, how has it changed, and how far is day care and school?",
+    "homes": "What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes?",
+    "nature": "Could it flood, what has the weather been since 1992, and what climate lies ahead?",
+    "afford": "What would a home cost a month, and how much cash is needed on the day?",
+    "tax": "What are the tax rates, how have they changed, and what would I pay on this home?",
+    "buy": "What must I get from the seller, sort out and check before I sign?",
+    "sources": "Where does each figure come from, and how fresh is it?",
+}
 # The menu's top row: section -> (name, icon, its pages), in the order a buyer asks: what
 # homes cost, where to look, what you can carry, what to check before signing.
 SECTIONS = {

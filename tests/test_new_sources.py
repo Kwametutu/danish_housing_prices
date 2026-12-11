@@ -259,3 +259,34 @@ def test_each_buyer_sees_their_own_measures(audience):
     go(app, "profile")
     tiles = "".join(m.value for m in app.markdown if 'class="tiles"' in m.value)
     assert tiles.count('class="tile"') == len(area_profile.chosen(audience))
+
+
+def test_every_page_states_its_question_and_the_readme_repeats_it():
+    import views
+    assert set(views.QUESTIONS) == set(views.VIEWS)
+    from pathlib import Path
+    readme = (Path(__file__).resolve().parent.parent / "readme.md").read_text()
+    for key, question in views.QUESTIONS.items():
+        assert question.endswith("?") and question in readme, key
+    app = open_app()
+    for key in views.VIEWS:
+        go(app, key)
+        assert views.QUESTIONS[key] in [c.value for c in app.caption], key
+
+
+def test_the_profile_opens_on_a_short_list_and_everything_is_one_click_away():
+    app = open_app("profile")
+    tiles = "".join(m.value for m in app.markdown if 'class="tiles"' in m.value)
+    assert tiles.count('class="tile"') == len(area_profile.AUDIENCES["key"][1]) <= 12
+    assert len(area_profile.chosen("all")) > 40
+
+
+def test_a_nearly_flat_line_is_drawn_nearly_flat_and_a_flat_one_flat():
+    import re
+    import theme
+    def heights(values):
+        svg = theme.spark(list(range(2016, 2016 + len(values))), values, "#000", "x")
+        return [float(p.split(",")[1]) for p in re.search(r'points="([^"]+)"', svg).group(1).split()]
+    assert set(heights([25.5] * 5)) == {12.0}
+    swing = heights([25.5, 25.6, 25.5, 25.6, 25.5])
+    assert max(swing) - min(swing) < 5 and max(heights([1, 2, 3, 4, 5])) - min(heights([1, 2, 3, 4, 5])) == 20
