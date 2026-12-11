@@ -2,7 +2,6 @@
 
 import context
 import see
-import theme
 from test_app import go, open_app, text
 
 
@@ -17,12 +16,10 @@ def test_the_three_sides_spell_see_in_that_order():
     assert "".join(name[0] for name in names) == "SEE"
 
 
-def test_every_badge_letter_is_drawn_to_fill_its_square():
-    for name, _, _, _ in see.SIDES.values():
-        width, height, outline = see.LETTERS[name[0]]
-        svg = theme.letter(name[0])
-        assert f'viewBox="0 0 {width} {height}"' in svg and 'preserveAspectRatio="none"' in svg
-        assert outline.startswith("M") and outline.endswith("Z")
+def test_each_side_has_a_coloured_portion_holding_its_letter():
+    header = next(m.value for m in open_app().markdown if 'class="hero"' in m.value)
+    for name, colour, _, _ in see.SIDES.values():
+        assert f'style="--side:{colour}"><b>{name[0]}</b>' in header
 
 
 def test_the_header_offers_the_three_sides():

@@ -202,7 +202,6 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/geo/nature/*.json` | `scripts/build_environment.py` | the same, one map file per municipality |
 | `data/geo/municipalities.geojson` | `scripts/build_map.py` | OpenStreetMap (Nominatim lookup); municipality codes from Wikidata |
 | `assets/qidcas_partners_logo_white.svg` | copied by hand | The Qidcas partners brand files; the footer shows it with the motto |
-| `see.py` (`LETTERS`) | outlines of S and E at weight 800 | Source Sans 3 (SIL Open Font License 1.1), as shipped with Streamlit; the header badges stretch them to fill their squares |
 
 ## Sources and licences
 
