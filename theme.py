@@ -1,26 +1,30 @@
 """The look of the page: colours, the banner, cards and the "where it stands" strip.
 
 Series colours are validated for colour-blind readers in both themes. Colour follows
-the thing: blue is always the chosen area, orange the compared one, grey the country.
+the thing: blue is always the chosen area, orange the compared one, grey the country; a series that
+is none of them takes violet or green, and the chosen area on a map is outlined in ink.
 """
 
 import base64
 import html
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 import see
 
-LIGHT = {"area": "#257de0", "other": "#f47230", "third": "#00b894", "grey": "#898781",
+LIGHT = {"area": "#257de0", "other": "#f47230", "third": "#00b894", "grey": "#898781", "violet": "#7a5ce6",
          "ink": "#191919", "land": "#e9e8e4", "line": "#ffffff",
          "ramp": ["#dcebfb", "#a9ccf2", "#6fa8e8", "#3d84d8", "#2263b5", "#123f78"]}
-DARK = {"area": "#338ced", "other": "#e76624", "third": "#00a888", "grey": "#9c9c9c",
+DARK = {"area": "#338ced", "other": "#e76624", "third": "#00a888", "grey": "#9c9c9c", "violet": "#9a82f0",
         "ink": "#efefef", "land": "#33353b", "line": "#0e1117",
         "ramp": ["#1d3354", "#244a7c", "#2f68ab", "#468bd8", "#7db3ee", "#c3dcf8"]}
 # One accent per subject, used on card edges and section headings.
-ACCENTS = {"money": "#257de0", "homes": "#0e93a8", "people": "#7a5ce6", "daily": "#f47230",
+# They are not the blue and orange of the chosen and the compared area.
+ACCENTS = {"money": "#4a5fc1", "homes": "#0e93a8", "people": "#7a5ce6", "daily": "#b5446e",
            "nature": "#1f9d55", "energy": "#c28100", "climate": "#d6455d"}
 # Names of Material Symbols, the line icons Streamlit ships. No emojis anywhere.
 ICONS = {"money": "payments", "homes": "home_work", "people": "group", "daily": "commute",
@@ -112,41 +116,10 @@ CSS = """<style>
 [class*='st-key-cards'] { display: grid !important; gap: .75rem;
   grid-template-columns: repeat(4, minmax(0, 1fr)); }
 [class*='st-key-cards'] > div { width: 100% !important; height: 100%; }
-[class*='st-key-cards'] [data-testid='stMetric'] { height: 100%; border-top: 4px solid #257de0;
-  background: linear-gradient(180deg, rgba(37,125,224,.09), rgba(37,125,224,0) 70%); }
-[class*='st-key-cards'] > div:nth-child(2) [data-testid='stMetric'] { border-top-color: #12806f;
-  background: linear-gradient(180deg, rgba(18,128,111,.10), rgba(18,128,111,0) 70%); }
-[class*='st-key-cards'] > div:nth-child(3) [data-testid='stMetric'] { border-top-color: #7a5ce6;
-  background: linear-gradient(180deg, rgba(122,92,230,.10), rgba(122,92,230,0) 70%); }
-[class*='st-key-cards'] > div:nth-child(4) [data-testid='stMetric'] { border-top-color: #f47230;
-  background: linear-gradient(180deg, rgba(244,114,48,.10), rgba(244,114,48,0) 70%); }
-/* A card's words wrap; nothing is cut off with an ellipsis. */
-[data-testid='stMetricLabel'], [data-testid='stMetricLabel'] *,
-[data-testid='stMetricValue'], [data-testid='stMetricValue'] *,
-[data-testid='stMetricDelta'], [data-testid='stMetricDelta'] * {
-  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
-[data-testid='stMetricValue'] { font-size: 1.75rem; line-height: 1.3; }
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: .5rem 0; }
-.tile { border: 1px solid rgba(128,128,128,.28); border-radius: 12px; padding: .7rem .85rem .6rem;
-  border-top: 4px solid var(--accent); }
-.tile .name { font-size: .86rem; opacity: .82; }
-.tile .value { font-size: 1.55rem; font-weight: 700; line-height: 1.25; }
-.tile .unit { font-size: .8rem; font-weight: 400; opacity: .75; margin-left: .3rem; }
-.tile .note { font-size: .78rem; opacity: .75; margin-top: .15rem; }
-.spark { position: relative; height: 26px; margin: .45rem 5px .1rem 0; }
-.spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.spark b { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%);
-  border: 2px solid var(--background-color, #fff); box-sizing: content-box; }
-.strip { position: relative; height: 22px; margin: .45rem 0 .1rem; }
-.strip .track { position: absolute; left: 0; right: 0; top: 10px; height: 3px; border-radius: 2px;
-  background: rgba(128,128,128,.28); }
-.strip i { position: absolute; top: 7px; width: 2px; height: 9px; margin-left: -1px;
-  background: rgba(128,128,128,.55); }
-.strip b { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--background, #fff); }
-.strip .dk { position: absolute; top: 2px; width: 3px; height: 19px; margin-left: -1.5px;
-  background: currentColor; opacity: .8; }
-.ends { display: flex; justify-content: space-between; font-size: .78rem; opacity: .65; }
+[class*='st-key-cards'] [data-testid='stMetric'] { height: 100%; border-top: 4px solid #8d99ae;
+  background: linear-gradient(180deg, rgba(141,153,174,.12), rgba(141,153,174,0) 70%); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; }
 .key { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .84rem; margin: .3rem 0; align-items: center; }
 .key span::before { content: ''; display: inline-block; width: .75rem; height: .75rem;
   border-radius: 50%; margin-right: .35rem; background: var(--dot); vertical-align: -1px; }
@@ -336,8 +309,66 @@ def spark(years: list[int], values: list[float], colour: str, label: str) -> str
             f'<svg viewBox="0 0 100 24" preserveAspectRatio="none">{lines}</svg>{end}</div>')
 
 
-def plot(figure: go.Figure, height: int, **layout) -> None:
-    """Draw a chart with the page's spacing; no toolbar, and no zooming by accident."""
+def _number(value) -> str:
+    """A figure for a table: whole numbers whole, otherwise at most two decimals."""
+    if isinstance(value, (int, float, np.integer, np.floating)) and not pd.isna(value):
+        return f"{value:,.2f}".rstrip("0").rstrip(".")
+    return "" if value is None or (not isinstance(value, str) and pd.isna(value)) else str(value)
+
+
+def figure_table(figure: go.Figure) -> pd.DataFrame | None:
+    """What a line or bar chart plots, as a table: one row per period or category, one column per series.
+
+    Only named traces with data are used; a trace without a name is decoration (a range line).
+    The table has the figures a reader would otherwise have to hover for.
+    """
+    columns = []
+    for trace in figure.data:
+        if trace.type not in ("scatter", "bar") or not trace.name or trace.x is None or trace.y is None:
+            continue
+        x, y = list(trace.x), list(trace.y)
+        if not x or len(x) != len(y):
+            continue
+        by_category = getattr(trace, "orientation", None) == "h" or (
+            isinstance(y[0], str) and not isinstance(x[0], str))
+        key, value = (y, x) if by_category else (x, y)
+        part = pd.Series(value, index=pd.Index(key), name=trace.name)
+        columns.append(part[~part.index.duplicated()])
+    if not columns:
+        return None
+    names = [c.name for c in columns]
+    for k, c in enumerate(columns):
+        if names.count(c.name) > 1:
+            c.name = f"{c.name} ({k + 1})"
+    frame = pd.concat(columns, axis=1)
+    index = frame.index
+    if pd.api.types.is_datetime64_any_dtype(index):
+        monthly = (index.day == 1).all()
+        label, frame.index = "Month" if monthly else "Date", index.strftime("%Y-%m" if monthly else "%Y-%m-%d")
+        frame = frame.iloc[::-1]
+    elif pd.api.types.is_numeric_dtype(index):
+        label = "Year" if index.is_monotonic_increasing and index.min() > 1800 else "Value"
+        frame = frame.sort_index(ascending=False) if label == "Year" else frame
+    else:
+        label = "Category"
+    frame = frame.map(_number)
+    frame.index = frame.index.map(str)
+    frame.index.name = label
+    return frame.reset_index()
+
+
+def describe(text: str) -> None:
+    """A sentence for a reader who cannot see the chart; it is not drawn."""
+    st.markdown(f'<span class="sr-only">{html.escape(text)}</span>', unsafe_allow_html=True)
+
+
+def plot(figure: go.Figure, height: int, *, table: bool = True, **layout) -> None:
+    """Draw a chart with the page's spacing; no toolbar, and no zooming by accident.
+
+    Every chart is also given as a table under it and described to a screen reader, from the
+    figure itself, so that no chart holds figures that only a hover shows. A chart that has a
+    better table of its own passes ``table=False``.
+    """
     figure.update_layout(
         height=height,
         margin={"l": 0, "r": 0, "t": 8, "b": 0},
@@ -346,4 +377,14 @@ def plot(figure: go.Figure, height: int, **layout) -> None:
     )
     figure.update_xaxes(fixedrange=True)
     figure.update_yaxes(fixedrange=True)
+    found = figure_table(figure)
+    if found is not None:
+        names = ", ".join(found.columns[1:])
+        span = (f", {found.iloc[-1, 0]} to {found.iloc[0, 0]}"
+                if found.columns[0] in ("Year", "Month", "Date") else f", by {found.iloc[:, 0].size} categories")
+        describe(f"Chart of {names}{span}. The figures are in the table"
+                 + (" below it." if table else " on this page."))
     st.plotly_chart(figure, config={"displayModeBar": False})
+    if table and found is not None:
+        with st.expander("Show as a table"):
+            st.dataframe(found, hide_index=True, height=min(38 + 35 * len(found), 320))

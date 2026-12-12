@@ -84,7 +84,7 @@ def chart(i, found) -> None:
             hovertemplate=(f"{name}<br>%{{x}}: %{{y:,.{1 if index else i.decimals}~f}}"
                            f"{'' if index else ' ' + i.unit}<extra></extra>")))
     years = sorted({int(y) for _, values, _, _ in found for y in values.index})
-    theme.plot(figure, 300, showlegend=True,
+    theme.plot(figure, 300, table=False, showlegend=True,
                xaxis={"tickmode": "array", "tickvals": years[::2] if len(years) > 7 else years,
                       "title": None},
                yaxis={"title": None, "tickformat": ",", "ticksuffix": "" if index else (

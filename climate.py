@@ -130,7 +130,7 @@ def draw_weather(data, pick) -> None:
         customdata=temperatures,
         hovertemplate="%{x}: %{customdata:.1f} °C, %{y:+.1f} °C from usual<extra></extra>",
     ))
-    theme.plot(figure, 260, showlegend=False, bargap=0.18,
+    theme.plot(figure, 260, table=False, showlegend=False, bargap=0.18,
                yaxis={"ticksuffix": " °C", "tickformat": "+.1f", "zeroline": True})
     st.caption(f"Red bars are warmer than the {USUAL[0]}-{USUAL[1]} average; blue bars are colder.")
 
@@ -146,7 +146,7 @@ def draw_weather(data, pick) -> None:
         usual = rain[(rain.index >= USUAL[0]) & (rain.index <= USUAL[1])].mean()
         # No label on the chart: on a phone it covered the early years.
         figure.add_hline(y=usual, line={"color": colour["ink"], "width": 2, "dash": "dot"})
-        theme.plot(figure, 230, showlegend=False, bargap=0.18, yaxis={"tickformat": ",.0f"})
+        theme.plot(figure, 230, table=False, showlegend=False, bargap=0.18, yaxis={"tickformat": ",.0f"})
         st.caption(f"Dotted line: the average of {usual:,.0f} mm for "
                    f"{USUAL[0]} to {USUAL[1]}.")
     with st.expander("Show as a table"):
@@ -217,7 +217,7 @@ def draw_future(data, pick) -> None:
     colour = theme.colours()
     # Colour, dash and marker together, so the lines differ without colour too.
     lines = {"low": (colour["third"], "dot", "circle"), "medium": (colour["area"], "solid", "square"),
-             "high": (colour["other"], "dash", "diamond")}
+             "high": (colour["violet"], "dash", "diamond")}
     labels = list(ALL_PERIODS)
     temperature = data.ahead[(data.ahead.area_code == code) & (data.ahead.measure == "temperature")]
     reference = temperature[temperature.scenario == "reference"].value.iloc[0]
@@ -243,7 +243,7 @@ def draw_future(data, pick) -> None:
     # The years chosen above are shaded on the chart.
     figure.add_vrect(x0=at - 0.4, x1=at + 0.4, fillcolor=colour["ink"], opacity=0.08,
                      line_width=0, layer="below")
-    theme.plot(figure, 280, hovermode="x unified", yaxis={"ticksuffix": " °C"},
+    theme.plot(figure, 280, table=False, hovermode="x unified", yaxis={"ticksuffix": " °C"},
                xaxis={"type": "category"})
     with st.expander("Show as a table"):
         rows = ["| Years | Low | Medium | Very high |", "|:---|---:|---:|---:|"]

@@ -164,12 +164,13 @@ def holiday_map(data, pick) -> None:
         figure.add_choropleth(
             geojson=data.geo, locations=[pick.area], z=[0], showscale=False, hoverinfo="skip",
             colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-            marker={"line": {"color": colour["other"], "width": 3}},
+            marker={"line": {"color": colour["ink"], "width": 3}},
         )
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
     figure.update_layout(height=460, margin=theme.MAP_MARGIN,
                          paper_bgcolor="rgba(0,0,0,0)", dragmode=False)
+    theme.describe("Map of the municipalities shaded by share of homes of this kind. They are ranked below it.")
     st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False})
 
 

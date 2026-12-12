@@ -216,10 +216,10 @@ def chart(found: pd.DataFrame) -> None:
         cliponaxis=False, customdata=hover, hovertemplate="%{y}<br>%{customdata}<extra></extra>"))
     figure.add_trace(go.Scatter(
         x=found.mean_m / 1000, y=labels, mode="markers", name="Average",
-        marker={"color": colour["other"], "size": 8, "symbol": "diamond",
+        marker={"color": colour["grey"], "size": 8, "symbol": "diamond",
                 "line": {"color": colour["line"], "width": 2}},
         cliponaxis=False, customdata=hover, hovertemplate="%{y}<br>%{customdata}<extra></extra>"))
-    theme.plot(figure, 90 + 30 * len(found), showlegend=True,
+    theme.plot(figure, 90 + 30 * len(found), table=False, showlegend=True,
                xaxis={"ticksuffix": " km", "range": [0, found.p90_m.max() / 1000 * 1.08],
                       "title": None},
                yaxis={"autorange": "reversed", "ticksuffix": "  "})

@@ -106,6 +106,7 @@ def _map(code: str, chosen: list[str]) -> None:
         legend={"orientation": "h", "y": 0.01, "x": 0.01, "title": {"text": "Bathing water"},
                 "bgcolor": "rgba(15,23,42,.75)" if dark else "rgba(255,255,255,.85)"},
     )
+    theme.describe("Map of the chosen municipality with its flood and nature layers. The municipalities are ranked below it.")
     st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
 
 

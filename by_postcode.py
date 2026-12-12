@@ -113,7 +113,7 @@ def draw(data, pick) -> None:
         hovertemplate="%{y}<br>DKK %{x:,.0f} per m²<br>%{customdata}<extra></extra>",
     ))
     theme.plot(
-        figure, 20 + 34 * len(bars), showlegend=False, bargap=0.28,
+        figure, 20 + 34 * len(bars), table=False, showlegend=False, bargap=0.28,
         xaxis={"visible": False, "range": [0, bars.price.max() * 1.5]},
         yaxis={"autorange": "reversed", "ticksuffix": "  "},
     )

@@ -26,6 +26,8 @@ The menu has four sections, in the order a buyer asks.
 | Buying guide | Before you buy | What must I get from the seller, sort out and check before I sign? |
 | Buying guide | Sources | Where does each figure come from, and how fresh is it? |
 
+Every chart drawn with `theme.plot` has its figures as a table and a description for a screen reader, made from the figure itself; a chart with a better table of its own passes `table=False`. Blue is the chosen area and orange the compared one (a test keeps other series off orange); a series that is neither takes violet or green.
+
 The sections and their pages are listed in `views.SECTIONS`; a renamed page goes into
 `views.EARLIER`, so links already shared keep working.
 
@@ -166,7 +168,7 @@ next run tries again. Every figure that did change is listed, old and new, in
   `context.INDICATORS`, its calculation in `context.area_indicators`, and the table's rhythm to
   `checks.RHYTHM`. The profile, the Sources page, the checks and the refresh pick it up; add it to
   `finder.MEASURES` to rank by it, and to `area_profile.AUDIENCES` for the buyers it matters to.
-- **A trend for it:** add its table to `context.HISTORY_WHEN` (asked from the first period, so no
+- **A trend for it, or the reason for none:** a measure without a history goes into `history.NO_HISTORY` with its reason (a test fails until it is in one or the other). Add the table to `context.HISTORY_WHEN` (asked from the first period, so no
   year slides out), its calculation to `history.measures`, and a note to `trends.panel` if its
   headline is an average over years. The population year needs no bump: it is read from the table.
 - **An area:** add its province to `housing.PROVINCES`, run the pipeline with `--force`, then
