@@ -151,7 +151,7 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
         figure.add_choropleth(
             geojson=data.geo, locations=[area], z=[0], showscale=False, hoverinfo="skip",
             colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-            marker={"line": {"color": colour["other"], "width": 3}},
+            marker={"line": {"color": colour["ink"], "width": 3}},
         )
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
@@ -159,6 +159,7 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
         height=460, margin=theme.MAP_MARGIN, paper_bgcolor="rgba(0,0,0,0)", dragmode=False,
     )
     theme.figures(figure)
+    theme.describe(t("Map of the municipalities that match the filters. The same municipalities are listed below it."))
     st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False},
                     key="map", on_select=_picked, selection_mode="points")
 
@@ -215,7 +216,7 @@ def draw(data, pick) -> None:
             st.info(t("Nothing matches. Raise the price limit or clear a filter."))
         _map(data, frame, keep, shade, pick.area)
         st.caption(t(
-            "Click a municipality to choose it; it then has an orange outline. Grey: left out "
+            "Click a municipality to choose it; it then has a dark outline. Grey: left out "
             "by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies."
         ))
     if not found:
@@ -233,7 +234,7 @@ def draw(data, pick) -> None:
     rows = ["| " + t("Municipality") + " | " + label_of(shade) + " | " + " | ".join(heads[c] for c in extra) + " |",
             "|:---|---:|" + "---:|" * len(extra)]
     for code, row in listed.iterrows():
-        name = f"**{row['name']}** :orange[●]" if code == pick.area else row["name"]
+        name = f"**{row['name']}** :blue[●]" if code == pick.area else row["name"]
         rows.append("| " + " | ".join(
             [name, cell(row[shade], decimals), *(cell(row[c], digits[c]) for c in extra)]) + " |")
     explained = {

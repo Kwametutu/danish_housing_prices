@@ -39,6 +39,24 @@ def _read(raw: dict[str, str], name: str) -> pd.DataFrame:
     return context._read(raw, context.HISTORY_PREFIX + name)
 
 
+# Measures that have no year-by-year history, and why. A new measure is either given a history
+# (``measures`` and ``context.HISTORY_WHEN``) or put here; a test fails until one has been done.
+NO_HISTORY = {
+    "population_growth": "a five-year change of the population, which the history shows itself",
+    "population_forecast": "a forecast, not a past year",
+    "old_homes": "the building register's stock on one date, with no yearly series asked for",
+    "sports": "Statistics Denmark adds and drops facility categories from year to year",
+    "nursery_ratio": "published for three years only", "kindergarten_ratio": "published for three years only",
+    "gp_distance": "one survey year", "daycare_distance": "one map, not a series",
+    "school_distance": "one map, not a series",
+    "nature": "a map layer of one year", "forest": "a map layer of one year",
+    "natura": "a map layer of one year", "preserved": "a map layer of one year",
+    "bathing": "one season's water quality", "pm25": "modelled for one year",
+    "sea_flood": "a flood map, not a series",
+    "solar_power": "capacity at one date", "wind_power": "capacity at one date",
+}
+
+
 def measures(raw: dict[str, str], areas: list[str]) -> dict[str, pd.DataFrame]:
     """Each measure as a table of area by year."""
     ages = _read(raw, "folk1a_ages.csv")

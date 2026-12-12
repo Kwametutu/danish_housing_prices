@@ -344,7 +344,8 @@ def test_a_wider_area_says_it_has_no_rate_and_still_lists_everyone():
     assert "Pick a municipality" in app.info[0].value
     assert not any(m.label.startswith(("Land tax 2", "Municipal income tax", "Church tax"))
                    for m in app.metric)
-    assert len(app.dataframe[0].value) == len(load().towns)
+    # The page's own table lists every municipality (a chart's table is another dataframe).
+    assert any(len(d.value) == len(load().towns) for d in app.dataframe)
 
 
 def test_the_tax_table_has_every_municipality_cheapest_first():

@@ -65,7 +65,7 @@ def draw(data, pick) -> None:
     figure = go.Figure()
     since = series(economy, "mortgage_average").index[0]
     _line(figure, series(economy, "mortgage_average"), t("Average rate on new mortgage loans"), colour["area"])
-    _line(figure, series(economy, "mortgage_variable"), t("Rate fixed for up to 1 year"), colour["other"], "dash")
+    _line(figure, series(economy, "mortgage_variable"), t("Rate fixed for up to 1 year"), colour["violet"], "dash")
     _line(figure, series(economy, "mortgage_fixed"), t("Fixed over 10 years"), colour["third"], "dashdot")
     policy = series(economy, "policy_rate")
     _line(figure, policy[policy.index >= since], t("Nationalbank's policy rate"), colour["grey"], "dot")
@@ -79,7 +79,7 @@ def draw(data, pick) -> None:
     inflation = series(economy, "inflation")
     figure = go.Figure(go.Scatter(
         x=inflation.index, y=inflation, mode="lines", fill="tozeroy", name=t("Inflation"),
-        line={"color": colour["other"], "width": 2}, hovertemplate=t("%{y:.1f}%<extra></extra>"),
+        line={"color": colour["violet"], "width": 2}, hovertemplate=t("%{y:.1f}%<extra></extra>"),
     ))
     theme.plot(figure, 240, hovermode="x unified", yaxis={"ticksuffix": "%"}, **months())
     st.caption(t("How much consumer prices rose over the previous twelve months. Source: Statistics Denmark."))
@@ -89,7 +89,7 @@ def draw(data, pick) -> None:
     frame = real_prices(data, pick.kind)
     figure = go.Figure()
     _line(figure, frame.set_index("date").paid, t("Price paid"), colour["area"], unit=" DKK")
-    _line(figure, frame.set_index("date").today, t("In today's money"), colour["other"], unit=" DKK")
+    _line(figure, frame.set_index("date").today, t("In today's money"), colour["violet"], unit=" DKK")
     figure.update_traces(hovertemplate=t("%{y:,.0f} DKK"))
     theme.plot(figure, 320, hovermode="x unified", yaxis={"rangemode": "tozero"}, **months())
     peak = frame.loc[frame[frame.date < "2012-01-01"].today.idxmax()]
