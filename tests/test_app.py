@@ -265,7 +265,7 @@ def test_the_button_takes_you_to_the_map_with_your_budget():
 
 def test_the_income_is_never_put_in_the_address():
     source = Path(costs.__file__).read_text()
-    field = source[source.index("st.number_input("):source.index('help="Used only')]
+    field = source[source.index("st.number_input("):source.index('help=t("Used only')]
     assert "bind" not in field
 
 

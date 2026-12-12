@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from i18n import localise, mark, t
+
 DATA = Path(__file__).resolve().parent / "data"
 BRONZE = DATA / "bronze"
 GOLD = DATA / "gold"
@@ -21,17 +23,17 @@ GOLD = DATA / "gold"
 
 # Province -> (group its municipalities are listed under, the region around it).
 PROVINCES = {
-    "01": ("Greater Copenhagen", "084"),
-    "02": ("Greater Copenhagen", "084"),
-    "03": ("Greater Copenhagen", "084"),
-    "04": ("Bornholm", "084"),
-    "05": ("Zealand", "085"),
-    "06": ("Zealand", "085"),
-    "07": ("Funen", "083"),
-    "08": ("South Jutland", "083"),
-    "09": ("East Jutland", "082"),
-    "10": ("West Jutland", "082"),
-    "11": ("North Jutland", "081"),
+    "01": (mark("Greater Copenhagen"), "084"),
+    "02": (mark("Greater Copenhagen"), "084"),
+    "03": (mark("Greater Copenhagen"), "084"),
+    "04": (mark("Bornholm"), "084"),
+    "05": (mark("Zealand"), "085"),
+    "06": (mark("Zealand"), "085"),
+    "07": (mark("Funen"), "083"),
+    "08": (mark("South Jutland"), "083"),
+    "09": (mark("East Jutland"), "082"),
+    "10": (mark("West Jutland"), "082"),
+    "11": (mark("North Jutland"), "081"),
 }
 # The parts of the country a reader can narrow to: key used in links -> group
 GROUPS = {"gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen",
@@ -40,26 +42,29 @@ GROUPS = {"gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen",
 
 # Wider areas shown: Statistics Denmark area code -> (name, group shown to the reader)
 AREAS = {
-    "000": ("All Denmark", "Denmark"),
-    "01": ("City of Copenhagen", "Greater Copenhagen"),
-    "02": ("Copenhagen environs", "Greater Copenhagen"),
-    "03": ("North Zealand", "Greater Copenhagen"),
-    "084": ("Capital Region (including Bornholm)", "Capital Region"),
-    "04": ("Bornholm", "Capital Region"),
-    "085": ("Region Zealand", "Zealand"),
-    "05": ("East Zealand", "Zealand"),
-    "06": ("West and South Zealand", "Zealand"),
-    "083": ("Region of Southern Denmark", "Southern Denmark"),
-    "07": ("All of Funen", "Funen"),
-    "08": ("All of South Jutland", "South Jutland"),
-    "082": ("Central Denmark Region", "Central Denmark"),
-    "09": ("All of East Jutland", "East Jutland"),
-    "10": ("All of West Jutland", "West Jutland"),
-    "081": ("North Denmark Region", "North Jutland"),
-    "11": ("All of North Jutland", "North Jutland"),
+    "000": (mark("All Denmark"), mark("Denmark")),
+    "01": (mark("City of Copenhagen"), mark("Greater Copenhagen")),
+    "02": (mark("Copenhagen environs"), mark("Greater Copenhagen")),
+    "03": (mark("North Zealand"), mark("Greater Copenhagen")),
+    "084": (mark("Capital Region (including Bornholm)"), mark("Capital Region")),
+    "04": (mark("Bornholm"), mark("Capital Region")),
+    "085": (mark("Region Zealand"), mark("Zealand")),
+    "05": (mark("East Zealand"), mark("Zealand")),
+    "06": (mark("West and South Zealand"), mark("Zealand")),
+    "083": (mark("Region of Southern Denmark"), mark("Southern Denmark")),
+    "07": (mark("All of Funen"), mark("Funen")),
+    "08": (mark("All of South Jutland"), mark("South Jutland")),
+    "082": (mark("Central Denmark Region"), mark("Central Denmark")),
+    "09": (mark("All of East Jutland"), mark("East Jutland")),
+    "10": (mark("All of West Jutland"), mark("West Jutland")),
+    "081": (mark("North Denmark Region"), mark("North Jutland")),
+    "11": (mark("All of North Jutland"), mark("North Jutland")),
 }
 # One name per kind of home on every page; each publisher's own wording is on the About view.
-PROPERTY_TYPES = {"0111": "Houses", "2103": "Flats", "0801": "Holiday homes"}
+# The one municipality the sources name in English; the Danish page shows its Danish name.
+ENGLISH_NAMED = {"101": mark("Copenhagen")}
+PROPERTY_TYPES = {"0111": mark("Houses", "type"), "2103": mark("Flats", "type"),
+                  "0801": mark("Holiday homes", "type")}
 KEY = ["area_code", "property_code", "year", "quarter"]
 
 
@@ -157,9 +162,16 @@ def fmt(value, pattern: str) -> str:
     """
     if value is None or pd.isna(value):
         return "—"
-    return _SIGN_ON_ZERO.sub("", pattern.format(value))
+    return localise(_SIGN_ON_ZERO.sub("", pattern.format(value)))
 
 
 def signed(value: float, decimals: int = 0, unit: str = "%") -> str:
     """A change with its sign, such as +3%; one that rounds to nothing is a plain 0%."""
-    return fmt(value, "{:+,." + str(decimals) + "f}") + unit
+    if value is None or pd.isna(value):
+        return "—" + unit
+    return localise(_SIGN_ON_ZERO.sub("", ("{:+,." + str(decimals) + "f}").format(value)) + unit)
+
+
+def kind_name(code: str) -> str:
+    """A property type as the reader reads it ("Houses")."""
+    return t(PROPERTY_TYPES[code], "type")

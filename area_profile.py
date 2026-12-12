@@ -6,29 +6,31 @@ import pandas as pd
 import streamlit as st
 
 import context
+import i18n
 import see
 import theme
+from i18n import mark, t
 
 
 # Who is looking -> (name on the button, the measures that matter most to them).
 AUDIENCES = {
-    "key": ("Key figures", (
+    "key": (mark("Key figures"), (
         "income", "unemployment", "municipal_tax", "land_tax", "population_growth", "commute",
         "school_distance", "crime", "burglary", "nature", "sea_flood", "broadband")),
-    "all": ("Everything", ()),
-    "families": ("Families", (
+    "all": (mark("Everything"), ()),
+    "families": (mark("Families"), (
         "nursery_ratio", "kindergarten_ratio", "class_size", "under_18", "crime", "burglary",
         "road_injuries", "sports", "nature", "gp_distance", "daycare_distance", "school_distance")),
-    "commuters": ("Commuters", (
+    "commuters": (mark("Commuters"), (
         "commute", "jobs", "unemployment", "income", "municipal_tax", "broadband",
         "road_injuries", "electric_cars")),
-    "retiring": ("Retiring", (
+    "retiring": (mark("Retiring"), (
         "gp_distance", "nursing_wait", "over_65", "crime", "burglary", "land_tax", "bathing",
         "nature", "sunshine")),
-    "green": ("Green living", (
+    "green": (mark("Green living"), (
         "nature", "forest", "natura", "bathing", "pm25", "district_heating", "oil_gas_heating",
         "electric_cars", "solar_power", "wind_power")),
-    "careful": ("Costs and risks", (
+    "careful": (mark("Costs and risks"), (
         "land_tax", "municipal_tax", "old_homes", "oil_gas_heating", "district_heating",
         "burglary", "sea_flood", "rain", "population_forecast", "broadband")),
 }
@@ -47,7 +49,7 @@ def text(value, decimals: int) -> str:
     """A figure as written on the page; a missing one is a dash, never 0."""
     if value is None or pd.isna(value):
         return "—"
-    return f"{value:,.{digits(value, decimals)}f}"
+    return i18n.number(value, digits(value, decimals))
 
 
 def value(data, code: str, key: str):
@@ -67,11 +69,11 @@ def change(first: float, last: float, unit: str) -> str:
     """
     if unit.startswith("%"):
         points = round(last - first, 1)
-        return "no change" if points == 0 else f"{points:+.1f} percentage points"
+        return t("no change") if points == 0 else t("{points:+.1f} percentage points", points=points)
     percent = (last / first - 1) * 100 if first > 0 else None
     if percent is None or abs(percent) > 100:
-        return f"{text(first, 1)} to {with_unit(text(last, 1), unit)}"
-    return "no change" if round(percent) == 0 else f"{percent:+.0f}%"
+        return t("{first} to {last}", first=text(first, 1), last=with_unit(text(last, 1), unit))
+    return t("no change") if round(percent) == 0 else i18n.localise(f"{percent:+.0f}%")
 
 
 def standing_among(mine: float, everyone: list[float]) -> str:
@@ -79,13 +81,17 @@ def standing_among(mine: float, everyone: list[float]) -> str:
     lower = sum(v < mine for v in everyone)
     higher = sum(v > mine for v in everyone)
     if not higher or not lower:
-        end = "highest" if not higher else "lowest"
         others = len(everyone) - lower - higher - 1  # others with the very same figure
-        if others > 0:
-            return (f"Joint {end} of all {len(everyone)}, with {others} "
-                    f"other{'s' if others > 1 else ''}")
-        return f"The {end} of all {len(everyone)}"
-    return f"Higher than {lower} of the other {len(everyone) - 1}"
+        values = {"count": len(everyone), "others": others}
+        if others > 1:
+            return t("Joint highest of all {count}, with {others} others" if not higher
+                     else "Joint lowest of all {count}, with {others} others", **values)
+        if others == 1:
+            return t("Joint highest of all {count}, with 1 other" if not higher
+                     else "Joint lowest of all {count}, with 1 other", count=len(everyone))
+        return t("The highest of all {count}" if not higher else "The lowest of all {count}",
+                 count=len(everyone))
+    return t("Higher than {lower} of the other {count}", lower=lower, count=len(everyone) - 1)
 
 
 def chosen(audience: str) -> list:
@@ -97,9 +103,16 @@ def chosen(audience: str) -> list:
 
 
 def with_unit(figure: str, unit: str) -> str:
+    """A figure and its unit: 30% of homes, 4.2 km (30 % af boligerne, 4,2 km in Danish)."""
     if not unit:
         return figure
-    return f"{figure}{unit}" if unit.startswith("%") else f"{figure} {unit}"
+    unit = t(unit)
+    return f"{figure}{i18n.percent_gap()}{unit}" if unit.startswith("%") else f"{figure} {unit}"
+
+
+def label(i) -> str:
+    """A measure's name in the reader's language."""
+    return t(i.label)
 
 
 def stands_out(data, code: str, audience: str = "all") -> list[str]:
@@ -116,9 +129,9 @@ def stands_out(data, code: str, audience: str = "all") -> list[str]:
         from_top, from_bottom = int((everyone >= mine).sum()), int((everyone <= mine).sum())
         figure = with_unit(text(mine, i.decimals), i.unit)
         if from_top <= 5:
-            found.append((from_top, f"**{i.label}**: among the 5 highest ({figure})"))
+            found.append((from_top, t("**{label}**: among the 5 highest ({figure})", label=label(i), figure=figure)))
         elif from_bottom <= 5:
-            found.append((from_bottom, f"**{i.label}**: among the 5 lowest ({figure})"))
+            found.append((from_bottom, t("**{label}**: among the 5 lowest ({figure})", label=label(i), figure=figure)))
     return [line for _, line in sorted(found, key=lambda pair: pair[0])][:6]
 
 
@@ -127,11 +140,12 @@ def trend(i, mine: pd.Series | None, country: pd.Series | None, colour: str) -> 
     if mine is None or len(mine) < 3:
         return ""
     first, last = int(mine.index[0]), int(mine.index[-1])
-    years = "single years, " if i.domain == "climate" or i.key in AVERAGED else ""
-    words = f"{first} to {last}, {years}: {change(mine.iloc[0], mine.iloc[-1], i.unit)}".replace(", :", ":")
+    moved = change(mine.iloc[0], mine.iloc[-1], i.unit)
+    words = t("{first} to {last}, single years: {change}" if i.domain == "climate" or i.key in AVERAGED
+              else "{first} to {last}: {change}", first=first, last=last, change=moved)
     if country is not None and {first, last} <= set(country.index):
-        words += f" (Denmark {change(country[first], country[last], i.unit)})"
-    line = theme.spark(list(map(int, mine.index)), list(mine), colour, html.escape(f"{i.label}, {words}"))
+        words += t(" (Denmark {change})", change=change(country[first], country[last], i.unit))
+    line = theme.spark(list(map(int, mine.index)), list(mine), colour, html.escape(f"{label(i)}, {words}"))
     return f'{line}<div class="note">{html.escape(words)}</div>'
 
 
@@ -145,27 +159,30 @@ def tile(data, i, area: str, other: str | None, history: dict | None = None) -> 
     if other:
         notes.append(f"{html.escape(data.names[other])}: {text(theirs, i.decimals)}")
     if country is not None and i.key != "population" and area != "000":
-        notes.append(f"Denmark: {text(country, i.decimals)}")
+        notes.append(t("Denmark: {value}", value=text(country, i.decimals)))
     drawing = ""
     # The country's total would sit far off any scale of single municipalities.
     if everyone and i.key != "population":
         marks = [(v, c) for v, c in ((mine, colour["area"]), (theirs, colour["other"])) if v is not None]
         drawing = theme.strip(
             everyone, marks, country,
-            f"lowest {text(min(everyone), i.decimals)}", f"highest {text(max(everyone), i.decimals)}",
+            t("lowest {value}", value=text(min(everyone), i.decimals)),
+            t("highest {value}", value=text(max(everyone), i.decimals)),
         )
     drawing += trend(i, (history or {}).get((i.key, area)),
                      (history or {}).get((i.key, "000")) if area != "000" else None, colour["area"])
     standing = ""
     if mine is not None and everyone and data.levels[area] == "municipality":
         standing = standing_among(mine, everyone) + ". "
+    # A % sign follows the figure directly in English, after a space that does not break in Danish.
+    gap = "\u00a0" if i.unit.startswith("%") and i18n.percent_gap() else ""
     return (
         f'<div class="tile" style="--accent:{theme.ACCENTS[i.domain]}">'
-        f'<div class="name">{html.escape(i.label)}</div>'
-        f'<div class="value">{text(mine, i.decimals)}<span class="unit">{html.escape(i.unit)}</span></div>'
+        f'<div class="name">{html.escape(label(i))}</div>'
+        f'<div class="value">{text(mine, i.decimals)}<span class="unit">{gap}{html.escape(t(i.unit))}</span></div>'
         f'<div class="note">{"<br>".join(notes)}</div>'
         f"{drawing}"
-        f'<div class="note">{standing}{html.escape(i.help)} ({data.periods.get(i.key, "")})</div>'
+        f'<div class="note">{standing}{html.escape(t(i.help))} ({i18n.period(data.periods.get(i.key, ""))})</div>'
         "</div>"
     )
 
@@ -173,28 +190,28 @@ def tile(data, i, area: str, other: str | None, history: dict | None = None) -> 
 def draw(data, pick) -> None:
     colour = theme.colours()
     name = data.names[pick.area]
-    st.markdown(f"#### What it is like in {name}")
-    audience = st.pills(
-        "Show what matters to", list(AUDIENCES), format_func=lambda k: AUDIENCES[k][0],
-        default=None if "for" in st.session_state else "key", key="for", bind="query-params",
+    st.markdown("#### " + t("What it is like in {name}", name=name))
+    audience = i18n.choose(
+        st.pills, t("Show what matters to"), list(AUDIENCES), names=lambda k: AUDIENCES[k][0],
+        default=None if "for" in st.session_state else "key", key="for",
         persist_state="session", required=True,
     ) or "key"
     if data.levels[pick.area] != "municipality":
-        st.caption(
+        st.caption(t(
             "This is a wider area, so some measures are not published for it. Pick a "
             "municipality for the full picture."
-        )
+        ))
     else:
         notable = stands_out(data, pick.area, audience)
         if notable:
-            st.markdown(f"**What stands out**, among the {len(data.towns)} municipalities:\n\n"
-                        + "\n".join(f"- {line}" for line in notable))
+            st.markdown(t("**What stands out**, among the {count} municipalities:", count=len(data.towns))
+                        + "\n\n" + "\n".join(f"- {line}" for line in notable))
     legend = f'<span style="--dot:{colour["area"]}">{html.escape(name)}</span>'
     if pick.other:
         legend += f'<span style="--dot:{colour["other"]}">{html.escape(data.names[pick.other])}</span>'
     if pick.area != "000":
-        legend += '<span class="bar">All Denmark</span>'
-    legend += '<span style="--dot:rgba(128,128,128,.55)">one tick for each other municipality</span>'
+        legend += f'<span class="bar">{t("All Denmark")}</span>'
+    legend += f'<span style="--dot:rgba(128,128,128,.55)">{t("one tick for each other municipality")}</span>'
     st.markdown(f'<div class="key">{legend}</div>', unsafe_allow_html=True)
 
     shown = chosen(audience)
@@ -211,13 +228,13 @@ def draw(data, pick) -> None:
             continue
         theme.side(side)
         for domain in domains:
-            theme.section(context.DOMAINS[domain], domain)
+            theme.section(t(context.DOMAINS[domain]), domain)
             tiles = "".join(tile(data, i, pick.area, pick.other, years)
                             for i in shown if i.domain == domain)
             st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
-    st.caption(
+    st.caption(t(
         "A higher figure is not always better, so read what each measure counts. Figures: Statistics Denmark; "
         "weather from DMI; solar and wind from Energinet (www.energidataservice.dk), per "
         "resident by our calculation; nature, bathing, air and flood figures from Danmarks "
         "Miljøportal, Aarhus University and the state's draft flood maps."
-    )
+    ))

@@ -11,7 +11,9 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
+import i18n
 import see
+from i18n import t
 
 LIGHT = {"area": "#257de0", "other": "#f47230", "third": "#00b894", "grey": "#898781",
          "ink": "#191919", "land": "#e9e8e4", "line": "#ffffff",
@@ -200,14 +202,15 @@ CSS = """<style>
 
 def hero(title: str, subtitle: str, facts: tuple[str, ...]) -> None:
     """The head of the page: what it is for, its three sides and how far its figures reach."""
+    # The letters spell SEE in every language: they are the English initials.
     sides = "".join(
-        f'<div style="--side:{colour}"><b>{letter(name[0])}</b><span><strong>{name}</strong>'
-        f"<small>{html.escape(covers)}</small></span></div>"
+        f'<div style="--side:{colour}"><b>{letter(name[0])}</b><span><strong>{t(name)}</strong>'
+        f"<small>{html.escape(t(covers))}</small></span></div>"
         for name, colour, covers, _ in see.SIDES.values()
     )
     chips = "".join(f"<span>{html.escape(fact)}</span>" for fact in facts)
     st.markdown(
-        '<div class="hero"><div class="kicker">Dashboard for home buyers in Denmark</div>'
+        f'<div class="hero"><div class="kicker">{t("Dashboard for home buyers in Denmark")}</div>'
         f"<h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p>"
         f'<div class="sides">{sides}</div><div class="chips">{chips}</div></div>',
         unsafe_allow_html=True,
@@ -232,7 +235,7 @@ def side(key: str) -> None:
     name, colour, _, _ = see.SIDES[key]
     st.markdown(
         f'<div class="side" id="{key}" role="heading" aria-level="2" style="--side:{colour}">'
-        f"<b>{letter(name[0])}</b><span>{name}</span></div>",
+        f"<b>{letter(name[0])}</b><span>{t(name)}</span></div>",
         unsafe_allow_html=True,
     )
 
@@ -249,17 +252,18 @@ def only(pages: tuple[str, ...], everything: list[str]) -> None:
 def footer(sources: str, sources_page: str) -> None:
     """The Qidcas partners logo and motto, what the page is, and where its figures come from."""
     logo = base64.b64encode(LOGO.read_bytes()).decode()
+    language = "" if i18n.lang() == i18n.DEFAULT else f"&{i18n.KEY}={i18n.lang()}"
     motto = "".join(f"<span><b>{word[0]}</b>{word[1:]}</span>" for word in MOTTO)
     # One line: markdown would show indented HTML as code.
     st.markdown(
         '<div class="foot"><div class="columns">'
         f'<div><img alt="Qidcas partners" src="data:image/svg+xml;base64,{logo}">'
         f'<p class="motto">{motto}</p></div>'
-        '<div><div class="head">About</div>'
-        "<p>Free to use. The figures are official and update automatically when the publishers release "
-        "new ones.</p><p>A guide for comparing places, not financial advice.</p></div>"
-        f'<div><div class="head">Data</div><p>{html.escape(sources)}</p>'
-        f'<p><a href="?view={sources_page}" target="_self">Sources, method and terms</a></p></div>'
+        f'<div><div class="head">{t("About")}</div>'
+        f'<p>{t("Free to use. The figures are official and update automatically when the publishers release new ones.")}'
+        f'</p><p>{t("A guide for comparing places, not financial advice.")}</p></div>'
+        f'<div><div class="head">{t("Data")}</div><p>{html.escape(sources)}</p>'
+        f'<p><a href="?view={sources_page}{language}" target="_self">{t("Sources, method and terms")}</a></p></div>'
         "</div></div>",
         unsafe_allow_html=True,
     )
@@ -286,7 +290,7 @@ def legend_bar(title: str, suffix: str = "") -> dict:
     """
     return {"orientation": "h", "thickness": 12, "len": 0.6, "x": 0.5, "xanchor": "center",
             "y": 0, "yanchor": "top", "ypad": 8, "nticks": 6, "ticks": "outside", "ticklen": 4,
-            "ticksuffix": suffix, "tickfont": {"size": 12},
+            "ticksuffix": i18n.localise("0" + suffix)[1:], "tickfont": {"size": 12},
             "title": {"text": title, "side": "bottom", "font": {"size": 12}}}
 
 
@@ -336,6 +340,16 @@ def spark(years: list[int], values: list[float], colour: str, label: str) -> str
             f'<svg viewBox="0 0 100 24" preserveAspectRatio="none">{lines}</svg>{end}</div>')
 
 
+def figures(figure: go.Figure) -> None:
+    """Write a chart's numbers in the reader's language: 1.234,5 and 30 % in Danish."""
+    if i18n.lang() == i18n.DEFAULT:
+        return
+    figure.update_layout(separators=",.")
+    for axis in (figure.layout.xaxis, figure.layout.yaxis):
+        if axis.ticksuffix:
+            axis.ticksuffix = i18n.localise("0" + axis.ticksuffix)[1:]
+
+
 def plot(figure: go.Figure, height: int, **layout) -> None:
     """Draw a chart with the page's spacing; no toolbar, and no zooming by accident."""
     figure.update_layout(
@@ -344,6 +358,7 @@ def plot(figure: go.Figure, height: int, **layout) -> None:
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0},
         **layout,
     )
+    figures(figure)
     figure.update_xaxes(fixedrange=True)
     figure.update_yaxes(fixedrange=True)
     st.plotly_chart(figure, config={"displayModeBar": False})

@@ -10,19 +10,21 @@ import streamlit as st
 
 import area_profile
 import context
+import i18n
 import theme
 import views
+from i18n import mark, t
 
 # What the trend can show: key -> (title, axis unit).
 TREND = {
-    "detached_homes": ("Detached houses", "% of homes"),
-    "terraced_homes": ("Terraced and semi-detached houses", "% of homes"),
-    "flats": ("Flats", "% of homes"),
-    "holiday_homes": ("Holiday homes", "% of dwellings"),
-    "empty_homes": ("Homes with no one registered", "% of homes"),
+    "detached_homes": (mark("Detached houses"), mark("% of homes")),
+    "terraced_homes": (mark("Terraced and semi-detached houses"), mark("% of homes")),
+    "flats": (mark("Flats"), mark("% of homes")),
+    "holiday_homes": (mark("Holiday homes"), mark("% of dwellings")),
+    "empty_homes": (mark("Homes with no one registered"), mark("% of homes")),
 }
-MIX = [("detached_homes", "Detached"), ("terraced_homes", "Terraced"), ("flats", "Flats")]
-GAP = "The table has no figures for 2021 and 2022, so lines join 2020 to 2023 and bars leave a gap."
+MIX = [("detached_homes", mark("Detached")), ("terraced_homes", mark("Terraced")), ("flats", mark("Flats"))]
+GAP = mark("The table has no figures for 2021 and 2022, so lines join 2020 to 2023 and bars leave a gap.")
 
 
 @st.cache_data(show_spinner=False)
@@ -64,21 +66,22 @@ def cards(data, pick) -> None:
     country = lambda key: area_profile.value(data, "000", key)
     holiday = mine.with_resident + mine.without_resident
     with st.container(key="cards_homes"):
-        st.metric(f"Homes, 1 January {latest}", f"{mine.homes:,.0f}",
-                  f"Holiday homes, counted separately: {holiday:,.0f}", delta_color="off",
+        st.metric(t("Homes, 1 January {year}", year=latest), i18n.number(mine.homes),
+                  t("Holiday homes, counted separately: {count:,.0f}", count=holiday), delta_color="off",
                   delta_arrow="off", border=True,
-                  help="Dwellings in the building register, not holiday homes.")
-        for key, label in (("detached_homes", "Detached houses"), ("flats", "Flats")):
+                  help=t("Dwellings in the building register, not holiday homes."))
+        for key, label in (("detached_homes", mark("Detached houses")), ("flats", mark("Flats"))):
             share = area_profile.value(data, pick.area, key)
-            st.metric(label, area_profile.text(share, 1) + ("% of homes" if share is not None else ""),
-                      f"Denmark: {area_profile.text(country(key), 1)}%", delta_color="off",
-                      delta_arrow="off", border=True, help=context.BY_KEY[key].help)
+            st.metric(t(label), area_profile.with_unit(area_profile.text(share, 1), "% of homes")
+                      if share is not None else area_profile.text(share, 1),
+                      t("Denmark: {share}%", share=area_profile.text(country(key), 1)), delta_color="off",
+                      delta_arrow="off", border=True, help=t(context.BY_KEY[key].help))
         share = area_profile.value(data, pick.area, "holiday_homes")
-        st.metric("Holiday homes", f"{holiday:,.0f}",
-                  f"{area_profile.text(share, 1)}% of dwellings (Denmark: "
-                  f"{area_profile.text(country('holiday_homes'), 1)}%)",
+        st.metric(t("Holiday homes"), i18n.number(holiday),
+                  t("{share}% of dwellings (Denmark: {country}%)", share=area_profile.text(share, 1),
+                    country=area_profile.text(country("holiday_homes"), 1)),
                   delta_color="off", delta_arrow="off", border=True,
-                  help=context.BY_KEY["holiday_homes"].help)
+                  help=t(context.BY_KEY["holiday_homes"].help))
 
 
 def mix(data, pick) -> None:
@@ -87,21 +90,21 @@ def mix(data, pick) -> None:
     for code, shade, _ in _lines(pick):
         values = [area_profile.value(data, code, key) for key, _ in MIX]
         figure.add_trace(go.Bar(
-            y=[label for _, label in MIX], x=values, name=data.names[code], orientation="h",
+            y=[t(label) for _, label in MIX], x=values, name=data.names[code], orientation="h",
             marker={"color": shade, "cornerradius": 3},
-            hovertemplate="%{y}: %{x:.1f}% of homes<extra>" + data.names[code] + "</extra>",
+            hovertemplate=t("%{{y}}: %{{x:.1f}}% of homes<extra>{name}</extra>", name=data.names[code]),
         ))
     theme.plot(figure, 90 + 75 * len(figure.data), barmode="group", bargap=0.25,
                xaxis={"ticksuffix": "%", "rangemode": "tozero"}, yaxis={"autorange": "reversed"})
-    st.caption("Share of all homes. Student homes, residential communities and other "
-               "buildings make up the rest. Holiday homes are counted separately below.")
+    st.caption(t("Share of all homes. Student homes, residential communities and other "
+                 "buildings make up the rest. Holiday homes are counted separately below."))
 
 
 def trend(data, pick) -> None:
     """One measure over the years for the area, the other area and Denmark."""
-    key = st.pills(
-        "Show", list(TREND), format_func=lambda k: TREND[k][0], default="detached_homes",
-        required=True, key="home_trend", bind="query-params", persist_state="session",
+    key = i18n.choose(
+        st.pills, t("Show"), list(TREND), names=lambda k: TREND[k][0], default="detached_homes",
+        required=True, key="home_trend", persist_state="session",
     )
     title, unit = TREND[key]
     years = by_year(views.data_version(), data.stock)
@@ -111,18 +114,26 @@ def trend(data, pick) -> None:
         figure.add_trace(go.Scatter(
             x=part.year, y=part[key], name=data.names[code], mode="lines+markers",
             line={"color": shade, "width": 2.5, "dash": dash}, marker={"size": 7},
-            hovertemplate="%{x}: %{y:.1f}%<extra>" + data.names[code] + "</extra>",
+            hovertemplate=t("%{{x}}: %{{y:.1f}}%<extra>{name}</extra>", name=data.names[code]),
         ))
     theme.plot(figure, 300, hovermode="x unified", xaxis={"dtick": 2, "tickformat": "d"},
-               yaxis={"ticksuffix": "%", "title": {"text": unit}, "rangemode": "tozero"})
+               yaxis={"ticksuffix": "%", "title": {"text": t(unit)}, "rangemode": "tozero"})
     mine = years[years.area_code == pick.area].set_index("year")[key].dropna()
     if len(mine) > 1:
         first, last = int(mine.index.min()), int(mine.index.max())
         change = round(mine[last], 1) - round(mine[first], 1)
-        words = ("the same as" if round(change, 1) == 0 else
-                 f"{abs(change):.1f} percentage points {'higher' if change > 0 else 'lower'} than")
-        st.caption(f"{title} in {data.names[pick.area]}: {mine[last]:.1f}% in {last}, {words} in "
-                   f"{first} ({mine[first]:.1f}%). {GAP}")
+        values = {"title": t(title), "name": data.names[pick.area], "now": mine[last], "last": last,
+                  "first": first, "then": mine[first], "change": abs(change)}
+        if round(change, 1) == 0:
+            words = t("{title} in {name}: {now:.1f}% in {last}, the same as in {first} ({then:.1f}%).",
+                      title=values["title"], name=values["name"], now=values["now"], last=last, first=first,
+                      then=values["then"])
+        else:
+            words = t("{title} in {name}: {now:.1f}% in {last}, {change:.1f} percentage points higher than in "
+                      "{first} ({then:.1f}%)." if change > 0 else
+                      "{title} in {name}: {now:.1f}% in {last}, {change:.1f} percentage points lower than in "
+                      "{first} ({then:.1f}%).", **values)
+        st.caption(f"{words} {t(GAP)}")
 
 
 def holiday_counts(data, pick) -> None:
@@ -130,11 +141,11 @@ def holiday_counts(data, pick) -> None:
     colour = theme.colours()
     frame = counts(data, pick.area).dropna(subset=["with_resident", "without_resident"])
     if frame.empty or (frame.with_resident + frame.without_resident).max() == 0:
-        st.caption(f"The building register lists no holiday homes in {data.names[pick.area]}.")
+        st.caption(t("The building register lists no holiday homes in {name}.", name=data.names[pick.area]))
         return
     figure = go.Figure()
-    for column, label, shade in (("without_resident", "No one registered there", colour["area"]),
-                                 ("with_resident", "A resident registered there", colour["third"])):
+    for column, label, shade in (("without_resident", t("No one registered there"), colour["area"]),
+                                 ("with_resident", t("A resident registered there"), colour["third"])):
         figure.add_trace(go.Bar(
             x=frame.index, y=frame[column], name=label, marker={"color": shade},
             hovertemplate="%{x}: %{y:,.0f}<extra>" + label + "</extra>",
@@ -143,9 +154,10 @@ def holiday_counts(data, pick) -> None:
                xaxis={"dtick": 2, "tickformat": "d"}, yaxis={"tickformat": ",d"})
     latest = int(frame.index.max())
     both = frame.with_resident[latest] + frame.without_resident[latest]
-    st.caption(f"Holiday homes in {data.names[pick.area]} on 1 January, by whether anyone is "
-               f"registered as living there. In {latest}, {frame.with_resident[latest] / both * 100:.1f}% "
-               f"had a resident. {GAP}")
+    st.caption(t("Holiday homes in {name} on 1 January, by whether anyone is "
+                 "registered as living there. In {year}, {share:.1f}% had a resident.",
+                 name=data.names[pick.area], year=latest, share=frame.with_resident[latest] / both * 100)
+               + " " + t(GAP))
 
 
 def holiday_map(data, pick) -> None:
@@ -157,8 +169,8 @@ def holiday_map(data, pick) -> None:
         geojson=data.geo, locations=frame.index, z=frame, colorscale=ramp,
         marker={"line": {"color": colour["line"], "width": 0.8}},
         text=[data.names[c] for c in frame.index],
-        hovertemplate="%{text}<br>Holiday homes: %{z:.1f}% of dwellings<extra></extra>",
-        colorbar=theme.legend_bar("Holiday homes, % of dwellings", "%"),
+        hovertemplate=t("%{text}<br>Holiday homes: %{z:.1f}% of dwellings<extra></extra>"),
+        colorbar=theme.legend_bar(t("Holiday homes, % of dwellings"), "%"),
     ))
     if pick.area in frame.index:
         figure.add_choropleth(
@@ -170,6 +182,7 @@ def holiday_map(data, pick) -> None:
                        projection_type="mercator")
     figure.update_layout(height=460, margin=theme.MAP_MARGIN,
                          paper_bgcolor="rgba(0,0,0,0)", dragmode=False)
+    theme.figures(figure)
     st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False})
 
 
@@ -184,33 +197,33 @@ def ranked(data, pick) -> str:
     shown = order[:10]
     if pick.area in order and pick.area not in shown:
         shown.append(pick.area)
-    rows = ["| Municipality | Holiday homes | % of dwellings | With a resident |",
+    rows = [t("| Municipality | Holiday homes | % of dwellings | With a resident |"),
             "|:---|---:|---:|---:|"]
     for code in shown:
         name = f"**{data.names[code]}** :blue[●]" if code == pick.area else data.names[code]
         row = frame.loc[code]
-        rows.append(f"| {order.index(code) + 1}. {name} | {holiday.get(code, 0):,.0f} | "
-                    f"{area_profile.text(row.holiday_homes, 1)}% | "
-                    f"{area_profile.text(row.holiday_lived_in, 1)}% |")
+        rows.append(f"| {order.index(code) + 1}. {name} | {i18n.number(holiday.get(code, 0))} | "
+                    f"{area_profile.text(row.holiday_homes, 1)}{i18n.percent_gap()}% | "
+                    f"{area_profile.text(row.holiday_lived_in, 1)}{i18n.percent_gap()}% |")
     return "\n".join(rows)
 
 
 def draw(data, pick) -> None:
     name = data.names[pick.area]
-    st.markdown(f"#### Home types in {name}")
+    st.markdown("#### " + t("Home types in {name}", name=name))
     if pick.area not in set(data.stock.area_code):
-        st.info(f"The building register has no counts for {name}. Pick another area.")
+        st.info(t("The building register has no counts for {name}. Pick another area.", name=name))
         return
     cards(data, pick)
-    theme.section("Types of home", "homes", "home_work")
+    theme.section(t("Types of home"), "homes", "home_work")
     mix(data, pick)
-    theme.section("How it has changed since 2010", "homes", "timeline")
+    theme.section(t("How it has changed since 2010"), "homes", "timeline")
     trend(data, pick)
-    theme.section("Holiday homes", "homes", "cottage")
+    theme.section(t("Holiday homes"), "homes", "cottage")
     holiday_counts(data, pick)
     holiday_map(data, pick)
     st.markdown(ranked(data, pick))
-    st.caption(
+    st.caption(t(
         "A holiday home with a resident registered is one where someone is registered as living. "
         "The count is of buildings, not of how often they are used or let.\n\n"
-        "Source: Statistics Denmark, table BOL101 (the building register on 1 January).")
+        "Source: Statistics Denmark, table BOL101 (the building register on 1 January)."))

@@ -5,8 +5,10 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import housing
+import i18n
 import postcodes
 import theme
+from i18n import t
 
 WHOLE = 0.9  # a postcode with less of its residents here reaches into a neighbour
 
@@ -33,15 +35,15 @@ def town_year(data, code: str, kind: str) -> float | None:
 def span(data) -> str:
     """The four quarters a year's figure covers, such as "2025 Q3 to 2026 Q2"."""
     newest = postcodes.newest(data.postcode_prices)
-    quarter = lambda number: f"{(number - 1) // 4} Q{(number - 1) % 4 + 1}"
-    return f"{quarter(newest - 3)} to {quarter(newest)}"
+    quarter = lambda number: i18n.quarter((number - 1) // 4, (number - 1) % 4 + 1)
+    return t("{first} to {last}", first=quarter(newest - 3), last=quarter(newest))
 
 
 def bar_text(price: float, change: float, few: bool) -> str:
     """The words beside a bar, short enough not to run off a phone."""
     if few:
-        return f"{price:,.0f} †"
-    return f"{price:,.0f}" + ("" if pd.isna(change) else f" ({housing.signed(change)})")
+        return f"{i18n.number(price)} †"
+    return i18n.number(price) + ("" if pd.isna(change) else f" ({housing.signed(change)})")
 
 
 def summary(found: pd.DataFrame, name: str) -> str | None:
@@ -56,18 +58,20 @@ def summary(found: pd.DataFrame, name: str) -> str | None:
         return None
     top, bottom = solid.iloc[0], solid.iloc[-1]
     ratio = top.price / bottom.price
-    gap = (f"{ratio:.1f} times as much as" if ratio >= 1.5
-           else f"{(ratio - 1) * 100:.0f}% more than")
-    return (f"In {name}, a square metre in **{top.label}** costs {gap} one in "
-            f"**{bottom.label}** (DKK {top.price:,.0f} against {bottom.price:,.0f}).")
+    values = {"name": name, "top": top.label, "bottom": bottom.label, "high": top.price, "low": bottom.price}
+    if ratio >= 1.5:
+        return t("In {name}, a square metre in **{top}** costs {ratio:.1f} times as much as one in "
+                 "**{bottom}** (DKK {high:,.0f} against {low:,.0f}).", ratio=ratio, **values)
+    return t("In {name}, a square metre in **{top}** costs {gap:.0f}% more than one in "
+             "**{bottom}** (DKK {high:,.0f} against {low:,.0f}).", gap=(ratio - 1) * 100, **values)
 
 
 def table(found: pd.DataFrame) -> str:
     """The chart's figures, dearest first, with the homes sold behind each."""
-    rows = ["| Postcode | DKK per m² | 1 year | Sold |", "|:---|---:|---:|---:|"]
+    rows = [t("| Postcode | DKK per m² | 1 year | Sold |"), "|:---|---:|---:|---:|"]
     rows += [
-        f"| {r.label} | {r.price:,.0f} | {'—' if pd.isna(r.change) else housing.signed(r.change)} "
-        f"| {'—' if pd.isna(r.sales) else f'{r.sales:,.0f}'} |"
+        f"| {r.label} | {i18n.number(r.price)} | {'—' if pd.isna(r.change) else housing.signed(r.change)} "
+        f"| {'—' if pd.isna(r.sales) else i18n.number(r.sales)} |"
         for r in found.itertuples()
     ]
     return "\n".join(rows)
@@ -75,14 +79,14 @@ def table(found: pd.DataFrame) -> str:
 
 def draw(data, pick) -> None:
     name = data.names[pick.area]
-    kind = housing.PROPERTY_TYPES[pick.kind]
-    theme.section("Prices by postcode", "homes", "location_on")
+    kind = housing.kind_name(pick.kind)
+    theme.section(t("Prices by postcode"), "homes", "location_on")
     if data.levels[pick.area] != "municipality":
-        st.caption("Pick a municipality under Area to compare its postcodes.")
+        st.caption(t("Pick a municipality under Area to compare its postcodes."))
         return
     found = in_town(data, pick.area, pick.kind)
     if found.empty:
-        st.caption(f"No postcode in {name} had enough sales of {kind.lower()} for a price.")
+        st.caption(t("No postcode in {name} had enough sales of {kind} for a price.", name=name, kind=kind.lower()))
         return
     words = summary(found, name)
     if words:
@@ -97,38 +101,38 @@ def draw(data, pick) -> None:
         "text": [bar_text(price, c, f) for price, c, f in zip(found.price, found.change, few)],
         "colour": colour["area"],
         "strength": [0.4 if f else 1.0 for f in few],
-        "hover": [f"{s:,.0f} homes sold in the year<br>price published for {q:.0f} of 4 quarters"
-                  for s, q in zip(found.sales, found.quarters)],
+        "hover": [t("{sold:,.0f} homes sold in the year<br>price published for {quarters:.0f} of 4 quarters",
+                    sold=s, quarters=q) for s, q in zip(found.sales, found.quarters)],
     })
     # The whole municipality stands in the ranking as its own grey bar.
     whole = town_year(data, pick.area, pick.kind)
     if whole:
-        bars.loc[len(bars)] = [f"<b>All of {name}</b>", whole, f"<b>{whole:,.0f}</b>",
-                               colour["grey"], 1.0, "every postcode together"]
+        bars.loc[len(bars)] = ["<b>" + t("All of {name}", name=name) + "</b>", whole,
+                               f"<b>{i18n.number(whole)}</b>", colour["grey"], 1.0, t("every postcode together")]
         bars = bars.sort_values("price", ascending=False, ignore_index=True)
     figure = go.Figure(go.Bar(
         x=bars.price, y=bars.label, orientation="h",
         marker={"color": bars.colour.tolist(), "opacity": bars.strength.tolist(), "cornerradius": 4},
         text=bars.text, textposition="outside", cliponaxis=False, customdata=bars.hover,
-        hovertemplate="%{y}<br>DKK %{x:,.0f} per m²<br>%{customdata}<extra></extra>",
+        hovertemplate=t("%{y}<br>DKK %{x:,.0f} per m²<br>%{customdata}<extra></extra>"),
     ))
     theme.plot(
         figure, 20 + 34 * len(bars), showlegend=False, bargap=0.28,
         xaxis={"visible": False, "range": [0, bars.price.max() * 1.5]},
         yaxis={"autorange": "reversed", "ticksuffix": "  "},
     )
-    notes = [f"DKK per m², {kind.lower()}, {span(data)}; the figure in brackets is the change "
-             "on the year before."]
+    notes = [t("DKK per m², {kind}, {span}; the figure in brackets is the change on the year before.",
+               kind=kind.lower(), span=span(data))]
     if few.any():
-        notes.append(f"† Few sales (faded): fewer than {postcodes.FEW_SALES} homes sold in the "
-                     "year, so treat the price with caution.")
+        notes.append(t("† Few sales (faded): fewer than {count} homes sold in the "
+                       "year, so treat the price with caution.", count=postcodes.FEW_SALES))
     if partly.any():
-        notes.append("* The postcode reaches into a neighbouring municipality, and the figure "
-                     "covers all of it.")
+        notes.append(t("* The postcode reaches into a neighbouring municipality, and the figure "
+                       "covers all of it."))
     if whole:
-        notes.append(f"All of {name} is the municipality's own published figure, so it need not "
-                     "sit between its postcodes.")
-    notes.append("Our yearly average of Finans Danmark's quarterly postcode prices.")
+        notes.append(t("All of {name} is the municipality's own published figure, so it need not "
+                       "sit between its postcodes.", name=name))
+    notes.append(t("Our yearly average of Finans Danmark's quarterly postcode prices."))
     st.caption(" ".join(notes))
-    with st.expander("Show as a table, with homes sold"):
+    with st.expander(t("Show as a table, with homes sold")):
         st.markdown(table(found))

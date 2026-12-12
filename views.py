@@ -13,43 +13,45 @@ import context
 import distances
 import history
 import housing
+import i18n
 import market
 import postcodes
 import theme
+from i18n import mark, t
 
 # Page -> its name. Listed section by section: the menu hides pages by their position.
 VIEWS = {
-    "price": "Home prices",
-    "economy": "Rates and economy",
-    "find": "Find an area",
-    "profile": "Area profile",
-    "homes": "Home types",
-    "nature": "Climate and nature",
-    "afford": "Affordability",
-    "tax": "Taxes",
-    "buy": "Before you buy",
-    "sources": "Sources",
+    "price": mark("Home prices"),
+    "economy": mark("Rates and economy"),
+    "find": mark("Find an area"),
+    "profile": mark("Area profile"),
+    "homes": mark("Home types"),
+    "nature": mark("Climate and nature"),
+    "afford": mark("Affordability"),
+    "tax": mark("Taxes"),
+    "buy": mark("Before you buy"),
+    "sources": mark("Sources"),
 }
 # The question each page answers, written under the menu; the readme's page table repeats them.
 QUESTIONS = {
-    "price": "What do homes sell for, which postcodes cost more, and how many are sold?",
-    "economy": "Where are interest rates and inflation, and have prices really risen?",
-    "find": "Which municipalities fit my budget, commute, safety, nature and flood limits?",
-    "profile": "What is a municipality like, how has it changed, and how far is day care and school?",
-    "homes": "What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes?",
-    "nature": "Could it flood, what has the weather been since 1992, and what climate lies ahead?",
-    "afford": "What would a home cost a month, and how much cash is needed on the day?",
-    "tax": "What are the tax rates, how have they changed, and what would I pay on this home?",
-    "buy": "What must I get from the seller, sort out and check before I sign?",
-    "sources": "Where does each figure come from, and how fresh is it?",
+    "price": mark("What do homes sell for, which postcodes cost more, and how many are sold?"),
+    "economy": mark("Where are interest rates and inflation, and have prices really risen?"),
+    "find": mark("Which municipalities fit my budget, commute, safety, nature and flood limits?"),
+    "profile": mark("What is a municipality like, how has it changed, and how far is day care and school?"),
+    "homes": mark("What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes?"),
+    "nature": mark("Could it flood, what has the weather been since 1992, and what climate lies ahead?"),
+    "afford": mark("What would a home cost a month, and how much cash is needed on the day?"),
+    "tax": mark("What are the tax rates, how have they changed, and what would I pay on this home?"),
+    "buy": mark("What must I get from the seller, sort out and check before I sign?"),
+    "sources": mark("Where does each figure come from, and how fresh is it?"),
 }
 # The menu's top row: section -> (name, icon, its pages), in the order a buyer asks: what
 # homes cost, where to look, what you can carry, what to check before signing.
 SECTIONS = {
-    "prices": ("Prices", "monitoring", ("price", "economy")),
-    "areas": ("Areas", "map", ("find", "profile", "homes", "nature")),
-    "costs": ("Costs", "calculate", ("afford", "tax")),
-    "guide": ("Buying guide", "checklist", ("buy", "sources")),
+    "prices": (mark("Prices"), "monitoring", ("price", "economy")),
+    "areas": (mark("Areas"), "map", ("find", "profile", "homes", "nature")),
+    "costs": (mark("Costs"), "calculate", ("afford", "tax")),
+    "guide": (mark("Buying guide"), "checklist", ("buy", "sources")),
 }
 # Names pages have had before, so that a shared link still opens them.
 EARLIER = {"Prices": "price", "Economy": "economy", "Nature & risk": "nature", "Rates & economy": "economy",
@@ -66,15 +68,15 @@ def view_of(link: str) -> str | None:
     # While the menu had emojis, a name started with one.
     words = link if any(letter.isalpha() for letter in first) else rest
     for key, name in VIEWS.items():
-        if words == name:
+        if words == name or words in {danish.get(name) for danish in i18n.TRANSLATIONS.values()}:
             return key
     return EARLIER.get(words)
 
 
-PERIODS = {"5y": "Last 5 years", "2004": "Since 2004", "1992": "Since 1992"}
+PERIODS = {"5y": mark("Last 5 years"), "2004": mark("Since 2004"), "1992": mark("Since 1992")}
 MEASURES = {
-    "index": ("Price index", "price_index", ".1f", "Price index (2022 = 100)"),
-    "average": ("Average price", "avg_price_dkk_million", ".2f", "Average price, DKK million"),
+    "index": (mark("Price index"), "price_index", ".1f", mark("Price index (2022 = 100)")),
+    "average": (mark("Average price"), "avg_price_dkk_million", ".2f", mark("Average price, DKK million")),
 }
 # A quarter is normally out within three months of its end; past this the page says so.
 OVERDUE_DAYS = 200
@@ -178,7 +180,7 @@ def load(version: str) -> Data:
         index=index,
         areas=areas,
         codes=[*municipalities.area_code, *wider.area_code],
-        names=dict(zip(towns.area_code, towns.area_name)),
+        names=i18n.Names(zip(towns.area_code, towns.area_name)),
         groups=dict(zip(towns.area_code, towns.area_group)),
         levels=dict(zip(towns.area_code, towns.level)),
         provinces=dict(zip(towns.area_code, towns.province_code.fillna(""))),
@@ -195,7 +197,7 @@ def option(data: Data, code: str) -> str:
     This text is also what a link to the page holds, so it must not depend on any other
     choice: a label that changed with the property type sent readers back to Copenhagen.
     """
-    name = data.names[code]
+    name = data.names.english(code)
     if data.levels[code] == "municipality":
         # Bornholm is both a municipality and its own group.
         group = "municipality" if data.groups[code] == name else data.groups[code]
@@ -203,9 +205,18 @@ def option(data: Data, code: str) -> str:
     return name
 
 
+def shown_option(data: Data, code: str) -> str:
+    """An area as the reader sees it in a drop-down: ``option`` in the reader's language."""
+    if data.levels[code] != "municipality":
+        return data.names[code]
+    name = data.names.english(code)
+    group = t("municipality") if data.groups[code] == name else i18n.translated(data.groups[code])
+    return f"{name} ({group})"
+
+
 def earlier_option(data: Data, code: str) -> str:
     """How a link shared before 11 December 2026 named the area, with a dot before the group."""
-    name = data.names[code]
+    name = data.names.english(code)
     return f"{name} · {data.groups[code]}" if data.levels[code] == "municipality" else name
 
 
@@ -220,7 +231,8 @@ def wider_with_price(data: Data, code: str, kind: str) -> str | None:
 
 
 def quarter_of(row) -> str:
-    return f"{int(row.year)} Q{int(row.quarter)}" + (" (preliminary)" if row.preliminary else "")
+    when = i18n.quarter(int(row.year), int(row.quarter))
+    return t("{quarter} (preliminary)", quarter=when) if row.preliminary else when
 
 
 def _value(frame: pd.DataFrame, code: str, column: str):
@@ -253,11 +265,12 @@ def _yearly(change, pattern: str):
     if change is None:
         return None
     if round(change) == 0:
-        return "no change in a year"
-    text = pattern.format(change)
-    if abs(round(change)) == 1:
-        text = text.replace(" days", " day")
-    return f"{text} in a year"
+        return t("no change in a year")
+    text = i18n.localise(pattern.format(change))
+    if pattern.endswith(" days"):
+        text = text.removesuffix(" days")
+        return t("{change} day in a year" if abs(round(change)) == 1 else "{change} days in a year", change=text)
+    return t("{change} in a year", change=text)
 
 
 def _period(frame: pd.DataFrame, key: str) -> pd.DataFrame:
@@ -280,14 +293,14 @@ def chart(frame, column, lines, value_format, height) -> None:
                 hovertemplate="%{y:" + value_format + "}",
             )
     if not figure.data:
-        st.caption("Nothing to draw for this choice.")
+        st.caption(t("Nothing to draw for this choice."))
         return
     preliminary = frame[frame.preliminary].date
     if len(preliminary):
         figure.add_vrect(x0=preliminary.min(), x1=preliminary.max(), fillcolor=theme.colours()["grey"],
                          opacity=0.15, line_width=0)
     theme.plot(figure, height, hovermode="x unified", showlegend=len(figure.data) > 1,
-               xaxis={"hoverformat": "%Y Q%q"}, yaxis={"rangemode": "tozero"})
+               xaxis={"hoverformat": i18n.quarter_format()}, yaxis={"rangemode": "tozero"})
 
 
 def _lines(data: Data, area: str, other: str | None, with_denmark: bool = True) -> list:
@@ -301,9 +314,9 @@ def _lines(data: Data, area: str, other: str | None, with_denmark: bool = True) 
 
 
 def _period_control() -> str:
-    return st.radio(
-        "Period", list(PERIODS), format_func=PERIODS.get, index=1, horizontal=True,
-        key="from", bind="query-params", persist_state="session", label_visibility="collapsed",
+    return i18n.choose(
+        st.radio, t("Period"), list(PERIODS), names=PERIODS.get, index=1, horizontal=True,
+        key="from", persist_state="session", label_visibility="collapsed",
     )
 
 
@@ -319,21 +332,23 @@ FEW_SALES = 20  # below this a quarter's price says little
 def price(data: Data, pick: Selection) -> None:
     latest = data.latest[pick.kind]
     when = latest.iloc[0]
-    kind = housing.PROPERTY_TYPES[pick.kind]
+    kind = housing.kind_name(pick.kind)
     name = data.names[pick.area]
     now = _value(latest, pick.area, "price_per_m2")
-    st.markdown(f"#### {kind} in {name}, {quarter_of(when)}")
+    st.markdown("#### " + t("{kind} in {name}, {quarter}", kind=kind, name=name, quarter=quarter_of(when)))
 
     if now is None:
         count = _value(latest, pick.area, "sales")
         few = count is not None and count < 5
-        st.warning(
-            f"No price per square metre is published for {kind.lower()} in {name} this quarter"
-            + (", because there were fewer than five sales." if few else ".")
-        )
+        st.warning(t(
+            "No price per square metre is published for {kind} in {name} this quarter, because "
+            "there were fewer than five sales." if few else
+            "No price per square metre is published for {kind} in {name} this quarter.",
+            kind=kind.lower(), name=name,
+        ))
         wider = wider_with_price(data, pick.area, pick.kind)
         if wider:
-            st.button(f"Show {data.names[wider]} instead", on_click=show, args=(wider,))
+            st.button(t("Show {name} instead", name=data.names[wider]), on_click=show, args=(wider,))
 
     change = _value(latest, pick.area, "change_1y")
     national = _value(latest, "000", "price_per_m2")
@@ -345,64 +360,73 @@ def price(data: Data, pick: Selection) -> None:
     days_before = _years_back(data, pick.area, pick.kind, 1, "days_on_market")
     with st.container(horizontal=True, key="cards"):
         # A rising price is good news to an owner and bad to a buyer, so it has no colour.
-        st.metric("Price per m², DKK", _fmt(now, "{:,.0f}"), border=True, delta_color="off",
-                  delta=None if change is None else f"{housing.signed(change, 1)} in a year")
-        st.metric("Homes sold", _fmt(sold, "{:,.0f}"), border=True, delta_color="off",
+        st.metric(t("Price per m², DKK"), _fmt(now, "{:,.0f}"), border=True, delta_color="off",
+                  delta=None if change is None else t("{change} in a year", change=housing.signed(change, 1)))
+        st.metric(t("Homes sold"), _fmt(sold, "{:,.0f}"), border=True, delta_color="off",
                   delta=_yearly(sold_change, "{:+.0f}%"))
-        st.metric("Days on market", _fmt(days, "{:,.0f}"), border=True, delta_color="off",
+        st.metric(t("Days on market"), _fmt(days, "{:,.0f}"), border=True, delta_color="off",
                   delta=None if days is None or days_before is None
                   else _yearly(days - days_before, "{:+.0f} days"))
         if pick.area == "000":
-            st.metric("Price change over 5 years", _fmt(five, "{:+.0f}%"), border=True)
+            st.metric(t("Price change over 5 years"), _fmt(five, "{:+.0f}%"), border=True)
         else:
-            st.metric("All Denmark, DKK per m²", _fmt(national, "{:,.0f}"), border=True,
+            st.metric(t("All Denmark, DKK per m²"), _fmt(national, "{:,.0f}"), border=True,
                       delta_color="off", delta_arrow="off",
                       delta=None if against is None else
-                      f"this area: {abs(against):.0f}% {'higher' if against >= 0 else 'lower'}")
+                      t("this area: {gap:.0f}% higher" if against >= 0 else "this area: {gap:.0f}% lower",
+                        gap=abs(against)))
 
     if now is not None and change is not None:
-        words = f"{kind} in {name} sold for DKK {now:,.0f} per m², " + (
-            "the same as a year earlier" if round(change, 1) == 0
-            else f"{abs(change):.1f}% {'more' if change > 0 else 'less'} than a year earlier"
-        )
+        values = {"kind": kind, "name": name, "now": now, "change": abs(change)}
+        if round(change, 1) == 0:
+            words = t("{kind} in {name} sold for DKK {now:,.0f} per m², the same as a year earlier", **values)
+        elif change > 0:
+            words = t("{kind} in {name} sold for DKK {now:,.0f} per m², {change:.1f}% more than a year earlier",
+                      **values)
+        else:
+            words = t("{kind} in {name} sold for DKK {now:,.0f} per m², {change:.1f}% less than a year earlier",
+                      **values)
         if pick.area != "000" and against is not None:
-            words += (
-                f" and {now / national:.1f} times the Danish average" if against >= 100
-                else f" and {abs(against):.0f}% {'above' if against > 0 else 'below'} the Danish average"
-            )
+            if against >= 100:
+                words += t(" and {times:.1f} times the Danish average", times=now / national)
+            elif against > 0:
+                words += t(" and {gap:.0f}% above the Danish average", gap=abs(against))
+            else:
+                words += t(" and {gap:.0f}% below the Danish average", gap=abs(against))
         if five is not None:
-            words += f". Over five years the price has {'risen' if five > 0 else 'fallen'} {abs(five):.0f}%"
+            words += t(". Over five years the price has risen {gap:.0f}%" if five > 0
+                       else ". Over five years the price has fallen {gap:.0f}%", gap=abs(five))
         st.markdown(words + ".")
         if sold is not None and sold < FEW_SALES:
-            st.caption(
-                f"Only {sold:.0f} {kind.lower()} were sold here this quarter, so a single unusual "
-                "sale can move the price a lot."
-            )
+            st.caption(t(
+                "Only {sold:.0f} {kind} were sold here this quarter, so a single unusual "
+                "sale can move the price a lot.", sold=sold, kind=kind.lower(),
+            ))
 
     if pick.other:
         side_by_side(data, pick)
 
-    theme.section("Sale price per m², DKK", "money", "trending_up")
+    theme.section(t("Sale price per m², DKK"), "money", "trending_up")
     period = _period_control()
     chosen = _period(data.m2[data.m2.property_code == pick.kind], period)
     lines = _lines(data, pick.area, pick.other)
     for code, label, *_ in lines:
         if chosen[chosen.area_code == code].price_per_m2.isna().all():
-            st.caption(f"No price is published for {label} in this period.")
+            st.caption(t("No price is published for {name} in this period.", name=label))
     chart(chosen, "price_per_m2", lines, ",.0f", 360)
-    st.caption(
+    st.caption(t(
         "The shaded band marks the latest four quarters, which are preliminary. A gap is a quarter with "
-        "no published figure." + (" Figures before 2004 use another method." if period == "1992" else "")
+        "no published figure.") + (t(" Figures before 2004 use another method.") if period == "1992" else "")
     )
 
     by_postcode.draw(data, pick)
 
-    theme.section("Homes sold per quarter", "people", "key")
+    theme.section(t("Homes sold per quarter"), "people", "key")
     chart(chosen[chosen.year >= 2004], "sales",
           _lines(data, pick.area, pick.other, with_denmark=False), ",.0f", 220)
     if period == "1992":
-        st.caption("Sales are published from 2004.")
-    with st.expander("The official price index and average price (Statistics Denmark)"):
+        st.caption(t("Sales are published from 2004."))
+    with st.expander(t("The official price index and average price (Statistics Denmark)")):
         official(data, pick)
 
 
@@ -413,11 +437,11 @@ def side_by_side(data: Data, pick: Selection) -> None:
         _value(latest, c, "price_per_m2"), _years_back(data, c, pick.kind, 5, "price_per_m2")
     )
     rows = [
-        ("Price per m², DKK", lambda c: _fmt(_value(latest, c, "price_per_m2"), "{:,.0f}")),
-        ("Change in 1 year", lambda c: _fmt(_value(latest, c, "change_1y"), "{:+.1f}%")),
-        ("Change in 5 years", lambda c: _fmt(five(c), "{:+.0f}%")),
-        ("Homes sold", lambda c: _fmt(_value(latest, c, "sales"), "{:,.0f}")),
-        ("Days on market", lambda c: _fmt(_value(latest, c, "days_on_market"), "{:,.0f}")),
+        (t("Price per m², DKK"), lambda c: _fmt(_value(latest, c, "price_per_m2"), "{:,.0f}")),
+        (t("Change in 1 year"), lambda c: _fmt(_value(latest, c, "change_1y"), "{:+.1f}%")),
+        (t("Change in 5 years"), lambda c: _fmt(five(c), "{:+.0f}%")),
+        (t("Homes sold"), lambda c: _fmt(_value(latest, c, "sales"), "{:,.0f}")),
+        (t("Days on market"), lambda c: _fmt(_value(latest, c, "days_on_market"), "{:,.0f}")),
     ]
     table = ["| | " + " | ".join(data.names[c] for c in codes) + " |",
              "|:---|" + "---:|" * len(codes)]
@@ -429,53 +453,55 @@ def side_by_side(data: Data, pick: Selection) -> None:
 
 
 def official(data: Data, pick: Selection) -> None:
-    kind = housing.PROPERTY_TYPES[pick.kind]
+    kind = housing.kind_name(pick.kind)
     # Statistics Denmark stops at the province, so a municipality is shown as its province.
     wider = lambda code: data.provinces[code] if data.levels[code] == "municipality" else code
     area = wider(pick.area)
     other = wider(pick.other) if pick.other else None
-    names = dict(zip(data.areas.area_code, data.areas.area_name))
+    names = {code: i18n.translated(name) for code, name in zip(data.areas.area_code, data.areas.area_name)}
     fact = data.index[data.index.property_code == pick.kind]
     order = fact.year * 4 + fact.quarter
     latest = fact[order == order.max()].set_index("area_code")
     when = latest.iloc[0]
 
-    st.markdown(f"**{kind} in {names[area]}, {quarter_of(when)}**")
+    st.markdown("**" + t("{kind} in {name}, {quarter}", kind=kind, name=names[area], quarter=quarter_of(when)) + "**")
     if area != pick.area:
-        st.caption(
-            f"Statistics Denmark publishes no figures for individual municipalities, so this is "
-            f"{names[area]}, which includes {data.names[pick.area]}."
-        )
+        st.caption(t(
+            "Statistics Denmark publishes no figures for individual municipalities, so this is "
+            "{area}, which includes {name}.", area=names[area], name=data.names[pick.area],
+        ))
     if pick.other and other == area:
-        st.caption(
-            f"{data.names[pick.other]} is in the same area, so there is nothing to compare here. "
-            "The figures above compare the two."
-        )
+        st.caption(t(
+            "{name} is in the same area, so there is nothing to compare here. "
+            "The figures above compare the two.", name=data.names[pick.other],
+        ))
     elif other and other != pick.other:
-        st.caption(
-            f"For the comparison, {data.names[pick.other]} is shown as {names[other]}."
-        )
+        st.caption(t(
+            "For the comparison, {name} is shown as {area}.", name=data.names[pick.other], area=names[other],
+        ))
     before = fact[order == order.max() - 4].set_index("area_code")
     average = _value(latest, area, "avg_price_dkk_million")
     average_change = _percent(average, _value(before, area, "avg_price_dkk_million"))
     yearly = _value(latest, area, "yoy_change_pct")
     if _value(latest, area, "price_index") is None and average is None:
-        st.warning(f"Statistics Denmark publishes no figures for {kind.lower()} in {names[area]}.")
+        st.warning(t("Statistics Denmark publishes no figures for {kind} in {name}.",
+                     kind=kind.lower(), name=names[area]))
     with st.container(horizontal=True, key="cards_official"):
-        st.metric("Price index (2022 = 100)", _fmt(_value(latest, area, "price_index"), "{:.1f}"),
+        st.metric(t("Price index (2022 = 100)"), _fmt(_value(latest, area, "price_index"), "{:.1f}"),
                   border=True, delta_color="off",
-                  delta=None if yearly is None else f"{housing.signed(yearly, 1)} in a year")
-        st.metric("Average price, DKK million", _fmt(average, "{:.2f}"), border=True, delta_color="off",
-                  delta=None if average_change is None else f"{housing.signed(average_change, 1)} in a year")
-        st.metric("Sales behind the average", _fmt(_value(latest, area, "sales_in_price"), "{:,.0f}"),
+                  delta=None if yearly is None else t("{change} in a year", change=housing.signed(yearly, 1)))
+        st.metric(t("Average price, DKK million"), _fmt(average, "{:.2f}"), border=True, delta_color="off",
+                  delta=None if average_change is None
+                  else t("{change} in a year", change=housing.signed(average_change, 1)))
+        st.metric(t("Sales behind the average"), _fmt(_value(latest, area, "sales_in_price"), "{:,.0f}"),
                   border=True)
 
-    measure = st.radio(
-        "Chart shows", list(MEASURES), format_func=lambda k: MEASURES[k][0], horizontal=True,
-        key="measure", bind="query-params", persist_state="session",
+    measure = i18n.choose(
+        st.radio, t("Chart shows"), list(MEASURES), names=lambda k: MEASURES[k][0], horizontal=True,
+        key="measure", persist_state="session",
     )
     _, column, value_format, title = MEASURES[measure]
-    st.markdown(f"**{title}**")
+    st.markdown(f"**{t(title)}**")
     colour = theme.colours()
     lines = [(area, names[area], colour["area"], "solid")]
     if other and other != area:
@@ -483,12 +509,12 @@ def official(data: Data, pick: Selection) -> None:
     if "000" not in (area, other):
         lines.append(("000", names["000"], colour["grey"], "dot"))
     chart(_period(fact, st.session_state.get("from", "2004")), column, lines, value_format, 320)
-    st.caption(
+    st.caption(t(
         "The shaded band marks the latest four quarters, which are preliminary. Use the index to follow how "
         "prices have moved; the average also depends on which homes were sold."
-    )
+    ))
 
-    rows = ["| Area | Index | 1 year | DKK million | Sales |", "|:---|---:|---:|---:|---:|"]
+    rows = [t("| Area | Index | 1 year | DKK million | Sales |"), "|:---|---:|---:|---:|---:|"]
     for code in names:
         row = latest.reindex([code]).iloc[0]
         cells = [
@@ -502,7 +528,7 @@ def official(data: Data, pick: Selection) -> None:
             cells = [f"**{c}**" for c in cells]
             cells[0] = cells[0] + (" :blue[●]" if code == area else " :orange[●]")
         rows.append("| " + " | ".join(cells) + " |")
-    st.markdown("**All areas, latest quarter**")
+    st.markdown("**" + t("All areas, latest quarter") + "**")
     st.markdown("\n".join(rows))
 
 
@@ -518,32 +544,32 @@ def overdue(data: Data, today: dt.date) -> bool:
 
 
 def _day(text: str) -> str:
-    day = dt.date.fromisoformat(text[:10])
-    return f"{day.day} {day:%B %Y}"
+    return i18n.day(text)
 
 
 def latest_quarter(data: Data) -> str:
     """The newest quarter with a price per square metre, such as "2026 Q2"."""
     number = int((data.m2.year * 4 + data.m2.quarter - 1)[data.m2.price_per_m2.notna()].max())
-    return f"{number // 4} Q{number % 4 + 1}"
+    return i18n.quarter(number // 4, number % 4 + 1)
 
 
 def header(data: Data) -> None:
+    i18n.switch()
     theme.hero(
-        "SEE before you buy a home",
-        "Compare Denmark's municipalities on social, environmental and economic measures, not only on price.",
-        (f"{len(data.towns)} municipalities", f"Prices to {latest_quarter(data)}",
-         f"Data released {_day(data.released)}"),
+        t("SEE before you buy a home"),
+        t("Compare Denmark's municipalities on social, environmental and economic measures, not only on price."),
+        (t("{count} municipalities", count=len(data.towns)), t("Prices to {quarter}", quarter=latest_quarter(data)),
+         t("Data released {day}", day=_day(data.released))),
     )
 
 
 def footer(data: Data) -> None:
     if overdue(data, dt.date.today()):
-        st.info("A newer quarter should be out by now, so these figures may be out of date.")
+        st.info(t("A newer quarter should be out by now, so these figures may be out of date."))
     theme.footer(
-        f"Finans Danmark, Boligmarkedsstatistikken (released {_day(data.released)}); Statistics "
-        f"Denmark (updated {_day(data.updated)}); Danmarks Nationalbank; DMI; Energinet "
-        "(www.energidataservice.dk); maps from Danmarks Miljøportal and OpenStreetMap "
-        "contributors.",
+        t("Finans Danmark, Boligmarkedsstatistikken (released {released}); Statistics "
+          "Denmark (updated {updated}); Danmarks Nationalbank; DMI; Energinet "
+          "(www.energidataservice.dk); maps from Danmarks Miljøportal and OpenStreetMap "
+          "contributors.", released=_day(data.released), updated=_day(data.updated)),
         VIEWS["sources"],
     )

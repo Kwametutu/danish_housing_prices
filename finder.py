@@ -7,59 +7,61 @@ import streamlit as st
 import area_profile
 import context
 import housing
+import i18n
 import theme
+from i18n import mark, t
 
 # key -> (label, decimals, True when the list starts with the highest)
 MEASURES = {
-    "price": ("Price per m², DKK", 0, False),
-    "change": ("Price change in a year, %", 1, True),
-    "income": ("Average disposable income, DKK", 0, True),
-    "higher_education": ("With higher education, %", 1, True),
-    "unemployment": ("Unemployment, %", 1, False),
-    "commute": ("Average distance to work, km", 1, False),
-    "crime": ("Reported offences per 1,000 residents", 0, False),
-    "burglary": ("Home burglaries per 1,000", 1, False),
-    "nature": ("Land that is forest, open nature or water, %", 1, True),
-    "land_tax": ("Land tax, per 1,000", 1, False),
-    "municipal_tax": ("Municipal income tax, %", 2, False),
-    "population_growth": ("Population change in five years, %", 1, True),
-    "under_18": ("Children under 18, %", 1, True),
-    "kindergarten_ratio": ("Children per adult in kindergartens", 1, False),
-    "class_size": ("Pupils per school class", 1, False),
-    "population_forecast": ("Expected population change in ten years, %", 1, True),
-    "jobs": ("Jobs per 100 residents", 0, True),
-    "district_heating": ("Homes with district heating, %", 1, True),
-    "new_homes": ("New homes per 1,000 residents", 1, True),
-    "gp_distance": ("Distance to the nearest doctor, km", 1, False),
-    "daycare_distance": ("Distance to the nearest day care, km", 1, False),
-    "school_distance": ("Distance to the nearest school, km", 1, False),
-    "road_injuries": ("Road injuries and deaths per 1,000 residents", 2, False),
-    "nursing_wait": ("Wait for a nursing home, days", 0, False),
-    "sports": ("Sports facilities per 10,000", 0, True),
-    "sea_flood": ("Land in the 2150 flood zone, %", 1, False),
-    "natura": ("Land in Natura 2000 areas, %", 1, True),
-    "bathing": ("Bathing spots with excellent water", 0, True),
-    "electric_cars": ("Electric cars, % of private cars", 1, True),
-    "broadband": ("Homes that can get gigabit internet, %", 1, True),
-    "solar_power": ("Solar power, kW per 1,000 residents", 0, True),
-    "wind_power": ("Wind turbines on land, kW per 1,000 residents", 0, False),
-    "temperature": ("Average temperature, °C", 1, True),
-    "sunshine": ("Hours of sunshine a year", 0, True),
-    "rain": ("Rain and snow a year, mm", 0, False),
+    "price": (mark("Price per m², DKK"), 0, False),
+    "change": (mark("Price change in a year, %"), 1, True),
+    "income": (mark("Average disposable income, DKK"), 0, True),
+    "higher_education": (mark("With higher education, %"), 1, True),
+    "unemployment": (mark("Unemployment, %"), 1, False),
+    "commute": (mark("Average distance to work, km"), 1, False),
+    "crime": (mark("Reported offences per 1,000 residents"), 0, False),
+    "burglary": (mark("Home burglaries per 1,000"), 1, False),
+    "nature": (mark("Land that is forest, open nature or water, %"), 1, True),
+    "land_tax": (mark("Land tax, per 1,000"), 1, False),
+    "municipal_tax": (mark("Municipal income tax, %"), 2, False),
+    "population_growth": (mark("Population change in five years, %"), 1, True),
+    "under_18": (mark("Children under 18, %"), 1, True),
+    "kindergarten_ratio": (mark("Children per adult in kindergartens"), 1, False),
+    "class_size": (mark("Pupils per school class"), 1, False),
+    "population_forecast": (mark("Expected population change in ten years, %"), 1, True),
+    "jobs": (mark("Jobs per 100 residents"), 0, True),
+    "district_heating": (mark("Homes with district heating, %"), 1, True),
+    "new_homes": (mark("New homes per 1,000 residents"), 1, True),
+    "gp_distance": (mark("Distance to the nearest doctor, km"), 1, False),
+    "daycare_distance": (mark("Distance to the nearest day care, km"), 1, False),
+    "school_distance": (mark("Distance to the nearest school, km"), 1, False),
+    "road_injuries": (mark("Road injuries and deaths per 1,000 residents"), 2, False),
+    "nursing_wait": (mark("Wait for a nursing home, days"), 0, False),
+    "sports": (mark("Sports facilities per 10,000"), 0, True),
+    "sea_flood": (mark("Land in the 2150 flood zone, %"), 1, False),
+    "natura": (mark("Land in Natura 2000 areas, %"), 1, True),
+    "bathing": (mark("Bathing spots with excellent water"), 0, True),
+    "electric_cars": (mark("Electric cars, % of private cars"), 1, True),
+    "broadband": (mark("Homes that can get gigabit internet, %"), 1, True),
+    "solar_power": (mark("Solar power, kW per 1,000 residents"), 0, True),
+    "wind_power": (mark("Wind turbines on land, kW per 1,000 residents"), 0, False),
+    "temperature": (mark("Average temperature, °C"), 1, True),
+    "sunshine": (mark("Hours of sunshine a year"), 0, True),
+    "rain": (mark("Rain and snow a year, mm"), 0, False),
 }
 # The chosen measure's column heading, short enough for a phone.
-SHORT = {"price": "DKK/m²", "change": "1 year", "income": "Income", "higher_education": "Education",
-         "unemployment": "Unemployed", "commute": "km", "crime": "Offences", "burglary": "Burglaries",
-         "nature": "Nature", "land_tax": "Land tax", "municipal_tax": "Tax", "population_growth": "Growth",
-         "under_18": "Children", "kindergarten_ratio": "Per adult", "class_size": "Class",
-         "district_heating": "District heat", "gp_distance": "Doctor km", "daycare_distance": "Day care km",
-         "school_distance": "School km",
-         "population_forecast": "Forecast", "jobs": "Jobs", "new_homes": "New homes",
-         "road_injuries": "Injuries", "nursing_wait": "Wait", "sports": "Sports",
-         "sea_flood": "Flood %", "natura": "Natura %", "bathing": "Bathing",
-         "electric_cars": "Electric %", "broadband": "Gigabit %", "solar_power": "Solar kW",
-         "wind_power": "Wind kW", "temperature": "°C", "sunshine": "Sun hours", "rain": "Rain mm"}
-GROUPS = {"all": "Everywhere", **housing.GROUPS}
+SHORT = {"price": mark("DKK/m²"), "change": mark("1 year"), "income": mark("Income"), "higher_education": mark("Education"),
+         "unemployment": mark("Unemployed"), "commute": mark("km"), "crime": mark("Offences"), "burglary": mark("Burglaries"),
+         "nature": mark("Nature"), "land_tax": mark("Land tax"), "municipal_tax": mark("Tax"), "population_growth": mark("Growth"),
+         "under_18": mark("Children"), "kindergarten_ratio": mark("Per adult"), "class_size": mark("Class"),
+         "district_heating": mark("District heat"), "gp_distance": mark("Doctor km"), "daycare_distance": mark("Day care km"),
+         "school_distance": mark("School km"),
+         "population_forecast": mark("Forecast"), "jobs": mark("Jobs"), "new_homes": mark("New homes"),
+         "road_injuries": mark("Injuries"), "nursing_wait": mark("Wait"), "sports": mark("Sports"),
+         "sea_flood": mark("Flood %"), "natura": mark("Natura %"), "bathing": mark("Bathing"),
+         "electric_cars": mark("Electric %"), "broadband": mark("Gigabit %"), "solar_power": mark("Solar kW"),
+         "wind_power": mark("Wind kW"), "temperature": mark("°C"), "sunshine": mark("Sun hours"), "rain": mark("Rain mm")}
+GROUPS = {"all": mark("Everywhere"), **housing.GROUPS}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
 NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0, "flood": 75}
 DEFAULT_SIZE = 100
@@ -67,15 +69,15 @@ DEFAULT_SIZE = 100
 
 def credit(shade: str) -> str:
     """Who the figures in the list come from."""
-    words = "Prices: Finans Danmark. Other figures: Statistics Denmark"
     indicator = context.BY_KEY.get(shade)
     if indicator and indicator.table in context.OTHER_SOURCES:
-        words += f"; {label_of(shade)}: {context.OTHER_SOURCES[indicator.table][0]}"
-    return words + "."
+        return t("Prices: Finans Danmark. Other figures: Statistics Denmark; {label}: {source}.",
+                 label=label_of(shade), source=t(context.OTHER_SOURCES[indicator.table][0]))
+    return t("Prices: Finans Danmark. Other figures: Statistics Denmark.")
 
 
 def label_of(shade: str) -> str:
-    return SHORT.get(shade, "Value")
+    return t(SHORT.get(shade, mark("Value")))
 
 
 def reset() -> None:
@@ -125,6 +127,7 @@ def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int,
 def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> None:
     colour = theme.colours()
     label, decimals, _ = MEASURES[shade]
+    label = t(label)
     shown = frame[keep & frame[shade].notna()]
     rest = frame[~frame.index.isin(shown.index)]
     figure = go.Figure()
@@ -133,7 +136,7 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
             geojson=data.geo, locations=rest.index, z=[0] * len(rest), showscale=False,
             colorscale=[[0, colour["land"]], [1, colour["land"]]],
             marker={"line": {"color": colour["line"], "width": 0.8}},
-            text=rest["name"], hovertemplate="%{text}<br>filtered out or no figure<extra></extra>",
+            text=rest["name"], hovertemplate=t("%{text}<br>filtered out or no figure<extra></extra>"),
         )
     if len(shown):
         ramp = [[i / 5, c] for i, c in enumerate(colour["ramp"])]
@@ -155,6 +158,7 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
     figure.update_layout(
         height=460, margin=theme.MAP_MARGIN, paper_bgcolor="rgba(0,0,0,0)", dragmode=False,
     )
+    theme.figures(figure)
     st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False},
                     key="map", on_select=_picked, selection_mode="points")
 
@@ -175,73 +179,73 @@ def _slider(column, label, low, high, key, step, help=None, fmt=None):
 
 
 def draw(data, pick) -> None:
-    kind = housing.PROPERTY_TYPES[pick.kind]
-    st.markdown("#### Find the municipalities that suit you")
+    kind = housing.kind_name(pick.kind)
+    st.markdown("#### " + t("Find the municipalities that suit you"))
     controls, results = st.columns([5, 7], gap="medium")
     with controls:
         counted = st.empty()  # above the filters, so a phone sees what a filter did
-        shade = st.selectbox(
-            "Colour the map and order the list by", list(MEASURES),
-            format_func=lambda k: MEASURES[k][0], key="shade", bind="query-params",
-            persist_state="session",
+        shade = i18n.choose(
+            st.selectbox, t("Colour the map and order the list by"), list(MEASURES),
+            names=lambda k: MEASURES[k][0], key="shade", persist_state="session",
         )
-        with st.expander("Filter: budget, commute, safety, nature", expanded=True):
-            within = st.radio("Where", list(GROUPS), format_func=GROUPS.get, horizontal=True,
-                              key="within", bind="query-params", persist_state="session")
-            size = _slider(st, f"Size of home, m² ({kind.lower()})", 40, 220, "size", 5)
-            budget = _slider(st, "Highest price, DKK million", 0.5, 15.0, "budget", 0.25,
-                             help="At 15 there is no limit.", fmt="%g")
-            km = _slider(st, "Longest average distance to work, km", 12, 40, "km", 1,
-                         help="At 40 there is no limit.")
-            safe = _slider(st, "Most reported offences per 1,000 residents", 35, 150, "safe", 5,
-                           help="At 150 there is no limit.")
-            green = _slider(st, "Least land that is forest, open nature or water, %", 0, 40, "green", 1)
-            flood = _slider(st, "Most land in the 2150 flood zone, %", 0, 75, "flood", 5,
-                            help="From the state's draft sea-flood map. At 75 there is no limit.")
-            st.button("Clear all filters", on_click=reset)
+        with st.expander(t("Filter: budget, commute, safety, nature"), expanded=True):
+            within = i18n.choose(st.radio, t("Where"), list(GROUPS), names=GROUPS.get, horizontal=True,
+                                 key="within", persist_state="session")
+            size = _slider(st, t("Size of home, m² ({kind})", kind=kind.lower()), 40, 220, "size", 5)
+            budget = _slider(st, t("Highest price, DKK million"), 0.5, 15.0, "budget", 0.25,
+                             help=t("At 15 there is no limit."), fmt="%g")
+            km = _slider(st, t("Longest average distance to work, km"), 12, 40, "km", 1,
+                         help=t("At 40 there is no limit."))
+            safe = _slider(st, t("Most reported offences per 1,000 residents"), 35, 150, "safe", 5,
+                           help=t("At 150 there is no limit."))
+            green = _slider(st, t("Least land that is forest, open nature or water, %"), 0, 40, "green", 1)
+            flood = _slider(st, t("Most land in the 2150 flood zone, %"), 0, 75, "flood", 5,
+                            help=t("From the state's draft sea-flood map. At 75 there is no limit."))
+            st.button(t("Clear all filters"), on_click=reset)
 
     frame = table(data, pick.kind, size)
     keep, unknown = matches(frame, within, budget, km, safe, green, flood)
     found = int(keep.sum())
-    note = f"**{found} of {len(frame)} municipalities** match."
+    note = t("**{found} of {total} municipalities** match.", found=found, total=len(frame))
     if unknown:
-        note += f" {unknown} left out because a figure is missing."
+        note += " " + t("{count} left out because a figure is missing.", count=unknown)
     counted.markdown(note)
     with results:
         if not found:
-            st.info("Nothing matches. Raise the price limit or clear a filter.")
+            st.info(t("Nothing matches. Raise the price limit or clear a filter."))
         _map(data, frame, keep, shade, pick.area)
-        st.caption(
+        st.caption(t(
             "Click a municipality to choose it; it then has an orange outline. Grey: left out "
             "by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies."
-        )
+        ))
     if not found:
         return
 
     label, decimals, highest_first = MEASURES[shade]
     listed = frame[keep].sort_values(shade, ascending=not highest_first, na_position="last")
     if pick.area in frame.index and not keep.get(pick.area, False):
-        st.caption(f"{data.names[pick.area]}, the area you chose, does not pass these filters, "
-                   "so it is not in the list.")
+        st.caption(t("{name}, the area you chose, does not pass these filters, so it is not in the list.",
+                     name=data.names[pick.area]))
     extra = [c for c in ("home", "commute", "crime", "nature") if c != shade]
-    heads = {"home": "Home", "commute": "km", "crime": "Offences", "nature": "Nature"}
+    heads = {"home": t("Home"), "commute": t("km"), "crime": t("Offences"), "nature": t("Nature")}
     digits = {"home": 2, "commute": 0, "crime": 0, "nature": 0}
     cell = lambda v, d: area_profile.text(v, d)
-    rows = ["| Municipality | " + SHORT.get(shade, "Value") + " | " + " | ".join(heads[c] for c in extra) + " |",
+    rows = ["| " + t("Municipality") + " | " + label_of(shade) + " | " + " | ".join(heads[c] for c in extra) + " |",
             "|:---|---:|" + "---:|" * len(extra)]
     for code, row in listed.iterrows():
         name = f"**{row['name']}** :orange[●]" if code == pick.area else row["name"]
         rows.append("| " + " | ".join(
             [name, cell(row[shade], decimals), *(cell(row[c], digits[c]) for c in extra)]) + " |")
     explained = {
-        "home": f"**Home**: price of a {size} m² home at the latest price per m², DKK million",
-        "commute": "**km**: average distance to work",
-        "crime": "**Offences**: reported offences per 1,000 residents a year",
-        "nature": "**Nature**: % of land that is forest, open nature or water",
+        "home": t("**Home**: price of a {size} m² home at the latest price per m², DKK million", size=size),
+        "commute": t("**km**: average distance to work"),
+        "crime": t("**Offences**: reported offences per 1,000 residents a year"),
+        "nature": t("**Nature**: % of land that is forest, open nature or water"),
     }
-    st.markdown(f"**The matches, {'highest' if highest_first else 'lowest'} first**")
+    label = t(label)
+    st.markdown("**" + t("The matches, highest first" if highest_first else "The matches, lowest first") + "**")
     st.caption(
-        f"**{SHORT.get(shade, 'Value')}**: {label[0].lower()}{label[1:]}. " + ". ".join(explained[c] for c in extra)
+        f"**{label_of(shade)}**: {label[0].lower()}{label[1:]}. " + ". ".join(explained[c] for c in extra)
         + ". " + credit(shade)
     )
     st.markdown("\n".join(rows))

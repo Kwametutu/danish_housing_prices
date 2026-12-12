@@ -9,6 +9,8 @@ the tests in ``tests/test_rules.py``.
 
 import datetime as dt
 
+from i18n import mark
+
 CHECKED = "11 December 2026"
 LAST_YEAR = 2027
 
@@ -34,19 +36,19 @@ WITHDRAWAL_FEE = 0.01  # of the price
 _RATES = "https://svmn.dk/tal-og-metode/satser/satser-og-beloebsgraenser-i-lovgivningen/"
 # What it covers -> (name of the source, address)
 SOURCES = {
-    "Property value tax and land tax": (
-        "Ministry of Taxation, rates under the property tax act", _RATES + "ejendomsskatteloven"),
-    "Registration fees": (
-        "Ministry of Taxation, rates under the registration fee act", _RATES + "tinglysningsafgiftsloven"),
-    "Tax rebate for owners who bought before 2024": (
-        "Danish Tax Agency", "https://info.skat.dk/data.aspx?oid=2395699"),
-    "Mortgage limits and term": (
-        "Mortgage-credit act, sections 3 and 5", "https://www.retsinformation.dk/eli/lta/2025/1541"),
-    "Down payment and high debt": (
-        "Danish Financial Supervisory Authority, guidance",
+    mark("Property value tax and land tax"): (
+        mark("Ministry of Taxation, rates under the property tax act"), _RATES + "ejendomsskatteloven"),
+    mark("Registration fees"): (
+        mark("Ministry of Taxation, rates under the registration fee act"), _RATES + "tinglysningsafgiftsloven"),
+    mark("Tax rebate for owners who bought before 2024"): (
+        mark("Danish Tax Agency"), "https://info.skat.dk/data.aspx?oid=2395699"),
+    mark("Mortgage limits and term"): (
+        mark("Mortgage-credit act, sections 3 and 5"), "https://www.retsinformation.dk/eli/lta/2025/1541"),
+    mark("Down payment and high debt"): (
+        mark("Danish Financial Supervisory Authority, guidance"),
         "https://www.retsinformation.dk/api/pdf/237994"),
-    "Reports, insurance and the right to withdraw": (
-        "Act on consumer protection when buying property",
+    mark("Reports, insurance and the right to withdraw"): (
+        mark("Act on consumer protection when buying property"),
         "https://www.retsinformation.dk/eli/lta/2015/1123"),
 }
 

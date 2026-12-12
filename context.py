@@ -15,6 +15,7 @@ from typing import NamedTuple
 import pandas as pd
 
 import weather
+from i18n import mark
 from weather import Bad
 
 AGES_25_TO_64 = [f"{a}-{a + 4}" for a in range(25, 65, 5)]
@@ -106,15 +107,15 @@ DISTANCES = ENVIRONMENT.with_name("distances.csv")
 MAPS = "https://arealdata.miljoeportal.dk"
 # Publishers other than Statistics Denmark: the "table" of a measure -> (name, address)
 OTHER_SOURCES = {
-    "OSM": ("OpenStreetMap contributors", "https://www.openstreetmap.org/copyright"),
-    "DMI": ("DMI climate data", "https://www.dmi.dk/friedata/dokumentation/climate-data"),
-    "ENERGINET": ("Energinet, Energi Data Service", "https://www.energidataservice.dk"),
-    "NATURA": ("Danmarks Miljøportal, Natura 2000", MAPS),
-    "PRESERVED": ("Danmarks Miljøportal, conservation orders", MAPS),
-    "SEAFLOOD": ("State draft sea-flood maps",
+    "OSM": (mark("OpenStreetMap contributors"), "https://www.openstreetmap.org/copyright"),
+    "DMI": (mark("DMI climate data"), "https://www.dmi.dk/friedata/dokumentation/climate-data"),
+    "ENERGINET": (mark("Energinet, Energi Data Service"), "https://www.energidataservice.dk"),
+    "NATURA": (mark("Danmarks Miljøportal, Natura 2000"), MAPS),
+    "PRESERVED": (mark("Danmarks Miljøportal, conservation orders"), MAPS),
+    "SEAFLOOD": (mark("State draft sea-flood maps"),
                  "https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning"),
-    "AIR": ("Aarhus University (DCE), via Danmarks Miljøportal", MAPS),
-    "BATHING": ("Danmarks Miljøportal, bathing water", MAPS),
+    "AIR": (mark("Aarhus University (DCE), via Danmarks Miljøportal"), MAPS),
+    "BATHING": (mark("Danmarks Miljøportal, bathing water"), MAPS),
 }
 
 
@@ -136,164 +137,164 @@ TAXES = {"GRUND": ("land", 0, 60), "KOM": ("municipal", 15, 35), "KIRKE": ("chur
 FIRST_TAX_YEAR = 2007
 
 DOMAINS = {
-    "money": "Money",
-    "homes": "Homes in the area",
-    "people": "People",
-    "daily": "Daily life and safety",
-    "energy": "Energy, cars and internet",
-    "nature": "Nature, air and flood risk",
-    "climate": "Weather",
+    "money": mark("Money"),
+    "homes": mark("Homes in the area"),
+    "people": mark("People"),
+    "daily": mark("Daily life and safety"),
+    "energy": mark("Energy, cars and internet"),
+    "nature": mark("Nature, air and flood risk"),
+    "climate": mark("Weather"),
 }
 
 INDICATORS = [
-    Indicator("income", "money", "Average disposable income", "DKK a year", 0, "INDKP106",
+    Indicator("income", "money", mark("Average disposable income"), mark("DKK a year"), 0, "INDKP106",
               80_000, 2_000_000, 1.0,
-              "Income after tax per person aged 15 or over, not per household."),
-    Indicator("unemployment", "money", "Unemployment", "% of labour force", 1, "AUP01",
-              0, 40, 1.0, "Average of the latest twelve months."),
-    Indicator("jobs", "money", "Jobs in the municipality", "per 100 residents", 0, "ERHV2",
+              mark("Income after tax per person aged 15 or over, not per household.")),
+    Indicator("unemployment", "money", mark("Unemployment"), mark("% of labour force"), 1, "AUP01",
+              0, 40, 1.0, mark("Average of the latest twelve months.")),
+    Indicator("jobs", "money", mark("Jobs in the municipality"), mark("per 100 residents"), 0, "ERHV2",
               5, 300, 1.0,
-              "Jobs located there. Higher than Denmark's figure means more work close to home."),
-    Indicator("municipal_tax", "money", "Municipal income tax", "%", 2, "PSKAT", 15, 35, 1.0,
-              "The rate the municipality adds to your income tax."),
-    Indicator("land_tax", "money", "Land tax rate", "per 1,000 of land value", 1, "PSKAT",
+              mark("Jobs located there. Higher than Denmark's figure means more work close to home.")),
+    Indicator("municipal_tax", "money", mark("Municipal income tax"), mark("%"), 2, "PSKAT", 15, 35, 1.0,
+              mark("The rate the municipality adds to your income tax.")),
+    Indicator("land_tax", "money", mark("Land tax rate"), mark("per 1,000 of land value"), 1, "PSKAT",
               0, 60, 1.0,
-              "Paid every year by the owner on the value of the land, not the building."),
-    Indicator("district_heating", "homes", "Homes with district heating", "% of homes", 1,
+              mark("Paid every year by the owner on the value of the land, not the building.")),
+    Indicator("district_heating", "homes", mark("Homes with district heating"), mark("% of homes"), 1,
               "BOL102", 0, 100, 1.0,
-              "Heat piped in from a local plant. As registered by owners, so a recent "
-              "change may be missing."),
-    Indicator("oil_gas_heating", "homes", "Homes heated by oil or gas", "% of homes", 1,
+              mark("Heat piped in from a local plant. As registered by owners, so a recent "
+              "change may be missing.")),
+    Indicator("oil_gas_heating", "homes", mark("Homes heated by oil or gas"), mark("% of homes"), 1,
               "BOL102", 0, 100, 1.0,
-              "Their own oil or natural gas boiler. Check what a particular home has: "
-              "replacing a boiler is a cost to plan for."),
-    Indicator("old_homes", "homes", "Homes built before 1960", "% of homes", 1, "BOL102",
+              mark("Their own oil or natural gas boiler. Check what a particular home has: "
+              "replacing a boiler is a cost to plan for.")),
+    Indicator("old_homes", "homes", mark("Homes built before 1960"), mark("% of homes"), 1, "BOL102",
               0, 100, 1.0,
-              "Older homes often need more spent on roof, windows, drains and insulation."),
-    Indicator("new_homes", "homes", "New homes completed in a year", "per 1,000 residents", 1,
+              mark("Older homes often need more spent on roof, windows, drains and insulation.")),
+    Indicator("new_homes", "homes", mark("New homes completed in a year"), mark("per 1,000 residents"), 1,
               "BYGV33", 0, 100, 1.0,
-              "More building means more to choose from. The newest quarters are often "
-              "counted late, so recent figures run low."),
-    Indicator("forced_sales", "homes", "Forced sales announced in a year", "per 10,000 residents",
+              mark("More building means more to choose from. The newest quarters are often "
+              "counted late, so recent figures run low.")),
+    Indicator("forced_sales", "homes", mark("Forced sales announced in a year"), mark("per 10,000 residents"),
               1, "TVANG3", 0, 100, 1.0,
-              "Properties put up for forced auction, a sign that owners are in financial difficulty."),
-    Indicator("population", "people", "Residents", "people", 0, "FOLK1A", 50, 7_000_000, 1.0,
-              "Latest quarter."),
-    Indicator("population_growth", "people", "Population change in five years", "%", 1, "FOLK1A",
-              -40, 80, 1.0, "More residents usually means more demand for homes."),
-    Indicator("population_forecast", "people", "Expected population change in ten years", "%", 1,
+              mark("Properties put up for forced auction, a sign that owners are in financial difficulty.")),
+    Indicator("population", "people", mark("Residents"), mark("people"), 0, "FOLK1A", 50, 7_000_000, 1.0,
+              mark("Latest quarter.")),
+    Indicator("population_growth", "people", mark("Population change in five years"), mark("%"), 1, "FOLK1A",
+              -40, 80, 1.0, mark("More residents usually means more demand for homes.")),
+    Indicator("population_forecast", "people", mark("Expected population change in ten years"), mark("%"), 1,
               "FRKM126", -40, 80, 1.0,
-              "Statistics Denmark's projection. A growing area tends to keep demand for homes up."),
-    Indicator("under_18", "people", "Children under 18", "% of residents", 1, "FOLK1A", 0, 45, 1.0,
-              "A sign of how many families live there."),
-    Indicator("over_65", "people", "Aged 65 or over", "% of residents", 1, "FOLK1A", 0, 60, 1.0,
-              "A sign of how many retired people live there."),
-    Indicator("higher_education", "people", "With higher education", "% of those aged 25 to 64", 1,
+              mark("Statistics Denmark's projection. A growing area tends to keep demand for homes up.")),
+    Indicator("under_18", "people", mark("Children under 18"), mark("% of residents"), 1, "FOLK1A", 0, 45, 1.0,
+              mark("A sign of how many families live there.")),
+    Indicator("over_65", "people", mark("Aged 65 or over"), mark("% of residents"), 1, "FOLK1A", 0, 60, 1.0,
+              mark("A sign of how many retired people live there.")),
+    Indicator("higher_education", "people", mark("With higher education"), mark("% of those aged 25 to 64"), 1,
               "HFUDD11", 5, 95, 1.0,
-              "A short, medium or long education after upper secondary school."),
-    Indicator("net_moves", "people", "Net moves from the rest of Denmark",
-              "per 1,000 residents", 1, "BEV107", -150, 150, 0.9,
-              "People moving in minus people moving out, within Denmark, in a year. Above zero, more arrive than leave."),
-    Indicator("commute", "daily", "Average distance to work", "km one way", 1, "AFSTB4",
-              1, 150, 1.0, "For employed residents."),
-    Indicator("daycare_distance", "daily", "Distance to the nearest day care", "km, straight line",
+              mark("A short, medium or long education after upper secondary school.")),
+    Indicator("net_moves", "people", mark("Net moves from the rest of Denmark"),
+              mark("per 1,000 residents"), 1, "BEV107", -150, 150, 0.9,
+              mark("People moving in minus people moving out, within Denmark, in a year. Above zero, more arrive than leave.")),
+    Indicator("commute", "daily", mark("Average distance to work"), mark("km one way"), 1, "AFSTB4",
+              1, 150, 1.0, mark("For employed residents.")),
+    Indicator("daycare_distance", "daily", mark("Distance to the nearest day care"), mark("km, straight line"),
               1, "OSM", 0.01, 30, 0.4,
-              "Straight-line distance from an address to the nearest nursery or kindergarten on "
+              mark("Straight-line distance from an address to the nearest nursery or kindergarten on "
               "the map, averaged over the municipality's postcodes by their residents. Left "
-              "out where too few of its day-care units are mapped for the figure to be fair."),
-    Indicator("school_distance", "daily", "Distance to the nearest school", "km, straight line",
+              "out where too few of its day-care units are mapped for the figure to be fair.")),
+    Indicator("school_distance", "daily", mark("Distance to the nearest school"), mark("km, straight line"),
               1, "OSM", 0.01, 30, 1.0,
-              "Straight-line distance from an address to the closest primary and lower secondary "
+              mark("Straight-line distance from an address to the closest primary and lower secondary "
               "school on the map, averaged over the municipality's postcodes by their "
-              "residents. By road it is longer."),
-    Indicator("gp_distance", "daily", "Distance to the nearest doctor", "km by road", 1,
+              "residents. By road it is longer.")),
+    Indicator("gp_distance", "daily", mark("Distance to the nearest doctor"), mark("km by road"), 1,
               "SUNDAF01", 0.05, 40, 0.95,
-              "Average distance by road from residents to the nearest general practitioner (doctor). "
-              "Statistics Denmark calls these figures experimental."),
-    Indicator("crime", "daily", "Reported offences", "per 1,000 residents a year", 0, "STRAF11",
+              mark("Average distance by road from residents to the nearest general practitioner (doctor). "
+              "Statistics Denmark calls these figures experimental.")),
+    Indicator("crime", "daily", mark("Reported offences"), mark("per 1,000 residents a year"), 0, "STRAF11",
               0, 1000, 0.95,
-              "All offences reported to the police. City centres have high figures because visitors are counted too."),
-    Indicator("burglary", "daily", "Home burglaries", "per 1,000 residents a year", 1, "STRAF11",
-              0, 100, 0.95, "Reported burglaries in homes."),
-    Indicator("road_injuries", "daily", "Road injuries and deaths", "per 1,000 residents a year",
+              mark("All offences reported to the police. City centres have high figures because visitors are counted too.")),
+    Indicator("burglary", "daily", mark("Home burglaries"), mark("per 1,000 residents a year"), 1, "STRAF11",
+              0, 100, 0.95, mark("Reported burglaries in homes.")),
+    Indicator("road_injuries", "daily", mark("Road injuries and deaths"), mark("per 1,000 residents a year"),
               2, "UHELDK1", 0, 20, 1.0,
-              "Reported to the police, averaged over three years. Counted where it happened, so "
-              "areas with motorways and visitors score higher."),
-    Indicator("sports", "daily", "Sports facilities", "per 10,000 residents", 0, "IDRFAC01",
-              0, 500, 1.0, "Halls, pitches, pools, golf courses and the like."),
-    Indicator("nursing_wait", "daily", "Wait for a nursing home place", "days on average", 0,
-              "AED16", 1, 800, 0.8, "For those who take the general waiting list."),
-    Indicator("nursery_ratio", "daily", "Children per adult in nurseries", "ages 0 to 2", 1, "BOERN8",
-              1, 20, 0.8, "Fewer children per adult means more attention for each."),
-    Indicator("kindergarten_ratio", "daily", "Children per adult in kindergartens", "ages 3 to 5", 1,
-              "BOERN8", 2, 30, 0.8, "Fewer children per adult means more attention for each."),
-    Indicator("class_size", "daily", "Pupils per school class", "municipal schools", 1, "KVOTIEN",
-              5, 35, 0.9, "Average in the municipal primary and lower secondary schools."),
-    Indicator("electric_cars", "energy", "Electric cars", "% of private cars", 1, "BIL710",
+              mark("Reported to the police, averaged over three years. Counted where it happened, so "
+              "areas with motorways and visitors score higher.")),
+    Indicator("sports", "daily", mark("Sports facilities"), mark("per 10,000 residents"), 0, "IDRFAC01",
+              0, 500, 1.0, mark("Halls, pitches, pools, golf courses and the like.")),
+    Indicator("nursing_wait", "daily", mark("Wait for a nursing home place"), mark("days on average"), 0,
+              "AED16", 1, 800, 0.8, mark("For those who take the general waiting list.")),
+    Indicator("nursery_ratio", "daily", mark("Children per adult in nurseries"), mark("ages 0 to 2"), 1, "BOERN8",
+              1, 20, 0.8, mark("Fewer children per adult means more attention for each.")),
+    Indicator("kindergarten_ratio", "daily", mark("Children per adult in kindergartens"), mark("ages 3 to 5"), 1,
+              "BOERN8", 2, 30, 0.8, mark("Fewer children per adult means more attention for each.")),
+    Indicator("class_size", "daily", mark("Pupils per school class"), mark("municipal schools"), 1, "KVOTIEN",
+              5, 35, 0.9, mark("Average in the municipal primary and lower secondary schools.")),
+    Indicator("electric_cars", "energy", mark("Electric cars"), mark("% of private cars"), 1, "BIL710",
               0.5, 95, 1.0,
-              "Fully electric cars among those owned by households on 1 January. Plug-in "
-              "hybrids are not counted."),
-    Indicator("broadband", "energy", "Homes that can get gigabit internet", "% of homes", 1,
+              mark("Fully electric cars among those owned by households on 1 January. Plug-in "
+              "hybrids are not counted.")),
+    Indicator("broadband", "energy", mark("Homes that can get gigabit internet"), mark("% of homes"), 1,
               "LABY51", 0, 100, 1.0,
-              "A fixed line of 1 gigabit a second is available at the address, whether or not "
-              "anyone buys it. Check yours before relying on it."),
-    Indicator("solar_power", "energy", "Solar power installed", "kW per 1,000 residents", 0,
+              mark("A fixed line of 1 gigabit a second is available at the address, whether or not "
+              "anyone buys it. Check yours before relying on it.")),
+    Indicator("solar_power", "energy", mark("Solar power installed"), mark("kW per 1,000 residents"), 0,
               "ENERGINET", 0, 200_000, 1.0,
-              "Panels on roofs and in fields together, so one large solar park can give a "
-              "rural area far above the rest."),
-    Indicator("wind_power", "energy", "Wind turbines on land", "kW per 1,000 residents", 0,
+              mark("Panels on roofs and in fields together, so one large solar park can give a "
+              "rural area far above the rest.")),
+    Indicator("wind_power", "energy", mark("Wind turbines on land"), mark("kW per 1,000 residents"), 0,
               "ENERGINET", 0, 200_000, 1.0,
-              "Capacity of the turbines standing on land. If living near one matters to you, "
-              "check the local plan."),
-    Indicator("nature", "nature", "Land that is forest, open nature or water", "% of area", 1,
+              mark("Capacity of the turbines standing on land. If living near one matters to you, "
+              "check the local plan.")),
+    Indicator("nature", "nature", mark("Land that is forest, open nature or water"), mark("% of area"), 1,
               "AREALDK2", 0, 90, 1.0,
-              "Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted."),
-    Indicator("forest", "nature", "Land that is forest", "% of area", 1, "AREALDK2", 0, 80, 1.0,
-              "Share of the land area covered by forest."),
-    Indicator("natura", "nature", "Land in Natura 2000 areas", "% of area", 1, "NATURA",
-              0, 100, 1.0, "The EU's network of areas protecting rare habitats and birds."),
-    Indicator("preserved", "nature", "Land under a conservation order", "% of area", 1,
+              mark("Forest, heath, dunes, meadows, bogs, lakes and streams. The sea is not counted.")),
+    Indicator("forest", "nature", mark("Land that is forest"), mark("% of area"), 1, "AREALDK2", 0, 80, 1.0,
+              mark("Share of the land area covered by forest.")),
+    Indicator("natura", "nature", mark("Land in Natura 2000 areas"), mark("% of area"), 1, "NATURA",
+              0, 100, 1.0, mark("The EU's network of areas protecting rare habitats and birds.")),
+    Indicator("preserved", "nature", mark("Land under a conservation order"), mark("% of area"), 1,
               "PRESERVED", 0, 100, 1.0,
-              "Protected against building and changes. Orders that only protect the view of "
-              "a church are left out."),
-    Indicator("bathing", "nature", "Bathing spots with excellent water", "spots", 0, "BATHING",
-              0, 1000, 1.0, "Official bathing sites rated excellent."),
-    Indicator("sea_flood", "nature", "Land in the 2150 flood zone", "% of area", 1,
+              mark("Protected against building and changes. Orders that only protect the view of "
+              "a church are left out.")),
+    Indicator("bathing", "nature", mark("Bathing spots with excellent water"), mark("spots"), 0, "BATHING",
+              0, 1000, 1.0, mark("Official bathing sites rated excellent.")),
+    Indicator("sea_flood", "nature", mark("Land in the 2150 flood zone"), mark("% of area"), 1,
               "SEAFLOOD", 0, 100, 1.0,
-              "A once-in-100-years storm surge with the sea level of 2150, from the state's "
-              "draft map. It is not today's risk. Check the address too."),
-    Indicator("holiday_homes", "homes", "Holiday homes", "% of dwellings", 1, "BOL101", 0, 100, 1.0,
-              "Holiday cottages and summer houses as a share of all dwellings in the building "
-              "register. Many are let out, so the area can be busy in summer and quiet in winter."),
-    Indicator("holiday_lived_in", "homes", "Holiday homes with a resident", "% of holiday homes", 1,
+              mark("A once-in-100-years storm surge with the sea level of 2150, from the state's "
+              "draft map. It is not today's risk. Check the address too.")),
+    Indicator("holiday_homes", "homes", mark("Holiday homes"), mark("% of dwellings"), 1, "BOL101", 0, 100, 1.0,
+              mark("Holiday cottages and summer houses as a share of all dwellings in the building "
+              "register. Many are let out, so the area can be busy in summer and quiet in winter.")),
+    Indicator("holiday_lived_in", "homes", mark("Holiday homes with a resident"), mark("% of holiday homes"), 1,
               "BOL101", 0, 100, 0.9,
-              "Holiday homes where someone is registered as living. It is left out where the "
-              "municipality has no holiday homes."),
-    Indicator("empty_homes", "homes", "Homes with no one registered", "% of homes", 1, "BOL101",
+              mark("Holiday homes where someone is registered as living. It is left out where the "
+              "municipality has no holiday homes.")),
+    Indicator("empty_homes", "homes", mark("Homes with no one registered"), mark("% of homes"), 1, "BOL101",
               0, 100, 1.0,
-              "Homes where nobody is registered as living, on 1 January. They can be for sale, "
-              "being rebuilt, kept as a second home or standing empty. Holiday homes are not counted."),
-    Indicator("detached_homes", "homes", "Detached houses", "% of homes", 1, "BOL101", 0, 100, 1.0,
-              "Single-family houses and farmhouses as a share of all homes. Holiday homes are not "
-              "counted as homes here."),
-    Indicator("terraced_homes", "homes", "Terraced and semi-detached houses", "% of homes", 1,
+              mark("Homes where nobody is registered as living, on 1 January. They can be for sale, "
+              "being rebuilt, kept as a second home or standing empty. Holiday homes are not counted.")),
+    Indicator("detached_homes", "homes", mark("Detached houses"), mark("% of homes"), 1, "BOL101", 0, 100, 1.0,
+              mark("Single-family houses and farmhouses as a share of all homes. Holiday homes are not "
+              "counted as homes here.")),
+    Indicator("terraced_homes", "homes", mark("Terraced and semi-detached houses"), mark("% of homes"), 1,
               "BOL101", 0, 100, 1.0,
-              "Row houses, linked and semi-detached houses as a share of all homes."),
-    Indicator("flats", "homes", "Flats", "% of homes", 1, "BOL101", 0, 100, 1.0,
-              "Homes in buildings with several dwellings, as a share of all homes."),
-    Indicator("pm25", "nature", "Fine particles in the air", "µg per m³", 1, "AIR", 1, 40, 1.0,
-              "Yearly average (PM2.5), modelled on 1 km squares. It differs little between "
-              "municipalities."),
-    Indicator("temperature", "climate", "Average temperature", "°C", 1, "DMI", 4, 14, 1.0,
-              "Day and night, all year, averaged over ten years."),
-    Indicator("rain", "climate", "Rain and snow in a year", "mm", 0, "DMI", 300, 1600, 1.0,
-              "Average over ten years. More rain puts more strain on roofs, drains and basements."),
-    Indicator("sunshine", "climate", "Sunshine in a year", "hours", 0, "DMI", 900, 2800, 1.0,
-              "Hours of bright sunshine, averaged over ten years."),
-    Indicator("frost_days", "climate", "Days with frost", "days a year", 0, "DMI", 1, 200, 1.0,
-              "Days when it freezes at some point, averaged over ten years."),
-    Indicator("summer_days", "climate", "Summer days", "days a year above 25°C", 0, "DMI",
-              0, 100, 1.0, "Days that get warmer than 25°C, averaged over ten years."),
+              mark("Row houses, linked and semi-detached houses as a share of all homes.")),
+    Indicator("flats", "homes", mark("Flats"), mark("% of homes"), 1, "BOL101", 0, 100, 1.0,
+              mark("Homes in buildings with several dwellings, as a share of all homes.")),
+    Indicator("pm25", "nature", mark("Fine particles in the air"), mark("µg per m³"), 1, "AIR", 1, 40, 1.0,
+              mark("Yearly average (PM2.5), modelled on 1 km squares. It differs little between "
+              "municipalities.")),
+    Indicator("temperature", "climate", mark("Average temperature"), mark("°C"), 1, "DMI", 4, 14, 1.0,
+              mark("Day and night, all year, averaged over ten years.")),
+    Indicator("rain", "climate", mark("Rain and snow in a year"), mark("mm"), 0, "DMI", 300, 1600, 1.0,
+              mark("Average over ten years. More rain puts more strain on roofs, drains and basements.")),
+    Indicator("sunshine", "climate", mark("Sunshine in a year"), mark("hours"), 0, "DMI", 900, 2800, 1.0,
+              mark("Hours of bright sunshine, averaged over ten years.")),
+    Indicator("frost_days", "climate", mark("Days with frost"), mark("days a year"), 0, "DMI", 1, 200, 1.0,
+              mark("Days when it freezes at some point, averaged over ten years.")),
+    Indicator("summer_days", "climate", mark("Summer days"), mark("days a year above 25°C"), 0, "DMI",
+              0, 100, 1.0, mark("Days that get warmer than 25°C, averaged over ten years.")),
 ]
 BY_KEY = {i.key: i for i in INDICATORS}
 
@@ -305,12 +306,12 @@ NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
-    "mortgage_average": ("Average rate on new mortgage loans", "DNRNURI", -5, 25),
-    "mortgage_variable": ("Rate fixed for up to 1 year", "DNRNURI", -5, 25),
-    "mortgage_fixed": ("Rate fixed for over 10 years", "DNRNURI", -5, 25),
-    "policy_rate": ("Danmarks Nationalbank's policy rate", "DNRENTM", -5, 25),
-    "inflation": ("Consumer prices, change in a year", "PRIS01", -10, 40),
-    "consumer_prices": ("Consumer price index", "PRIS01", 10, 1000),
+    "mortgage_average": (mark("Average rate on new mortgage loans"), "DNRNURI", -5, 25),
+    "mortgage_variable": (mark("Rate fixed for up to 1 year"), "DNRNURI", -5, 25),
+    "mortgage_fixed": (mark("Rate fixed for over 10 years"), "DNRNURI", -5, 25),
+    "policy_rate": (mark("Danmarks Nationalbank's policy rate"), "DNRENTM", -5, 25),
+    "inflation": (mark("Consumer prices, change in a year"), "PRIS01", -10, 40),
+    "consumer_prices": (mark("Consumer price index"), "PRIS01", 10, 1000),
 }
 
 

@@ -8,9 +8,11 @@ import streamlit as st
 
 import finder
 import housing
+import i18n
 import rules
 import theme
 import views
+from i18n import t
 
 COMFORTABLE, STRETCHED = 0.30, 0.40  # shares of income after tax: rules of thumb, not rules
 DEFAULT_INCOME = 50_000
@@ -99,37 +101,39 @@ def _number(label, key, default, low, high, step, column, fmt=None, help=None):
 
 
 def draw(data, pick) -> None:
-    kind = housing.PROPERTY_TYPES[pick.kind]
+    kind = housing.kind_name(pick.kind)
     name = data.names[pick.area]
     latest = data.latest[pick.kind]
-    st.markdown(f"#### Affordability in {name}")
+    st.markdown("#### " + t("Affordability in {name}", name=name))
     average, month = latest_rate(data.economy, "mortgage_average")
 
     # An income is personal: it stays in this visit and is never put into the address.
     if "pay" not in st.session_state:
         st.session_state["pay"] = DEFAULT_INCOME
     income = st.number_input(
-        "Your household's income a month after tax, DKK", min_value=5_000, max_value=1_000_000,
+        t("Your household's income a month after tax, DKK"), min_value=5_000, max_value=1_000_000,
         step=1_000, key="pay", persist_state="session",
-        help="Used only for this page and not stored or shared.",
+        help=t("Used only for this page and not stored or shared."),
     )
     example = income == DEFAULT_INCOME
-    yours = f"the example income of DKK {DEFAULT_INCOME:,}" if example else "your income"
+    yours = t("the example income of DKK {income:,}", income=DEFAULT_INCOME) if example else t("your income")
 
     a, b = st.columns(2)
-    size = _number(f"Size of home, m² ({kind.lower()})", "size", 100, 40, 220, 5, a)
-    down = _number("Down payment, % of the price", "down", rules.MIN_DOWN_PAYMENT,
+    size = _number(t("Size of home, m² ({kind})", kind=kind.lower()), "size", 100, 40, 220, 5, a)
+    down = _number(t("Down payment, % of the price"), "down", rules.MIN_DOWN_PAYMENT,
                    rules.MIN_DOWN_PAYMENT, 50, 1, b,
-                   help=f"Lenders normally ask for at least {rules.MIN_DOWN_PAYMENT}%.")
-    rate = _number("Interest rate, % a year", "rate", _starting_rate(data.economy), 0.5, 10.0, 0.05, a,
-                   fmt="%g", help=f"Starts at the average for new mortgage loans, {average:.2f}% in {month}.")
-    years = _number("Years to repay", "years", rules.MAX_YEARS, 10, rules.MAX_YEARS, 5, b)
+                   help=t("Lenders normally ask for at least {share}%.", share=rules.MIN_DOWN_PAYMENT))
+    rate = _number(t("Interest rate, % a year"), "rate", _starting_rate(data.economy), 0.5, 10.0, 0.05, a,
+                   fmt="%g", help=t("Starts at the average for new mortgage loans, {rate:.2f}% in {month}.",
+                                    rate=average, month=month))
+    years = _number(t("Years to repay"), "years", rules.MAX_YEARS, 10, rules.MAX_YEARS, 5, b)
     price_m2 = latest.price_per_m2.get(pick.area)
     if price_m2 is None or pd.isna(price_m2):
-        st.warning(f"No price per square metre is published for {kind.lower()} in {name} this quarter.")
+        st.warning(t("No price per square metre is published for {kind} in {name} this quarter.",
+                     kind=kind.lower(), name=name))
         wider = views.wider_with_price(data, pick.area, pick.kind)
         if wider:
-            st.button(f"Show {data.names[wider]} instead", on_click=views.show, args=(wider,))
+            st.button(t("Show {name} instead", name=data.names[wider]), on_click=views.show, args=(wider,))
     else:
         price = float(price_m2) * size
         cash = price * down / 100
@@ -137,88 +141,99 @@ def draw(data, pick) -> None:
         monthly = monthly_payment(price - cash, rate, years)
         share = monthly / income
         with st.container(horizontal=True, key="cards_cost"):
-            st.metric("Price of this home, DKK", f"{price:,.0f}", border=True)
-            st.metric("Loan payment a month, DKK", f"{monthly:,.0f}", border=True,
-                      help="Interest and repayment only: property taxes, insurance and bills come on top.")
-            st.metric("Share of example income" if example else "Share of your income",
-                      f"{share:.0%}", border=True)
-            st.metric("Cash to buy, DKK", f"{cash + deed + mortgage:,.0f}", border=True,
-                      help="Down payment and the two registration fees, broken down below.")
-        takes = f"the loan payment takes {share:.0%} of {yours}, before property taxes and bills"
+            st.metric(t("Price of this home, DKK"), i18n.number(price), border=True)
+            st.metric(t("Loan payment a month, DKK"), i18n.number(monthly), border=True,
+                      help=t("Interest and repayment only: property taxes, insurance and bills come on top."))
+            st.metric(t("Share of example income") if example else t("Share of your income"),
+                      i18n.localise(f"{share:.0%}"), border=True)
+            st.metric(t("Cash to buy, DKK"), i18n.number(cash + deed + mortgage), border=True,
+                      help=t("Down payment and the two registration fees, broken down below."))
+        takes = {"share": share, "income": yours}
         if share <= COMFORTABLE:
-            st.success(f"Comfortable: {takes}. A limit of 30% is often used as a guide.")
+            st.success(t("Comfortable: the loan payment takes {share:.0%} of {income}, before property taxes "
+                         "and bills. A limit of 30% is often used as a guide.", **takes))
         elif share <= STRETCHED:
-            st.warning(f"Tight: {takes}. That is above the 30% often used as a guide.")
+            st.warning(t("Tight: the loan payment takes {share:.0%} of {income}, before property taxes and "
+                         "bills. That is above the 30% often used as a guide.", **takes))
         else:
-            st.error(f"Very tight: {takes}. That is above 40%.")
+            st.error(t("Very tight: the loan payment takes {share:.0%} of {income}, before property taxes "
+                       "and bills. That is above 40%.", **takes))
         covered = rules.LOAN_LIMIT[pick.kind]
         by_bank = price - cash - price * covered / 100
         if by_bank > 0:
             extra = monthly_payment(by_bank, rate + 1, years) - monthly_payment(by_bank, rate, years)
-            st.caption(
-                f"A mortgage lender covers at most {covered}% of the price, so a bank would lend "
-                f"the other DKK {by_bank:,.0f}, usually at a higher rate than the one above: "
-                f"each extra point on that part adds about DKK {extra:,.0f} a month."
-            )
+            st.caption(t(
+                "A mortgage lender covers at most {covered}% of the price, so a bank would lend "
+                "the other DKK {by_bank:,.0f}, usually at a higher rate than the one above: "
+                "each extra point on that part adds about DKK {extra:,.0f} a month.",
+                covered=covered, by_bank=by_bank, extra=extra,
+            ))
 
-        rows = ["| If the rate is | A month, DKK | Of your income |", "|:---|---:|---:|"]
-        for step, words in ((-1, "1 percentage point lower"), (0, "as chosen"), (1, "1 percentage point higher"), (2, "2 percentage points higher")):
+        rows = [t("| If the rate is | A month, DKK | Of the income |"), "|:---|---:|---:|"]
+        for step, words in ((-1, t("1 percentage point lower")), (0, t("as chosen")),
+                            (1, t("1 percentage point higher")), (2, t("2 percentage points higher"))):
             other = max(rate + step, 0)
             payment = monthly_payment(price - cash, other, years)
-            rows.append(f"| {other:.2f}% ({words}) | {payment:,.0f} | {payment / income:.0%} |")
-        st.markdown("\n".join(rows).replace("Of your income", "Of the income"))
+            rows.append(t("| {rate:.2f}% ({words}) | {payment:,.0f} | {share:.0%} |",
+                          rate=other, words=words, payment=payment, share=payment / income))
+        st.markdown("\n".join(rows))
 
-        theme.section("Cash needed at purchase", "homes", "calculate")
+        theme.section(t("Cash needed at purchase"), "homes", "calculate")
         st.markdown(
-            "| What | DKK |\n|:---|---:|\n"
-            f"| Down payment ({down}%) | {cash:,.0f} |\n"
-            f"| Registering the deed ({rules.DEED_FEE[1]:.1%} + {rules.DEED_FEE[0]:,}) | {deed:,.0f} |\n"
-            f"| Registering the loan ({rules.MORTGAGE_FEE[1]:.2%} + {rules.MORTGAGE_FEE[0]:,}) | {mortgage:,.0f} |\n"
-            f"| **Together** | **{cash + deed + mortgage:,.0f}** |"
+            t("| What | DKK |") + "\n|:---|---:|\n"
+            + t("| Down payment ({down}%) | {cash:,.0f} |", down=down, cash=cash) + "\n"
+            + t("| Registering the deed ({share:.1%} + {fixed:,}) | {fee:,.0f} |",
+                share=rules.DEED_FEE[1], fixed=rules.DEED_FEE[0], fee=deed) + "\n"
+            + t("| Registering the loan ({share:.2%} + {fixed:,}) | {fee:,.0f} |",
+                share=rules.MORTGAGE_FEE[1], fixed=rules.MORTGAGE_FEE[0], fee=mortgage) + "\n"
+            + t("| **Together** | **{total:,.0f}** |", total=cash + deed + mortgage)
         )
-        st.caption(
+        st.caption(t(
             "Also set money aside for your own adviser, your half of the change-of-ownership "
             "insurance and moving."
-        )
+        ))
 
     limit = affordable_price(income, rate, years, down)
     budget = budget_for(limit)
     within, priced = within_budget(data, pick.kind, size, budget)
-    theme.section("What your income can buy", "money", "map")
-    st.markdown(
-        f"To keep the loan payment within 30% of {yours}, a home can cost up to about "
-        f"**DKK {limit / 1e6:.2f} million**. With a budget of DKK {budget:g} million, a {size} m² "
-        f"home is within reach at the typical price in **{within} of {priced} municipalities** with a price."
-    )
-    st.button("Show these municipalities on the map", on_click=_show_matches, args=(budget, size))
+    theme.section(t("What your income can buy"), "money", "map")
+    st.markdown(t(
+        "To keep the loan payment within 30% of {income}, a home can cost up to about "
+        "**DKK {limit:.2f} million**. With a budget of DKK {budget:g} million, a {size} m² "
+        "home is within reach at the typical price in **{within} of {priced} municipalities** with a price.",
+        income=yours, limit=limit / 1e6, budget=budget, size=size, within=within, priced=priced,
+    ))
+    st.button(t("Show these municipalities on the map"), on_click=_show_matches, args=(budget, size))
 
-    theme.section("If you already own a home here", "people", "real_estate_agent")
+    theme.section(t("If you already own a home here"), "people", "real_estate_agent")
     last = int(latest.year.iloc[0])
     options = list(range(2004, last))
     if "bought" not in st.session_state and "bought" not in st.query_params:
         st.session_state["bought"] = last - 5
-    year = st.selectbox("Year you bought", options[::-1], key="bought", bind="query-params",
+    year = st.selectbox(t("Year you bought"), options[::-1], key="bought", bind="query-params",
                         persist_state="session")
     found = since(data, pick.area, pick.kind, year)
     if found is None:
-        st.caption(f"No price is published for {kind.lower()} in {name} for that comparison.")
+        st.caption(t("No price is published for {kind} in {name} for that comparison.",
+                     kind=kind.lower(), name=name))
     else:
         then, now, general = found
         nominal = (now / then - 1) * 100
         real = (now / then / general - 1) * 100
         with st.container(horizontal=True, key="cards_own"):
-            st.metric(f"Per m² in {year}, DKK", f"{then:,.0f}", border=True)
-            st.metric("Per m² now, DKK", f"{now:,.0f}", border=True)
-            st.metric("Price change", housing.signed(nominal), border=True)
-            st.metric("Change after inflation", housing.signed(real), border=True,
-                      help="What is left once the general rise in consumer prices is taken out.")
-        st.caption(
-            f"The typical price of {kind.lower()} sold in {name}, not the value of your own home."
-        )
-    st.caption(
+            st.metric(t("Per m² in {year}, DKK", year=year), i18n.number(then), border=True)
+            st.metric(t("Per m² now, DKK"), i18n.number(now), border=True)
+            st.metric(t("Price change"), housing.signed(nominal), border=True)
+            st.metric(t("Change after inflation"), housing.signed(real), border=True,
+                      help=t("What is left once the general rise in consumer prices is taken out."))
+        st.caption(t(
+            "The typical price of {kind} sold in {name}, not the value of your own home.",
+            kind=kind.lower(), name=name,
+        ))
+    st.caption(t(
         "An estimate, not an offer of credit or advice. It uses one rate for the whole loan "
         "and leaves out property taxes (see Taxes), insurance and heating. If your debts "
-        f"come to more than {rules.HIGH_DEBT} times your yearly income before tax, some loan "
+        "come to more than {times} times your yearly income before tax, some loan "
         "types are normally refused. Prices: Finans Danmark. Rates: Danmarks Nationalbank. "
-        "Inflation: Statistics Denmark. Fees and limits: Danish law, see Sources."
-    )
+        "Inflation: Statistics Denmark. Fees and limits: Danish law, see Sources.", times=rules.HIGH_DEBT,
+    ))

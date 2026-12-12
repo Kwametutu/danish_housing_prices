@@ -7,8 +7,10 @@ import streamlit as st
 import checks
 import climate
 import context
+import i18n
 import rules
 import theme
+from i18n import mark, t
 
 FD_LICENCE = (
     "It is allowed to copy material from the website free of charge - both "
@@ -25,46 +27,47 @@ DST_LICENCE = (
     "indicate the source. This corresponds to the license known as Creative Commons, "
     "CC 4.0 BY"
 )
-NATIONALBANK = ("DNRNURI", "DNRENTM")  # compiled by Danmarks Nationalbank, served by StatBank
+NATIONALBANK = ("DNRNURI", "DNRENTM")
+# How often a source releases, as the checks name it -> as the page says it.
+RHYTHMS = {"quarterly": mark("quarterly"), "monthly": mark("monthly"), "yearly": mark("yearly")}  # compiled by Danmarks Nationalbank, served by StatBank
 
 
 def day(text: str) -> str:
-    date = dt.date.fromisoformat(text[:10])
-    return f"{date.day} {date:%B %Y}"
+    return i18n.day(text)
 
 
 def link(table: str) -> str:
     if table in context.OTHER_SOURCES:
         name, url = context.OTHER_SOURCES[table]
-        return f"[{name}]({url})"
+        return f"[{t(name)}]({url})"
     return f"[{table}](https://www.statbank.dk/{table.lower()})"
 
 
 def released_words(source: str, released: str) -> str:
     """DMI has no release day: what counts is the last full year of weather."""
     if source == "DMI":
-        return f"Full years to {released[:4]}"
+        return t("Full years to {year}", year=released[:4])
     return day(released)
 
 
 def freshness(releases: dict, today: dt.date) -> str:
     """When each source last released, and whether it is late."""
     late = {name for name, _ in checks.overdue(releases, today)}
-    rows = ["| Source | Releases | Last release | |", "|:---|:---|:---|:---|"]
+    rows = [t("| Source | Releases | Last release | |"), "|:---|:---|:---|:---|"]
     for source, rhythm in checks.RHYTHM.items():
         released = checks.released_on(releases, source)
         if not released:
             continue
-        name = "Finans Danmark prices" if source == "finans_danmark" else link(source)
-        often = "now and then" if rhythm == "irregular" else rhythm
-        state = "**Late**" if source in late else "Up to date"
+        name = t("Finans Danmark prices") if source == "finans_danmark" else link(source)
+        often = t("now and then") if rhythm == "irregular" else t(RHYTHMS[rhythm])
+        state = "**" + t("Late") + "**" if source in late else t("Up to date")
         rows.append(f"| {name} | {often} | {released_words(source, released)} | {state} |")
     return "\n".join(rows)
 
 
 def draw(data, pick) -> None:
-    st.markdown("#### Where the figures come from")
-    st.markdown(
+    st.markdown("#### " + t("Where the figures come from"))
+    st.markdown(t(
         "All figures here come from official or industry statistics that are free to use. Thanks to:\n\n"
         "- **[Finans Danmark](https://finansdanmark.dk)**, the Danish banking and mortgage "
         "association: sale prices, sales and days on the market.\n"
@@ -87,58 +90,59 @@ def draw(data, pick) -> None:
         "to them (ODbL). The background maps are by CARTO.\n"
         "- **[Overture Maps Foundation](https://docs.overturemaps.org/guides/places/)**: day-care places "
         "that the map lacks, added to the distances to day care (CDLA Permissive 2.0 and Apache 2.0)."
-    )
+    ))
 
-    theme.section("Prices", "money", "home")
+    theme.section(t("Prices"), "money", "home")
     st.markdown(
-        "| What | Publisher and table | Last released |\n|:---|:---|:---|\n"
-        "| Price per m², sales, days on market | Finans Danmark, Boligmarkedsstatistikken, "
-        f"[BM010, BM020, BM030](https://rkr.statbank.dk/statbank5a) | {day(data.released)} |\n"
-        "| Price per m² and sales by postcode | Finans Danmark, Boligmarkedsstatistikken, "
-        f"[BM011, BM021](https://rkr.statbank.dk/statbank5a) | {day(data.released)} |\n"
-        f"| Which municipality a postcode lies in | Statistics Denmark, {link('POSTNR2')} "
-        f"| {day(data.releases['table_updated']['POSTNR2'])} |\n"
-        f"| Price index and average price | Statistics Denmark, {link('EJ56')}, {link('EJEN77')} "
-        f"| {day(data.updated)} |"
+        t("| What | Publisher and table | Last released |") + "\n|:---|:---|:---|\n"
+        + t("| Price per m², sales, days on market | Finans Danmark, Boligmarkedsstatistikken, "
+            "[BM010, BM020, BM030](https://rkr.statbank.dk/statbank5a) | {day} |", day=day(data.released)) + "\n"
+        + t("| Price per m² and sales by postcode | Finans Danmark, Boligmarkedsstatistikken, "
+            "[BM011, BM021](https://rkr.statbank.dk/statbank5a) | {day} |", day=day(data.released)) + "\n"
+        + t("| Which municipality a postcode lies in | Statistics Denmark, {table} | {day} |",
+            table=link("POSTNR2"), day=day(data.releases["table_updated"]["POSTNR2"])) + "\n"
+        + t("| Price index and average price | Statistics Denmark, {first}, {second} | {day} |",
+            first=link("EJ56"), second=link("EJEN77"), day=day(data.updated))
     )
     for domain, title in context.DOMAINS.items():
-        theme.section(title, domain)
-        rows = ["| What | Table | Period |", "|:---|:---|:---|"]
-        rows += [f"| {i.label} | {link(i.table)} | {data.periods.get(i.key, '—')} |"
+        theme.section(t(title), domain)
+        rows = [t("| What | Table | Period |"), "|:---|:---|:---|"]
+        rows += [f"| {t(i.label)} | {link(i.table)} | {i18n.period(data.periods.get(i.key, '—'))} |"
                  for i in context.INDICATORS if i.domain == domain]
         st.markdown("\n".join(rows))
-    theme.section("The climate ahead", "climate", "timeline")
+    theme.section(t("The climate ahead"), "climate", "timeline")
     st.markdown(
-        "| What | Source | Version |\n|:---|:---|:---|\n"
-        "| Temperature, rain, cloudbursts, heatwaves and frost to 2100 | "
-        f"[DMI's Klimaatlas](https://doi.org/10.5281/zenodo.17491764) | {climate.VERSION}, "
-        f"retrieved {climate.RETRIEVED} |"
+        t("| What | Source | Version |") + "\n|:---|:---|:---|\n"
+        + t("| Temperature, rain, cloudbursts, heatwaves and frost to 2100 | "
+            "[DMI's Klimaatlas](https://doi.org/10.5281/zenodo.17491764) | {version}, retrieved {day} |",
+            version=climate.VERSION, day=i18n.day(climate.RETRIEVED))
     )
-    theme.section("Economy", "money", "account_balance")
-    rows = ["| What | Publisher and table | Up to |", "|:---|:---|:---|"]
+    theme.section(t("Economy"), "money", "account_balance")
+    rows = [t("| What | Publisher and table | Up to |"), "|:---|:---|:---|"]
     for key, (label, table, *_) in context.SERIES.items():
-        publisher = "Danmarks Nationalbank" if table in NATIONALBANK else "Statistics Denmark"
+        publisher = "Danmarks Nationalbank" if table in NATIONALBANK else t("Statistics Denmark")
         month = data.economy.month[data.economy.series == key].max()
-        rows.append(f"| {label} | {publisher}, {link(table)} | {month} |")
+        rows.append(f"| {t(label)} | {publisher}, {link(table)} | {month} |")
     st.markdown("\n".join(rows))
 
-    theme.section("Taxes, fees and rights", "homes", "balance")
+    theme.section(t("Taxes, fees and rights"), "homes", "balance")
     st.markdown(
-        "| What | Source |\n|:---|:---|\n"
-        f"| Tax rates by municipality since 2007 | Statistics Denmark, {link('PSKAT')} |\n"
-        + "\n".join(f"| {what} | [{name}]({url}) |" for what, (name, url) in rules.SOURCES.items())
+        t("| What | Source |") + "\n|:---|:---|\n"
+        + t("| Tax rates by municipality since 2007 | Statistics Denmark, {table} |", table=link("PSKAT")) + "\n"
+        + "\n".join(f"| {t(what)} | [{t(name)}]({url}) |" for what, (name, url) in rules.SOURCES.items())
     )
-    st.caption(f"The legal figures were read in the originals on {rules.CHECKED}.")
+    st.caption(t("The legal figures were read in the originals on {day}.", day=i18n.day(rules.CHECKED)))
 
-    theme.section("How up to date the figures are", "nature", "update")
+    theme.section(t("How up to date the figures are"), "nature", "update")
     st.markdown(freshness(data.releases, dt.date.today()))
     st.markdown(
-        "The publishers' websites are checked three times a day, and only newly released figures "
-        "is fetched." + (f" The last update revised {data.revised:,} earlier figures." if data.revised else "")
+        t("The publishers' websites are checked three times a day, and only newly released figures "
+          "is fetched.") + (t(" The last update revised {count:,} earlier figures.", count=data.revised)
+                            if data.revised else "")
     )
 
-    theme.section("Reading the figures", "daily", "search")
-    st.markdown(
+    theme.section(t("Reading the figures"), "daily", "search")
+    st.markdown(t(
         "- Prices are from completed sales, not asking prices.\n"
         "- No price per square metre is published where a municipality had too few sales in "
         "a quarter. A price based on few sales can change sharply.\n"
@@ -151,43 +155,43 @@ def draw(data, pick) -> None:
         "valuation of an address is on "
         "[Vurderingsportalen](https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/); "
         "it is not a sale price."
-    )
-    st.markdown(
+    ))
+    st.markdown(t(
         "**Not covered here, and worth checking for a particular address:** whether that "
         "home can flood, also from rain and groundwater "
         "([Klimatilpasning](https://klimatilpasning.dk)), noise, soil pollution, planned "
         "building nearby, school results, public transport, and the condition of the home."
-    )
-    st.markdown(
+    ))
+    st.markdown(t(
         "| Here | Finans Danmark | Statistics Denmark |\n|:---|:---|:---|\n"
         "| Houses | Detached and terraced houses | One-family houses |\n"
         "| Flats | Owner-occupied flats | Owner-occupied flats |\n"
         "| Holiday homes | Holiday homes | Weekend cottages |"
-    )
-    st.markdown(
+    ))
+    st.markdown(t(
         "**Funen** is the province of Fyn, with Langeland and Ærø. The four parts of "
         "**Jutland** (south, east, west and north) are Statistics Denmark's provinces. "
         "**Greater Copenhagen** here means City of Copenhagen, Copenhagen environs and North "
         "Zealand, without Bornholm. **Zealand** means Region Zealand, including Lolland, "
         "Falster and Møn, but not Copenhagen or North Zealand. **Capital Region** is Greater "
         "Copenhagen plus Bornholm and Christiansø."
-    )
-    with st.expander("Municipalities in each area"):
+    ))
+    with st.expander(t("Municipalities in each area")):
         for row in data.areas[data.areas.area_code != "000"].itertuples():
-            st.markdown(f"**{row.area_name}:** {row.municipalities}")
+            st.markdown(f"**{i18n.translated(row.area_name)}:** {row.municipalities}")
 
-    theme.section("Terms of use", "money", "description")
-    st.markdown(
-        f"**Finans Danmark's** terms for its website: “{FD_LICENCE}” "
+    theme.section(t("Terms of use"), "money", "description")
+    st.markdown(t(
+        "**Finans Danmark's** terms for its website: “{licence}” "
         "([source](https://finansdanmark.dk/en/disclaimer/)). Its questions and answers on the "
         "housing statistics add that you may quote them, naming “Boligmarkedsstatistikken” as "
-        f"the source ([question 20, in Danish]({FD_QUESTIONS}))."
-    )
-    st.markdown(
-        f"**Statistics Denmark's** licence: “{DST_LICENCE}” "
-        "([source](https://www.dst.dk/en/presse/kildeangivelse))."
-    )
-    st.markdown(
+        "the source ([question 20, in Danish]({questions})).", licence=FD_LICENCE, questions=FD_QUESTIONS,
+    ))
+    st.markdown(t(
+        "**Statistics Denmark's** licence: “{licence}” "
+        "([source](https://www.dst.dk/en/presse/kildeangivelse)).", licence=DST_LICENCE,
+    ))
+    st.markdown(t(
         "The selection, the comparisons, the changes over time, the mortgage estimate and "
         "the inflation adjustment are our own calculations. Nothing here is financial advice."
-    )
+    ))

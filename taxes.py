@@ -6,11 +6,13 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import i18n
 import rules
 import theme
+from i18n import mark, t
 
 REFORM = 2024  # a new basis for land tax: rates before and after cannot be compared
-KINDS = {"land": "Land tax", "municipal": "Municipal income tax", "church": "Church tax"}
+KINDS = {"land": mark("Land tax"), "municipal": mark("Municipal income tax"), "church": mark("Church tax")}
 
 
 def history(data, area: str, tax: str) -> pd.Series:
@@ -25,6 +27,8 @@ def every_municipality(data) -> pd.DataFrame:
     wide = data.taxes[data.taxes.area_code.isin(data.towns)].pivot(
         index="area_code", columns=["tax", "year"], values="rate"
     )
+    # The headings are English keys, translated where the table is drawn.
+    mark("Municipality"), mark("Land tax, change"), mark("Municipal income tax %"), mark("Church tax %")
     frame = pd.DataFrame({
         "Municipality": [data.names[c] for c in wide.index],
         "Land tax": wide[("land", year)],
@@ -54,7 +58,7 @@ def _chart(data, lines, tax: str, suffix: str, split: bool) -> None:
             )
     if split:
         figure.add_vline(x=REFORM - 0.5, line_dash="dot", line_color=theme.colours()["grey"])
-        figure.add_annotation(x=REFORM - 0.5, y=1, yref="paper", text="new system ", showarrow=False,
+        figure.add_annotation(x=REFORM - 0.5, y=1, yref="paper", text=t("new system") + " ", showarrow=False,
                               xanchor="right", font={"color": theme.colours()["grey"]})
     theme.plot(figure, 300, hovermode="x unified", showlegend=True,
                xaxis={"tickformat": "d"},
@@ -70,41 +74,43 @@ def reset() -> None:
 
 def calculator(data, pick, rate, year: int) -> None:
     """The two yearly property taxes on one home, from its public valuation."""
-    theme.section("Property taxes on one home", "homes", "calculate")
-    st.markdown(
+    theme.section(t("Property taxes on one home"), "homes", "calculate")
+    st.markdown(t(
         "Look up the address on the "
         "[public valuation portal](https://www.vurderingsportalen.dk/se-din-ejendomsvurdering/) "
         "and type in its two figures."
-    )
+    ))
     a, b = st.columns(2)
     for key, start in STARTING.items():
         if key not in st.session_state:
             st.session_state[key] = start
-    valuation = a.number_input("Property value (ejendomsværdi), DKK", 0, 200_000_000, step=100_000,
+    valuation = a.number_input(t("Property value (ejendomsværdi), DKK"), 0, 200_000_000, step=100_000,
                                key="valuation", persist_state="session")
-    land_value = b.number_input("Land value (grundværdi), DKK", 0, 200_000_000, step=50_000,
+    land_value = b.number_input(t("Land value (grundværdi), DKK"), 0, 200_000_000, step=50_000,
                                 key="land_value", persist_state="session")
     on_value = rules.value_tax(valuation)
     on_land = None if rate is None else rules.land_tax(land_value, rate)
     total = None if on_land is None else on_value + on_land
     with st.container(horizontal=True, key="cards_bill"):
-        st.metric("Property value tax a year, DKK", f"{on_value:,.0f}", border=True)
-        st.metric("Land tax a year, DKK", "—" if on_land is None else f"{on_land:,.0f}", border=True)
-        st.metric("Both, a year, DKK", "—" if total is None else f"{total:,.0f}", border=True)
-        st.metric("Both, a month, DKK", "—" if total is None else f"{total / 12:,.0f}", border=True)
+        st.metric(t("Property value tax a year, DKK"), i18n.number(on_value), border=True)
+        st.metric(t("Land tax a year, DKK"), "—" if on_land is None else i18n.number(on_land), border=True)
+        st.metric(t("Both, a year, DKK"), "—" if total is None else i18n.number(total), border=True)
+        st.metric(t("Both, a month, DKK"), "—" if total is None else i18n.number(total / 12), border=True)
     if rate is None:
-        st.caption("Pick a municipality above, because land tax depends on where the home is.")
-    note = (
-        f"{year} rules. Both taxes are charged on {rules.TAXABLE_SHARE:.0%} of the public "
-        f"valuation. Property value tax is {rules.VALUE_TAX_LOW} per 1,000, and "
-        f"{rules.VALUE_TAX_HIGH:.0f} on the taxable amount above DKK "
-        f"{rules.VALUE_TAX_THRESHOLD:,}. As a new buyer you do not take over any tax rebate "
+        st.caption(t("Pick a municipality above, because land tax depends on where the home is."))
+    note = t(
+        "{year} rules. Both taxes are charged on {share:.0%} of the public "
+        "valuation. Property value tax is {low} per 1,000, and "
+        "{high:.0f} on the taxable amount above DKK "
+        "{threshold:,}. As a new buyer you do not take over any tax rebate "
         "the seller has. Reductions for pensioners are not included, and a preliminary "
-        "valuation can change the bill later."
+        "valuation can change the bill later.",
+        year=year, share=rules.TAXABLE_SHARE, low=rules.VALUE_TAX_LOW, high=rules.VALUE_TAX_HIGH,
+        threshold=rules.VALUE_TAX_THRESHOLD,
     )
     st.caption(note)
     if rules.out_of_date(dt.date.today()):
-        st.warning("These tax rules have not been checked this year and may have changed.")
+        st.warning(t("These tax rules have not been checked this year and may have changed."))
 
 
 def draw(data, pick) -> None:
@@ -112,7 +118,7 @@ def draw(data, pick) -> None:
     name = data.names[pick.area]
     year = int(data.taxes.year.max())
     table = every_municipality(data)
-    st.markdown(f"#### What you pay in tax in {name}")
+    st.markdown("#### " + t("What you pay in tax in {name}", name=name))
 
     lines = [(pick.area, colour["area"], "solid")]
     if pick.other:
@@ -122,60 +128,63 @@ def draw(data, pick) -> None:
 
     land, income, church = (history(data, pick.area, k) for k in KINDS)
     if land.empty or year not in land.index:
-        st.info(
+        st.info(t(
             "Each municipality sets its own rates, so there is none for this wider area. "
             "Pick a municipality, or compare them all in the table below."
-        )
+        ))
     else:
         with st.container(horizontal=True, key="cards_tax"):
             for label, rates, words in (
-                (f"Land tax {year}", land, "{:.1f} per 1,000"),
-                (f"Municipal income tax {year}", income, "{:.2f}%"),
-                (f"Church tax {year}", church, "{:.2f}%"),
+                (t("Land tax {year}", year=year), land, mark("{rate:.1f} per 1,000")),
+                (t("Municipal income tax {year}", year=year), income, mark("{rate:.2f}%")),
+                (t("Church tax {year}", year=year), church, mark("{rate:.2f}%")),
             ):
                 now, before = rates.get(year), rates.get(year - 1)
                 change = None if before is None else now - before
                 st.metric(
-                    label, "—" if now is None else words.format(now), border=True,
+                    label, "—" if now is None else t(words, rate=now), border=True,
                     delta=None if change is None else
-                    ("unchanged" if abs(change) < 0.005 else f"{change:+.2f} on {year - 1}"),
+                    (t("unchanged") if abs(change) < 0.005
+                     else t("{change:+.2f} on {year}", change=change, year=year - 1)),
                     delta_color="off",
                     delta_arrow="off" if change is None or abs(change) < 0.005 else "auto",
                 )
         if pick.area in data.towns:
             lower = int((table["Land tax"] < land[year]).sum())
-            st.markdown(
-                f"**{lower} of the other {len(table) - 1} municipalities** charge a lower land "
-                f"tax rate than {name}."
-            )
+            st.markdown(t(
+                "**{lower} of the other {count} municipalities** charge a lower land "
+                "tax rate than {name}.", lower=lower, count=len(table) - 1, name=name,
+            ))
 
     calculator(data, pick, None if land.empty else land.get(year), year)
 
-    theme.section("Land tax rate since 2007, per 1,000", "money", "public")
-    _chart(data, lines, "land", " per 1,000", split=True)
-    st.caption(
-        f"Paid every year on the value of the ground. In {REFORM} the tax moved to new land "
+    theme.section(t("Land tax rate since 2007, per 1,000"), "money", "public")
+    _chart(data, lines, "land", t(" per 1,000"), split=True)
+    st.caption(t(
+        "Paid every year on the value of the ground. In {year} the tax moved to new land "
         "valuations, so a rate before that year cannot be compared with one after it, and a lower "
-        "rate does not by itself mean a lower bill. Source: Statistics Denmark, PSKAT."
-    )
+        "rate does not by itself mean a lower bill. Source: Statistics Denmark, PSKAT.", year=REFORM,
+    ))
 
-    theme.section("Municipal income tax since 2007", "people", "work")
-    _chart(data, lines, "municipal", "%", split=False)
-    st.caption(
+    theme.section(t("Municipal income tax since 2007"), "people", "work")
+    _chart(data, lines, "municipal", i18n.percent_gap() + "%", split=False)
+    st.caption(t(
         "The share of taxable income that goes to the municipality where you live, so it follows "
         "you when you move. The scale does not start at zero. Source: Statistics Denmark, PSKAT."
-    )
+    ))
 
-    theme.section(f"Every municipality, {year}", "nature", "table_rows")
+    theme.section(t("Every municipality, {year}", year=year), "nature", "table_rows")
+    headings = {name: t(name) for name in table.columns}
     st.dataframe(
-        table, hide_index=True, height=420,
+        table.rename(columns=headings), hide_index=True, height=420,
         column_config={
-            "Land tax": st.column_config.NumberColumn(format="%g", help="Per 1,000"),
-            "Land tax, change": st.column_config.NumberColumn(format="%+g", help=f"Since {year - 1}"),
-            "Municipal income tax %": st.column_config.NumberColumn(format="%g"),
-            "Church tax %": st.column_config.NumberColumn(
-                format="%g", help="Paid only by members of the Church of Denmark"
+            headings["Land tax"]: st.column_config.NumberColumn(format="%g", help=t("Per 1,000")),
+            headings["Land tax, change"]: st.column_config.NumberColumn(
+                format="%+g", help=t("Since {year}", year=year - 1)),
+            headings["Municipal income tax %"]: st.column_config.NumberColumn(format="%g"),
+            headings["Church tax %"]: st.column_config.NumberColumn(
+                format="%g", help=t("Paid only by members of the Church of Denmark")
             ),
         },
     )
-    st.caption("Lowest land tax first. Tap a column heading to sort by it.")
+    st.caption(t("Lowest land tax first. Tap a column heading to sort by it."))

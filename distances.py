@@ -12,11 +12,20 @@ import streamlit as st
 
 import area_profile
 import context
+import i18n
 import theme
+from i18n import mark, t
 from weather import Bad
 
 FACT = "fact_postcode_distances.csv"
-KINDS = {"daycare": "Day care", "school": "School"}
+KINDS = {"daycare": mark("Day care"), "school": mark("School")}
+# What the page says of each kind: (average card, share card, note under the chart).
+SAID = {
+    "daycare": (mark("Average distance to day care"), mark("Within 1 km of day care"),
+                mark("Straight line to the nearest day care.")),
+    "school": (mark("Average distance to school"), mark("Within 1 km of school"),
+               mark("Straight line to the nearest school.")),
+}
 NEAR = "within_1km"
 KIND_KEY = "distance_kind"
 WHOLE = 0.9  # a postcode with less of its residents here reaches into a neighbour
@@ -151,7 +160,7 @@ def read_km(metres) -> str:
     """A distance as written on the page: metres under a kilometre, otherwise kilometres."""
     if metres is None or pd.isna(metres):
         return "—"
-    return f"{metres:,.0f} m" if metres < 1000 else f"{metres / 1000:,.1f} km"
+    return f"{i18n.number(metres)} m" if metres < 1000 else f"{i18n.number(metres / 1000, 1)} km"
 
 
 def in_town(data, code: str, kind: str) -> pd.DataFrame:
@@ -180,19 +189,19 @@ def cards(data, pick) -> None:
             average = area_profile.value(data, pick.area, key)
             other = area_profile.value(data, pick.other, key) if pick.other else None
             note = (f"{data.names[pick.other]}: {area_profile.text(other, 1)} km"
-                    if pick.other else "Straight line, to the nearest")
+                    if pick.other else t("Straight line, to the nearest"))
             if average is None:
-                note = "Too few sites mapped"
-            st.metric(f"Average distance to {KINDS[kind].lower()}",
-                      "—" if average is None else f"{average:,.1f} km", note,
+                note = t("Too few sites mapped")
+            st.metric(t(SAID[kind][0]),
+                      "—" if average is None else f"{i18n.number(average, 1)} km", note,
                       delta_color="off", delta_arrow="off", border=True,
-                      help=context.BY_KEY[key].help)
+                      help=t(context.BY_KEY[key].help))
             share = near(in_town(data, pick.area, kind))
-            st.metric(f"Within 1 km of {KINDS[kind].lower()}",
-                      "—" if share is None else f"{share:,.0f}%", "of the addresses",
+            st.metric(t(SAID[kind][1]),
+                      "—" if share is None else i18n.localise(f"{share:,.0f}%"), t("of the addresses"),
                       delta_color="off", delta_arrow="off", border=True,
-                      help="Share of addresses, counted postcode by postcode and weighted by "
-                           "the postcode's residents.")
+                      help=t("Share of addresses, counted postcode by postcode and weighted by "
+                             "the postcode's residents."))
 
 
 def chart(found: pd.DataFrame) -> None:
@@ -206,16 +215,16 @@ def chart(found: pd.DataFrame) -> None:
             x=[row.p10_m / 1000, row.p90_m / 1000], y=[label, label], mode="lines",
             line={"color": colour["area"], "width": 5}, opacity=0.35, showlegend=False,
             hoverinfo="skip"))
-    hover = [f"{row.addresses:,.0f} addresses<br>nearest tenth: {read_km(row.p10_m)}<br>"
-             f"typical (median): {read_km(row.median_m)}<br>"
-             f"furthest tenth: {read_km(row.p90_m)}<br>average: {read_km(row.mean_m)}"
+    hover = [t("{addresses:,.0f} addresses<br>nearest tenth: {near}<br>typical (median): {typical}<br>"
+               "furthest tenth: {far}<br>average: {average}", addresses=row.addresses, near=read_km(row.p10_m),
+               typical=read_km(row.median_m), far=read_km(row.p90_m), average=read_km(row.mean_m))
              for row in found.itertuples()]
     figure.add_trace(go.Scatter(
-        x=found.median_m / 1000, y=labels, mode="markers", name="Typical address (median)",
+        x=found.median_m / 1000, y=labels, mode="markers", name=t("Typical address (median)"),
         marker={"color": colour["area"], "size": 14, "line": {"color": colour["line"], "width": 2}},
         cliponaxis=False, customdata=hover, hovertemplate="%{y}<br>%{customdata}<extra></extra>"))
     figure.add_trace(go.Scatter(
-        x=found.mean_m / 1000, y=labels, mode="markers", name="Average",
+        x=found.mean_m / 1000, y=labels, mode="markers", name=t("Average"),
         marker={"color": colour["other"], "size": 8, "symbol": "diamond",
                 "line": {"color": colour["line"], "width": 2}},
         cliponaxis=False, customdata=hover, hovertemplate="%{y}<br>%{customdata}<extra></extra>"))
@@ -227,47 +236,49 @@ def chart(found: pd.DataFrame) -> None:
 
 def table(found: pd.DataFrame) -> str:
     """Four columns, so that it fits a phone: the typical address, its range and who is near."""
-    rows = ["| Postcode | Typical (average in brackets) | Range | Within 1 km |", "|:---|---:|---:|---:|"]
+    rows = [t("| Postcode | Typical (average in brackets) | Range | Within 1 km |"), "|:---|---:|---:|---:|"]
     rows += [f"| {r.label} | {read_km(r.median_m)} ({read_km(r.mean_m)}) | "
-             f"{r.p10_m / 1000:.1f}-{r.p90_m / 1000:.1f} km | {r.within_1km:.0f}% |"
+             f"{i18n.number(r.p10_m / 1000, 1)}-{i18n.number(r.p90_m / 1000, 1)} km | "
+             f"{i18n.localise(f'{r.within_1km:.0f}%')} |"
              for r in found.itertuples()]
     return "\n".join(rows)
 
 
 def draw(data, pick) -> None:
     name = data.names[pick.area]
-    theme.section("How far to day care and school, by postcode", "daily", "directions_walk")
+    theme.section(t("How far to day care and school, by postcode"), "daily", "directions_walk")
     if data.levels[pick.area] != "municipality":
-        st.caption("Pick a municipality under Area to see its postcodes.")
+        st.caption(t("Pick a municipality under Area to see its postcodes."))
         return
     cards(data, pick)
     available = {kind: in_town(data, pick.area, kind) for kind in KINDS}
     kinds = [kind for kind, found in available.items() if not found.empty]
     if "daycare" not in kinds:
-        st.caption(
-            f"No day-care distance is given for {name}, because the sites we hold cover too few of its "
-            "day-care units for the figure to be fair, and it would overstate the distance.")
+        st.caption(t(
+            "No day-care distance is given for {name}, because the sites we hold cover too few of its "
+            "day-care units for the figure to be fair, and it would overstate the distance.", name=name))
     if not kinds:
         return
-    kind = st.pills("Show", kinds, format_func=KINDS.get, default=kinds[0], required=True,
-                    key=KIND_KEY, bind="query-params", persist_state="session")
+    kind = i18n.choose(st.pills, t("Show"), kinds, names=KINDS.get, default=kinds[0], required=True,
+                       key=KIND_KEY, persist_state="session")
     if kind not in kinds:
         kind = kinds[0]
     found = available[kind]
     chart(found)
-    when = pd.Timestamp(found.map_date.iloc[0]).strftime("%-d %B %Y")
+    when = i18n.day(pd.Timestamp(found.map_date.iloc[0]).date())
     holiday = area_profile.value(data, pick.area, "holiday_homes")
-    notes = [f"Straight line to the nearest {KINDS[kind].lower()}. Each line runs from the nearest "
-             "10% of a postcode's addresses to the furthest 10%."]
+    notes = [t(SAID[kind][2]) + " " + t("Each line runs from the nearest "
+                                        "10% of a postcode's addresses to the furthest 10%.")]
     if holiday is not None and holiday >= HOLIDAY_HEAVY:
-        notes.append(f"Holiday homes are {holiday:.0f}% of dwellings here, so these distances "
-                     "are longer than residents' own.")
+        notes.append(t("Holiday homes are {share:.0f}% of dwellings here, so these distances "
+                       "are longer than residents' own.", share=holiday))
     if (found.share < WHOLE).any():
-        notes.append("* The postcode reaches into a neighbouring municipality.")
-    notes.append(f"Source: OpenStreetMap contributors, map of {when}; day care also from Overture Maps Foundation.")
+        notes.append(t("* The postcode reaches into a neighbouring municipality."))
+    notes.append(t("Source: OpenStreetMap contributors, map of {day}; day care also from Overture Maps Foundation.",
+                   day=when))
     st.caption(" ".join(notes))
-    with st.expander("How these figures are made"):
-        st.markdown(
+    with st.expander(t("How these figures are made")):
+        st.markdown(t(
             "- Each address on the map is measured to the nearest site, in a straight line. By "
             "road the distance is longer.\n"
             "- The dot is the typical address (the median), the diamond the average.\n"
@@ -277,8 +288,8 @@ def draw(data, pick) -> None:
             "- Sites come from OpenStreetMap and, for day care, also from Overture Maps; neither is "
             "complete. Day care is only given for a municipality where we hold at least three "
             "quarters as many sites as Statistics Denmark counts day-care units; schools are "
-            "given everywhere.")
-    with st.expander("Show as a table"):
+            "given everywhere."))
+    with st.expander(t("Show as a table")):
         st.markdown(table(found))
-        st.caption("Range: from the nearest tenth of addresses to the furthest tenth. "
-                   "Within 1 km: the share of the postcode's addresses.")
+        st.caption(t("Range: from the nearest tenth of addresses to the furthest tenth. "
+                     "Within 1 km: the share of the postcode's addresses."))

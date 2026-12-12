@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 # A push updates the running app in place: drop our modules if their files changed.
-_OURS = ("housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
+_OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
          "checklist", "outlook", "sources", "homes", "distances", "history", "trends")
 if any(
@@ -41,6 +41,7 @@ import context  # noqa: E402
 import costs  # noqa: E402
 import finder  # noqa: E402
 import housing  # noqa: E402
+import i18n  # noqa: E402
 import market  # noqa: E402
 import nature  # noqa: E402
 import outlook  # noqa: E402
@@ -55,7 +56,9 @@ for _name in _OURS:
     _module = sys.modules[_name]
     _module._mtime = Path(_module.__file__).stat().st_mtime_ns
 
-st.set_page_config(page_title="SEE before you buy a home in Denmark", page_icon=":material/home_work:", layout="wide")
+i18n.start()
+st.set_page_config(page_title=i18n.t("SEE before you buy a home in Denmark"), page_icon=":material/home_work:",
+                   layout="wide")
 st.html(theme.CSS)
 
 data = views.load(views.data_version())
@@ -120,17 +123,17 @@ if asked and link != views.VIEWS[asked] and "view" not in st.session_state:
     st.session_state["view"] = asked
 st.session_state["section"] = views.section_of(st.session_state.get("view") or asked or "price")
 section = st.segmented_control(
-    "Section", list(views.SECTIONS), key="section", required=True, on_change=open_section,
-    format_func=lambda key: f":material/{views.SECTIONS[key][1]}: {views.SECTIONS[key][0]}",
+    i18n.t("Section"), list(views.SECTIONS), key="section", required=True, on_change=open_section,
+    format_func=i18n.held(lambda key: f":material/{views.SECTIONS[key][1]}: {i18n.t(views.SECTIONS[key][0])}"),
     label_visibility="collapsed",
 )
-view = st.segmented_control(
-    "Page", list(views.VIEWS), format_func=views.VIEWS.get,
+view = i18n.choose(
+    st.segmented_control, i18n.t("Page"), list(views.VIEWS), names=views.VIEWS.get,
     default=None if "view" in st.session_state else "price", required=True,
-    key="view", bind="query-params", label_visibility="collapsed",
+    key="view", label_visibility="collapsed",
 )
 theme.only(views.SECTIONS[section][2], list(views.VIEWS))
-st.caption(views.QUESTIONS[view])
+st.caption(i18n.t(views.QUESTIONS[view]))
 
 kind, area, other = DEFAULTS["type"], DEFAULTS["area"], None
 shown = FILTERS[view]
@@ -145,15 +148,18 @@ if shown:
         if "area" not in st.session_state and asked not in known:
             st.query_params.pop("area", None)  # an old link keeps its area; a mistyped one does not
             st.session_state["area"] = earlier.get(asked, DEFAULTS["area"])
-        area = columns["area"].selectbox(
-            "Area", data.codes, key="area", format_func=lambda code: views.option(data, code),
-            bind="query-params", persist_state="session",
-            help=f"Type to search. The list holds {len(data.towns)} municipalities, the wider areas and all of Denmark.",
+        area = i18n.choose(
+            columns["area"].selectbox, i18n.t("Area"), data.codes, key="area",
+            names=lambda code: views.option(data, code), shown=lambda code: views.shown_option(data, code),
+            persist_state="session",
+            help=i18n.t("Type to search. The list holds {count} municipalities, the wider areas and all of Denmark.",
+                        count=len(data.towns)),
         )
     if "type" in shown:
-        kind = columns["type"].radio(
-            "Property type", list(housing.PROPERTY_TYPES), format_func=housing.PROPERTY_TYPES.get,
-            horizontal=True, key="type", bind="query-params", persist_state="session",
+        kind = i18n.choose(
+            columns["type"].radio, i18n.t("Property type"), list(housing.PROPERTY_TYPES),
+            names=housing.PROPERTY_TYPES.get, shown=housing.kind_name,
+            horizontal=True, key="type", persist_state="session",
         )
     if "vs" in shown:
         others = [code for code in data.codes if code not in (area, "000")]
@@ -163,14 +169,14 @@ if shown:
             st.session_state["vs"] = earlier.get(second)
         if st.session_state.get("vs") not in (None, *others):
             st.session_state["vs"] = None
-        other = columns["vs"].selectbox(
-            "Compare with", others, index=None, key="vs", placeholder="No second area",
-            format_func=lambda code: views.option(data, code), bind="query-params",
-            persist_state="session",
+        other = i18n.choose(
+            columns["vs"].selectbox, i18n.t("Compare with"), others, index=None, key="vs",
+            placeholder=i18n.t("No second area"), names=lambda code: views.option(data, code),
+            shown=lambda code: views.shown_option(data, code), persist_state="session",
         )
 
 DRAW[view](data, views.Selection(area=area, kind=kind, other=other))
 if shown:
-    st.button("Reset all choices", on_click=reset,
-              help="Back to Copenhagen houses, no filters and the starting figures.")
+    st.button(i18n.t("Reset all choices"), on_click=reset,
+              help=i18n.t("Back to Copenhagen houses, no filters and the starting figures."))
 views.footer(data)

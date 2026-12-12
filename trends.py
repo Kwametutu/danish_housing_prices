@@ -6,7 +6,9 @@ import streamlit as st
 
 import area_profile
 import context
+import i18n
 import theme
+from i18n import t
 
 MIN_YEARS = 3
 # A count of people is drawn as an index, so that a town and the whole country share a scale.
@@ -45,10 +47,11 @@ def sentence(i, name: str, found: pd.Series, country: pd.Series | None) -> str:
     first, last = int(found.index[0]), int(found.index[-1])
     start = area_profile.text(found.iloc[0], i.decimals)
     end = area_profile.with_unit(area_profile.text(found.iloc[-1], i.decimals), i.unit)
-    text = (f"**{i.label}** in {name}: from {start} in {first} to {end} in {last} "
-            f"({change(found.iloc[0], found.iloc[-1], i.unit)}).")
+    text = t("**{label}** in {name}: from {start} in {first} to {end} in {last} ({change}).",
+             label=t(i.label), name=name, start=start, first=first, end=end, last=last,
+             change=change(found.iloc[0], found.iloc[-1], i.unit))
     if country is not None and {first, last} <= set(country.index):
-        text += f" Denmark over the same years: {change(country[first], country[last], i.unit)}."
+        text += t(" Denmark over the same years: {change}.", change=change(country[first], country[last], i.unit))
     return text
 
 
@@ -82,7 +85,7 @@ def chart(i, found) -> None:
             line={"color": shade, "width": 3, "dash": style},
             marker={"size": 7, "color": shade, "line": {"color": theme.colours()["line"], "width": 1.5}},
             hovertemplate=(f"{name}<br>%{{x}}: %{{y:,.{1 if index else i.decimals}~f}}"
-                           f"{'' if index else ' ' + i.unit}<extra></extra>")))
+                           f"{'' if index else ' ' + t(i.unit)}<extra></extra>")))
     years = sorted({int(y) for _, values, _, _ in found for y in values.index})
     theme.plot(figure, 300, showlegend=True,
                xaxis={"tickmode": "array", "tickvals": years[::2] if len(years) > 7 else years,
@@ -93,7 +96,7 @@ def chart(i, found) -> None:
 
 def table(i, found) -> str:
     years = sorted({int(y) for _, values, _, _ in found for y in values.index}, reverse=True)
-    rows = ["| Year | " + " | ".join(name for name, *_ in found) + " |",
+    rows = ["| " + t("Year") + " | " + " | ".join(name for name, *_ in found) + " |",
             "|:---|" + "---:|" * len(found)]
     for year in years:
         cells = [area_profile.text(values.get(year), i.decimals) for _, values, _, _ in found]
@@ -106,45 +109,47 @@ def panel(data, pick) -> None:
     """The measure picker and the chart under it; picking reruns only this panel."""
     listed = available(data, pick.area)
     if not listed:
-        st.caption("No yearly figures are published for this area.")
+        st.caption(t("No yearly figures are published for this area."))
         return
     domains = {context.DOMAINS[d]: d for d in dict.fromkeys(i.domain for i in listed)}
     # A widget keeps what the reader last chose while its key stays the same, even when its
     # options change under it; so the key names the options.
-    subject = domains[st.pills("Subject", list(domains), key=subject_key(domains.values()),
-                               default=next(iter(domains)), required=True)]
+    subject = domains[st.pills(t("Subject"), list(domains), key=subject_key(domains.values()),
+                               default=next(iter(domains)), required=True, format_func=i18n.held(t))]
     names = {i.label: i.key for i in listed if i.domain == subject}
-    key = names[st.selectbox("Measure", list(names), key=measure_key(subject))]
+    key = names[st.selectbox(t("Measure"), list(names), key=measure_key(subject), format_func=i18n.held(t))]
     i = context.BY_KEY[key]
     found = lines(data, i, pick)
     if not found:
-        st.caption("No yearly figures are published for this area.")
+        st.caption(t("No yearly figures are published for this area."))
         return
     if found[0][0] == data.names[pick.area]:
         country = next((v for n, v, *_ in found if n == data.names['000']), None)
         st.markdown(sentence(i, found[0][0], found[0][1], None if pick.area == '000' else country))
     else:
-        st.caption(f"No yearly figures are published for {data.names[pick.area]}; the others are shown.")
+        st.caption(t("No yearly figures are published for {name}; the others are shown.", name=data.names[pick.area]))
     chart(i, found)
-    note = ("Index (2016 = 100), so that a municipality and the country share a scale." if i.key in INDEXED
-            else f"{i.unit[0].upper()}{i.unit[1:]}." if i.unit else "")
+    unit = t(i.unit)
+    note = (t("Index (2016 = 100), so that a municipality and the country share a scale.") if i.key in INDEXED
+            else f"{unit[0].upper()}{unit[1:]}." if unit else "")
     rest = []
     if i.key in {"municipal_tax", "land_tax"}:
-        rest.append("The latest point is the rate set for the following year.")
+        rest.append(t("The latest point is the rate set for the following year."))
     if i.key in {"temperature", "rain", "sunshine", "summer_days", "frost_days"}:
-        rest.append("Each point is one year; the figure in the profile above averages ten years.")
+        rest.append(t("Each point is one year; the figure in the profile above averages ten years."))
     if i.key in {"crime", "burglary", "new_homes", "unemployment", "road_injuries"}:
-        rest.append("Each point is a calendar year" + (
-            " (the average of that year and the two before it)." if i.key == "road_injuries" else "."))
+        rest.append(t("Each point is a calendar year (the average of that year and the two before it)."
+                      if i.key == "road_injuries" else "Each point is a calendar year."))
     if i.key in HOME_COUNTS:
-        rest.append("Counted on 1 January; the register has no count for 2021 and 2022.")
-    st.caption(" ".join([note, *rest, "Source: Statistics Denmark" + (
-        "; weather from DMI." if i.domain == "climate" else ".")]).strip())
-    with st.expander("Show as a table"):
+        rest.append(t("Counted on 1 January; the register has no count for 2021 and 2022."))
+    st.caption(" ".join([note, *rest, t("Source: Statistics Denmark; weather from DMI." if i.domain == "climate"
+                                        else "Source: Statistics Denmark.")]).strip())
+    with st.expander(t("Show as a table")):
         st.markdown(table(i, found))
 
 
 def draw(data, pick) -> None:
-    theme.section("How it has changed, year by year", "money", "show_chart")
-    st.caption(f"Compare how {data.names[pick.area]} and Denmark have changed. Pick a subject and a measure.")
+    theme.section(t("How it has changed, year by year"), "money", "show_chart")
+    st.caption(t("Compare how {name} and Denmark have changed. Pick a subject and a measure.",
+                 name=data.names[pick.area]))
     panel(data, pick)

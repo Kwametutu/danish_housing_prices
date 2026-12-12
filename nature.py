@@ -12,23 +12,26 @@ import checklist
 import climate
 import context
 import housing
+import i18n
 import theme
+from i18n import mark, t
 
 LAYERS = housing.DATA / "geo" / "nature"
 OUTLINES = housing.DATA / "geo" / "municipalities.geojson"
 # key -> (name on the button, fill colour). Checked to stay apart for colour-blind readers.
 SHAPES = {
-    "sea_flood": ("2150 flood zone", "#2563eb"),
-    "natura": ("Natura 2000", "#16a34a"),
-    "preserved": ("Conservation areas", "#c2185b"),
+    "sea_flood": (mark("2150 flood zone"), "#2563eb"),
+    "natura": (mark("Natura 2000"), "#16a34a"),
+    "preserved": (mark("Conservation areas"), "#c2185b"),
 }
-CHOICES = {**{key: name for key, (name, _) in SHAPES.items()}, "bathing": "Bathing spots"}
+CHOICES = {**{key: name for key, (name, _) in SHAPES.items()}, "bathing": mark("Bathing spots")}
 SHOWN_FIRST = ["sea_flood", "natura", "bathing"]
-PARTS = {"land": "Flood and nature", "weather": "Weather", "future": "Climate ahead"}
-RATINGS = {"Excellent": "#0369a1", "Good": "#0d9488", "Sufficient": "#d97706",
-           "Poor": "#b91c1c", "Not yet rated": "#6b7280"}
+PARTS = {"land": mark("Flood and nature"), "weather": mark("Weather"), "future": mark("Climate ahead")}
+# The ratings as the map files hold them, in English.
+RATINGS = {mark("Excellent"): "#0369a1", mark("Good"): "#0d9488", mark("Sufficient"): "#d97706",
+           mark("Poor"): "#b91c1c", mark("Not yet rated"): "#6b7280"}
 CARDS = (("sea_flood", "%"), ("natura", "%"), ("preserved", "%"), ("bathing", ""))
-MEANING = (
+MEANING = mark(
     "**Flood zone 2150**: land the sea would reach in a storm surge expected once in 100 "
     "years, with the sea level of 2150 if emissions stay high. It is the state's draft map "
     "and counts today's dikes. It leaves out flooding from rain, rivers and groundwater.\n\n"
@@ -91,9 +94,9 @@ def _map(code: str, chosen: list[str]) -> None:
                 figure.add_trace(go.Scattermap(
                     lon=[f["geometry"]["coordinates"][0] for f in here],
                     lat=[f["geometry"]["coordinates"][1] for f in here],
-                    mode="markers", name=rating, marker={"size": 11, "color": colour},
+                    mode="markers", name=t(rating), marker={"size": 11, "color": colour},
                     text=[f["properties"]["name"] for f in here],
-                    hovertemplate="%{text}<br>Water: " + rating + "<extra></extra>",
+                    hovertemplate=t("%{{text}}<br>Water: {rating}<extra></extra>", rating=t(rating)),
                 ))
     else:  # a map needs one trace, even an empty one
         figure.add_trace(go.Scattermap(lon=[], lat=[], showlegend=False))
@@ -103,16 +106,17 @@ def _map(code: str, chosen: list[str]) -> None:
              "zoom": zoom, "layers": layers},
         height=460, margin={"l": 0, "r": 0, "t": 0, "b": 0},
         paper_bgcolor="rgba(0,0,0,0)", showlegend=any(t.showlegend is not False for t in figure.data),
-        legend={"orientation": "h", "y": 0.01, "x": 0.01, "title": {"text": "Bathing water"},
+        legend={"orientation": "h", "y": 0.01, "x": 0.01, "title": {"text": t("Bathing water")},
                 "bgcolor": "rgba(15,23,42,.75)" if dark else "rgba(255,255,255,.85)"},
     )
+    theme.figures(figure)
     st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
 
 
 def ranked(data, chosen: str) -> str:
     """Every municipality by the share of its land the sea could flood, as a narrow table."""
     frame = data.facts.reindex(data.towns).sort_values("sea_flood", ascending=False)
-    rows = ["| Municipality | Flood % | Natura % | Bathing |", "|:---|---:|---:|---:|"]
+    rows = [t("| Municipality | Flood % | Natura % | Bathing |"), "|:---|---:|---:|---:|"]
     for code, row in frame.iterrows():
         name = f"**{data.names[code]}** :blue[●]" if code == chosen else data.names[code]
         figures = (area_profile.text(row.sea_flood, 1), area_profile.text(row.natura, 1),
@@ -122,21 +126,21 @@ def ranked(data, chosen: str) -> str:
 
 
 def draw(data, pick) -> None:
-    part = st.segmented_control(
-        "Show", list(PARTS), format_func=PARTS.get, default="land", required=True, key="part",
-        bind="query-params", persist_state="session", label_visibility="collapsed",
+    part = i18n.choose(
+        st.segmented_control, t("Show"), list(PARTS), names=PARTS.get, default="land", required=True,
+        key="part", persist_state="session", label_visibility="collapsed",
     )
     {"land": land, "weather": climate.draw_weather, "future": climate.draw_future}[part](data, pick)
 
 
 def land(data, pick) -> None:
     code, name = pick.area, data.names[pick.area]
-    st.markdown(f"#### Nature and flood risk in {name}")
+    st.markdown("#### " + t("Nature and flood risk in {name}", name=name))
     one = data.levels[code] == "municipality"
     published = any(area_profile.value(data, code, key) is not None for key, _ in CARDS)
     if not published:
-        st.info(f"These land figures are calculated for each municipality, not for {name}. "
-                "Pick a municipality under Area.")
+        st.info(t("These land figures are calculated for each municipality, not for {name}. "
+                  "Pick a municipality under Area.", name=name))
     with st.container(key="cards_nature"):
         for key, unit in CARDS if published else ():
             indicator = context.BY_KEY[key]
@@ -144,37 +148,40 @@ def land(data, pick) -> None:
             note = None
             if one and mine is not None:
                 more = int((data.facts.reindex(data.towns)[key] > mine).sum())
-                note = f"{more} of {len(data.towns) - 1} have more"
+                note = t("{more} of {count} have more", more=more, count=len(data.towns) - 1)
             st.metric(
-                indicator.label, area_profile.text(mine, indicator.decimals) + (unit if mine is not None else ""),
-                note, delta_color="off", delta_arrow="off", border=True, help=indicator.help,
+                t(indicator.label),
+                area_profile.text(mine, indicator.decimals) + (i18n.percent_gap() + unit if mine is not None and unit
+                                                                else ""),
+                note, delta_color="off", delta_arrow="off", border=True, help=t(indicator.help),
             )
     air = area_profile.value(data, code, "pm25")
     if air is not None:
-        st.caption(
-            f"Fine particles in the air: {air:.1f} µg/m³ on average in {data.periods['pm25']}. "
-            "This differs little from one municipality to another; a busy street can be much higher."
-        )
+        st.caption(t(
+            "Fine particles in the air: {air:.1f} µg/m³ on average in {period}. "
+            "This differs little from one municipality to another; a busy street can be much higher.",
+            air=air, period=i18n.period(data.periods["pm25"]),
+        ))
 
     if one:
         chosen = st.pills(
-            "Show on the map", list(CHOICES), selection_mode="multi", format_func=CHOICES.get,
+            t("Show on the map"), list(CHOICES), selection_mode="multi", format_func=i18n.held(lambda k: t(CHOICES[k])),
             default=None if "layers" in st.session_state else SHOWN_FIRST, key="layers",
             persist_state="session",
         )
         _map(code, chosen)
-        st.caption(MEANING)
+        st.caption(t(MEANING))
     elif published:
-        st.info("Pick a municipality under Area to see its map.")
+        st.info(t("Pick a municipality under Area to see its map."))
 
-    theme.section("Check the address itself", "nature", "search")
+    theme.section(t("Check the address itself"), "nature", "search")
     wanted = ("Flood risk", "Noise", "Soil pollution")
     st.markdown("\n".join(
-        f"- {question} {', '.join(f'[{label}]({url})' for label, url in tools)}"
+        f"- {t(question)} {', '.join(f'[{t(label)}]({url})' for label, url in tools)}"
         for question, tools in checklist.LOOK_UP if question.startswith(wanted)
     ))
-    with st.expander(f"All {len(data.towns)} municipalities, most exposed to the sea first"):
-        st.caption("Flood %: land a rare storm could flood by 2150 (draft map). Natura %: land "
-                   "in Natura 2000 areas. Bathing: spots with excellent water. A dash: not "
-                   "published.")
+    with st.expander(t("All {count} municipalities, most exposed to the sea first", count=len(data.towns))):
+        st.caption(t("Flood %: land a rare storm could flood by 2150 (draft map). Natura %: land "
+                     "in Natura 2000 areas. Bathing: spots with excellent water. A dash: not "
+                     "published."))
         st.markdown(ranked(data, code))
