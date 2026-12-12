@@ -268,6 +268,17 @@ def test_the_language_switch_keeps_every_choice_and_the_address():
     assert any(m.value.startswith("#### What you pay in tax") for m in app.markdown)
 
 
+def test_the_drop_down_names_areas_in_danish_and_the_address_in_english():
+    # The app reloads its modules when a test runs it, so take the ones now loaded.
+    now, language = sys.modules["views"], sys.modules["i18n"]
+    data = now.load(now.data_version())
+    with language.using("da"):
+        assert now.shown_option(data, "101") == "København (Hovedstadsområdet)"
+        assert now.shown_option(data, "400") == "Bornholm (kommune)"
+        assert now.shown_option(data, "07") == "Hele Fyn"
+    assert now.option(data, "101") == "Copenhagen (Greater Copenhagen)"
+
+
 def test_a_danish_link_holds_the_english_names_and_opens_the_same_page():
     app = AppTest.from_file("../app.py", default_timeout=90)
     app.query_params.update({"lang": "da", "view": "Taxes", "area": "Odense (Funen)", "type": "Flats"})

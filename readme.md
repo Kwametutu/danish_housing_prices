@@ -172,6 +172,30 @@ next run tries again. Every figure that did change is listed, old and new, in
 - **An area:** add its province to `housing.PROVINCES`, run the pipeline with `--force`, then
   `scripts/build_map.py` and `scripts/build_environment.py`.
 
+## Languages
+
+The page is in English and Danish; the EN | DA switch in the header chooses, and `?lang=da` in
+a link opens it in Danish. The address always holds the English names of the page, area and
+property type, so a link opens the same page in either language. `i18n.py` holds the machinery and
+`locales/da.json` the Danish, keyed by the English text.
+
+- **A new text:** write it as `t("English text")`, with a named place for every figure
+  (`t("{count} municipalities", count=n)`, never an f-string), or `mark("English text")` where it is
+  stored and translated later. Add its Danish to `locales/da.json`. `tests/test_i18n.py` fails on a
+  text without Danish, a Danish text no code uses, places that differ, and English or English
+  decimals left on any page drawn in Danish. Plurals get one text for each form.
+- **Figures and dates:** use `i18n.number`, `i18n.day`, `i18n.quarter` and `i18n.period`; a chart
+  drawn through `theme.plot` takes Danish separators by itself. A word with two Danish meanings
+  takes a context (`t("Flats", "type")`, key `type::Flats`).
+- **A new language:** add it to `i18n.LANGUAGES` and add `locales/<code>.json`; the tests then
+  check it like Danish once they are pointed at it.
+- **Review:** the Danish was written without a native speaker. `locales/review_list.md` lists the
+  eighty strings to check first (headline claims, tax and law, money and risk), with what was looked
+  up in Den Danske Ordbog and what is a judgement call. Three things stay as they are in Danish:
+  numbers in the tax table's columns and on sliders (Streamlit formats them in English), month
+  names on chart axes (Plotly has no Danish names loaded), and the licence terms quoted from
+  Finans Danmark's and Statistics Denmark's English pages.
+
 ## What the areas include
 
 Municipalities follow Statistics Denmark's

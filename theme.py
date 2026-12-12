@@ -346,6 +346,9 @@ def figures(figure: go.Figure) -> None:
         return
     figure.update_layout(separators=",.")
     for axis in (figure.layout.xaxis, figure.layout.yaxis):
+        # "20k" is English shorthand; Danish writes the whole number, 20.000.
+        if axis.exponentformat is None:
+            axis.exponentformat = "none"
         if axis.ticksuffix:
             axis.ticksuffix = i18n.localise("0" + axis.ticksuffix)[1:]
 

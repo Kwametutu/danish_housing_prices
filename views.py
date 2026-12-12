@@ -209,9 +209,10 @@ def shown_option(data: Data, code: str) -> str:
     """An area as the reader sees it in a drop-down: ``option`` in the reader's language."""
     if data.levels[code] != "municipality":
         return data.names[code]
-    name = data.names.english(code)
-    group = t("municipality") if data.groups[code] == name else i18n.translated(data.groups[code])
-    return f"{name} ({group})"
+    # Bornholm is both a municipality and its own group.
+    group = (t("municipality") if data.groups[code] == data.names.english(code)
+             else i18n.translated(data.groups[code]))
+    return f"{data.names[code]} ({group})"
 
 
 def earlier_option(data: Data, code: str) -> str:
