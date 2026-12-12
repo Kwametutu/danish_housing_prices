@@ -69,11 +69,48 @@ flowchart LR
 | Refresh by hand | `uv run python pipeline.py` |
 | Download everything again | `uv run python pipeline.py --force` |
 | Rebuild from the files already downloaded | `uv run python pipeline.py --offline` |
-| Publish a revision you have checked | `uv run python pipeline.py --accept-revisions` |
+| Publish a revision you have checked | `uv run python pipeline.py --accept-<key>` for the one guard that refused (below); `--accept-revisions` accepts every guard at once |
+| Check that the refresh is alive and nothing has gone quiet | `uv run python scripts/health_check.py` (exit 1 and the cause when not) |
 | Set up the scheduled job on a Mac | `./scripts/install_schedule.sh` |
 | Run the scheduled job now | `launchctl kickstart gui/$(id -u)/com.kwametutu.housing-refresh` |
 
-The log is `~/Library/Logs/danish_housing_refresh.log`.
+The log is `~/Library/Logs/danish_housing_refresh.log`. Each run writes its start, the rows of every
+table it built, its end and its duration in seconds; the job adds the duration of the tests. After a
+push the job checks with `git ls-remote` that `origin/main` is the commit it pushed, which the host
+redeploys from. The live page runs in JavaScript, so a script cannot read its data date: after a
+publication that matters, open the app and read the dates on the Sources page by eye.
+
+### What a person can accept
+
+A refusal names the key that accepts it. Each key switches off its own guard only, so accepting one
+kind of change never waives another (`--accept-revisions` is all of them).
+
+| Key | Accepts |
+|:---|:---|
+| `--accept-trimmed-history` | Published yearly figures that have left the history. They are then listed in `data/gold/revisions.csv` with an empty new value |
+| `--accept-older-release` | A publisher, or a reference table, showing an older release than the one published |
+| `--accept-lost-categories` | A category that a question asking for all of them no longer gets |
+| `--accept-rewritten-figures` | Settled figures that are not prices having been rewritten (taxes, home counts, area figures, a measure's history) |
+| `--accept-rewritten-prices` | Prices having moved more than the guards allow, or settled prices having been rewritten |
+| `--accept-reference-rebuild` | A rebuilt distance or climate table that is smaller, has lost a postcode or area, or whose typical figure moved outside 0.65 to 1.5 times (distances) or 0.7 to 1.4 times (climate). A table whose typical figure is under 0.4 or over 2.5 times the published (distances), under 0.25 or over 4 times (climate), or that has under 60% of the published rows, is never accepted: its unit or source is wrong |
+
+Figures that are removed, not only changed, are in `revisions.csv` with the new value empty.
+
+### Rolling back a data commit
+
+The job commits as `data: new release from the publishers` (or `data: downloads kept while a quarter
+is completed`). If a published figure turns out to be wrong, `git revert <commit>` in the main
+checkout, run the tests and push: the app returns to the earlier gold files. The job's checkout then
+holds the release dates of the reverted state, so its next run is expected to ask the publishers
+again and publish the same delivery again; fix the cause first (the guard, or `--accept-...`), or revert
+again. Not yet tried on this repository.
+
+### The history tables
+
+Each table in `data/bronze/history_*.csv` is asked from the first period, anchored at
+`context.HISTORY_FIRST` (2016; 2018 for three measures), so that no year slides out. The last year
+of the population history is read from the table, so nothing is bumped by hand. When a publisher does
+trim a window, the refusal names the figures and `--accept-trimmed-history` publishes the rest.
 
 ### What stops a publication
 
@@ -96,7 +133,9 @@ next run tries again. Every figure that did change is listed, old and new, in
 
 | If the log says | Do this |
 |:---|:---|
-| `failed: refused, ... history rewritten`, `... months have changed`, `... times what is published` | Check that the publisher announced a revision, run with `--accept-revisions`, read `data/gold/revisions.csv`, commit and push |
+| `failed: refused, ... history rewritten`, `... months have changed`, `... times what is published` | Check that the publisher announced a revision, run with the key the message names (`--accept-rewritten-figures` or `--accept-rewritten-prices`), read `data/gold/revisions.csv`, commit and push |
+| `failed: refused, ... published yearly figures are now missing` | The window of a history table moved on. Run with `--accept-trimmed-history`; the removed figures are in `revisions.csv` |
+| `failed: refused, fact_postcode_distances.csv ...` or `fact_climate_outlook.csv ...` | A reference table that was rebuilt is smaller, older or on another scale than the published one. Look at the message: repair the build, or if the change is meant run with `--accept-reference-rebuild` (smaller, moved) or `--accept-older-release` (older) |
 | `failed: refused, ... rows missing`, `... missing ...`, `... no longer holds ...` | The publisher sent part of a table or changed its codes. Wait one run; if it persists, open the table at the publisher and adjust `context.py`, with a test |
 | `failed: refused, ... older release` | The publisher's server is behind. It normally clears by itself |
 | `failed: refused, ... missing areas ['084', '085']` | From 2027 Region Hovedstaden and Region Sjælland become Region Østdanmark (086). Add it in `housing.py` and retire the two old codes |
@@ -105,18 +144,21 @@ next run tries again. Every figure that did change is listed, old and new, in
 | `failed: could not reach GitHub` | The network was down for all three tries; the next run catches up |
 | `failed: ... offered no file` | Finans Danmark's table server has no data API and its form changed (`extract.py`) |
 | `stale: X has released nothing for N days` | Look at the publisher's page. A yearly table may have been replaced by a new table number |
-| nothing for two days | `launchctl print gui/$(id -u)/com.kwametutu.housing-refresh` |
+| nothing for two days | `launchctl print gui/$(id -u)/com.kwametutu.housing-refresh`. The second job (`com.kwametutu.housing-health`, daily at 10:05, `scripts/health_check.py`) notifies once a day for each cause: the last good run is over two days old, a source is overdue, a manual source is older than its rhythm, or the rules in `rules.py` no longer cover the year |
+| `waiting: ... nothing published yet` | A new quarter has begun but one table is still to come. What was downloaded is kept, so the next run fetches nothing until the publisher releases the rest |
+| The notification says the tests ran out of time | The job allows 1500 s for the suite and logs `tests: exit N after S s`; compare S with the limit before it is reached |
 
 ## Upkeep once a year
 
 | What | How |
 |:---|:---|
 | Tax rates, fees and buying rules | Check each source listed in `rules.py`, change the figures, `CHECKED` and `LAST_YEAR`. The page warns once `LAST_YEAR` has passed |
+| The sources refreshed by hand | OpenStreetMap, Overture and DMI's atlas carry their dates in `data/reference/*_source.json`. `scripts/health_check.py` notifies when one is older than `checks.MANUAL` allows (about 460 days), and the rebuilt tables are held against the published ones by `reference.py` |
 | Population projection | It gets a new table number each year: change `FRKM126` in `context.py`, `checks.py` |
 | Nature, air and flood figures | `uv run --with geopandas --with pyogrio python scripts/build_environment.py /tmp/env`, then `uv run python pipeline.py --offline`, test, commit |
 | Municipal borders | Only if they change: `uv run --with geopandas python scripts/build_map.py /tmp/env` |
-| DMI's Climate Atlas | When DMI releases a new version, download its "All-indicators" spreadsheet from [Zenodo](https://doi.org/10.5281/zenodo.17491764), run `uv run --no-project --with openpyxl python -I scripts/build_outlook.py SPREADSHEET`, change `VERSION` and `RETRIEVED` in `climate.py`, then `uv run python pipeline.py --offline`, test, commit |
-| Distances to day care and school | In December: download Geofabrik's [Denmark extract](https://download.geofabrik.de/europe/denmark-latest.osm.pbf), run `uv run --with duckdb python scripts/fetch_overture.py` after setting `RELEASE` in it to the newest [Overture release](https://docs.overturemaps.org/), then `uv run --with osmium --with pyproj --with scipy --with shapely --with pandas python scripts/build_distances.py denmark.osm.pbf`, `uv run python pipeline.py --offline --accept-revisions`, test, commit. The page shows the map date, so a missed year is visible there |
+| DMI's Climate Atlas | When DMI releases a new version, download its "All-indicators" spreadsheet from [Zenodo](https://doi.org/10.5281/zenodo.17491764), run `uv run --no-project --with openpyxl python -I scripts/build_outlook.py SPREADSHEET` (keep the spreadsheet's file name: the version, such as `v2025a`, is read from it and written to `outlook_source.json` and the table), change `VERSION` and `RETRIEVED` in `climate.py` to match (a test checks it), then `uv run python pipeline.py --offline` (add `--accept-reference-rebuild` if its message says the typical figures moved), test, commit |
+| Distances to day care and school | In December: download Geofabrik's [Denmark extract](https://download.geofabrik.de/europe/denmark-latest.osm.pbf), run `uv run --with duckdb python scripts/fetch_overture.py` after setting `RELEASE` in it to the newest [Overture release](https://docs.overturemaps.org/), then `uv run --with osmium --with pyproj --with scipy --with shapely --with pandas python scripts/build_distances.py denmark.osm.pbf`, `uv run python pipeline.py --offline` (the rebuild of December 2026 moved the typical day-care figure to 0.81 times the earlier one, which passes; add `--accept-reference-rebuild` only when the message asks for it), test, commit. The page shows the map date, so a missed year is visible there |
 
 ## Adding to it
 
@@ -184,7 +226,7 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/bronze/postnr2.csv` | `extract.py` | Statistics Denmark API, table `POSTNR2`: residents by municipality and postcode |
 | `data/bronze/dmi_climate.csv` | `extract.py` | [DMI's climate data API](https://opendataapi.dmi.dk/v2/climateData), yearly values |
 | `data/bronze/energinet_capacity.csv` | `extract.py` | Energi Data Service, dataset `CapacityPerMunicipality`, latest month |
-| `data/reference/climate_outlook.csv` | `scripts/build_outlook.py` | DMI's Klimaatlas v2025a spreadsheet |
+| `data/reference/climate_outlook.csv`, `outlook_source.json` | `scripts/build_outlook.py` | DMI's Klimaatlas v2025a spreadsheet (version and date of retrieval) |
 | `data/bronze/nuts_v1_2007_dk.csv` | `extract.py` | NUTS classification download |
 | `data/bronze/history_*.csv` | `extract.py` | Statistics Denmark API: the same tables as the files below, asked for about the last ten years (`context.HISTORY_WHEN`); population on 1 October of each year |
 | `data/bronze/*.csv` (the rest) | `extract.py` | Statistics Denmark API, one file per question in `context.QUERIES` |

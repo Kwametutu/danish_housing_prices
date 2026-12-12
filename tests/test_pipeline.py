@@ -301,7 +301,15 @@ def test_a_quarter_with_a_whole_table_missing_waits(tmp_path):
     half = edit("ejen77.csv", without_newest)
     result = pipeline.run(tmp_path, Fake(half, stamp="2027-03-01T08:00:00"))
     assert result.startswith("waiting:")
-    assert checksums(tmp_path) == before
+    after = checksums(tmp_path)
+    # Nothing is published: gold and silver, with the release dates, stay as they were ...
+    assert {k: v for k, v in after.items() if not k.startswith("bronze")} == {
+        k: v for k, v in before.items() if not k.startswith("bronze")}
+    # ... but what was downloaded is kept, so the next run does not fetch it again.
+    assert after["bronze/ej56.csv"] != before["bronze/ej56.csv"]
+    again = Fake(half, stamp="2027-03-01T08:00:00")
+    assert pipeline.run(tmp_path, again).startswith("waiting:")
+    assert again.downloads == 0
     assert pipeline.run(tmp_path, Fake(stamp="2027-03-02T08:00:00")).startswith("published")
 
 

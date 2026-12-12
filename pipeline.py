@@ -17,6 +17,7 @@ import json
 import os
 import signal
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -29,6 +30,7 @@ import history
 import housing
 import market
 import postcodes
+import reference
 import weather
 
 FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
@@ -196,13 +198,18 @@ def _write_all(files: dict[Path, str]) -> None:
             part.unlink(missing_ok=True)
 
 
-def run(root: Path, source, force=False, offline=False, accept_revisions=False) -> str:
+def run(root: Path, source, force=False, offline=False, accept_revisions=False,
+        accept: tuple[str, ...] = ()) -> str:
     """One refresh of the data folder ``root``; returns what happened.
 
-    Raises ``checks.Refused`` when the delivery must not be published.
+    Raises ``checks.Refused`` when the delivery must not be published. A person can accept
+    what a guard refused: ``accept`` names the guards (the keys of ``checks.ACCEPTS``) and
+    ``accept_revisions`` stands for all of them.
     """
+    ok = checks.accepted(accept_revisions, accept)
     sources_file = root / "gold" / "sources.json"
     published = json.loads(sources_file.read_text(encoding="utf-8")) if sources_file.exists() else None
+    fetched: dict[str, str] = {}
     if offline:
         raw = {n: _bronze(root, n) for n in checks.EXPECTED}
         releases = published
@@ -212,7 +219,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         for name, stamp in releases.get("table_updated", {}).items():
             if stamp is None and published:
                 releases["table_updated"][name] = published.get("table_updated", {}).get(name)
-        if published and not accept_revisions and (back := gone_back(published, releases)):
+        if published and not ok("older-release") and (back := gone_back(published, releases)):
             raise checks.Refused(f"{', '.join(back)} shows an older release than the one published")
         for name, days in checks.overdue(releases, dt.date.today()):
             log(f"stale: {name} has released nothing for {days} days ({checks.RHYTHM[name]})")
@@ -231,7 +238,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     for warning in context.unknown_columns(raw):
         log(f"warning: {warning}")
     held_raw = {n: _bronze(root, n) for n in context.QUERIES if (root / "bronze" / n).exists()}
-    if not accept_revisions and (lost := context.lost_categories(held_raw, raw)):
+    if not ok("lost-categories") and (lost := context.lost_categories(held_raw, raw)):
         raise checks.Refused("; ".join(lost))
     try:
         history.check_newest(raw)
@@ -247,30 +254,35 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
         history.check(gold[history.FACT], gold[AREA_FACTS], municipalities)
         postcodes.check(gold[postcodes.FACT])
         distances.check(gold[distances.FACT], gold[postcodes.DIM])
+        for spec in (reference.DISTANCES, reference.OUTLOOK):
+            if (root / "gold" / spec.name).exists():
+                log(reference.hold(spec, _held(root, spec.name), gold[spec.name],
+                                   ok("reference-rebuild"), ok("older-release")))
         restated = []
         if (root / "gold" / postcodes.FACT).exists():
             restated.append(postcodes.compare(
                 _held(root, postcodes.FACT), gold[postcodes.FACT], _held(root, postcodes.DIM),
-                gold[postcodes.DIM], accept_revisions))
+                gold[postcodes.DIM], ok("rewritten-prices")))
         if (root / "gold" / TAX_RATES).exists():
             restated.append(context.compare_taxes(
-                _held(root, TAX_RATES), gold[TAX_RATES], accept_revisions))
+                _held(root, TAX_RATES), gold[TAX_RATES], ok("rewritten-figures")))
         if (root / "gold" / HOME_STOCK).exists():
             restated.append(context.compare_home_stock(
-                _held(root, HOME_STOCK), gold[HOME_STOCK], accept_revisions))
+                _held(root, HOME_STOCK), gold[HOME_STOCK], ok("rewritten-figures")))
         if (root / "gold" / history.FACT).exists():
             restated.append(history.compare(
-                _held(root, history.FACT), gold[history.FACT], accept_revisions))
+                _held(root, history.FACT), gold[history.FACT], ok("rewritten-figures"),
+                ok("trimmed-history")))
         if (root / "gold" / AREA_FACTS).exists():
             restated.append(context.compare(
                 _held(root, AREA_FACTS), gold[AREA_FACTS], _held(root, ECONOMY), gold[ECONOMY],
-                municipalities, accept_revisions))
+                municipalities, ok("rewritten-figures")))
     except context.Bad as reason:
         raise checks.Refused(str(reason)) from reason
 
     waiting = None
     try:
-        checks.tables({name: gold[name] for name in FACTS}, areas, accept_revisions)
+        checks.tables({name: gold[name] for name in FACTS}, areas, ok("rewritten-prices"))
     except checks.Waiting as reason:
         waiting = reason
     # The postcode tables must have reached the same quarter as the municipal ones.
@@ -286,14 +298,22 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
             new = pd.read_csv(
                 pd.io.common.StringIO(texts[name]), dtype={"area_code": str, "property_code": str}
             )
-            revisions.append(checks.compare(name, held, new, accept_revisions))
+            revisions.append(checks.compare(name, held, new, ok("rewritten-prices")))
+    log("rows: " + ", ".join(f"{name.removesuffix('.csv')} {len(frame):,}" for name, frame in gold.items()))
     if waiting:
         released = releases.get("finans_danmark_released")
         if not offline and released:
             days = (dt.date.today() - dt.date.fromisoformat(released[:10])).days
             if days > PRICES_MAY_WAIT:
                 log(f"stale: the new prices have been incomplete for {days} days")
-        return f"waiting: {waiting}; nothing published yet"
+        kept = ""
+        if not offline:
+            # What was downloaded is as received and valid, so it is kept and the next run does not
+            # fetch it again. The release dates in gold/sources.json move only on publication.
+            _write_all({root / "bronze" / name: text for name, text in raw.items()}
+                       | {root / "bronze" / "manifest.json": _manifest(root, raw, releases)})
+            kept = f"; {len(fetched)} downloaded files kept"
+        return f"waiting: {waiting}; nothing published yet{kept}"
     revisions += restated
     revisions = [r for r in revisions if len(r)]
     revised = pd.concat(revisions, ignore_index=True) if revisions else pd.DataFrame()
@@ -316,7 +336,8 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False) 
     _write_all(files)
 
     rows = " and ".join(f"{len(gold[name]):,}" for name in FACTS)
-    return f"published: {rows} rows; {len(revised)} earlier figures revised"
+    removed = int(revised.new.isna().sum()) if len(revised) else 0
+    return f"published: {rows} rows; {len(revised)} earlier figures revised or removed ({removed} removed)"
 
 
 def _manifest(root: Path, raw: dict[str, str], releases: dict) -> str:
@@ -331,18 +352,23 @@ def _manifest(root: Path, raw: dict[str, str], releases: dict) -> str:
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0], allow_abbrev=False)
     parser.add_argument("--force", action="store_true", help="download even if nothing is new")
     parser.add_argument("--offline", action="store_true", help="rebuild from data/bronze")
     parser.add_argument("--accept-revisions", action="store_true",
-                        help="publish although much of the settled history changed")
+                        help="accept every guard below at once (use a narrower key when one will do)")
+    for key, what in checks.ACCEPTS.items():
+        parser.add_argument(f"--accept-{key}", action="append_const", const=key, dest="accept",
+                            default=[], help=f"accept {what}")
     parser.add_argument("--data", type=Path, default=housing.DATA, help="data folder")
     options = parser.parse_args(argv)
     signal.signal(signal.SIGALRM, _time_up)
     signal.alarm(TIME_LIMIT)
+    began = time.monotonic()
+    log(f"started (limit {TIME_LIMIT // 60} minutes)")
     try:
         result = run(options.data, extract.Publishers(), options.force, options.offline,
-                     options.accept_revisions)
+                     options.accept_revisions, tuple(options.accept))
     except checks.Refused as reason:
         log(f"failed: refused, {reason}")
         return 1
@@ -351,6 +377,7 @@ def main(argv=None) -> int:
         return 1
     finally:
         signal.alarm(0)
+        log(f"finished after {time.monotonic() - began:.0f} s")
     log(result)
     return 0
 

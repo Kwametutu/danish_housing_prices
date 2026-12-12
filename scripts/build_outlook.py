@@ -1,7 +1,7 @@
 """Write data/reference/climate_outlook.csv from DMI's Climate Atlas.
 
 Run by hand when DMI publishes a new version (about once a year), with the spreadsheet
-"DMI_Klimaatlas_<version>_All-indicators.xlsx" from its Zenodo record
+"DMI_Klimaatlas_<version>_All-indicators.xlsx" (keep the file name: the version is read from it) from its Zenodo record
 (https://doi.org/10.5281/zenodo.17491764 for v2025a):
 
     uv run --no-project --with openpyxl python -I scripts/build_outlook.py SPREADSHEET
@@ -10,6 +10,9 @@ DMI asks to be named as the source, with the version.
 """
 
 import csv
+import datetime as dt
+import json
+import re
 import sys
 from pathlib import Path
 
@@ -28,7 +31,8 @@ SCENARIOS = {"Reference": "reference", "Low (RCP2.6)": "low", "Medium (RCP4.5)":
 # Denmark among the municipalities.
 OTHER_NAMES = {"Denmark": "000", "Vesthimmerland": "820"}
 COLUMNS = ["area_code", "measure", "scenario", "period", "value", "value_low", "value_high",
-           "change", "change_low", "change_high", "change_unit"]
+           "change", "change_low", "change_high", "change_unit", "version"]
+SOURCE = REPO / "data" / "reference" / "outlook_source.json"
 
 
 def municipality_codes() -> dict[str, str]:
@@ -45,7 +49,16 @@ def number(cell) -> str:
     return f"{float(cell):.2f}"
 
 
+def version_of(spreadsheet: str) -> str:
+    """The Atlas version in the file name, e.g. v2025a; the table carries it row by row."""
+    found = re.search(r"Klimaatlas_(v\d{4}[a-z])_", Path(spreadsheet).name)
+    if not found:
+        raise SystemExit("the version (such as v2025a) is not in the spreadsheet's file name")
+    return found.group(1)
+
+
 def main(spreadsheet: str) -> None:
+    version = version_of(spreadsheet)
     codes = municipality_codes() | OTHER_NAMES
     sheet = openpyxl.load_workbook(spreadsheet, read_only=True, data_only=True)["Data"]
     rows = sheet.iter_rows(values_only=True)
@@ -72,6 +85,7 @@ def main(spreadsheet: str) -> None:
             number(row[at["Median"]]), number(row[at["10th pct."]]), number(row[at["90th pct."]]),
             number(row[at["Median (change)"]]), number(row[at["10th pct (change)"]]),
             number(row[at["90th pct. (change)"]]), row[at["Units (change)"]],
+            version,
         ])
     if unknown:
         raise SystemExit("names not in the classification: " + ", ".join(sorted(unknown)))
@@ -85,6 +99,10 @@ def main(spreadsheet: str) -> None:
         writer = csv.writer(file, lineterminator="\n")
         writer.writerow(COLUMNS)
         writer.writerows(sorted(found))
+    SOURCE.write_text(json.dumps({
+        "source": "DMI Klimaatlas, All-indicators spreadsheet", "version": version,
+        "retrieved": dt.date.today().isoformat(), "doi": "https://doi.org/10.5281/zenodo.17491764",
+    }, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {OUT} ({len(found)} rows, {len(areas)} municipalities)")
 
 

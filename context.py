@@ -557,9 +557,10 @@ def compare_home_stock(held: pd.DataFrame, stock: pd.DataFrame, accept: bool = F
                   f"area {first.area_code} for {first.year}")
     if len(changed) > HOME_STOCK_REWRITTEN * len(held) and not accept:
         raise Bad(f"home stock: {len(changed)} of {len(held)} published counts changed")
+    listed = pd.concat([changed, gone])  # a count that is gone has an empty new value
     return _revisions(HOME_STOCK, zip(
-        changed.area_code, changed.year, changed.type + "_" + changed.lived_in,
-        changed.homes_old, changed.homes))
+        listed.area_code, listed.year, listed.type + "_" + listed.lived_in,
+        listed.homes_old, listed.homes))
 
 
 def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
@@ -728,8 +729,9 @@ def compare_taxes(held: pd.DataFrame, taxes: pd.DataFrame, accept: bool = False)
     if len(leap) and not accept:
         first = leap.iloc[0]
         raise Bad(f"{first.tax} tax in area {first.area_code} leaps to {first.rate} in {first.year}")
+    listed = pd.concat([changed, gone])  # a rate that is gone has an empty new value
     return _revisions("fact_tax_rates.csv", zip(
-        changed.area_code, changed.year, changed.tax, changed.rate_old, changed.rate))
+        listed.area_code, listed.year, listed.tax, listed.rate_old, listed.rate))
 
 
 def economy(raw: dict[str, str]) -> pd.DataFrame:
@@ -815,9 +817,10 @@ def compare(held_areas: pd.DataFrame, areas: pd.DataFrame,
         if not low <= ratio <= high and not accept:
             raise Bad(f"{key}: the typical figure is {ratio:.2f} times what is published")
     restated = here[(here.period == here.period_old) & ((here.value - here.value_old).abs() > 0.005)]
+    # A figure that is gone (also a small municipality's now and then) has an empty new value.
+    listed = pd.concat([restated, gone.assign(period=gone.period_old)])
     found = [_revisions("fact_area_indicators.csv", zip(
-        restated.area_code, restated.period, restated.indicator,
-        restated.value_old, restated.value))]
+        listed.area_code, listed.period, listed.indicator, listed.value_old, listed.value))]
 
     for name, part in held_national.groupby("series"):
         new = national[national.series == name]
