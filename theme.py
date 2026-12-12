@@ -120,6 +120,10 @@ CSS = """<style>
 [class*='st-key-cards'] > div { width: 100% !important; height: 100%; }
 [class*='st-key-cards'] [data-testid='stMetric'] { height: 100%; border-top: 4px solid #8d99ae;
   background: linear-gradient(180deg, rgba(141,153,174,.12), rgba(141,153,174,0) 70%); }
+/* A card's label and note wrap instead of ending in an ellipsis: longer words (Danish) must stay readable. */
+[data-testid='stMetricLabel'] [data-testid='stMarkdownContainer'], [data-testid='stMetricLabel'] p,
+[data-testid='stMetricDelta'], [data-testid='stMetricDelta'] * {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap; }
 .key { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .84rem; margin: .3rem 0; align-items: center; }

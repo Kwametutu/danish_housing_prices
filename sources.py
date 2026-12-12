@@ -137,7 +137,7 @@ def draw(data, pick) -> None:
     st.markdown(freshness(data.releases, dt.date.today()))
     st.markdown(
         t("The publishers' websites are checked three times a day, and only newly released figures "
-          "is fetched.") + (t(" The last update revised {count:,} earlier figures.", count=data.revised)
+          "are fetched.") + (t(" The last update revised {count:,} earlier figures.", count=data.revised)
                             if data.revised else "")
     )
 
