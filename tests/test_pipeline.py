@@ -42,9 +42,10 @@ def test_no_data_file_is_ignored_by_git():
 
 
 @pytest.mark.parametrize("works_on_try, outcome, tries", [(1, "reached", 1), (3, "reached", 3),
-                                                          (9, "gave up", 3)])
+                                                          (5, "reached", 5), (9, "gave up", 5)])
 def test_the_scheduled_job_tries_github_again(tmp_path, works_on_try, outcome, tries):
-    """One run failed because the network was not yet up."""
+    """Runs failed because the network was not up yet (a wake) or dropped for several minutes
+    (11 December 2026, 'Could not resolve host'): the job waits about 22 minutes before it fails."""
     script = (REPO / "scripts/refresh_job.sh").read_text(encoding="utf-8")
     function = re.search(r"^reach_github\(\) \{.*?^\}", script, re.S | re.M)[0]
     stubbed = f"""

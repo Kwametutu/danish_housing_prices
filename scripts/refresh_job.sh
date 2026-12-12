@@ -46,10 +46,13 @@ fi
 trap 'rm -f "$LOCK"; log "run finished after $((SECONDS - START)) s"' EXIT
 log "run started"
 
-# A Mac that has just woken may not have its network yet, so try three times.
+# A Mac that has just woken, or a home network that drops for a quarter of an hour, has no
+# network yet: try five times over about 22 minutes before calling it a failure. The lock above
+# makes a later slot skip while this run waits, and a stopped run is still caught by health_check.
 reach_github() {
     local pause
-    for pause in 0 30 90; do
+    for pause in 0 30 90 300 900; do
+        [ "$pause" -gt 0 ] && log "no connection to GitHub; trying again in $pause s"
         sleep "$pause"
         limit 120 git fetch -q origin main 2>>"$LOG" && return 0
     done
