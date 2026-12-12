@@ -313,7 +313,7 @@ def _number(value) -> str:
     """A figure for a table: whole numbers whole, otherwise at most two decimals."""
     if isinstance(value, (int, float, np.integer, np.floating)) and not pd.isna(value):
         return f"{value:,.2f}".rstrip("0").rstrip(".")
-    return "" if value is None or (not isinstance(value, str) and pd.isna(value)) else str(value)
+    return "—" if value is None or (not isinstance(value, str) and pd.isna(value)) else str(value)
 
 
 def figure_table(figure: go.Figure) -> pd.DataFrame | None:
