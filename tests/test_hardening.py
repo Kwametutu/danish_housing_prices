@@ -271,7 +271,7 @@ sys.path.insert(0, str(REPO / "scripts"))
 import health_check  # noqa: E402
 
 NOW = dt.datetime(2026, 12, 12, 12, 0)
-GOOD = "[2026-12-12 08:21:00] no change: no publisher has released anything new\n"
+GOOD = "[2026-12-12 08:21:00] ok: nothing to publish\n"
 
 
 @pytest.fixture
@@ -295,7 +295,7 @@ def test_a_healthy_refresh_has_nothing_to_report(repo):
 
 
 def test_a_job_that_stopped_is_named_by_its_last_good_run(repo):
-    (repo / "log.txt").write_text("[2026-12-09 08:21:00] no change: x\n[2026-12-09 12:20:00] failed: refused, y\n")
+    (repo / "log.txt").write_text("[2026-12-09 08:21:00] ok: nothing to publish\n[2026-12-09 12:20:00] failed: refused, y\n")
     found = causes(repo)
     assert len(found) == 1 and "2026-12-09 08:21" in found[0] and "more than 2 days" in found[0]
 
@@ -307,12 +307,20 @@ def test_a_log_with_no_good_run_or_no_log_is_a_problem(repo):
     assert "no run that ended well" in causes(repo)[0]
 
 
-@pytest.mark.parametrize("line", ["published: 7,038 and 47,610 rows; 0 earlier figures revised or removed (0 removed)",
-                                  "waiting: the postcode prices are not there yet; nothing published yet",
-                                  "ok: nothing to publish", "published and pushed: abc1234; origin/main holds it"])
+@pytest.mark.parametrize("line", ["ok: nothing to publish", "ok: downloads kept and pushed: abc1234; origin/main holds them",
+                                  "published and pushed: abc1234; origin/main holds it"])
 def test_every_way_a_run_can_end_well_counts(repo, line):
     (repo / "log.txt").write_text(f"[2026-12-12 08:21:00] {line}\n[2026-12-12 08:21:02] run finished after 2 s\n")
     assert causes(repo) == []
+
+
+@pytest.mark.parametrize("line", ["published: 7,038 and 47,610 rows; 0 earlier figures revised or removed (0 removed)",
+                                  "waiting: the postcode prices are not there yet; nothing published yet",
+                                  "no change: no publisher has released anything new"])
+def test_what_the_pipeline_says_before_the_tests_and_the_push_does_not_count(repo, line):
+    """Only the job's own closing line does: the tests can still fail after these (audit of 16 Dec 2026)."""
+    (repo / "log.txt").write_text(f"[2026-12-12 08:21:00] {line}\n[2026-12-12 08:21:02] run finished after 2 s\n")
+    assert "no run that ended well" in causes(repo)[0]
 
 
 def test_a_source_that_has_stopped_releasing_is_named(repo):
@@ -351,7 +359,7 @@ def test_every_manual_source_has_its_file_field_and_a_rhythm_that_has_a_patience
 
 
 def test_the_command_exits_with_an_error_and_names_the_cause(repo, capsys):
-    (repo / "log.txt").write_text("[2020-01-01 08:21:00] no change: x\n")
+    (repo / "log.txt").write_text("[2020-01-01 08:21:00] ok: nothing to publish\n")
     code = health_check.main(["--data-root", str(repo), "--log", str(repo / "log.txt")])
     assert code == 1 and capsys.readouterr().out.startswith("problem: the last refresh that ended well")
 
@@ -423,3 +431,45 @@ def test_the_run_log_has_a_start_an_end_a_duration_and_rows_per_table(tmp_path, 
     assert re.search(r"rows: .*fact_housing_prices [\d,]+, fact_square_metre_prices [\d,]+", out)
     assert re.search(r"finished after \d+ s", out)
     assert out.rstrip().splitlines()[-1].split("] ", 1)[1].startswith("published")
+
+
+# --- audit of 16 December 2026: the cause is the last line, and a run ends well only when the job says so ---
+
+def test_a_refusal_ends_the_log_with_its_cause_and_the_job_sends_exactly_that(tmp_path, capsys, monkeypatch):
+    """The notification once said 'finished after 2 s': the real pipeline wrote that line last."""
+    def refuse(*args, **kwargs):
+        raise checks.Refused("half the rows are missing")
+    monkeypatch.setattr(pipeline, "run", refuse)
+    assert pipeline.main(["--offline", "--data", str(tmp_path)]) == 1
+    log = tmp_path / "log.txt"
+    log.write_text(capsys.readouterr().out)
+    shell = f"""
+LOG='{log}'
+{job_function("last_line")}
+last_line
+"""
+    sent = subprocess.run(["bash", "-c", shell], capture_output=True, text=True).stdout.strip()
+    assert sent == "failed: refused, half the rows are missing"
+
+
+def test_a_crash_ends_the_log_with_its_cause_too(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(pipeline, "run", lambda *a, **k: 1 / 0)
+    assert pipeline.main(["--offline", "--data", str(tmp_path)]) == 1
+    last = capsys.readouterr().out.strip().splitlines()[-1]
+    assert last.endswith("failed: ZeroDivisionError: division by zero")
+
+
+def test_a_published_line_followed_by_failing_tests_is_not_a_run_that_ended_well():
+    log = ("[2026-12-16 08:20:01] run started\n[2026-12-16 08:21:00] published: 10 and 20 rows; 0 earlier figures revised\n"
+           "[2026-12-16 08:25:00] tests: exit 1 after 280 s of the 1500 s allowed\n"
+           "[2026-12-16 08:25:00] failed: the new data failed the tests and were not published\n")
+    assert checks.last_success(log) is None
+    assert checks.last_success(log + "[2026-12-16 12:20:09] ok: nothing to publish\n") == dt.datetime(2026, 12, 16, 12, 20, 9)
+    assert checks.last_success("[2026-12-16 12:20:09] published and pushed: abc1234; origin/main holds it\n")
+
+
+def test_one_unreadable_date_does_not_hide_the_other_checks(repo):
+    (repo / "data/reference/distances_source.json").write_text(json.dumps({"extract_timestamp": ""}))
+    found = causes(repo)
+    assert any("cannot be read" in c for c in found)
+    assert health_check.problems(repo, repo / "log.txt", NOW) == found

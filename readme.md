@@ -150,17 +150,87 @@ next run tries again. Every figure that did change is listed, old and new, in
 | `waiting: ... nothing published yet` | A new quarter has begun but one table is still to come. What was downloaded is kept, so the next run fetches nothing until the publisher releases the rest |
 | The notification says the tests ran out of time | The job allows 1500 s for the suite and logs `tests: exit N after S s`; compare S with the limit before it is reached |
 
+## Reference rebuilds
+
+Five sources are built from open data that no publisher delivers as a table. They are rebuilt by the
+same scheduled job as the statistical tables (`scripts/refresh_job.sh`, 08:20, 12:20 and 18:20): after
+`pipeline.py` it calls `reference_jobs.py --run`, which builds the first source that is due, one per
+call, and the job then tests, commits and pushes it as one commit. No GitHub Actions minute is used.
+
+| Source | Builder | How often it changes | Cheap way to ask | Rebuilt when |
+|:---|:---|:---|:---|:---|
+| OpenStreetMap extract of Denmark (distances) | `scripts/build_distances.py`, about 500 MB (499,580,383 bytes on 16 Dec 2026) | Continuously; Geofabrik cuts a file every night | `denmark-updates/state.txt` at Geofabrik, a few lines with the timestamp of the newest file | The held extract is 335 days old. A newer extract alone is no reason: the map moves by the minute |
+| Overture Maps places (day care) | `scripts/fetch_overture.py --release R` | A release every four weeks (21 Oct, 18 Nov and 16 Dec 2026) | `latest` in `stac.overturemaps.org/catalog.json` | Together with the OpenStreetMap extract, always with the newest release; the table is committed because old releases are not kept for ever (retention not checked) |
+| DMI Climate Atlas | `scripts/build_outlook.py` | A new version about once a year | The newest Zenodo record of the atlas (`/api/records/17491764/versions/latest`, answered on 16 Dec 2026; one earlier request that day was refused with a 403, which the job treats as "could not ask") | A newer version is found, or the held one is 380 days old (the same version is read again, which renews its date). If Zenodo cannot be asked the job says so and the rebuild waits for you |
+| OpenStreetMap railway network | `scripts/build_transport.py` (Overpass) | A few times a year, when a line opens | None: a change count would use as much of the service as the build | The held map is 80 days old |
+| OpenStreetMap forest, heath, lakes, beaches | `scripts/build_green.py` (Overpass, restartable) | Slowly | None | The held map is 335 days old |
+
+The transport and green builders are in the session that is writing them; a checkout that lacks a builder
+skips that source (`absent` in the log) and starts building it on the first run after it arrives.
+
+```mermaid
+flowchart TD
+    A[Run: after the statistical tables] --> B{Anything due?<br>cadence or newer release}
+    B -->|no| Z[Nothing changes]
+    B -->|yes| C{Backing off after a failure,<br>or waiting for you?}
+    C -->|yes| Z
+    C -->|no| D[Build with a time limit<br>downloads kept in the cache]
+    D --> E{Every file held against<br>the published one}
+    E -->|vanished, a lost column,<br>under 60%, older| X[Put every file back<br>failed: tried again after 3 days]
+    E -->|fewer rows| Y[Put every file back<br>needs you]
+    E -->|pass| F[pipeline.py --offline:<br>the gold tables' own guards]
+    F -->|refused| X
+    F -->|pass| G[Tests, one commit, push,<br>check origin holds it]
+    G -->|fail| X
+    G -->|pass| H[Date stamp moves with the files]
+```
+
+What a rebuild is held to (`reference_jobs.hold`, then `reference.py`): every published file is still there;
+no column lost; a table of at least 60% of the published rows (a table under that is broken and no key accepts
+it); fewer rows than published, or a map file under 90% of the published one, waits for you; the date it
+carries is not older than the published one. A failed or refused rebuild puts every file under `data` back,
+byte for byte, so that all files are published or none, and the date stamp moves only with them. A checkout that
+holds uncommitted work under `data` is never built in. A step that runs out of time is killed with its
+children.
+
+What you do, by the log line (`~/Library/Logs/danish_housing_refresh.log`) and the notification:
+
+| Line | Meaning and action |
+|:---|:---|
+| `distances: current: up to date (OpenStreetMap extract of ..., Overture release ...)` | Nothing due. The line is also the weekly look at the publishers |
+| `rebuilt: X; ready to test and publish` then `reference rebuild pushed` | Done. Open the live page and read the map date |
+| `failed: X was not published, the published data are unchanged: ...` | The cause is the end of the line. The source is tried again after 3 days (`Unit.retry`); `reference_jobs.py --run --here --only X --force` tries at once |
+| `needs you: ... fewer than ... If that is meant, run again by hand with --accept-reference-rebuild` | The rebuild is smaller or moved far. Look at it: `uv run python reference_jobs.py --run --here --only X --force --accept-reference-rebuild`, then `pipeline.py --offline` is already done; run the tests, commit and push. Until a newer release appears the job does not build it again |
+| `X: ... could not ask the publisher (...)` | The weekly question failed; the cadence still applies. After 120 days the health check says so |
+| `failed: ... only N GB free` | Free disk space; the 500 MB extract is deleted after a successful build and leftovers go after 14 days |
+
+By hand, in a checkout of your own (never in `.worktrees/refresh_job`, the job's):
+`uv run python reference_jobs.py` prints what is due and why and changes nothing;
+`uv run python reference_jobs.py --run --here [--only distances] [--force]` builds one source; state of the
+rebuilds is `~/Library/Application Support/danish_housing/reference_state.json`, downloads are in
+`~/Library/Caches/danish_housing`.
+
+Monthly cost (16 Dec 2026): GitHub Actions 0 minutes (`tests.yml` runs only for pull requests and by hand;
+the job runs on this Mac). Network: three small questions a week (the Geofabrik state file, Overture's
+catalogue, Zenodo's record). Builds: distances once a year (a 500 MB download, deleted afterwards), the atlas once
+a year (a spreadsheet; size not measured), the railway map four times a year and the forest map once a year (Overpass
+queries; run time not yet measured, limits 3600 s and 7200 s). Disk: nothing kept beyond the files in the
+repository; downloads go from the cache after success. Money: none. The lock of the job is held while a
+rebuild runs, so a statistical release arriving during one is picked up by the next slot.
+
+The audit of 16 December 2026 that led to this, with what each finding found and what is still open, is `docs/pipeline_audit.md`. The three open follow-ups that matter most: a manifest and hold for `data/geo` (outlines and nature maps), a source file and hold for `environment.csv`, and a fixture test for each builder script.
+
 ## Upkeep once a year
 
 | What | How |
 |:---|:---|
 | Tax rates, fees and buying rules | Check each source listed in `rules.py`, change the figures, `CHECKED` and `LAST_YEAR`. The page warns once `LAST_YEAR` has passed |
-| The sources refreshed by hand | OpenStreetMap, Overture and DMI's atlas carry their dates in `data/reference/*_source.json`. `scripts/health_check.py` notifies when one is older than `checks.MANUAL` allows (about 460 days), and the rebuilt tables are held against the published ones by `reference.py` |
+| The sources refreshed by hand | Rebuilt by the same scheduled job when due; see Reference rebuilds below. `scripts/health_check.py` notifies when one is older than `checks.MANUAL` allows, or when a rebuild failed or waits for you |
 | Population projection | It gets a new table number each year: change `FRKM126` in `context.py`, `checks.py` |
 | Nature, air and flood figures | `uv run --with geopandas --with pyogrio python scripts/build_environment.py /tmp/env`, then `uv run python pipeline.py --offline`, test, commit |
 | Municipal borders | Only if they change: `uv run --with geopandas python scripts/build_map.py /tmp/env` |
-| DMI's Climate Atlas | When DMI releases a new version, download its "All-indicators" spreadsheet from [Zenodo](https://doi.org/10.5281/zenodo.17491764), run `uv run --no-project --with openpyxl python -I scripts/build_outlook.py SPREADSHEET` (keep the spreadsheet's file name: the version, such as `v2025a`, is read from it and written to `outlook_source.json` and the table), change `VERSION` and `RETRIEVED` in `climate.py` to match (a test checks it), then `uv run python pipeline.py --offline` (add `--accept-reference-rebuild` if its message says the typical figures moved), test, commit |
-| Distances to day care and school | In December: download Geofabrik's [Denmark extract](https://download.geofabrik.de/europe/denmark-latest.osm.pbf), run `uv run --with duckdb python scripts/fetch_overture.py` after setting `RELEASE` in it to the newest [Overture release](https://docs.overturemaps.org/), then `uv run --with osmium --with pyproj --with scipy --with shapely --with pandas python scripts/build_distances.py denmark.osm.pbf`, `uv run python pipeline.py --offline` (the rebuild of December 2026 moved the typical day-care figure to 0.81 times the earlier one, which passes; add `--accept-reference-rebuild` only when the message asks for it), test, commit. The page shows the map date, so a missed year is visible there |
+| DMI's Climate Atlas | Automatic (Reference rebuilds). By hand only when Zenodo cannot be asked: download the "All-indicators" spreadsheet from [Zenodo](https://doi.org/10.5281/zenodo.17491764), keep its file name (the version is read from it), run `uv run --no-project --with openpyxl python -I scripts/build_outlook.py SPREADSHEET` and `uv run python pipeline.py --offline` (add `--accept-reference-rebuild` if its message says the typical figures moved), test, commit. The page reads the version and date from `outlook_source.json`; nothing is typed in `climate.py` |
+| Distances to day care and school | Automatic (Reference rebuilds). The page shows the map date, so a missed rebuild is visible there |
 
 ## Adding to it
 

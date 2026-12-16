@@ -1,6 +1,8 @@
 """The weather an area has had, from DMI's records, and what DMI expects ahead."""
 
+import datetime as dt
 import html
+import json
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -8,6 +10,7 @@ import streamlit as st
 
 import area_profile
 import context
+import housing
 import i18n
 import theme
 import weather
@@ -43,8 +46,34 @@ AHEAD = {
     "frost_days": (mark("Days with frost a year"), mark("days"), 0,
                    mark("Less frost wear on pipes, paving and brickwork.")),
 }
-RETRIEVED = "11 December 2026"  # when scripts/build_outlook.py last read the Climate Atlas
-VERSION = "v2025a"
+
+
+def _atlas() -> dict:
+    """Which Climate Atlas the figures are from, read where scripts/build_outlook.py wrote it.
+
+    Read on every call, not once at import: the host updates a running app in place, and a module
+    that is already imported would keep the old version after a rebuild.
+    """
+    return json.loads((housing.DATA / "reference" / "outlook_source.json").read_text(encoding="utf-8"))
+
+
+def version() -> str:
+    return _atlas()["version"]
+
+
+def retrieved() -> str:
+    """The day the Atlas was last read, as ``11 December 2026``."""
+    day = dt.date.fromisoformat(_atlas()["retrieved"])
+    return f"{day.day} {day:%B %Y}"
+
+
+def __getattr__(name: str) -> str:
+    """``climate.VERSION`` and ``climate.RETRIEVED`` stay, but come from the file each time."""
+    if name == "VERSION":
+        return version()
+    if name == "RETRIEVED":
+        return retrieved()
+    raise AttributeError(name)
 
 
 def usual_difference(years: pd.Series) -> pd.Series:
@@ -278,5 +307,5 @@ def draw_future(data, pick) -> None:
         "Source: DMI's Klimaatlas, version {version}, retrieved {day} (CC BY 4.0). Low, "
         "medium and very high are the UN climate panel's RCP2.6, RCP4.5 and RCP8.5. These are "
         "projections for the whole municipality, not for one address.",
-        version=VERSION, day=i18n.day(RETRIEVED),
+        version=version(), day=i18n.day(retrieved()),
     ))

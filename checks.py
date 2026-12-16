@@ -89,8 +89,9 @@ MANUAL = {
     "DMI Climate Atlas": ("outlook_source.json", "retrieved", "yearly"),
 }
 QUIET_DAYS = 2  # the most days without a run that ended well, three runs a day
-# What the refresh writes as the last line of a run that ended well.
-RUN_ENDED_WELL = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (no change|published|waiting|ok:)")
+# What the job writes when a run has ended well: after the tests and the push, never earlier (the
+# pipeline's own "published:" line comes before the tests, which can still fail).
+RUN_ENDED_WELL = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (ok:|published and pushed)")
 
 
 def manual_overdue(reference: Path, today: dt.date) -> list[tuple[str, int]]:

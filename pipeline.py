@@ -366,20 +366,20 @@ def main(argv=None) -> int:
     signal.alarm(TIME_LIMIT)
     began = time.monotonic()
     log(f"started (limit {TIME_LIMIT // 60} minutes)")
+    code, outcome = 0, ""
     try:
-        result = run(options.data, extract.Publishers(), options.force, options.offline,
-                     options.accept_revisions, tuple(options.accept))
+        outcome = run(options.data, extract.Publishers(), options.force, options.offline,
+                      options.accept_revisions, tuple(options.accept))
     except checks.Refused as reason:
-        log(f"failed: refused, {reason}")
-        return 1
+        code, outcome = 1, f"failed: refused, {reason}"
     except Exception as error:
-        log(f"failed: {type(error).__name__}: {error}")
-        return 1
+        code, outcome = 1, f"failed: {type(error).__name__}: {error}"
     finally:
         signal.alarm(0)
-        log(f"finished after {time.monotonic() - began:.0f} s")
-    log(result)
-    return 0
+    # The outcome is the last line of the run: the job and the health check read the cause from it.
+    log(f"finished after {time.monotonic() - began:.0f} s")
+    log(outcome)
+    return code
 
 
 if __name__ == "__main__":

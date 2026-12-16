@@ -34,13 +34,16 @@ class Hold:
     value: str               # the figure whose typical size is compared
     ordinary: tuple[float, float]   # new typical / published typical inside this: no key needed
     impossible: tuple[float, float]  # outside this: refused, whatever a person accepts
+    extra: tuple[str, ...] = ()      # more figures whose typical size is held to the impossible bound
 
 
 DISTANCES = Hold("fact_postcode_distances.csv", ("postcode", "kind"), ("postcode", "area_code"),
-                 "map_date", ("kind",), "median_m", (0.65, 1.5), (0.4, 2.5))
+                 "map_date", ("kind",), "median_m", (0.65, 1.5), (0.4, 2.5),
+                 ("mean_m", "p10_m", "p90_m", "within_1km"))
 OUTLOOK = Hold("fact_climate_outlook.csv", ("area_code", "measure", "scenario", "period"),
                ("area_code",), "version", ("measure", "scenario", "period"), "value",
-               (0.7, 1.4), (0.25, 4.0))
+               (0.7, 1.4), (0.25, 4.0), ("value_low", "value_high"))
+BLANK = 0.05  # a column may not become this much emptier (share of rows) than the published one
 
 
 def hold(spec: Hold, held: pd.DataFrame, new: pd.DataFrame, rebuilt: bool = False,
@@ -51,6 +54,19 @@ def hold(spec: Hold, held: pd.DataFrame, new: pd.DataFrame, rebuilt: bool = Fals
     figure outside the ordinary bound) and ``older`` is ``--accept-older-release``.
     """
     name = spec.name
+    if spec.version in new and new[spec.version].isna().any():
+        raise checks.Refused(f"{name} has rows with no {spec.version}: the build is broken, repair it")
+    if new.duplicated(list(spec.key)).any():
+        raise checks.Refused(f"{name} holds {int(new.duplicated(list(spec.key)).sum()):,} rows twice: "
+                             "the build is broken, repair it")
+    lost = sorted(set(held.columns) - set(new.columns))
+    if lost:
+        raise checks.Refused(f"{name} has lost the column {', '.join(lost)}: the build is broken, repair it")
+    for column in held.columns:
+        before, after = held[column].isna().mean(), new[column].isna().mean()
+        if after - before > BLANK:
+            raise checks.Refused(f"{name}: {column} is blank in {after:.0%} of the rows, was {before:.0%}: "
+                                 "the build is broken, repair it")
     if len(new) < MIN_ROWS * len(held):
         raise checks.Refused(f"{name} has {len(new):,} rows, under {MIN_ROWS:.0%} of the "
                              f"{len(held):,} published: the build is broken, repair it")
@@ -75,6 +91,20 @@ def hold(spec: Hold, held: pd.DataFrame, new: pd.DataFrame, rebuilt: bool = Fals
                              "run again with --accept-reference-rebuild")
     old = held.groupby(list(spec.group))[spec.value].median()
     now = new.groupby(list(spec.group))[spec.value].median()
+    # A group that had figures and has none now would drop out of the ratio and pass unseen.
+    empty = old[old.notna() & now.reindex(old.index).isna()]
+    if len(empty):
+        raise checks.Refused(f"{name}: {spec.value} is blank in every row of {len(empty)} group(s), e.g. "
+                             f"{', '.join(map(str, empty.index[0] if isinstance(empty.index[0], tuple) else (empty.index[0],)))}: "
+                             "the build is broken, repair it")
+    for column in spec.extra:
+        before = held.groupby(list(spec.group))[column].median()
+        after = new.groupby(list(spec.group))[column].median()
+        factor = (after / before.where(before > 0)).dropna()
+        if len(before.dropna()) and (len(factor) < len(before.dropna()) * 0.5 or
+                                     ((factor < spec.impossible[0]) | (factor > spec.impossible[1])).any()):
+            raise checks.Refused(f"{name}: the typical {column} is zero, blank or on another scale than the "
+                                 "published figure (a wrong unit or source): the build is broken, repair it")
     ratio = (now / old.where(old > 0)).dropna()
     worst = (ratio - 1).abs().idxmax() if len(ratio) else None
     label = lambda group: ", ".join(map(str, group if isinstance(group, tuple) else (group,)))
