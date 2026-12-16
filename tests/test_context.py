@@ -329,3 +329,13 @@ def test_the_new_map_measures_are_in_the_reference_file_for_every_municipality(p
     for key in ("protected_nature", "no2", "pm10", "n_deposition"):
         assert towns <= set(frame.area_code[frame.indicator == key]), key
     assert value(frame, "101", "no2") > value(frame, "665", "no2")  # Copenhagen above Lemvig
+
+
+def test_life_expectancy_poverty_and_turnout_come_from_their_tables(published):
+    frame = areas(published)
+    for key, low, high in [("life_expectancy", 75, 90), ("relative_poverty", 0, 30), ("election_turnout", 40, 100)]:
+        found = frame[frame.indicator == key]
+        assert len(found) >= 79, key
+        assert found.value.between(low, high).all(), key
+    # a turnout is a share of those entitled to vote, never above 100
+    assert frame[frame.indicator == "election_turnout"].value.max() <= 100

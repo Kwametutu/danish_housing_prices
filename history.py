@@ -54,6 +54,8 @@ NO_HISTORY = {
     "bathing": "one season's water quality", "pm25": "modelled for one year",
     "sea_flood": "a flood map, not a series",
     "solar_power": "capacity at one date", "wind_power": "capacity at one date",
+    "life_expectancy": "a five-year pooled figure, so each year overlaps the next",
+    "relative_poverty": "not yet given a yearly history", "election_turnout": "one election, every fourth year",
     "sealed_land": "a land-cover map of one year", "intensive_farmland": "a land-cover map of one year",
     "green_per_resident": "a land-cover map of one year",
     "protected_nature": "a register as it stands now, which the municipalities revise",

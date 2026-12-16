@@ -1,0 +1,38 @@
+key,goal,better,status,reason,n_values,upper_bound,upper_rule,upper_source,lower_bound,lower_rule
+life_expectancy,3,higher,used,,94,83.92,4.0,the average of the five best municipalities (SDSN rule 4),79.765,"2.5th percentile of the municipalities, at the worse end"
+gp_distance,3,lower,used,,98,0.7,4.0,the average of the five best municipalities (SDSN rule 4),5.215,"2.5th percentile of the municipalities, at the worse end"
+road_injuries,3,lower,used,,98,0.1906,4.0,the average of the five best municipalities (SDSN rule 4),0.8241,"2.5th percentile of the municipalities, at the worse end"
+higher_education,4,higher,used,,98,69.0716,4.0,the average of the five best municipalities (SDSN rule 4),25.1503,"2.5th percentile of the municipalities, at the worse end"
+class_size,4,lower,used,,98,16.18,4.0,the average of the five best municipalities (SDSN rule 4),22.6575,"2.5th percentile of the municipalities, at the worse end"
+nursery_ratio,4,lower,used,,97,2.46,4.0,the average of the five best municipalities (SDSN rule 4),3.1,"2.5th percentile of the municipalities, at the worse end"
+kindergarten_ratio,4,lower,used,,98,4.78,4.0,the average of the five best municipalities (SDSN rule 4),6.1,"2.5th percentile of the municipalities, at the worse end"
+school_distance,4,lower,used,,98,0.4124,4.0,the average of the five best municipalities (SDSN rule 4),2.9367,"2.5th percentile of the municipalities, at the worse end"
+solar_power,7,higher,used,,98,6462.1188,4.0,the average of the five best municipalities (SDSN rule 4),96.2603,"2.5th percentile of the municipalities, at the worse end"
+wind_power,7,higher,used,,98,7799.5492,4.0,the average of the five best municipalities (SDSN rule 4),0.0,"2.5th percentile of the municipalities, at the worse end"
+oil_gas_heating,7,lower,used,,98,0.3946,4.0,the average of the five best municipalities (SDSN rule 4),53.4181,"2.5th percentile of the municipalities, at the worse end"
+heat_pumps,7,higher,used,,98,31.0192,4.0,the average of the five best municipalities (SDSN rule 4),0.5621,"2.5th percentile of the municipalities, at the worse end"
+unemployment,8,lower,used,,98,1.7,4.0,the average of the five best municipalities (SDSN rule 4),4.3401,"2.5th percentile of the municipalities, at the worse end"
+income,8,higher,used,,98,478212.2,4.0,the average of the five best municipalities (SDSN rule 4),248125.8,"2.5th percentile of the municipalities, at the worse end"
+jobs,8,higher,used,,98,89.5606,4.0,the average of the five best municipalities (SDSN rule 4),30.3902,"2.5th percentile of the municipalities, at the worse end"
+nature,11,higher,used,,98,57.4208,4.0,the average of the five best municipalities (SDSN rule 4),8.1915,"2.5th percentile of the municipalities, at the worse end"
+pm25,11,lower,used,,98,5.0,3.0,"WHO global air quality guidelines 2021, Table 0.1 (annual guideline level), p. xvii",7.3906,"2.5th percentile of the municipalities, at the worse end"
+electric_cars,11,higher,used,,98,21.5534,4.0,the average of the five best municipalities (SDSN rule 4),8.159,"2.5th percentile of the municipalities, at the worse end"
+commute,11,lower,used,,98,12.88,4.0,the average of the five best municipalities (SDSN rule 4),32.79,"2.5th percentile of the municipalities, at the worse end"
+no2,11,lower,used,,98,10.0,3.0,"WHO global air quality guidelines 2021, Table 0.1 (annual guideline level), p. xvii",7.9519,"2.5th percentile of the municipalities, at the worse end"
+sealed_land,11,lower,used,,98,9.3016,4.0,the average of the five best municipalities (SDSN rule 4),82.9372,"2.5th percentile of the municipalities, at the worse end"
+green_per_resident,11,higher,used,,98,16822.04,4.0,the average of the five best municipalities (SDSN rule 4),32.625,"2.5th percentile of the municipalities, at the worse end"
+forest,15,higher,used,,98,25.859,4.0,the average of the five best municipalities (SDSN rule 4),2.8115,"2.5th percentile of the municipalities, at the worse end"
+natura,15,higher,used,,98,47.1442,4.0,the average of the five best municipalities (SDSN rule 4),0.0,"2.5th percentile of the municipalities, at the worse end"
+preserved,15,higher,used,,98,31.454,4.0,the average of the five best municipalities (SDSN rule 4),0.5575,"2.5th percentile of the municipalities, at the worse end"
+protected_nature,15,higher,used,,98,39.4668,4.0,the average of the five best municipalities (SDSN rule 4),1.6803,"2.5th percentile of the municipalities, at the worse end"
+intensive_farmland,15,lower,used,,98,0.0,4.0,the average of the five best municipalities (SDSN rule 4),68.9595,"2.5th percentile of the municipalities, at the worse end"
+n_deposition,15,lower,used,,98,7.6226,4.0,the average of the five best municipalities (SDSN rule 4),14.4693,"2.5th percentile of the municipalities, at the worse end"
+crime,16,lower,used,,98,27.151,4.0,the average of the five best municipalities (SDSN rule 4),80.878,"2.5th percentile of the municipalities, at the worse end"
+burglary,16,lower,used,,98,0.359,4.0,the average of the five best municipalities (SDSN rule 4),6.5093,"2.5th percentile of the municipalities, at the worse end"
+election_turnout,16,higher,used,,98,82.3804,4.0,the average of the five best municipalities (SDSN rule 4),60.1578,"2.5th percentile of the municipalities, at the worse end"
+relative_poverty,1,lower,goal not scored,goal 1 has 1 indicators; at least 3 are needed,98,,,,,
+broadband,9,higher,goal not scored,goal 9 has 1 indicators; at least 3 are needed,98,,,,,
+sea_flood,13,lower,goal not scored,goal 13 has 1 indicators; at least 3 are needed,98,,,,,
+bathing,14,higher,goal not scored,goal 14 has 1 indicators; at least 3 are needed,98,,,,,
+pm10,,,not used,"PM10 and PM2.5 measure the same pollution, so only PM2.5 counts",98,,,,,
+car_density,,,not used,not in the goal list that was approved,98,,,,,

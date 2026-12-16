@@ -54,6 +54,9 @@ pm10,nature,Coarse particles in the air,µg per m³,1,AIR,"Yearly average of PM1
 n_deposition,nature,Nitrogen falling on the land,kg per hectare a year,1,AIR,"Nitrogen deposited from the air in 2024, modelled by Aarhus University. Too much harms heath, bogs and other nature that needs poor soil."
 heat_pumps,energy,Homes with a heat pump,% of homes,1,BOL102,"Homes with a registered resident whose main heating is a heat pump. As registered by owners, so a recent change may be missing."
 car_density,energy,Cars owned by households,"per 1,000 residents",0,BIL710,"Passenger cars owned by households on 1 January, per 1,000 residents. Cars owned by firms are not counted."
+life_expectancy,people,Life expectancy at birth,years,1,HISBK,"How long a baby born now can expect to live if today's death rates stay the same, for women and men together, pooled over five years. Left out where Statistics Denmark publishes no figure."
+relative_poverty,people,Relative poverty,% of residents,1,LABY07,"Residents in households with less than half of the median income. It is a comparison with others in Denmark, not a measure of going without."
+election_turnout,people,Turnout at the municipal election,% of voters,1,KVSTEM1,Share of those entitled to vote who voted in the last election to the municipal council.
 temperature,climate,Average temperature,°C,1,DMI,"Day and night, all year, averaged over ten years."
 rain,climate,Rain and snow in a year,mm,0,DMI,"Average over ten years. More rain puts more strain on roofs, drains and basements."
 sunshine,climate,Sunshine in a year,hours,0,DMI,"Hours of bright sunshine, averaged over ten years."

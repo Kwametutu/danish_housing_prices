@@ -82,6 +82,12 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "bil710.csv": ("BIL710", {"OMRÅDE": ["*"], "EJER": ["1100"], "DRIV": ["20200", "20225"],
                               "Tid": LATEST}),
     "laby51.csv": ("LABY51", {"KOMGRP": ["*"], "BREDHAST": ["105"], "Tid": LATEST}),
+    # For the SDG index: relative poverty, life expectancy (five years pooled) and the turnout at
+    # the last municipal election (voters, and those who voted).
+    "laby07.csv": ("LABY07", {"KOMGRP": ["*"], "ALDER": ["IALT"], "Tid": LATEST}),
+    "hisbk.csv": ("HISBK", {"OMRÅDE": ["*"], "KØN": ["TOT"], "Tid": LATEST}),
+    "kvstem1.csv": ("KVSTEM1", {"STEMMETYPE": ["TOT", "STEMT"], "OMRÅDE": ["*"], "ALDER": ["TOT"],
+                                "Tid": LATEST}),
     # Every dwelling and holiday home in the building register on 1 January, by use and by
     # whether anyone is registered there, for every year the table holds.
     "bol101_stock.csv": ("BOL101", {"OMRÅDE": ["*"], "BEBO": ["*"], "ANVENDELSE": ["*"],
@@ -334,6 +340,16 @@ INDICATORS = [
               "BIL710", 20, 1000, 1.0,
               mark("Passenger cars owned by households on 1 January, per 1,000 residents. Cars owned "
               "by firms are not counted.")),
+    Indicator("life_expectancy", "people", mark("Life expectancy at birth"), mark("years"), 1, "HISBK", 70, 90, 0.9,
+              mark("How long a baby born now can expect to live if today's death rates stay the same, "
+              "for women and men together, pooled over five years. Left out where Statistics Denmark "
+              "publishes no figure.")),
+    Indicator("relative_poverty", "people", mark("Relative poverty"), mark("% of residents"), 1, "LABY07", 0, 30, 1.0,
+              mark("Residents in households with less than half of the median income. It is a "
+              "comparison with others in Denmark, not a measure of going without.")),
+    Indicator("election_turnout", "people", mark("Turnout at the municipal election"), mark("% of voters"), 1,
+              "KVSTEM1", 40, 95, 1.0,
+              mark("Share of those entitled to vote who voted in the last election to the municipal council.")),
     Indicator("temperature", "climate", mark("Average temperature"), mark("°C"), 1, "DMI", 4, 14, 1.0,
               mark("Day and night, all year, averaged over ten years.")),
     Indicator("rain", "climate", mark("Rain and snow in a year"), mark("mm"), 0, "DMI", 300, 1600, 1.0,
@@ -352,7 +368,8 @@ NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population
               "kindergarten_ratio", "class_size", "gp_distance", "daycare_distance",
               "school_distance", "jobs", "nursing_wait", "pm25",
               "electric_cars", "temperature", "rain", "sunshine", "frost_days", "car_density", "no2", "pm10",
-              "n_deposition", "green_per_resident", "sealed_land"}
+              "n_deposition", "green_per_resident", "sealed_land", "life_expectancy",
+              "election_turnout"}
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
@@ -509,6 +526,8 @@ def collected(frame: pd.DataFrame, column: str) -> pd.DataFrame:
 def _period(frame: pd.DataFrame) -> str:
     """The period a figure covers, as the reader would write it."""
     def plain(code: str) -> str:
+        if ":" in code:  # five years pooled: 2021:2025
+            return code.replace(":", "-")
         if "K" in code:
             return f"{code[:4]} Q{code[-1]}"
         if "M" in code:
@@ -703,6 +722,10 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
             _by_area(cars, DRIV="20225") / _by_area(cars, DRIV="20200") * 100, cars),
         "broadband": (_by_area(t["laby51"]), t["laby51"]),
         "car_density": (per_1000(_by_area(cars, DRIV="20200")), cars),
+        "life_expectancy": (_by_area(t["hisbk"]), t["hisbk"]),
+        "relative_poverty": (_by_area(t["laby07"]), t["laby07"]),
+        "election_turnout": (_by_area(t["kvstem1"], STEMMETYPE="STEMT")
+                             / _by_area(t["kvstem1"], STEMMETYPE="TOT") * 100, t["kvstem1"]),
     }
     stock = home_stock(raw, areas)
     year = int(stock.year.max())
