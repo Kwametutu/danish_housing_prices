@@ -179,30 +179,37 @@ def _slider(column, label, low, high, key, step, help=None, fmt=None):
                          bind="query-params", persist_state="session")
 
 
+def _chosen_row() -> None:
+    """A click on a row of the list makes that municipality the chosen area."""
+    rows = st.session_state.get("found_table", {}).get("selection", {}).get("rows", [])
+    codes = st.session_state.get("found_codes", [])
+    if rows and rows[0] < len(codes):
+        st.session_state["area"] = codes[rows[0]]
+
+
 def draw(data, pick) -> None:
     kind = housing.kind_name(pick.kind)
     st.markdown("#### " + t("Find the municipalities that suit you"))
-    controls, results = st.columns([5, 7], gap="medium")
-    with controls:
-        counted = st.empty()  # above the filters, so a phone sees what a filter did
-        shade = i18n.choose(
-            st.selectbox, t("Colour the map and order the list by"), list(MEASURES),
-            names=lambda k: MEASURES[k][0], key="shade", persist_state="session",
-        )
-        with st.expander(t("Filter: budget, commute, safety, nature"), expanded=True):
-            within = i18n.choose(st.radio, t("Where"), list(GROUPS), names=GROUPS.get, horizontal=True,
-                                 key="within", persist_state="session")
-            size = _slider(st, t("Size of home, m² ({kind})", kind=kind.lower()), 40, 220, "size", 5)
-            budget = _slider(st, t("Highest price, DKK million"), 0.5, 15.0, "budget", 0.25,
-                             help=t("At 15 there is no limit."), fmt="%g")
-            km = _slider(st, t("Longest average distance to work, km"), 12, 40, "km", 1,
-                         help=t("At 40 there is no limit."))
-            safe = _slider(st, t("Most reported offences per 1,000 residents"), 35, 150, "safe", 5,
-                           help=t("At 150 there is no limit."))
-            green = _slider(st, t("Least land that is forest, open nature or water, %"), 0, 40, "green", 1)
-            flood = _slider(st, t("Most land in the 2150 flood zone, %"), 0, 75, "flood", 5,
-                            help=t("From the state's draft sea-flood map. At 75 there is no limit."))
-            st.button(t("Clear all filters"), on_click=reset)
+    counted = st.empty()  # above the filters, so a phone sees what a filter did
+    shade = i18n.choose(
+        st.selectbox, t("Colour the map and order the list by"), list(MEASURES),
+        names=lambda k: MEASURES[k][0], key="shade", persist_state="session",
+    )
+    with st.expander(t("Filter: budget, commute, safety, nature"), expanded=True):
+        within = i18n.choose(st.radio, t("Where"), list(GROUPS), names=GROUPS.get, horizontal=True,
+                             key="within", persist_state="session")
+        first_column, second_column, third_column = st.columns(3, gap="medium")
+        size = _slider(first_column, t("Size of home, m² ({kind})", kind=kind.lower()), 40, 220, "size", 5)
+        budget = _slider(first_column, t("Highest price, DKK million"), 0.5, 15.0, "budget", 0.25,
+                         help=t("At 15 there is no limit."), fmt="%g")
+        km = _slider(second_column, t("Longest average distance to work, km"), 12, 40, "km", 1,
+                     help=t("At 40 there is no limit."))
+        safe = _slider(second_column, t("Most reported offences per 1,000 residents"), 35, 150, "safe", 5,
+                       help=t("At 150 there is no limit."))
+        green = _slider(third_column, t("Least land that is forest, open nature or water, %"), 0, 40, "green", 1)
+        flood = _slider(third_column, t("Most land in the 2150 flood zone, %"), 0, 75, "flood", 5,
+                        help=t("From the state's draft sea-flood map. At 75 there is no limit."))
+        st.button(t("Clear all filters"), on_click=reset)
 
     frame = table(data, pick.kind, size)
     keep, unknown = matches(frame, within, budget, km, safe, green, flood)
@@ -211,7 +218,8 @@ def draw(data, pick) -> None:
     if unknown:
         note += " " + t("{count} left out because a figure is missing.", count=unknown)
     counted.markdown(note)
-    with results:
+    where_map, where_list = st.columns([4, 8], gap="medium")
+    with where_map:
         if not found:
             st.info(t("Nothing matches. Raise the price limit or clear a filter."))
         _map(data, frame, keep, shade, pick.area)
@@ -222,31 +230,41 @@ def draw(data, pick) -> None:
     if not found:
         return
 
-    label, decimals, highest_first = MEASURES[shade]
-    listed = frame[keep].sort_values(shade, ascending=not highest_first, na_position="last")
-    if pick.area in frame.index and not keep.get(pick.area, False):
-        st.caption(t("{name}, the area you chose, does not pass these filters, so it is not in the list.",
-                     name=data.names[pick.area]))
-    extra = [c for c in ("home", "commute", "crime", "nature") if c != shade]
-    heads = {"home": t("Home"), "commute": t("km"), "crime": t("Offences"), "nature": t("Nature")}
-    digits = {"home": 2, "commute": 0, "crime": 0, "nature": 0}
-    cell = lambda v, d: area_profile.text(v, d)
-    rows = ["| " + t("Municipality") + " | " + label_of(shade) + " | " + " | ".join(heads[c] for c in extra) + " |",
-            "|:---|---:|" + "---:|" * len(extra)]
-    for code, row in listed.iterrows():
-        name = f"**{row['name']}** :blue[●]" if code == pick.area else row["name"]
-        rows.append("| " + " | ".join(
-            [name, cell(row[shade], decimals), *(cell(row[c], digits[c]) for c in extra)]) + " |")
-    explained = {
-        "home": t("**Home**: price of a {size} m² home at the latest price per m², DKK million", size=size),
-        "commute": t("**km**: average distance to work"),
-        "crime": t("**Offences**: reported offences per 1,000 residents a year"),
-        "nature": t("**Nature**: % of land that is forest, open nature or water"),
-    }
-    label = t(label)
-    st.markdown("**" + t("The matches, highest first" if highest_first else "The matches, lowest first") + "**")
-    st.caption(
-        f"**{label_of(shade)}**: {label[0].lower()}{label[1:]}. " + ". ".join(explained[c] for c in extra)
-        + ". " + credit(shade)
-    )
-    st.markdown("\n".join(rows))
+    with where_list:
+        label, decimals, highest_first = MEASURES[shade]
+        listed = frame[keep].sort_values(shade, ascending=not highest_first, na_position="last")
+        if pick.area in frame.index and not keep.get(pick.area, False):
+            st.caption(t("{name}, the area you chose, does not pass these filters, so it is not in the list.",
+                         name=data.names[pick.area]))
+        extra = [c for c in ("home", "commute", "crime", "nature") if c != shade]
+        heads = {"home": t("Home, DKK m"), "commute": t("To work, km"), "crime": t("Offences"), "nature": t("Nature, %")}
+        digits = {"home": 2, "commute": 0, "crime": 0, "nature": 0}
+        explained = {
+            "home": t("**Home, DKK m**: price of a {size} m² home at the latest price per m²", size=size),
+            "commute": t("**To work, km**: average distance to work"),
+            "crime": t("**Offences**: reported offences per 1,000 residents a year"),
+            "nature": t("**Nature, %**: share of land that is forest, open nature or water"),
+        }
+        label = t(label)
+        st.markdown("**" + t("The matches, highest first" if highest_first else "The matches, lowest first") + "**")
+        st.caption(
+            f"**{label_of(shade)}**: {label[0].lower()}{label[1:]}. " + ". ".join(explained[c] for c in extra)
+            + ". " + credit(shade)
+        )
+        st.caption(t("Click a column heading to sort the list; click a row to choose that municipality."))
+        first = label_of(shade)
+        columns = {t("Municipality"): listed["name"].to_numpy(), t("Region"): [
+            i18n.translated(data.groups[c]) for c in listed.index], first: listed[shade].round(decimals).to_numpy()}
+        formats = {first: "%.{}f".format(decimals)}
+        for c in extra:
+            columns[heads[c]] = listed[c].round(digits[c]).to_numpy()
+            formats[heads[c]] = "%.{}f".format(digits[c])
+        st.session_state["found_codes"] = list(listed.index)
+        shade_rows = {list(listed.index).index(pick.area): "area"} if pick.area in listed.index else None
+        if pick.area in listed.index:
+            st.markdown(t("**{name}** is number {rank} of the {count} municipalities in this list.",
+                          name=data.names[pick.area], rank=list(listed.index).index(pick.area) + 1, count=len(listed)))
+        theme.table(pd.DataFrame(columns), formats, shade=shade_rows, height=38 + 35 * 14,
+                    bars={first: (float(listed[shade].min()), float(listed[shade].max()))},
+                    select=("found_table", _chosen_row))
+

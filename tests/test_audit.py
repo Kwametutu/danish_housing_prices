@@ -57,13 +57,14 @@ def test_the_label_beside_a_postcode_bar_is_short_enough_for_a_phone():
     assert len(by_postcode.bar_text(77_039, 12, False)) <= 13
 
 
-def test_the_nature_ranking_fits_a_phone_and_marks_the_chosen_town():
+def test_the_nature_ranking_is_a_table_that_sorts_and_holds_the_chosen_town():
     app = open_app()
     app.selectbox(key="area").set_value("461").run()
     go(app, "nature")
-    table = next(m.value for m in app.markdown if m.value.startswith("| Municipality |"))
-    assert table.splitlines()[0].count("|") == 5  # four columns
-    assert "**Odense** :blue[●]" in table
+    frame = next(d.value for d in app.dataframe if "Flood, %" in d.value.columns)
+    assert list(frame.columns) == ["Rank", "Municipality", "Flood, %", "Natura, %", "Bathing spots"]  # five narrow columns
+    assert "Odense" in set(frame["Municipality"]) and len(frame) == 98
+    assert frame.select_dtypes("number").shape[1] == 4  # numbers stay numbers, so a click sorts them
 
 
 @pytest.mark.parametrize("old, view", [

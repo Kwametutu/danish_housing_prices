@@ -6,7 +6,9 @@ The shared filters, and which views show them:
 |:--------|:---------------------------|:-----------|:-----------------------------------|
 | Area    | What about my area?        | Copenhagen | all but buy, economy and sources   |
 | Type    | Houses, flats or cottages? | Houses     | prices, find, afford, economy      |
-| Compare | Against which other area?  | none       | prices, profile, tax               |
+| Compare | Against which other areas? | none       | prices, profile, homes, tax        |
+| Country | Denmark, or the typical    | Denmark    | the same views                     |
+|         | municipality, as the rest  |            |                                    |
 
 Local choices sit on the view they change and are kept when the view changes. The shared
 filters, the finder's filters and the loan sliders are written into the address, so a link
@@ -62,7 +64,7 @@ st.set_page_config(page_title=i18n.t("SEE before you buy a home in Denmark"), pa
 st.html(theme.CSS)
 
 data = views.load(views.data_version())
-DEFAULTS = {"area": "101", "type": "0111", "vs": None}
+DEFAULTS = {"area": "101", "type": "0111", "vs": [], "ref": "national"}
 def _profile(data, pick) -> None:
     """What the area is like, how it has changed, then how far its postcodes are from day care."""
     area_profile.draw(data, pick)
@@ -100,7 +102,7 @@ def reset() -> None:
     local = {"from": "2004", "measure": "index", "for": "key", "part": "land",
              "scenario": "medium", "ahead": "2041-2070"}
     for key, value in {**DEFAULTS, **local}.items():
-        st.session_state[key] = value
+        st.session_state[key] = list(value) if isinstance(value, list) else value
     finder.reset()
     costs.reset(data)
     taxes.reset()
@@ -135,7 +137,7 @@ view = i18n.choose(
 theme.only(views.SECTIONS[section][2], list(views.VIEWS))
 st.caption(i18n.t(views.QUESTIONS[view]))
 
-kind, area, other = DEFAULTS["type"], DEFAULTS["area"], None
+kind, area, others, reference = DEFAULTS["type"], DEFAULTS["area"], [], DEFAULTS["ref"]
 shown = FILTERS[view]
 if shown:
     columns = dict(zip(shown, st.columns(
@@ -162,20 +164,30 @@ if shown:
             horizontal=True, key="type", persist_state="session",
         )
     if "vs" in shown:
-        others = [code for code in data.codes if code not in (area, "000")]
-        second = st.query_params.get("vs")
-        if "vs" not in st.session_state and second and second not in known:
+        options = [code for code in data.codes if code not in (area, "000")]
+        asked = st.query_params.get_all("vs")
+        if "vs" not in st.session_state and any(a not in known for a in asked):
+            # An old link names the area its own way, or holds one area where there are now up to three.
             st.query_params.pop("vs", None)
-            st.session_state["vs"] = earlier.get(second)
-        if st.session_state.get("vs") not in (None, *others):
-            st.session_state["vs"] = None
-        other = i18n.choose(
-            columns["vs"].selectbox, i18n.t("Compare with"), others, index=None, key="vs",
-            placeholder=i18n.t("No second area"), names=lambda code: views.option(data, code),
+            st.session_state["vs"] = [earlier[a] for a in asked if a in earlier][: theme.MAX_COMPARED]
+        held = st.session_state.get("vs")
+        held = [] if held is None else [held] if isinstance(held, str) else list(held)
+        if "vs" in st.session_state:
+            st.session_state["vs"] = [c for c in held if c in options][: theme.MAX_COMPARED]
+        others = i18n.choose(
+            columns["vs"].multiselect, i18n.t("Compare with"), options, key="vs", default=[],
+            placeholder=i18n.t("No other area"), names=lambda code: views.option(data, code),
             shown=lambda code: views.shown_option(data, code), persist_state="session",
+            max_selections=theme.MAX_COMPARED,
+            help=i18n.t("Up to {count} areas, drawn beside the one you chose.", count=theme.MAX_COMPARED),
+        )
+        reference = i18n.choose(
+            st.segmented_control, i18n.t("Rest of the country shown as"), list(views.REFERENCES),
+            names=views.REFERENCES.get, default=None if "ref" in st.session_state else "national",
+            key="ref", required=True, persist_state="session",
         )
 
-DRAW[view](data, views.Selection(area=area, kind=kind, other=other))
+DRAW[view](data, views.Selection(area=area, kind=kind, others=tuple(others), reference=reference))
 if shown:
     st.button(i18n.t("Reset all choices"), on_click=reset,
               help=i18n.t("Back to Copenhagen houses, no filters and the starting figures."))

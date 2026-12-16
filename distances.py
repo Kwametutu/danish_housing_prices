@@ -187,9 +187,9 @@ def cards(data, pick) -> None:
     with st.container(key="cards_distances"):
         for kind, key in (("daycare", "daycare_distance"), ("school", "school_distance")):
             average = area_profile.value(data, pick.area, key)
-            other = area_profile.value(data, pick.other, key) if pick.other else None
-            note = (f"{data.names[pick.other]}: {area_profile.text(other, 1)} km"
-                    if pick.other else t("Straight line, to the nearest"))
+            beside = [f"{area_profile.name_of(data, code)}: {area_profile.text(area_profile.value(data, code, key), 1)} km"
+                      for code in (*pick.others, *([area_profile.MEDIAN] if pick.typical else []))]
+            note = " · ".join(beside) if beside else t("Straight line, to the nearest")
             if average is None:
                 note = t("Too few sites mapped")
             st.metric(t(SAID[kind][0]),

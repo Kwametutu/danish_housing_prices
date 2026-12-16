@@ -51,14 +51,13 @@ def test_a_chart_with_a_table_of_its_own_gets_no_second_one():
     assert labels.count("Show as a table") <= 2  # the trends and the distances panels, one each
 
 
-def test_orange_means_the_compared_area_and_nothing_else():
-    """Blue is the chosen area, orange the compared one: other series and outlines take their own colours."""
-    allowed = {"area_profile.py": 2, "homes.py": 1, "trends.py": 1, "views.py": 2, "taxes.py": 1}
+def test_orange_means_the_first_compared_area_and_nothing_else():
+    """Blue is the chosen area, orange the first area compared with it: nothing else reads the colour directly."""
     root = Path(theme.__file__).parent
     found = {p.name: len(re.findall(r"""\["other"\]""", p.read_text()))
-             for p in root.glob("*.py") if p.name not in ("theme.py",)}
-    assert {k: v for k, v in found.items() if v} == allowed
-    assert ":orange[" not in "".join(p.read_text() for p in root.glob("*.py") if p.name != "views.py")
+             for p in root.glob("*.py") if p.name != "theme.py"}
+    assert {k: v for k, v in found.items() if v} == {}
+    assert ":orange[" not in "".join(p.read_text() for p in root.glob("*.py"))
 
 
 def test_every_measure_has_a_history_or_a_stated_reason_for_none():

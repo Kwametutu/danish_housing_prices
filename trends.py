@@ -29,6 +29,9 @@ def measure_key(subject: str) -> str:
 
 def series(data, key: str, code: str) -> pd.Series:
     """One measure for one area: the figure by year, years without one left out."""
+    if code == area_profile.MEDIAN:
+        part = data.history[(data.history.indicator == key) & data.history.area_code.isin(data.towns)]
+        return part.groupby("year").value.median().sort_index()
     part = data.history[(data.history.indicator == key) & (data.history.area_code == code)]
     return part.set_index("year").value.sort_index()
 
@@ -57,17 +60,11 @@ def sentence(i, name: str, found: pd.Series, country: pd.Series | None) -> str:
 
 def lines(data, i, pick) -> list[tuple[str, pd.Series, str, str]]:
     """What is drawn: name, figures, colour and line style, the area first."""
-    colour = theme.colours()
-    wanted = [(pick.area, colour["area"], "solid")]
-    if pick.other:
-        wanted.append((pick.other, colour["other"], "solid"))
-    if "000" not in (pick.area, pick.other):
-        wanted.append(("000", colour["grey"], "dot"))
     found = []
-    for code, shade, style in wanted:
+    for code, name, shade, style in area_profile.compared_lines(data, pick):
         values = series(data, i.key, code)
         if len(values) >= MIN_YEARS:
-            found.append((data.names[code], values, shade, style))
+            found.append((name, values, shade, style))
     return found
 
 
@@ -125,6 +122,8 @@ def panel(data, pick) -> None:
         return
     if found[0][0] == data.names[pick.area]:
         country = next((v for n, v, *_ in found if n == data.names['000']), None)
+        if country is None:  # the reader asked for the typical municipality only
+            country = series(data, i.key, "000")
         st.markdown(sentence(i, found[0][0], found[0][1], None if pick.area == '000' else country))
     else:
         st.caption(t("No yearly figures are published for {name}; the others are shown.", name=data.names[pick.area]))

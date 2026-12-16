@@ -7,6 +7,7 @@ is none of them takes violet or green, and the chosen area on a map is outlined 
 
 import base64
 import html
+import math
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +37,18 @@ ICONS = {"money": "payments", "homes": "home_work", "people": "group", "daily": 
 LOGO = Path(__file__).resolve().parent / "assets" / "qidcas_partners_logo_white.svg"
 # The Qidcas partners motto: the first letters spell the name.
 MOTTO = ("Question", "Investigate", "Discover", "Communicate", "Act", "Sustain")
+
+
+# The areas compared with the chosen one, in a fixed order: the colour, the line style (so the lines
+# differ without colour too) and the name Streamlit's markdown gives the colour.
+COMPARED = (("other", "solid", "orange"), ("violet", "dash", "violet"), ("third", "dashdot", "green"))
+MAX_COMPARED = len(COMPARED)
+
+
+def compared(place: int) -> tuple[str, str, str]:
+    """The colour (hex), line style and markdown colour name of the ``place``-th compared area."""
+    key, dash, name = COMPARED[place]
+    return colours()[key], dash, name
 
 
 def colours() -> dict:
@@ -146,6 +159,8 @@ CSS = """<style>
   box-shadow: 0 0 0 2px var(--background, #fff); }
 .strip .dk { position: absolute; top: 2px; width: 3px; height: 19px; margin-left: -1.5px;
   background: currentColor; opacity: .8; }
+.strip .md { position: absolute; top: 5px; width: 11px; height: 11px; margin-left: -5.5px;
+  background: currentColor; opacity: .8; transform: rotate(45deg); }
 .ends { display: flex; justify-content: space-between; font-size: .78rem; opacity: .65; }
 /* A card's label and note wrap instead of ending in an ellipsis: longer words (Danish) must stay readable. */
 [data-testid='stMetricLabel'] [data-testid='stMarkdownContainer'], [data-testid='stMetricLabel'] p,
@@ -157,6 +172,8 @@ CSS = """<style>
 .key span::before { content: ''; display: inline-block; width: .75rem; height: .75rem;
   border-radius: 50%; margin-right: .35rem; background: var(--dot); vertical-align: -1px; }
 .key span.bar::before { width: 3px; border-radius: 0; background: currentColor; }
+.key span.mid::before { width: .6rem; height: .6rem; border-radius: 0; background: currentColor;
+  transform: rotate(45deg); }
 /* Four cards in a row need a wide screen; a tablet gets two. */
 @media (max-width: 900px) {
   .foot .columns { grid-template-columns: 1fr 1fr; }
@@ -306,11 +323,12 @@ def position(value: float, low: float, high: float) -> float:
 
 
 def strip(everyone: list[float], marks: list[tuple[float, str]], country: float | None,
-          low_text: str, high_text: str) -> str:
-    """Every municipality as a tick, the chosen ones as dots, the country as a bar."""
+          low_text: str, high_text: str, median: float | None = None) -> str:
+    """Every municipality as a tick, the chosen ones as dots, the country as a bar, the middle one as a diamond."""
     low, high = min(everyone), max(everyone)
     ticks = "".join(f'<i style="left:{position(v, low, high)}%"></i>' for v in everyone)
     bar = "" if country is None else f'<span class="dk" style="left:{position(country, low, high)}%"></span>'
+    bar += "" if median is None else f'<span class="md" style="left:{position(median, low, high)}%"></span>'
     dots = "".join(
         f'<b style="left:{position(v, low, high)}%;background:{colour}"></b>'
         for v, colour in reversed(marks)
@@ -342,6 +360,48 @@ def spark(years: list[int], values: list[float], colour: str, label: str) -> str
     end = f'<b style="left:{x(years[-1]):.1f}%;top:{y(values[-1]) / 24 * 100:.1f}%;background:{colour}"></b>'
     return (f'<div class="spark" role="img" aria-label="{label}">'
             f'<svg viewBox="0 0 100 24" preserveAspectRatio="none">{lines}</svg>{end}</div>')
+
+
+def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: dict[int, str] | None = None,
+          bars: dict[str, tuple[float, float]] | None = None, height: int | None = None,
+          select: tuple[str, object] | None = None):
+    """A table whose headings stay put while it scrolls and sort the rows when clicked.
+
+    Parameters
+    ----------
+    frame : DataFrame
+        One row per line; numbers are kept as numbers so that a click sorts them as numbers.
+    formats : dict, optional
+        Column -> printf format (``"%.1f"``) for the number columns.
+    shade : dict, optional
+        Row position -> ``"area"`` or ``"other"``: the rows of the chosen and the compared areas.
+    bars : dict, optional
+        Column -> (low, high): drawn as a bar inside the cell, longest at ``high``.
+    height : int, optional
+        Pixels; a long table scrolls inside it with its heading fixed. Default: up to 18 rows.
+    select : tuple, optional
+        (widget key, callback): a click on a row calls the callback; the row is read from
+        ``st.session_state[key]["selection"]["rows"]``, as positions in ``frame`` however it is sorted.
+    """
+    config = {}
+    for column in frame.columns:
+        if bars and column in bars:
+            low, high = math.floor(bars[column][0]), math.ceil(bars[column][1])  # whole numbers: the bar's ends
+            config[column] = st.column_config.ProgressColumn(
+                column, format=(formats or {}).get(column, "%g"), min_value=low, max_value=high)
+        elif pd.api.types.is_numeric_dtype(frame[column]):
+            config[column] = st.column_config.NumberColumn(column, format=(formats or {}).get(column, "%g"))
+    shown = frame
+    if shade:
+        tint = {"area": "rgba(37,125,224,.16)", "other": "rgba(244,114,48,.16)"}
+        positions = {frame.index[i]: kind for i, kind in shade.items()}
+        shown = frame.style.apply(
+            lambda row: [f"background-color: {tint[positions[row.name]]}" if row.name in positions else ""] * len(row),
+            axis=1)
+    return st.dataframe(
+        shown, hide_index=True, column_config=config, width="stretch",
+        height=height or min(38 + 35 * len(frame), 38 + 35 * 18),
+        **({"key": select[0], "on_select": select[1], "selection_mode": "single-row"} if select else {}))
 
 
 def figures(figure: go.Figure) -> None:

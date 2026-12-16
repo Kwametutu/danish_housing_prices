@@ -36,6 +36,8 @@ AUDIENCES = {
 }
 
 
+LAYOUTS = {"cards": mark("Cards"), "table": mark("Table")}
+
 # Measures whose headline figure averages several years or covers a different period than a year.
 AVERAGED = {"crime", "burglary", "new_homes", "unemployment", "road_injuries"}
 
@@ -52,11 +54,37 @@ def text(value, decimals: int) -> str:
     return i18n.number(value, digits(value, decimals))
 
 
+MEDIAN = "median"  # the typical municipality: the middle figure of the municipalities
+
+
+def name_of(data, code: str) -> str:
+    """An area's name on the page; the typical municipality has no entry among the areas."""
+    return t("Typical municipality") if code == MEDIAN else data.names[code]
+
+
 def value(data, code: str, key: str):
+    if code == MEDIAN:
+        middle = data.facts.reindex(data.towns)[key].median() if key in data.facts.columns else None
+        return None if middle is None or pd.isna(middle) else float(middle)
     if code not in data.facts.index or key not in data.facts.columns:
         return None
     found = data.facts.at[code, key]
     return None if pd.isna(found) else float(found)
+
+
+def compared_lines(data, pick, *, national: bool = True, typical: bool = True) -> list[tuple[str, str, str, str]]:
+    """What a chart draws: (code, name, colour, line style) for the chosen area, each area compared
+    with it, then the country and the typical municipality when the reader asked for them."""
+    colour = theme.colours()
+    lines = [(pick.area, name_of(data, pick.area), colour["area"], "solid")]
+    for place, code in enumerate(pick.codes[1:]):
+        shade, dash, _ = theme.compared(place)
+        lines.append((code, name_of(data, code), shade, dash))
+    if national and pick.national and "000" not in pick.codes:
+        lines.append(("000", name_of(data, "000"), colour["grey"], "dot"))
+    if typical and pick.typical:
+        lines.append((MEDIAN, name_of(data, MEDIAN), colour["grey"], "dashdot"))
+    return lines
 
 
 def change(first: float, last: float, unit: str) -> str:
@@ -149,25 +177,32 @@ def trend(i, mine: pd.Series | None, country: pd.Series | None, colour: str) -> 
     return f'{line}<div class="note">{html.escape(words)}</div>'
 
 
-def tile(data, i, area: str, other: str | None, history: dict | None = None) -> str:
+def tile(data, i, pick, history: dict | None = None) -> str:
     colour = theme.colours()
+    area = pick.area
     mine = value(data, area, i.key)
-    theirs = value(data, other, i.key) if other else None
     country = value(data, "000", i.key)
+    typical = value(data, MEDIAN, i.key)
     everyone = data.facts.reindex(data.towns)[i.key].dropna().tolist() if i.key in data.facts else []
-    notes = []
-    if other:
-        notes.append(f"{html.escape(data.names[other])}: {text(theirs, i.decimals)}")
-    if country is not None and i.key != "population" and area != "000":
+    notes, marks = [], [(mine, colour["area"])] if mine is not None else []
+    for place, code in enumerate(c for c in pick.codes[1:]):
+        shade, _, _ = theme.compared(place)
+        theirs = value(data, code, i.key)
+        notes.append(f'<b style="color:{shade}">●</b> {html.escape(data.names[code])}: {text(theirs, i.decimals)}')
+        if theirs is not None:
+            marks.append((theirs, shade))
+    if country is not None and i.key != "population" and area != "000" and pick.national:
         notes.append(t("Denmark: {value}", value=text(country, i.decimals)))
+    if typical is not None and i.key != "population" and pick.typical:
+        notes.append(t("Typical municipality: {value}", value=text(typical, i.decimals)))
     drawing = ""
     # The country's total would sit far off any scale of single municipalities.
     if everyone and i.key != "population":
-        marks = [(v, c) for v, c in ((mine, colour["area"]), (theirs, colour["other"])) if v is not None]
         drawing = theme.strip(
-            everyone, marks, country,
+            everyone, marks, country if pick.national else None,
             t("lowest {value}", value=text(min(everyone), i.decimals)),
             t("highest {value}", value=text(max(everyone), i.decimals)),
+            median=typical if pick.typical else None,
         )
     drawing += trend(i, (history or {}).get((i.key, area)),
                      (history or {}).get((i.key, "000")) if area != "000" else None, colour["area"])
@@ -185,6 +220,44 @@ def tile(data, i, area: str, other: str | None, history: dict | None = None) -> 
         f'<div class="note">{standing}{html.escape(t(i.help))} ({i18n.period(data.periods.get(i.key, ""))})</div>'
         "</div>"
     )
+
+
+def place_of(mine: float | None, everyone: pd.Series) -> tuple[int | None, float | None]:
+    """The rank among the municipalities (1 = highest) and the share of them that are lower."""
+    if mine is None or len(everyone) < 20:
+        return None, None
+    return int((everyone > mine).sum()) + 1, round(float((everyone < mine).mean()) * 100)
+
+
+def scorecard(data, pick, shown: list, ordered_domains: list[str]) -> None:
+    """Every measure of the audience as one table: the area, those compared, the country and the typical
+    municipality side by side, and where the area stands. Headings stay while it scrolls; a click sorts."""
+    names = [data.names[c] for c in pick.codes]
+    rows = []
+    for domain in ordered_domains:
+        for i in (m for m in shown if m.domain == domain):
+            everyone = data.facts.reindex(data.towns)[i.key].dropna() if i.key in data.facts else pd.Series(dtype=float)
+            mine = value(data, pick.area, i.key)
+            rank, higher = (place_of(mine, everyone) if data.levels[pick.area] == "municipality"
+                            and i.key not in ("population", "pm25") else (None, None))
+            unit = t(i.unit)
+            row = {t("Measure"): f"{label(i)}, {unit}" if unit else label(i)}
+            for code, name in zip(pick.codes, names):
+                row[name] = text(value(data, code, i.key), i.decimals)
+            if pick.national and "000" not in pick.codes:
+                row[t("Denmark")] = text(value(data, "000", i.key), i.decimals)
+            if pick.typical:
+                row[t("Typical municipality")] = text(value(data, MEDIAN, i.key), i.decimals)
+            row[t("Rank of {count}, 1 = highest", count=len(data.towns))] = rank
+            row[t("Higher than, % of municipalities")] = higher
+            row[t("Section")] = t(context.DOMAINS[domain])
+            rows.append(row)
+    frame = pd.DataFrame(rows)
+    rank_column, share_column = frame.columns[-3], frame.columns[-2]
+    st.caption(t("Click a heading to sort, for example by where {name} stands. The bar shows the share of "
+                 "municipalities that are lower.", name=data.names[pick.area]))
+    theme.table(frame, {rank_column: "%d", share_column: "%d"}, bars={share_column: (0, 100)},
+                height=min(38 + 35 * len(frame), 38 + 35 * 14))
 
 
 def draw(data, pick) -> None:
@@ -206,13 +279,21 @@ def draw(data, pick) -> None:
         if notable:
             st.markdown(t("**What stands out**, among the {count} municipalities:", count=len(data.towns))
                         + "\n\n" + "\n".join(f"- {line}" for line in notable))
-    legend = f'<span style="--dot:{colour["area"]}">{html.escape(name)}</span>'
-    if pick.other:
-        legend += f'<span style="--dot:{colour["other"]}">{html.escape(data.names[pick.other])}</span>'
-    if pick.area != "000":
-        legend += f'<span class="bar">{t("All Denmark")}</span>'
-    legend += f'<span style="--dot:rgba(128,128,128,.55)">{t("one tick for each other municipality")}</span>'
-    st.markdown(f'<div class="key">{legend}</div>', unsafe_allow_html=True)
+    layout = i18n.choose(
+        st.segmented_control, t("Show as"), list(LAYOUTS), names=LAYOUTS.get,
+        default=None if "layout" in st.session_state else "cards", key="layout",
+        persist_state="session", required=True,
+    ) or "cards"
+    if layout == "cards":
+        legend = f'<span style="--dot:{colour["area"]}">{html.escape(name)}</span>'
+        for place, code in enumerate(pick.codes[1:]):
+            legend += f'<span style="--dot:{theme.compared(place)[0]}">{html.escape(data.names[code])}</span>'
+        if pick.area != "000" and pick.national:
+            legend += f'<span class="bar">{t("All Denmark")}</span>'
+        if pick.typical:
+            legend += f'<span class="mid">{t("Typical municipality")}</span>'
+        legend += f'<span style="--dot:rgba(128,128,128,.55)">{t("one tick for each other municipality")}</span>'
+        st.markdown(f'<div class="key">{legend}</div>', unsafe_allow_html=True)
 
     shown = chosen(audience)
     # The yearly figures of this area and of Denmark, for the line on each card.
@@ -222,14 +303,18 @@ def draw(data, pick) -> None:
     # Under Social, Environmental and Economic; for one kind of buyer, their order within each.
     ordered = ([d for _, _, _, domains in see.SIDES.values() for d in domains]
                if audience == "all" else list(dict.fromkeys(i.domain for i in shown)))
+    flat = [d for side in see.SIDES for d in ordered
+            if see.side_of(d) == side and any(i.domain == d for i in shown)]
+    if layout == "table":
+        scorecard(data, pick, shown, flat)
     for side in see.SIDES:
         domains = [d for d in ordered if see.side_of(d) == side and any(i.domain == d for i in shown)]
-        if not domains:
+        if not domains or layout == "table":
             continue
         theme.side(side)
         for domain in domains:
             theme.section(t(context.DOMAINS[domain]), domain)
-            tiles = "".join(tile(data, i, pick.area, pick.other, years)
+            tiles = "".join(tile(data, i, pick, years)
                             for i in shown if i.domain == domain)
             st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
     st.caption(t(

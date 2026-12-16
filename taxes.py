@@ -8,6 +8,7 @@ import streamlit as st
 
 import i18n
 import rules
+import area_profile
 import theme
 from i18n import mark, t
 
@@ -17,6 +18,10 @@ KINDS = {"land": mark("Land tax"), "municipal": mark("Municipal income tax"), "c
 
 def history(data, area: str, tax: str) -> pd.Series:
     """One area's rate by year, oldest first; empty where none is set."""
+    if area == area_profile.MEDIAN:
+        part = data.taxes[data.taxes.area_code.isin(data.towns) & (data.taxes.tax == tax)]
+        middle = part.groupby("year").rate.median().sort_index()
+        return pd.Series(middle.to_numpy(), index=middle.index.to_numpy())
     part = data.taxes[(data.taxes.area_code == area) & (data.taxes.tax == tax)].sort_values("year")
     return pd.Series(part.rate.to_numpy(), index=part.year.to_numpy())
 
@@ -42,16 +47,16 @@ def every_municipality(data) -> pd.DataFrame:
 def _chart(data, lines, tax: str, suffix: str, split: bool) -> None:
     """One line per area. With ``split`` the lines break at the reform, never joining it."""
     figure = go.Figure()
-    top = max((history(data, area, tax).max() for area, _, _ in lines
+    top = max((history(data, area, tax).max() for area, *_ in lines
                if not history(data, area, tax).empty), default=1)
-    for area, colour, dash in lines:
+    for area, name, colour, dash in lines:
         rates = history(data, area, tax)
         if rates.empty:
             continue
         parts = [rates[rates.index < REFORM], rates[rates.index >= REFORM]] if split else [rates]
         for number, part in enumerate(parts):
             figure.add_scatter(
-                x=part.index, y=part, name=data.names[area], legendgroup=area,
+                x=part.index, y=part, name=name, legendgroup=area,
                 showlegend=number == 0, mode="lines+markers", marker={"color": colour, "size": 5},
                 line={"color": colour, "width": 2.4, "dash": dash},
                 hovertemplate="%{y:.2f}" + suffix,
@@ -120,11 +125,7 @@ def draw(data, pick) -> None:
     table = every_municipality(data)
     st.markdown("#### " + t("What you pay in tax in {name}", name=name))
 
-    lines = [(pick.area, colour["area"], "solid")]
-    if pick.other:
-        lines.append((pick.other, colour["other"], "solid"))
-    if "000" not in (pick.area, pick.other):
-        lines.append(("000", colour["grey"], "dot"))
+    lines = area_profile.compared_lines(data, pick)
 
     land, income, church = (history(data, pick.area, k) for k in KINDS)
     if land.empty or year not in land.index:

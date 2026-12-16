@@ -17,7 +17,7 @@ def page(area, other=None):
     app = open_app()
     app.selectbox(key="area").set_value(area).run()
     if other:
-        app.selectbox(key="vs").set_value(other).run()
+        app.multiselect(key="vs").set_value([other]).run()
     return go(app, "homes")
 
 
@@ -86,11 +86,12 @@ def test_a_map_legend_has_numbered_breaks_and_room_below_the_map():
     assert bar["tickfont"]["size"] >= 12 and bar["title"]["font"]["size"] >= 12
 
 
-def test_the_marker_dot_follows_the_municipality_name_in_every_ranked_table():
+def test_every_ranked_table_marks_the_chosen_area_by_shading_its_row():
     import re
     from pathlib import Path
     root = Path(__file__).resolve().parent.parent
-    for name in ("homes.py", "finder.py", "nature.py", "views.py"):
+    for name in ("homes.py", "finder.py", "nature.py"):
         source = (root / name).read_text()
-        assert not re.search(r"\[●\][^\n]{0,3}\*\*\{", source), name   # a dot before the name
-        assert "●]" in source, name
+        assert not re.search(r"\[●\][^\n]{0,3}\*\*\{", source), name   # no dot before a name
+        assert "shade=" in source, name  # the chosen row is tinted in the table that sorts
+

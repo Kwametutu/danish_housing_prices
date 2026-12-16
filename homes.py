@@ -49,14 +49,8 @@ def counts(data, code: str) -> pd.DataFrame:
     }).dropna(how="all")
 
 
-def _lines(pick) -> list[tuple[str, str, str]]:
-    colour = theme.colours()
-    lines = [(pick.area, colour["area"], "solid")]
-    if pick.other:
-        lines.append((pick.other, colour["other"], "solid"))
-    if "000" not in (pick.area, pick.other):
-        lines.append(("000", colour["grey"], "dot"))
-    return lines
+def _lines(data, pick) -> list[tuple[str, str, str, str]]:
+    return area_profile.compared_lines(data, pick)
 
 
 def cards(data, pick) -> None:
@@ -87,12 +81,12 @@ def cards(data, pick) -> None:
 def mix(data, pick) -> None:
     """The kinds of home in the area, beside the other area and Denmark."""
     figure = go.Figure()
-    for code, shade, _ in _lines(pick):
+    for code, name, shade, _ in _lines(data, pick):
         values = [area_profile.value(data, code, key) for key, _ in MIX]
         figure.add_trace(go.Bar(
-            y=[t(label) for _, label in MIX], x=values, name=data.names[code], orientation="h",
+            y=[t(label) for _, label in MIX], x=values, name=name, orientation="h",
             marker={"color": shade, "cornerradius": 3},
-            hovertemplate=t("%{{y}}: %{{x:.1f}}% of homes<extra>{name}</extra>", name=data.names[code]),
+            hovertemplate=t("%{{y}}: %{{x:.1f}}% of homes<extra>{name}</extra>", name=name),
         ))
     theme.plot(figure, 90 + 75 * len(figure.data), barmode="group", bargap=0.25,
                xaxis={"ticksuffix": "%", "rangemode": "tozero"}, yaxis={"autorange": "reversed"})
@@ -109,12 +103,15 @@ def trend(data, pick) -> None:
     title, unit = TREND[key]
     years = by_year(views.data_version(), data.stock)
     figure = go.Figure()
-    for code, shade, dash in _lines(pick):
-        part = years[years.area_code == code].sort_values("year")
+    for code, name, shade, dash in _lines(data, pick):
+        if code == area_profile.MEDIAN:
+            part = years[years.area_code.isin(data.towns)].groupby("year", as_index=False)[key].median()
+        else:
+            part = years[years.area_code == code].sort_values("year")
         figure.add_trace(go.Scatter(
-            x=part.year, y=part[key], name=data.names[code], mode="lines+markers",
+            x=part.year, y=part[key], name=name, mode="lines+markers",
             line={"color": shade, "width": 2.5, "dash": dash}, marker={"size": 7},
-            hovertemplate=t("%{{x}}: %{{y:.1f}}%<extra>{name}</extra>", name=data.names[code]),
+            hovertemplate=t("%{{x}}: %{{y:.1f}}%<extra>{name}</extra>", name=name),
         ))
     theme.plot(figure, 300, hovermode="x unified", xaxis={"dtick": 2, "tickformat": "d"},
                yaxis={"ticksuffix": "%", "title": {"text": t(unit)}, "rangemode": "tozero"})
@@ -187,26 +184,23 @@ def holiday_map(data, pick) -> None:
     st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False})
 
 
-def ranked(data, pick) -> str:
-    """The ten municipalities with the most holiday homes for their size, and the chosen one."""
+def ranked(data, pick) -> None:
+    """Every municipality by holiday homes for its size, as a table that sorts; the chosen one is shaded."""
     latest = int(data.stock.year.max())
     now = data.stock[(data.stock.year == latest) & data.stock.area_code.isin(data.towns)]
     holiday = now[now.type == "holiday"].groupby("area_code").homes.sum()
     frame = data.facts.reindex(data.towns)[["holiday_homes", "holiday_lived_in"]].dropna(
         subset=["holiday_homes"]).sort_values("holiday_homes", ascending=False)
     order = list(frame.index)
-    shown = order[:10]
-    if pick.area in order and pick.area not in shown:
-        shown.append(pick.area)
-    rows = [t("| Municipality | Holiday homes | % of dwellings | With a resident |"),
-            "|:---|---:|---:|---:|"]
-    for code in shown:
-        name = f"**{data.names[code]}** :blue[●]" if code == pick.area else data.names[code]
-        row = frame.loc[code]
-        rows.append(f"| {order.index(code) + 1}. {name} | {i18n.number(holiday.get(code, 0))} | "
-                    f"{area_profile.text(row.holiday_homes, 1)}{i18n.percent_gap()}% | "
-                    f"{area_profile.text(row.holiday_lived_in, 1)}{i18n.percent_gap()}% |")
-    return "\n".join(rows)
+    table = pd.DataFrame({
+        t("Rank"): range(1, len(order) + 1),
+        t("Municipality"): [data.names[c] for c in order],
+        t("Holiday homes"): [int(holiday.get(c, 0)) for c in order],
+        t("% of dwellings"): frame.holiday_homes.round(1).to_numpy(),
+        t("% with a resident"): frame.holiday_lived_in.round(1).to_numpy(),
+    })
+    theme.table(table, {t("Holiday homes"): "localized", t("% of dwellings"): "%.1f", t("% with a resident"): "%.1f"},
+                shade={order.index(pick.area): "area"} if pick.area in order else None, height=38 + 35 * 11)
 
 
 def draw(data, pick) -> None:
@@ -223,7 +217,7 @@ def draw(data, pick) -> None:
     theme.section(t("Holiday homes"), "homes", "cottage")
     holiday_counts(data, pick)
     holiday_map(data, pick)
-    st.markdown(ranked(data, pick))
+    ranked(data, pick)
     st.caption(t(
         "A holiday home with a resident registered is one where someone is registered as living. "
         "The count is of buildings, not of how often they are used or let.\n\n"

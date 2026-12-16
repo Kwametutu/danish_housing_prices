@@ -84,12 +84,12 @@ def test_choices_survive_a_change_of_view_and_back():
     app = open_app()
     app.selectbox(key="area").set_value("370").run()
     app.radio(key="type").set_value("2103").run()
-    app.selectbox(key="vs").set_value("330").run()
+    app.multiselect(key="vs").set_value(["330"]).run()
     app.radio(key="from").set_value("5y").run()
     for view in ("find", "profile", "afford", "economy", "sources", "price"):
         go(app, view)
     assert (app.selectbox(key="area").value, app.radio(key="type").value) == ("370", "2103")
-    assert app.selectbox(key="vs").value == "330"
+    assert app.multiselect(key="vs").value == ["330"]
     assert app.radio(key="from").value == "5y"
 
 
@@ -97,11 +97,11 @@ def test_reset_puts_every_choice_back():
     app = open_app()
     app.selectbox(key="area").set_value("370").run()
     app.radio(key="type").set_value("0801").run()
-    app.selectbox(key="vs").set_value("330").run()
+    app.multiselect(key="vs").set_value(["330"]).run()
     app.button[[b.label for b in app.button].index("Reset all choices")].click().run()
     assert app.selectbox(key="area").value == "101"
     assert app.radio(key="type").value == "0111"
-    assert app.selectbox(key="vs").value is None
+    assert app.multiselect(key="vs").value == []
 
 
 def test_the_sources_view_has_no_filters_that_do_nothing():
@@ -150,7 +150,7 @@ def test_the_official_figures_show_a_municipality_as_its_province_and_say_so():
     app.selectbox(key="area").set_value("370").run()
     assert any("includes Næstved" in c.value for c in app.caption)
     app.selectbox(key="area").set_value("101").run()
-    app.selectbox(key="vs").set_value("147").run()  # Frederiksberg, same province
+    app.multiselect(key="vs").set_value(["147"]).run()  # Frederiksberg, same province
     assert any("same area" in c.value for c in app.caption)
 
 
@@ -206,7 +206,7 @@ def test_nothing_matching_says_what_to_do():
 def test_the_profile_shows_every_measure_and_the_comparison():
     app = open_app()
     app.selectbox(key="area").set_value("370").run()
-    app.selectbox(key="vs").set_value("157").run()
+    app.multiselect(key="vs").set_value(["157"]).run()
     go(app, "profile")
     app.session_state["for"] = "all"  # the default is the key figures; every measure is one click away
     app.run()

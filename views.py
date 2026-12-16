@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import area_profile
 import by_postcode
 import context
 import distances
@@ -115,11 +116,37 @@ class Data:
     ahead: pd.DataFrame
 
 
+REFERENCES = {"national": mark("Denmark"), "median": mark("Typical municipality"),
+              "both": mark("Both")}
+
+
 @dataclass
 class Selection:
+    """What the reader has chosen: an area, a property type, up to three areas to compare with,
+    and what stands for the rest of the country (Denmark as a whole, the typical municipality, or both)."""
+
     area: str
     kind: str
-    other: str | None
+    others: tuple[str, ...] = ()
+    reference: str = "national"
+
+    @property
+    def other(self) -> str | None:
+        """The first area compared, for the views that can show only one."""
+        return self.others[0] if self.others else None
+
+    @property
+    def codes(self) -> tuple[str, ...]:
+        """The chosen area and the areas compared with it, in the order they are drawn."""
+        return (self.area, *[o for o in self.others if o != self.area])
+
+    @property
+    def national(self) -> bool:
+        return self.reference in ("national", "both")
+
+    @property
+    def typical(self) -> bool:
+        return self.reference in ("median", "both")
 
 
 GEO = housing.DATA / "geo" / "municipalities.geojson"
@@ -304,14 +331,20 @@ def chart(frame, column, lines, value_format, height) -> None:
                xaxis={"hoverformat": i18n.quarter_format()}, yaxis={"rangemode": "tozero"})
 
 
-def _lines(data: Data, area: str, other: str | None, with_denmark: bool = True) -> list:
-    colour = theme.colours()
-    lines = [(area, data.names[area], colour["area"], "solid")]
-    if other and other != area:
-        lines.append((other, data.names[other], colour["other"], "solid"))
-    if with_denmark and "000" not in (area, other):
-        lines.append(("000", data.names["000"], colour["grey"], "dot"))
-    return lines
+def _lines(data: Data, pick: "Selection", with_denmark: bool = True) -> list:
+    """The lines of a chart: the chosen area, each area compared with it, then the country and/or the typical municipality."""
+    return area_profile.compared_lines(data, pick, national=with_denmark)
+
+
+def with_median(data: Data, frame: pd.DataFrame) -> pd.DataFrame:
+    """The frame with one more area, the typical municipality: the middle figure of the municipalities each quarter."""
+    towns = frame[frame.area_code.isin(data.towns)]
+    if towns.empty:
+        return frame
+    middle = towns.groupby(["date", "year", "quarter"], as_index=False).agg(
+        price_per_m2=("price_per_m2", "median"), sales=("sales", "median"), preliminary=("preliminary", "max"))
+    middle["area_code"] = area_profile.MEDIAN
+    return pd.concat([frame, middle], ignore_index=True)
 
 
 def _period_control() -> str:
@@ -404,13 +437,13 @@ def price(data: Data, pick: Selection) -> None:
                 "sale can move the price a lot.", sold=sold, kind=kind.lower(),
             ))
 
-    if pick.other:
+    if pick.others or pick.typical:
         side_by_side(data, pick)
 
     theme.section(t("Sale price per m², DKK"), "money", "trending_up")
     period = _period_control()
-    chosen = _period(data.m2[data.m2.property_code == pick.kind], period)
-    lines = _lines(data, pick.area, pick.other)
+    chosen = with_median(data, _period(data.m2[data.m2.property_code == pick.kind], period))
+    lines = _lines(data, pick)
     for code, label, *_ in lines:
         if chosen[chosen.area_code == code].price_per_m2.isna().all():
             st.caption(t("No price is published for {name} in this period.", name=label))
@@ -424,7 +457,7 @@ def price(data: Data, pick: Selection) -> None:
 
     theme.section(t("Homes sold per quarter"), "people", "key")
     chart(chosen[chosen.year >= 2004], "sales",
-          _lines(data, pick.area, pick.other, with_denmark=False), ",.0f", 220)
+          _lines(data, pick, with_denmark=False), ",.0f", 220)
     if period == "1992":
         st.caption(t("Sales are published from 2004."))
     with st.expander(t("The official price index and average price (Statistics Denmark)")):
@@ -433,18 +466,35 @@ def price(data: Data, pick: Selection) -> None:
 
 def side_by_side(data: Data, pick: Selection) -> None:
     latest = data.latest[pick.kind]
-    codes = [pick.area, pick.other] + ([] if "000" in (pick.area, pick.other) else ["000"])
-    five = lambda c: _percent(
-        _value(latest, c, "price_per_m2"), _years_back(data, c, pick.kind, 5, "price_per_m2")
-    )
+    codes = [*pick.codes]
+    if pick.national and "000" not in codes:
+        codes.append("000")
+    if pick.typical:
+        codes.append(area_profile.MEDIAN)
+    names = {**{c: data.names[c] for c in codes if c != area_profile.MEDIAN}, area_profile.MEDIAN: t("Typical municipality")}
+
+    def five(code):
+        return _percent(_value(latest, code, "price_per_m2"), _years_back(data, code, pick.kind, 5, "price_per_m2"))
+
+    def middle(column, function=None):
+        """The typical municipality's figure: the middle one of all municipalities (a figure each lacks is left out)."""
+        found = [(function or (lambda c: _value(latest, c, column)))(c) for c in data.towns]
+        found = [v for v in found if v is not None]
+        return float(pd.Series(found).median()) if found else None
+
+    def of(code, column, function=None):
+        if code == area_profile.MEDIAN:
+            return middle(column, function)
+        return function(code) if function else _value(latest, code, column)
+
     rows = [
-        (t("Price per m², DKK"), lambda c: _fmt(_value(latest, c, "price_per_m2"), "{:,.0f}")),
-        (t("Change in 1 year"), lambda c: _fmt(_value(latest, c, "change_1y"), "{:+.1f}%")),
-        (t("Change in 5 years"), lambda c: _fmt(five(c), "{:+.0f}%")),
-        (t("Homes sold"), lambda c: _fmt(_value(latest, c, "sales"), "{:,.0f}")),
-        (t("Days on market"), lambda c: _fmt(_value(latest, c, "days_on_market"), "{:,.0f}")),
+        (t("Price per m², DKK"), lambda c: _fmt(of(c, "price_per_m2"), "{:,.0f}")),
+        (t("Change in 1 year"), lambda c: _fmt(of(c, "change_1y"), "{:+.1f}%")),
+        (t("Change in 5 years"), lambda c: _fmt(of(c, "five", five), "{:+.0f}%")),
+        (t("Homes sold"), lambda c: _fmt(of(c, "sales"), "{:,.0f}")),
+        (t("Days on market"), lambda c: _fmt(of(c, "days_on_market"), "{:,.0f}")),
     ]
-    table = ["| | " + " | ".join(data.names[c] for c in codes) + " |",
+    table = ["| | " + " | ".join(names[c] for c in codes) + " |",
              "|:---|" + "---:|" * len(codes)]
     table += ["| " + " | ".join([label, *(cell(c) for c in codes)]) + " |" for label, cell in rows]
     st.markdown("\n".join(table))
@@ -458,7 +508,7 @@ def official(data: Data, pick: Selection) -> None:
     # Statistics Denmark stops at the province, so a municipality is shown as its province.
     wider = lambda code: data.provinces[code] if data.levels[code] == "municipality" else code
     area = wider(pick.area)
-    other = wider(pick.other) if pick.other else None
+    others = list(dict.fromkeys(wider(o) for o in pick.others))
     names = {code: i18n.translated(name) for code, name in zip(data.areas.area_code, data.areas.area_name)}
     fact = data.index[data.index.property_code == pick.kind]
     order = fact.year * 4 + fact.quarter
@@ -471,15 +521,16 @@ def official(data: Data, pick: Selection) -> None:
             "Statistics Denmark publishes no figures for individual municipalities, so this is "
             "{area}, which includes {name}.", area=names[area], name=data.names[pick.area],
         ))
-    if pick.other and other == area:
-        st.caption(t(
-            "{name} is in the same area, so there is nothing to compare here. "
-            "The figures above compare the two.", name=data.names[pick.other],
-        ))
-    elif other and other != pick.other:
-        st.caption(t(
-            "For the comparison, {name} is shown as {area}.", name=data.names[pick.other], area=names[other],
-        ))
+    for code in pick.others:
+        if wider(code) == area:
+            st.caption(t(
+                "{name} is in the same area, so there is nothing to compare here. "
+                "The figures above compare the two.", name=data.names[code],
+            ))
+        elif wider(code) != code:
+            st.caption(t(
+                "For the comparison, {name} is shown as {area}.", name=data.names[code], area=names[wider(code)],
+            ))
     before = fact[order == order.max() - 4].set_index("area_code")
     average = _value(latest, area, "avg_price_dkk_million")
     average_change = _percent(average, _value(before, area, "avg_price_dkk_million"))
@@ -505,9 +556,10 @@ def official(data: Data, pick: Selection) -> None:
     st.markdown(f"**{t(title)}**")
     colour = theme.colours()
     lines = [(area, names[area], colour["area"], "solid")]
-    if other and other != area:
-        lines.append((other, names[other], colour["other"], "solid"))
-    if "000" not in (area, other):
+    for place, code in enumerate(c for c in others if c != area):
+        shade, dash, _ = theme.compared(place)
+        lines.append((code, names[code], shade, dash))
+    if pick.national and "000" not in (area, *others):
         lines.append(("000", names["000"], colour["grey"], "dot"))
     chart(_period(fact, st.session_state.get("from", "2004")), column, lines, value_format, 320)
     st.caption(t(
@@ -515,22 +567,19 @@ def official(data: Data, pick: Selection) -> None:
         "prices have moved; the average also depends on which homes were sold."
     ))
 
-    rows = [t("| Area | Index | 1 year | DKK million | Sales |"), "|:---|---:|---:|---:|---:|"]
-    for code in names:
-        row = latest.reindex([code]).iloc[0]
-        cells = [
-            names[code],
-            _fmt(row.price_index, "{:.1f}"),
-            _fmt(row.yoy_change_pct, "{:+.1f}%"),
-            _fmt(row.avg_price_dkk_million, "{:.2f}"),
-            _fmt(row.sales_in_price, "{:,.0f}"),
-        ]
-        if code in (area, other):
-            cells = [f"**{c}**" for c in cells]
-            cells[0] = cells[0] + (" :blue[●]" if code == area else " :orange[●]")
-        rows.append("| " + " | ".join(cells) + " |")
+    marks = {area: "area", **{code: "other" for code in others}}
+    listed = latest.reindex(list(names))
+    frame = pd.DataFrame({
+        t("Area"): [names[c] for c in listed.index],
+        t("Index"): listed.price_index.to_numpy(),
+        t("1 year, %"): listed.yoy_change_pct.to_numpy(),
+        t("DKK million"): listed.avg_price_dkk_million.to_numpy(),
+        t("Sales"): listed.sales_in_price.to_numpy(),
+    })
     st.markdown("**" + t("All areas, latest quarter") + "**")
-    st.markdown("\n".join(rows))
+    st.caption(t("Click a column heading to sort. The areas you chose are shaded."))
+    theme.table(frame, {t("Index"): "%.1f", t("1 year, %"): "%+.1f", t("DKK million"): "%.2f", t("Sales"): "%d"},
+                shade={i: marks[c] for i, c in enumerate(listed.index) if c in marks})
 
 
 def overdue(data: Data, today: dt.date) -> bool:

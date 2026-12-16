@@ -152,7 +152,7 @@ def profile(area="306", other=None):
     app = open_app()
     app.selectbox(key="area").set_value(area).run()
     if other:
-        app.selectbox(key="vs").set_value(other).run()
+        app.multiselect(key="vs").set_value([other]).run()
     return go(app, "profile")
 
 

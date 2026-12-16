@@ -114,16 +114,19 @@ def _map(code: str, chosen: list[str]) -> None:
     st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
 
 
-def ranked(data, chosen: str) -> str:
-    """Every municipality by the share of its land the sea could flood, as a narrow table."""
+def ranked(data, chosen: str) -> None:
+    """Every municipality by the share of its land the sea could flood, as a table that sorts."""
     frame = data.facts.reindex(data.towns).sort_values("sea_flood", ascending=False)
-    rows = [t("| Municipality | Flood % | Natura % | Bathing |"), "|:---|---:|---:|---:|"]
-    for code, row in frame.iterrows():
-        name = f"**{data.names[code]}** :blue[●]" if code == chosen else data.names[code]
-        figures = (area_profile.text(row.sea_flood, 1), area_profile.text(row.natura, 1),
-                   area_profile.text(row.bathing, 0))
-        rows.append(f"| {name} | {' | '.join(figures)} |")
-    return "\n".join(rows)
+    table = pd.DataFrame({
+        t("Rank"): range(1, len(frame) + 1),
+        t("Municipality"): [data.names[c] for c in frame.index],
+        t("Flood, %"): frame.sea_flood.round(1).to_numpy(),
+        t("Natura, %"): frame.natura.round(1).to_numpy(),
+        t("Bathing spots"): frame.bathing.round(0).to_numpy(),
+    })
+    order = list(frame.index)
+    theme.table(table, {t("Flood, %"): "%.1f", t("Natura, %"): "%.1f", t("Bathing spots"): "%d"},
+                shade={order.index(chosen): "area"} if chosen in order else None, height=38 + 35 * 11)
 
 
 def draw(data, pick) -> None:
@@ -185,4 +188,4 @@ def land(data, pick) -> None:
         st.caption(t("Flood %: land a rare storm could flood by 2150 (draft map). Natura %: land "
                      "in Natura 2000 areas. Bathing: spots with excellent water. A dash: not "
                      "published."))
-        st.markdown(ranked(data, code))
+        ranked(data, code)
