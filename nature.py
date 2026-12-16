@@ -45,6 +45,8 @@ PARTS = {"land": mark("Flood and nature"), "weather": mark("Weather"), "future":
 RATINGS = {mark("Excellent"): "#0369a1", mark("Good"): "#0d9488", mark("Sufficient"): "#d97706",
            mark("Poor"): "#b91c1c", mark("Not yet rated"): "#6b7280"}
 CARDS = (("sea_flood", "%"), ("natura", "%"), ("preserved", "%"), ("bathing", ""))
+# Land cover, protected nature, air and nitrogen: each in the unit the measure carries.
+MORE = ("protected_nature", "sealed_land", "intensive_farmland", "green_per_resident", "no2", "n_deposition")
 MEANING = mark(
     "**Flood zone 2150**: land the sea would reach in a storm surge expected once in 100 "
     "years, with the sea level of 2150 if emissions stay high. It is the state's draft map "
@@ -249,6 +251,22 @@ def land(data, pick) -> None:
                                                                 else ""),
                 note, delta_color="off", delta_arrow="off", border=True, help=t(indicator.help),
             )
+    if published:
+        theme.section(t("Land, protected nature and air"), "nature", "landscape")
+        with st.container(key="cards_nature_more"):
+            for key in MORE:
+                indicator = context.BY_KEY[key]
+                mine = area_profile.value(data, code, key)
+                note = None
+                if one and mine is not None:
+                    more = int((data.facts.reindex(data.towns)[key] > mine).sum())
+                    note = t("{more} of {count} have more", more=more, count=len(data.towns) - 1)
+                st.metric(
+                    t(indicator.label),
+                    area_profile.with_unit(area_profile.text(mine, indicator.decimals), indicator.unit)
+                    if mine is not None else "—",
+                    note, delta_color="off", delta_arrow="off", border=True, help=t(indicator.help),
+                )
     if one and GREEN_SHARES.exists():
         green = green_shares(GREEN_SHARES.stat().st_mtime_ns)
         if code in green.index:

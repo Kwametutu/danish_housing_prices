@@ -23,7 +23,8 @@ SAME = {
     "°C", "%", "Natura %", "Natura, %", "Metro", "%{{text}}<br>{kind}<extra></extra>", "%{{text}}<br>{kind}<br>%{{customdata}}<extra></extra>", "Portal", "Finans Danmark", "Statistics Denmark", "Danmarks Nationalbank",
     "Danmarks Miljøportal", "Inflation", "Index", "EN", "DA", "Klimadatastyrelsen",
     "{name}: {value}", "{first}-{last}", " °C", " mm", "Data", "mm", "Gigabit %",
-    "Danmarks Miljøportal, Natura 2000", "Energinet, Energi Data Service",
+    "Danmarks Miljøportal, Natura 2000", "Energinet, Energi Data Service", "Score", "Test",
+    "%{{y}}: %{{x:,.0f}} {unit}<extra></extra>",
 }
 # Names of licences and models that keep their dot in Danish too.
 DOTTED = re.compile(r"CC BY 4\.0|CC 4\.0 BY|Permissive 2\.0|Apache 2\.0|RCP\d\.\d|PM2\.5|v\d+[a-z]?")

@@ -31,7 +31,9 @@ from shapely.geometry import box, mapping
 from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+import environment  # noqa: E402
 from build_map import METRIC, boundaries, rounded, wound  # noqa: E402
 
 AGENT = {"User-Agent": "housing-dashboard"}
@@ -141,10 +143,8 @@ def drawable(geometry, tolerance: int = 90):
     return {"type": "MultiPolygon", "coordinates": coordinates}
 
 
-def main(work: Path) -> None:
-    work.mkdir(parents=True, exist_ok=True)
-    towns = pd.read_csv(ROOT / "data/gold/dim_municipality.csv", dtype=str)
-    towns = towns[towns.level == "municipality"].set_index("area_code")
+def checked_outlines(work: Path, towns: pd.DataFrame) -> gpd.GeoDataFrame:
+    """The municipalities' outlines in metres, valid, held against Statistics Denmark's areas."""
     outlines = boundaries(work)
     outlines.index.name = "code"
     outlines["geometry"] = outlines.geometry.make_valid()
@@ -163,6 +163,14 @@ def main(work: Path) -> None:
           f"{off_by.max():+.1%} ({towns.area_name[off_by.idxmax()]})")
     if off_by.isna().any() or off_by.abs().median() > 0.01 or off_by.min() < -0.01 or off_by.max() > 0.10:
         raise SystemExit("the outlines do not match the official areas well enough")
+    return outlines
+
+
+def main(work: Path) -> None:
+    work.mkdir(parents=True, exist_ok=True)
+    towns = pd.read_csv(ROOT / "data/gold/dim_municipality.csv", dtype=str)
+    towns = towns[towns.level == "municipality"].set_index("area_code")
+    outlines = checked_outlines(work, towns)
 
     print("Natura 2000, conservation orders")
     natura = pd.concat([layer(work, NATURE_SERVER, "dai:habitat_omr"),
@@ -228,12 +236,7 @@ def main(work: Path) -> None:
 
     # Each municipality, then each wider area made wholly of municipalities we have.
     dim = pd.read_csv(ROOT / "data/gold/dim_area.csv", dtype=str)
-    by_name = dict(zip(towns.area_name, towns.index))
-    groups = {code: [code] for code in parts.index}
-    for code, members in zip(dim.area_code, dim.municipalities.fillna("")):
-        codes = [by_name.get(m) for m in members.split(", ") if m and m != "Christiansø"]
-        if codes and all(codes):
-            groups[code] = codes
+    groups = environment.area_groups(dim, dict(zip(towns.area_name, towns.index)), parts.index)
     for code, members in groups.items():
         part = parts.loc[members]
         land = part.land.sum()
