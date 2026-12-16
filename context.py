@@ -88,6 +88,12 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "hisbk.csv": ("HISBK", {"OMRÅDE": ["*"], "KØN": ["TOT"], "Tid": LATEST}),
     "kvstem1.csv": ("KVSTEM1", {"STEMMETYPE": ["TOT", "STEMT"], "OMRÅDE": ["*"], "ALDER": ["TOT"],
                                 "Tid": LATEST}),
+    # Household waste, every year the tables hold, for the country, the five municipality
+    # groups and every municipality (waste.py): tonnes by treatment and waste category, and
+    # kilograms per resident.
+    "laby24.csv": ("LABY24", {"KOMGRP": ["*"], "BEHANDLING": ["TOT", "GENANV", "FORBRND"],
+                              "AFFFRAK": ["TOTHHAFFALD", "A"], "Tid": ["*"]}),
+    "laby25.csv": ("LABY25", {"KOMGRP": ["*"], "BNØGLE": ["AFFALDIND"], "Tid": ["*"]}),
     # Every dwelling and holiday home in the building register on 1 January, by use and by
     # whether anyone is registered there, for every year the table holds.
     "bol101_stock.csv": ("BOL101", {"OMRÅDE": ["*"], "BEBO": ["*"], "ANVENDELSE": ["*"],

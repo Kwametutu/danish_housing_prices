@@ -32,6 +32,7 @@ import market
 import postcodes
 import reference
 import sdg
+import waste
 import weather
 
 FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
@@ -97,6 +98,8 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     gold[AREA_FACTS] = context.area_indicators(raw, every_area)
     gold[SDG_DIM], gold[SDG_FACT] = sdg.build(
         gold[AREA_FACTS], set(towns.area_code[towns.level == "municipality"]))
+    gold[waste.FACT], gold[waste.GATE] = waste.build(
+        raw, sorted(towns.area_code[towns.level == "municipality"]))
     gold[ECONOMY] = context.economy(raw)
     gold[TAX_RATES] = context.tax_rates(raw, every_area)
     gold[HOME_STOCK] = context.home_stock(raw, every_area)

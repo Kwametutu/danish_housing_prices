@@ -73,7 +73,7 @@ RHYTHM = {
     "TVANG3": "yearly", "ERHV2": "yearly",
     # No fixed rhythm: land cover is mapped now and then, the doctor figures are new.
     "AREALDK2": "irregular", "SUNDAF01": "irregular",
-    "BIL710": "yearly", "LABY51": "yearly", "POSTNR2": "yearly", "LABY07": "yearly", "HISBK": "yearly",
+    "BIL710": "yearly", "LABY51": "yearly", "POSTNR2": "yearly", "LABY07": "yearly", "LABY24": "yearly", "LABY25": "yearly", "HISBK": "yearly",
     "KVSTEM1": "irregular",
     "DMI": "yearly", "ENERGINET": "monthly",
 }

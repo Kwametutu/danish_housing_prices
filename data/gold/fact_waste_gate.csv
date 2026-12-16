@@ -1,0 +1,10 @@
+measure,test,from,to,municipalities,within,needed,passed,low,high
+waste_kg,change,2015-2017,2018-2020,98,93,91,True,,
+waste_kg,change,2018-2020,2021-2023,98,84,91,False,,
+waste_kg,band,2021-2023,2021-2023,98,65,98,False,438.6666666666667,687.32
+recycling,change,2015-2017,2018-2020,98,71,91,False,,
+recycling,change,2018-2020,2021-2023,98,81,91,False,,
+incineration,change,2015-2017,2018-2020,98,81,91,False,,
+incineration,change,2018-2020,2021-2023,98,81,91,False,,
+mixed,change,2015-2017,2018-2020,94,70,88,False,,
+mixed,change,2018-2020,2021-2023,93,69,87,False,,
