@@ -120,6 +120,33 @@ CSS = """<style>
 [class*='st-key-cards'] > div { width: 100% !important; height: 100%; }
 [class*='st-key-cards'] [data-testid='stMetric'] { height: 100%; border-top: 4px solid #8d99ae;
   background: linear-gradient(180deg, rgba(141,153,174,.12), rgba(141,153,174,0) 70%); }
+/* A card's words wrap; nothing is cut off with an ellipsis. */
+[data-testid='stMetricLabel'], [data-testid='stMetricLabel'] *,
+[data-testid='stMetricValue'], [data-testid='stMetricValue'] *,
+[data-testid='stMetricDelta'], [data-testid='stMetricDelta'] * {
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+[data-testid='stMetricValue'] { font-size: 1.75rem; line-height: 1.3; }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: .5rem 0; }
+.tile { border: 1px solid rgba(128,128,128,.28); border-radius: 12px; padding: .7rem .85rem .6rem;
+  border-top: 4px solid var(--accent); }
+.tile .name { font-size: .86rem; opacity: .82; }
+.tile .value { font-size: 1.55rem; font-weight: 700; line-height: 1.25; }
+.tile .unit { font-size: .8rem; font-weight: 400; opacity: .75; margin-left: .3rem; }
+.tile .note { font-size: .78rem; opacity: .75; margin-top: .15rem; }
+.spark { position: relative; height: 26px; margin: .45rem 5px .1rem 0; }
+.spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.spark b { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%);
+  border: 2px solid var(--background-color, #fff); box-sizing: content-box; }
+.strip { position: relative; height: 22px; margin: .45rem 0 .1rem; }
+.strip .track { position: absolute; left: 0; right: 0; top: 10px; height: 3px; border-radius: 2px;
+  background: rgba(128,128,128,.28); }
+.strip i { position: absolute; top: 7px; width: 2px; height: 9px; margin-left: -1px;
+  background: rgba(128,128,128,.55); }
+.strip b { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--background, #fff); }
+.strip .dk { position: absolute; top: 2px; width: 3px; height: 19px; margin-left: -1.5px;
+  background: currentColor; opacity: .8; }
+.ends { display: flex; justify-content: space-between; font-size: .78rem; opacity: .65; }
 /* A card's label and note wrap instead of ending in an ellipsis: longer words (Danish) must stay readable. */
 [data-testid='stMetricLabel'] [data-testid='stMarkdownContainer'], [data-testid='stMetricLabel'] p,
 [data-testid='stMetricDelta'], [data-testid='stMetricDelta'] * {
