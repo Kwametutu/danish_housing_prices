@@ -347,8 +347,10 @@ def restore(root: Path, before: dict[str, bytes]) -> None:
 def check_clean(root: Path) -> None:
     if not (root / ".git").exists():
         return
+    # Not the caller's GIT_DIR or GIT_INDEX_FILE (a git hook sets them): this asks about root's own repository.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     out = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", *WORLD],
-                         capture_output=True, text=True, check=False).stdout.strip()
+                         capture_output=True, text=True, check=False, env=env).stdout.strip()
     if out:
         raise Dirty("uncommitted changes under data: " + "; ".join(out.splitlines()[:3]))
 

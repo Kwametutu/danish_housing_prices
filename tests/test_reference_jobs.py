@@ -63,6 +63,11 @@ if mode == "crash":
 '''
 
 
+# A git hook (the pre-push suite) sets GIT_DIR and the like: the small repositories here are their own.
+def clean_env() -> dict:
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
 class FakeNet:
     def __init__(self, answers=None):
         self.answers, self.asked = answers or {}, []
@@ -97,7 +102,7 @@ class World:
         (root / "scripts/build_x.py").write_text(BUILDER)
         (root / "scripts/offline.py").write_text(OFFLINE)
         (root / ".gitignore").write_text("calls.txt\npid.txt\n!*.csv\n")  # a global ignore of *.csv would hide the tables
-        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
+        env = {**clean_env(), "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com",
                "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
         for argv in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "published"]):
             subprocess.run(["git", "-C", str(root), *argv], check=True, env=env, capture_output=True)
@@ -144,7 +149,7 @@ def test_a_source_at_its_cadence_is_built_once_and_the_second_run_does_nothing(w
     assert (world.root / "data/gold/g.csv").read_text() == "new\n"
     # published by hand here: the checkout is clean again, and nothing is due
     subprocess.run(["git", "-C", str(world.root), "-c", "user.name=t", "-c", "user.email=t@e", "commit", "-qam", "d"],
-                   check=True)
+                   check=True, env=clean_env())
     after = digest(world.root)
     assert world.run() == 0 and world.calls() == 1 and digest(world.root) == after
 
@@ -159,7 +164,7 @@ def test_one_source_is_built_per_call_so_that_each_is_one_commit(world):
 def test_a_source_whose_builder_is_not_in_the_checkout_is_skipped_not_failed(world):
     (world.root / "scripts/build_x.py").unlink()
     subprocess.run(["git", "-C", str(world.root), "-c", "user.name=t", "-c", "user.email=t@e", "commit", "-qam", "d"],
-                   check=True)
+                   check=True, env=clean_env())
     assert world.run() == 0 and world.calls() == 0
 
 
@@ -270,7 +275,7 @@ def test_publishing_that_fails_after_a_build_counts_as_a_failed_build(world):
     assert world.run() == rj.CHANGED
     rj.settle(world.state, TODAY, "the new data failed the tests and were not published", units=(world.unit,))
     assert world.status()["status"] == "failed"
-    subprocess.run(["git", "-C", str(world.root), "checkout", "-q", "--", "data"], check=True)  # what the job does
+    subprocess.run(["git", "-C", str(world.root), "checkout", "-q", "--", "data"], check=True, env=clean_env())  # what the job does
     assert world.run(today=TODAY + dt.timedelta(days=1)) == 0 and world.calls() == 1, "it backs off"
 
 
@@ -559,3 +564,18 @@ def test_the_published_tables_pass_their_own_holds():
     import reference
     for spec in (reference.DISTANCES, reference.OUTLOOK):
         assert reference.hold(spec, _table(spec), _table(spec))
+
+
+def test_a_git_hook_environment_never_reaches_the_repositories_these_tests_make(tmp_path, monkeypatch):
+    """The first pre-push run set GIT_DIR, and `git init` then marked the real repository bare (16 Dec 2026)."""
+    decoy = tmp_path / "decoy"
+    decoy.mkdir()
+    subprocess.run(["git", "init", "-q", str(decoy)], check=True, env=clean_env())
+    config = (decoy / ".git/config").read_text()
+    monkeypatch.setenv("GIT_DIR", str(decoy / ".git"))
+    monkeypatch.setenv("GIT_INDEX_FILE", str(decoy / ".git/index"))
+    World(tmp_path / "world")
+    assert (decoy / ".git/config").read_text() == config and "bare = false" in config
+    assert (tmp_path / "world/.git").is_dir()
+    world = World(tmp_path / "world2")
+    assert world.run() == rj.CHANGED, "the clean-tree check asks about its own repository"
