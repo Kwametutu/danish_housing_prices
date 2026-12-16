@@ -143,7 +143,7 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
         figure.add_choropleth(
             geojson=data.geo, locations=shown.index, z=shown[shade], colorscale=ramp,
             marker={"line": {"color": colour["line"], "width": 0.8}},
-            colorbar=theme.legend_bar(label),
+            colorbar=theme.legend_bar(label, values=shown[shade]), **theme.scale_range(shown[shade]),
             text=shown["name"],
             hovertemplate="%{text}<br>" + label + ": %{z:,." + str(decimals) + "~f}<extra></extra>",
         )
@@ -216,7 +216,8 @@ def draw(data, pick) -> None:
     found = int(keep.sum())
     note = t("**{found} of {total} municipalities** match.", found=found, total=len(frame))
     if unknown:
-        note += " " + t("{count} left out because a figure is missing.", count=unknown)
+        note += " " + t("{count} left out because a figure is missing; some have too few sales of {kind} to give a price.",
+                        count=unknown, kind=kind.lower())
     counted.markdown(note)
     where_map, where_list = st.columns([4, 8], gap="medium")
     with where_map:

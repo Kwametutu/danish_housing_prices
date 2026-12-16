@@ -303,16 +303,54 @@ def section(title: str, domain: str = "money", icon: str = "") -> None:
 MAP_MARGIN = {"l": 0, "r": 0, "t": 0, "b": 84}
 
 
-def legend_bar(title: str, suffix: str = "") -> dict:
+def scale_ends(values, steps: int = 4) -> tuple[float, float, list[float]]:
+    """Rounded ends for a colour bar, the lowest just below and the highest just above the data.
+
+    Returns ``(low, high, ticks)`` where the ticks run from ``low`` to ``high`` in equal, round
+    steps, so both ends of the bar are labelled and every value falls between them.
+    """
+    values = [float(v) for v in values if v == v]
+    low, high = min(values), max(values)
+    if high <= low:
+        high = low + 1
+    raw = (high - low) / steps
+    magnitude = 10 ** math.floor(math.log10(raw))
+    step = next(m * magnitude for m in (1, 2, 2.5, 5, 10) if m * magnitude >= raw)
+    start = math.floor(low / step) * step
+    end = math.ceil(high / step) * step
+    count = round((end - start) / step)
+    return start, end, [round(start + i * step, 10) for i in range(count + 1)]
+
+
+def legend_bar(title: str, suffix: str = "", values=None) -> dict:
     """A horizontal colour bar that sits clear below a map, with numbered breaks.
 
     Plotly draws the break numbers under the bar, so the map needs ``MAP_MARGIN`` or they are
-    cut off, and the title goes under them so that it cannot cover the map.
+    cut off, and the title goes under them so that it cannot cover the map. With ``values`` the bar
+    starts and ends on round numbers that hold the lowest and the highest value, both labelled;
+    the trace is given the same ends through ``zmin`` and ``zmax`` (see ``scale_range``).
     """
-    return {"orientation": "h", "thickness": 12, "len": 0.6, "x": 0.5, "xanchor": "center",
-            "y": 0, "yanchor": "top", "ypad": 8, "nticks": 6, "ticks": "outside", "ticklen": 4,
-            "ticksuffix": i18n.localise("0" + suffix)[1:], "tickfont": {"size": 12},
-            "title": {"text": title, "side": "bottom", "font": {"size": 12}}}
+    bar = {"orientation": "h", "thickness": 12, "len": 0.85, "x": 0.5, "xanchor": "center",
+           "y": 0, "yanchor": "top", "ypad": 8, "nticks": 6, "ticks": "outside", "ticklen": 4,
+           "ticksuffix": i18n.localise("0" + suffix)[1:], "tickfont": {"size": 12},
+           "title": {"text": title, "side": "bottom", "font": {"size": 12}}}
+    if values is not None and len(values):
+        _, _, ticks = scale_ends(values)
+        bar["tickmode"] = "array"
+        bar["tickvals"] = ticks
+        thousands = max(abs(v) for v in ticks) >= 10_000 or all(v == 0 or abs(v) >= 1000 for v in ticks)
+        scaled = [v / 1000 for v in ticks] if thousands else ticks
+        digits = next(d for d in range(4) if all(abs(round(v, d) - v) < 1e-9 for v in scaled) or d == 3)
+        ending = bar.pop("ticksuffix")  # a labelled tick carries its own unit
+        bar["ticktext"] = [("0" if v == 0 else i18n.number(v, digits) + ("k" if thousands else "")) + ending
+                           for v in scaled]
+    return bar
+
+
+def scale_range(values) -> dict:
+    """``zmin`` and ``zmax`` that match ``legend_bar``'s rounded ends."""
+    low, high, _ = scale_ends(values)
+    return {"zmin": low, "zmax": high}
 
 
 def position(value: float, low: float, high: float) -> float:

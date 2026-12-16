@@ -757,7 +757,6 @@
  "{change} day in a year": "{change} dag på et år",
  "{change} days in a year": "{change} dage på et år",
  "{change} in a year": "{change} på et år",
- "{count} left out because a figure is missing.": "{count} er udeladt, fordi et tal mangler.",
  "{count} municipalities": "{count} kommuner",
  "{done} of {total} done": "{done} af {total} er klaret",
  "{first} to {last}": "{first} til {last}",
@@ -838,5 +837,6 @@
  "Flood, %": "Oversvømmelse, %",
  "Natura, %": "Natura, %",
  "Rank": "Placering",
- "**{name}** is number {rank} of the {count} municipalities in this list.": "**{name}** er nummer {rank} af de {count} kommuner på listen."
+ "**{name}** is number {rank} of the {count} municipalities in this list.": "**{name}** er nummer {rank} af de {count} kommuner på listen.",
+ "{count} left out because a figure is missing; some have too few sales of {kind} to give a price.": "{count} er udeladt, fordi et tal mangler; nogle har for få salg af {kind} til at give en pris."
 }

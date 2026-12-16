@@ -90,3 +90,18 @@ def test_the_matches_are_a_table_that_sorts_and_a_row_is_a_click_away():
     frame = max(app.dataframe, key=lambda d: len(d.value)).value
     assert len(frame) > 20 and "Municipality" in frame.columns
     assert frame.select_dtypes("number").shape[1] >= 3  # numbers stay numbers, so a click sorts them as numbers
+
+
+def test_a_colour_bar_starts_and_ends_on_round_numbers_that_hold_the_data():
+    low, high, ticks = theme.scale_ends([5436, 18815, 70117])
+    assert low <= 5436 and high >= 70117 and ticks[0] == low and ticks[-1] == high
+    assert all(b > a for a, b in zip(ticks, ticks[1:])) and 4 <= len(ticks) <= 8
+    assert all(float(v).is_integer() for v in ticks)  # round steps: 0, 20000, 40000, ...
+    low, high, ticks = theme.scale_ends([0.4, 7.9, 22.3])
+    assert low == 0 and high >= 22.3 and len(set(ticks)) == len(ticks)
+    bar = theme.legend_bar("Price", values=[5436, 70117])
+    assert bar["tickvals"][0] <= 5436 and bar["tickvals"][-1] >= 70117 and len(bar["ticktext"]) == len(bar["tickvals"])
+    assert theme.scale_range([5436, 70117]) == {"zmin": low if False else theme.scale_ends([5436, 70117])[0],
+                                                "zmax": theme.scale_ends([5436, 70117])[1]}
+    bar = theme.legend_bar("Holiday homes", "%", values=[0.2, 58.0])
+    assert all(text.endswith("%") for text in bar["ticktext"]) and "ticksuffix" not in bar  # the unit is not lost

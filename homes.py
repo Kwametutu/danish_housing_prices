@@ -167,7 +167,8 @@ def holiday_map(data, pick) -> None:
         marker={"line": {"color": colour["line"], "width": 0.8}},
         text=[data.names[c] for c in frame.index],
         hovertemplate=t("%{text}<br>Holiday homes: %{z:.1f}% of dwellings<extra></extra>"),
-        colorbar=theme.legend_bar(t("Holiday homes, % of dwellings"), "%"),
+        colorbar=theme.legend_bar(t("Holiday homes, % of dwellings"), "%", values=frame),
+        **theme.scale_range(frame),
     ))
     if pick.area in frame.index:
         figure.add_choropleth(
