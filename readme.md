@@ -11,7 +11,7 @@ repository's visibility, check under the app's Sharing settings that the app is 
 
 ## What it answers
 
-The menu has four sections, in the order a buyer asks.
+The menu has five sections, in the order a buyer asks.
 
 | Section | Page | Question |
 |:---|:---|:---|
@@ -21,6 +21,8 @@ The menu has four sections, in the order a buyer asks.
 | Areas | Area profile | What is a municipality like, how has it changed, and how far is day care and school? |
 | Areas | Home types | What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes? |
 | Areas | Climate and nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
+| Environment | Sustainable Development Goals | How does a municipality score on the UN Sustainable Development Goals that can be measured, and what is left out? |
+| Environment | Waste and recycling (experimental) | How much household waste does each kind of municipality produce, and how much is recycled? |
 | Costs | Affordability | What would a home cost a month, and how much cash is needed on the day? |
 | Costs | Taxes | What are the tax rates, how have they changed, and what would I pay on this home? |
 | Buying guide | Before you buy | What must I get from the seller, sort out and check before I sign? |
@@ -235,12 +237,63 @@ included. It says nothing about rain, rivers or groundwater.
 | What | Why |
 |:---|:---|
 | Greenhouse gas emissions by municipality | [Klimaregnskabet](https://klimaregnskabet.dk) publishes them but states no terms for reuse; Statistics Denmark gives them only for groups of municipalities |
-| Household waste and recycling (`LABY25`) | Not reliable by municipality: in 2023, thirteen moved more than 25% in a year, one by 90% |
-| The national biodiversity map | Its catalogue states no licence; ask Miljøstyrelsen before showing it |
-| Noise maps | No licence found for the data service; the page links to the official map |
+| Household waste and recycling by single municipality (`LABY24`, `LABY25`) | Fails the stability test (see "SDG index and waste" below): in 2023, thirteen of 98 municipalities moved more than 25% in a year, the largest by 204% (run of 17 December 2026). Only the country and the five municipality groups are shown |
+| The national biodiversity map | The catalogue states no licence, but Miljøstyrelsen's MiljøGIS page lists it under CC BY 4.0 (read by the proposal session, 16 December 2026): the licence is to be re-checked before it is shown |
+| Noise maps | The licence is CC BY 4.0 (MiljøGIS page, read 16 December 2026), but the 2022 mapping covers only 17 areas, so there is nothing to compare across municipalities; the page links to the official map |
+| Greenhouse gases and goal 13 from Klimaregnskabet | Not republished until KL has allowed it: the data are held outside this repository and no figure from them is in it |
+| Water abstraction or discharge per resident, contaminated land, energy labels | Water figures record where wells and plants are, not what residents use; no open register of contaminated land or file of energy labels was found |
 | Drinking water analyses (GEUS) | The terms forbid republishing |
 | Rain-flood depth | Too large for this app, and no licence found for the layer tested |
 | Anything about one address | Free official tools do it better; the checklist links to them |
+
+### Candidates, not built
+
+- Kystdirektoratet's table of expected flood and erosion damage by municipality (national measurement
+  point 13.1.1 in Statistics Denmark's and the 2030 panel's SDG report): a lead for goal 13, whose
+  publisher's terms and download have not been checked.
+- Drinking-water protection status (`status_bnbo`, Danmarks Miljøportal, CC0 1.0): a policy measure,
+  not an outcome, and the meaning of its attribute has not been read.
+
+## SDG index and waste
+
+`sdg.py` makes the SDG index for the municipalities from the figures in `fact_area_indicators.csv`;
+`pipeline.py` writes `dim_sdg_indicator.csv` (every candidate measure, whether it is used, and its
+two bounds with the rule that set them) and `fact_sdg_scores.csv` (each measure's score, each goal's
+and the index, with the number of measures and goals behind it). `sdg.check` refuses a delivery
+whose scores break any rule below, and the tests plant a fault for each rule to watch it fail.
+
+Method: SDSN and Bertelsmann Stiftung, *Sustainable Development Report 2025* (printed pages 50-52)
+and the *United States Sustainable Development Report 2021* (printed pages 61-63), which applies it
+to the states of one country.
+
+- Each measure is rescaled between a lower and an upper bound to 0-100, and a value beyond a bound
+  scores 0 or 100.
+- The upper bound is a science-based limit where one is set (the WHO's yearly guideline levels for
+  PM2.5 and nitrogen dioxide, *WHO global air quality guidelines 2021*, table of annual guideline
+  levels, printed page xvii) and otherwise the average of the five best municipalities (SDSN's
+  rule 4). The lower bound is the 2.5th percentile at the worse end.
+- A goal's score is the plain average of its measures, and the index the plain average of the scored
+  goals: every goal weighs the same. Nothing is estimated for a missing figure.
+- Ours, not SDSN's: a measure needs a figure for at least four fifths of the municipalities, a goal
+  is scored only with at least three measures, a municipality needs four fifths of a goal's measures
+  for that goal and four fifths of the scored goals for an index, and a measure counts under one goal.
+- Goals scored: 3, 4, 7, 8, 11, 15 and 16. Goals 1, 9, 13 and 14 each have one measure that exists for
+  every municipality (relative poverty, gigabit broadband, the 2150 sea-flood share and bathing
+  water), so they are not scored. Goals 2, 5, 6, 10, 12 and 17 have none. Goal 13 would rest on
+  Klimaregnskabet's emissions, which are not republished (see the table above).
+- The index compares municipalities with each other. A score of 100 means a municipality is as good as
+  the five best, not that a goal is met.
+
+Household waste (`waste.py`, `fact_waste.csv`, `fact_waste_gate.csv`) is shown by single municipality
+only if it passes a gate that was written before the figures were built: after pooling three years,
+at least 90 of 97 municipalities (91 of 98) must change by 25% or less from one pooled period to the
+next on each of four measures, and every figure for waste per resident must lie between the 1st and
+99th percentile of the five group values. It fails: for household waste per resident 84 of 98
+municipalities stayed within 25% from 2018-2020 to 2021-2023 (91 were needed) and 65 of 98 lay inside
+the range of the five groups; recycling, incineration and mixed waste fail as well. Until it passes,
+`fact_waste.csv` holds only the country and the five groups: the table's own footnote says that
+data on waste by municipality are more uncertain than the national totals. There is no single circularity score: the page covers household
+waste only and is marked experimental.
 
 ## Lineage
 
@@ -261,6 +314,8 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/gold/fact_housing_prices.csv` | `housing.shape` | `ej56.csv`, `ejen77.csv` |
 | `data/gold/fact_square_metre_prices.csv` | `market.shape` | the nine `.px` files |
 | `data/gold/fact_area_indicators.csv` | `context.area_indicators` | the bronze context files and `data/reference/environment.csv` |
+| `data/gold/dim_sdg_indicator.csv`, `fact_sdg_scores.csv` | `sdg.build` | `fact_area_indicators.csv`; checked by `sdg.check` |
+| `data/gold/fact_waste.csv`, `fact_waste_gate.csv` | `waste.build` | `laby24.csv`, `laby25.csv`: household waste by municipality group, treatment and kind, and kilograms per resident, 2013-2023; the gate's tests and their numbers |
 | `data/gold/fact_economy.csv` | `context.economy` | `dnrnuri.csv`, `dnrentm.csv`, `pris01.csv` |
 | `data/gold/fact_tax_rates.csv` | `context.tax_rates` | `pskat.csv` |
 | `data/gold/fact_area_history.csv` | `history.build` | the `history_*.csv` files, `pskat.csv`, `bol101_stock.csv` and `dmi_climate.csv`: each measure by area and year since 2016, checked by `history.check` against the published figures. Sports facilities have none: the publisher changes the categories counted from year to year |
@@ -274,7 +329,7 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/gold/dim_indicator.csv` | `context.dictionary` | `context.INDICATORS` |
 | `data/gold/revisions.csv` | `pipeline.py` | figures changed by the last delivery, old and new |
 | `data/gold/sources.json` | `pipeline.py` | each table's release time; moves only on publication |
-| `data/reference/environment.csv` | `scripts/build_environment.py` | Danmarks Miljøportal, DCE, the state's flood maps; borders from OpenStreetMap |
+| `data/reference/environment.csv` | `scripts/build_environment.py` (the first measures), `scripts/build_sdg_inputs.py` (`protected_nature`, `no2`, `pm10`, `n_deposition`; it first recomputes `pm25` and stops unless it matches the published figures) | Danmarks Miljøportal, DCE, the state's flood maps; borders from OpenStreetMap; rolled up to regions and the country by `environment.py` |
 | `data/geo/nature/*.json` | `scripts/build_environment.py` | the same, one map file per municipality |
 | `data/reference/distances_postcode.csv`, `distances.csv`, `distances_coverage.csv`, `care_sites.csv`, `distances_source.json` | `scripts/build_distances.py` | OpenStreetMap (Geofabrik extract of Denmark) and, for day care, Overture Maps places (`scripts/fetch_overture.py` → `overture_daycare.csv`, pinned release in `overture_source.json`; rules in `distances.extra_sites`): the nearest day care and school to every address; each municipality's day care tested against Statistics Denmark's count of units (BOERN4) |
 | `data/gold/fact_postcode_distances.csv` | `pipeline.build` | `data/reference/distances_postcode.csv`, checked by `distances.check` |
@@ -292,8 +347,8 @@ included. It says nothing about rain, rivers or groundwater.
 | [DMI](https://www.dmi.dk/friedata/dokumentation/climate-data) | Weather by municipality since 1992 | CC BY 4.0 |
 | [DMI's Klimaatlas](https://doi.org/10.5281/zenodo.17491764) | The climate ahead | CC BY 4.0; name the source, version and date retrieved |
 | [Energinet](https://www.energidataservice.dk) | Solar and wind capacity | CC BY 4.0; credit "Source: Energinet (www.energidataservice.dk)" and say what we changed |
-| [Danmarks Miljøportal](https://arealdata.miljoeportal.dk) | Natura 2000, conservation areas, bathing water | CC0; credit "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data" |
-| Aarhus University, DCE | Fine particles | CC BY 4.0 |
+| [Danmarks Miljøportal](https://arealdata.miljoeportal.dk) | Natura 2000, conservation areas, bathing water, protected nature (`bes_naturtyper`) | CC0 on the dataset pages; the [terms of use](https://miljoeportal.dk/dataansvar/vilkaar-for-brug/) allow free use, including commercial, with one credit line and no implied endorsement. Credit: "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data". The terms were read on 16 December 2026 (by the proposal session, in Chrome; the page could not be fetched again by script because of a bot check). Registrations can change from year to year, so the protected-nature figure is shown as guidance |
+| Aarhus University, DCE | Fine particles, nitrogen dioxide, coarse particles, nitrogen deposition (air layers on Miljøportal) | CC BY 4.0 |
 | [Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning) | Draft sea-flood maps | CC BY 4.0 |
 | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Municipal borders; the addresses and the day-care and school sites for the distances | ODbL |
 | [Overture Maps Foundation](https://docs.overturemaps.org/guides/places/) | Day-care places added to those of the map, for the distances | CDLA Permissive 2.0, Apache 2.0 |

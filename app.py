@@ -22,7 +22,8 @@ from pathlib import Path
 # A push updates the running app in place: drop our modules if their files changed.
 _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
-         "checklist", "outlook", "sources", "homes", "distances", "history", "trends")
+         "checklist", "outlook", "sources", "homes", "distances", "history", "trends", "sdg", "sdg_view",
+         "circular", "waste")
 if any(
     (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
     for n in _OURS
@@ -38,6 +39,7 @@ import homes  # noqa: E402
 import distances  # noqa: E402
 import trends  # noqa: E402
 import checklist  # noqa: E402
+import circular  # noqa: E402
 import checks  # noqa: E402, F401
 import context  # noqa: E402
 import costs  # noqa: E402
@@ -48,6 +50,7 @@ import market  # noqa: E402
 import nature  # noqa: E402
 import outlook  # noqa: E402
 import rules  # noqa: E402, F401
+import sdg_view  # noqa: E402
 import see  # noqa: E402, F401
 import sources  # noqa: E402
 import taxes  # noqa: E402
@@ -78,6 +81,8 @@ DRAW = {
     "profile": _profile,
     "homes": homes.draw,
     "nature": nature.draw,
+    "sdg": sdg_view.draw,
+    "circular": circular.draw,
     "afford": costs.draw,
     "tax": taxes.draw,
     "buy": checklist.draw,
@@ -90,6 +95,8 @@ FILTERS = {
     "profile": ("area", "vs"),
     "homes": ("area", "vs"),
     "nature": ("area",),
+    "sdg": ("area", "vs"),
+    "circular": (),
     "afford": ("area", "type"),
     "tax": ("area", "vs"),
     "buy": (),

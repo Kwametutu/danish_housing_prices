@@ -1,17 +1,15 @@
 """Household waste by municipality, and the test that decides whether it may be shown.
 
 Statistics Denmark's household-waste tables (``LABY24`` tonnes by treatment and kind of waste,
-``LABY25`` key figures) give a figure for each municipality, but waste is treated in other
-municipalities and a recycling centre serves several, so a single municipality's figure is less
-precise than a group's, and the municipal figures were first compiled in 2023 (the publisher's
-documentation). They jump from year to year (in 2023 one municipality's household waste was 57 kg
+``LABY25`` key figures) give a figure for each municipality, but the table's footnote says that
+data on waste by municipality are more uncertain than the national totals. They jump from year to year (in 2023 one municipality's household waste was 57 kg
 per resident and another's 1,379).
 
 The gate, written before the figures were built (proposal of 16 December 2026, section 4): after
 pooling three years, at least 90 of 97 municipalities must change by 25% or less from one pooled
 period to the next, on each measure, and every kg-per-resident value must lie between the 1st and
-99th percentile of the five municipality-group values. While the gate fails only the five groups,
-which the publisher says are reliable, are shown.
+99th percentile of the five municipality-group values. While the gate fails only the country and the
+five municipality groups are shown.
 """
 
 import math
@@ -142,7 +140,7 @@ def build(raw: dict[str, str], municipalities: list[str]) -> tuple[pd.DataFrame,
     """``fact_waste`` (area, measure, year, value) and ``fact_waste_gate`` (``gate``'s rows).
 
     A municipality's figures are published only when the gate passes; until then the file holds
-    the country and the five groups, which Statistics Denmark says are reliable.
+    the country and the five groups.
     """
     found = measures(raw)
     table = gate(found, municipalities)
