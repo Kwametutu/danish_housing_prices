@@ -293,3 +293,39 @@ def test_a_renamed_building_use_stops_the_run():
     raw["bol101_stock.csv"] = raw["bol101_stock.csv"].replace(";565;", ";999;")
     with pytest.raises(context.Bad, match="new use"):
         context.home_stock(raw, ["000", "306"])
+
+
+def test_land_cover_shares_follow_the_tables_own_classes_and_units(published):
+    frame = areas(published)
+    land = context._read(REAL, "arealdk2.csv")
+    km2 = land[(land.ENHED == "8120") & (land["OMRÅDE"] == "101")].set_index("ARE1").value
+    assert value(frame, "101", "sealed_land") == pytest.approx(
+        km2[["A1", "A2", "B1", "B2"]].sum() / km2["TOT"] * 100, abs=0.001)
+    assert value(frame, "101", "intensive_farmland") == pytest.approx(
+        km2[["D1", "D2"]].sum() / km2["TOT"] * 100, abs=0.001)
+    per = land[(land.ENHED == "8130") & (land["OMRÅDE"] == "101")].set_index("ARE1").value
+    assert value(frame, "101", "green_per_resident") == pytest.approx(
+        per[["E", "F1", "F2", "C2"]].sum(), abs=0.001)
+    # a unit is never mixed in: the existing shares did not move when the table gained a unit
+    assert value(frame, "101", "forest") == pytest.approx(km2["E"] / km2["TOT"] * 100, abs=0.001)
+
+
+def test_heat_pumps_and_cars_are_worked_out_from_their_tables(published):
+    frame = areas(published)
+    heating = context._read(REAL, "bol102_heating.csv")
+    copenhagen = heating[heating.AMT == "101"]
+    pumps = copenhagen[copenhagen.OPVARMNING == "VP"].value.sum() / copenhagen.value.sum() * 100
+    assert value(frame, "101", "heat_pumps") == pytest.approx(pumps, abs=0.001)
+    cars = context._read(REAL, "bil710.csv")
+    mine = cars[(cars["OMRÅDE"] == "101") & (cars.DRIV == "20200")].value.iloc[0]
+    people = value(frame, "101", "population")
+    assert value(frame, "101", "car_density") == pytest.approx(mine / people * 1000, abs=0.001)
+
+
+def test_the_new_map_measures_are_in_the_reference_file_for_every_municipality(published):
+    frame = areas(published)
+    towns = pd.read_csv(published / "gold/dim_municipality.csv", dtype=str)
+    towns = set(towns.area_code[towns.level == "municipality"])
+    for key in ("protected_nature", "no2", "pm10", "n_deposition"):
+        assert towns <= set(frame.area_code[frame.indicator == key]), key
+    assert value(frame, "101", "no2") > value(frame, "665", "no2")  # Copenhagen above Lemvig
