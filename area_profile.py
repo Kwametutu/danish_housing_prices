@@ -223,6 +223,11 @@ def tile(data, i, pick, history: dict | None = None) -> str:
     )
 
 
+def number_of(figure: float | None, decimals: int) -> float | None:
+    """A figure as a number rounded to its decimals, or nothing when it is missing."""
+    return None if figure is None or pd.isna(figure) else round(float(figure), decimals)
+
+
 def place_of(mine: float | None, everyone: pd.Series) -> tuple[int | None, float | None]:
     """The rank among the municipalities (1 = highest) and the share of them that are lower."""
     if mine is None or len(everyone) < 20:
@@ -242,22 +247,24 @@ def scorecard(data, pick, shown: list, ordered_domains: list[str]) -> None:
             rank, higher = (place_of(mine, everyone) if data.levels[pick.area] == "municipality"
                             and i.key not in ("population", "pm25") else (None, None))
             unit = t(i.unit)
-            row = {t("Measure"): f"{label(i)}, {unit}" if unit else label(i)}
+            row = {t("Measure"): f"{label(i)}, {unit}" if unit else label(i),
+                   t("Section"): t(context.DOMAINS[domain])}
+            # Figures stay numbers, so that a click sorts them as numbers; a missing one is left blank.
             for code, name in zip(pick.codes, names):
-                row[name] = text(value(data, code, i.key), i.decimals)
+                row[name] = number_of(value(data, code, i.key), i.decimals)
             if pick.national and "000" not in pick.codes:
-                row[t("Denmark")] = text(value(data, "000", i.key), i.decimals)
+                row[t("Denmark")] = number_of(value(data, "000", i.key), i.decimals)
             if pick.typical:
-                row[t("Typical municipality")] = text(value(data, MEDIAN, i.key), i.decimals)
+                row[t("Typical municipality")] = number_of(value(data, MEDIAN, i.key), i.decimals)
             row[t("Rank of {count}, 1 = highest", count=len(data.towns))] = rank
-            row[t("Higher than, % of municipalities")] = higher
-            row[t("Section")] = t(context.DOMAINS[domain])
+            row[t("Higher than, %")] = higher
             rows.append(row)
     frame = pd.DataFrame(rows)
-    rank_column, share_column = frame.columns[-3], frame.columns[-2]
-    st.caption(t("Click a heading to sort, for example by where {name} stands. The bar shows the share of "
-                 "municipalities that are lower.", name=data.names[pick.area]))
-    theme.table(frame, {rank_column: "%d", share_column: "%d"}, bars={share_column: (0, 100)},
+    rank_column, share_column = frame.columns[-2], frame.columns[-1]
+    st.caption(t("Click a heading to sort, for example by where {name} stands. Higher than: the share of "
+                 "municipalities that are lower, shown as a bar.", name=data.names[pick.area]))
+    formats = {c: "localized" for c in frame.columns[2:-2]}
+    theme.table(frame, {**formats, rank_column: "%d", share_column: "%d"}, bars={share_column: (0, 100)},
                 height=min(38 + 35 * len(frame), 38 + 35 * 14))
 
 

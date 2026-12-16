@@ -82,7 +82,7 @@ def test_the_modules_that_are_dropped_after_a_push_are_the_modules_the_app_impor
     local = {p.stem for p in root.glob("*.py")}
     imported = set()
     for module in root.glob("*.py"):
-        if module.name in ("app.py", "pipeline.py", "extract.py", "reference.py"):
+        if module.name in ("app.py", "pipeline.py", "extract.py", "reference.py", "reference_jobs.py"):
             continue
         for node in ast.walk(ast.parse(module.read_text())):
             names = [a.name.split(".")[0] for a in node.names] if isinstance(node, ast.Import) else (

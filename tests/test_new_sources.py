@@ -231,16 +231,20 @@ def test_a_link_to_a_real_area_still_opens_it():
 def test_every_new_chart_has_its_figures_as_a_table():
     app = open_app()
     app.selectbox(key="area").set_value("461").run()
-    assert "| Postcode | DKK per m² |" in text(app)
-    for part, head in (("weather", "| Year | Temperature"), ("future", "| Years | Low |")):
-        app.session_state["part"] = part
-        go(app, "nature")
-        assert head in text(app), part
+    assert any("DKK per m²" in d.value.columns for d in app.dataframe)
+    app.session_state["part"] = "weather"
+    go(app, "nature")
+    assert any("Temperature, °C" in d.value.columns for d in app.dataframe)
+    app.session_state["part"] = "future"
+    go(app, "nature")
+    assert any("Years" in d.value.columns and "Very high" in d.value.columns for d in app.dataframe)
 
 
 def test_a_postcode_with_few_sales_says_so_without_relying_on_the_shade():
     found = pd.DataFrame({"label": ["A"], "price": [50_000.0], "sales": [3], "change": [None]})
-    assert "| A | 50,000 | — | 3 |" in by_postcode.table(found)
+    frame = by_postcode.table_of(found)
+    row = frame.iloc[0]
+    assert row.iloc[0] == "A" and row.iloc[1] == 50_000 and pd.isna(row.iloc[2]) and row.iloc[3] == 3
 
 
 # --- the profile for different buyers ------------------------------------------------------

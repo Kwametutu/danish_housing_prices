@@ -1,5 +1,6 @@
 """Climate and nature: flood risk on a map, the weather so far and the climate ahead."""
 
+import html
 import json
 import math
 
@@ -19,13 +20,26 @@ from i18n import mark, t
 LAYERS = housing.DATA / "geo" / "nature"
 OUTLINES = housing.DATA / "geo" / "municipalities.geojson"
 # key -> (name on the button, fill colour). Checked to stay apart for colour-blind readers.
-SHAPES = {
-    "sea_flood": (mark("2150 flood zone"), "#2563eb"),
-    "natura": (mark("Natura 2000"), "#16a34a"),
+GREEN = housing.DATA / "geo" / "green"
+GREEN_SHARES = housing.DATA / "reference" / "green_shares.csv"
+GREEN_SOURCE = housing.DATA / "reference" / "green_source.json"
+# Land cover from OpenStreetMap, drawn as fills.
+FILLS = {
+    "forest": (mark("Forest"), "#2f7d4f"),
+    "heath": (mark("Heath"), "#9b4f96"),
+    "lake": (mark("Lakes"), "#1fb5c9"),
+    "beach": (mark("Beaches"), "#c98a00"),
+    "sea_flood": (mark("2150 flood zone"), "#2a55c7"),
+}
+# Protected areas, drawn as outlines so that they do not hide what lies under them.
+OUTLINED = {
+    "natura": (mark("Natura 2000"), "#0f766e"),
     "preserved": (mark("Conservation areas"), "#c2185b"),
 }
-CHOICES = {**{key: name for key, (name, _) in SHAPES.items()}, "bathing": mark("Bathing spots")}
-SHOWN_FIRST = ["sea_flood", "natura", "bathing"]
+SHAPES = {**FILLS, **OUTLINED}
+CHOICES = {key: SHAPES[key][0] for key in ("forest", "beach", "lake", "heath")} | {
+    "bathing": mark("Bathing spots")} | {key: SHAPES[key][0] for key in ("natura", "preserved", "sea_flood")}
+SHOWN_FIRST = ["forest", "beach", "lake", "bathing"]
 PARTS = {"land": mark("Flood and nature"), "weather": mark("Weather"), "future": mark("Climate ahead")}
 # The ratings as the map files hold them, in English.
 RATINGS = {mark("Excellent"): "#0369a1", mark("Good"): "#0d9488", mark("Sufficient"): "#d97706",
@@ -37,6 +51,8 @@ MEANING = mark(
     "**Flood zone 2150**: land the sea would reach in a storm surge expected once in 100 "
     "years, with the sea level of 2150 if emissions stay high. It is the state's draft map "
     "and counts today's dikes. It leaves out flooding from rain, rivers and groundwater.\n\n"
+    "**Forest, heath, lakes and beaches**: land cover read from OpenStreetMap; forest and heath of "
+    "3 hectares or more, named lakes of 5 hectares or more, and every mapped beach. "
     "**Natura 2000**: the EU's network of areas protecting rare habitats and birds. "
     "**Conservation areas**: land protected by a conservation order, which limits what may "
     "be built there. **Bathing spots**: official sites and their latest water rating."
@@ -44,9 +60,19 @@ MEANING = mark(
 
 
 @st.cache_data(show_spinner=False)
-def shapes(code: str, version: int) -> list[dict]:
-    """What the map of one municipality draws. ``version`` is the file's time stamp."""
-    return json.loads((LAYERS / f"{code}.json").read_text(encoding="utf-8"))["features"]
+def shapes(code: str, version: int, green_version: int) -> list[dict]:
+    """What the map of one municipality draws. The versions are the files' time stamps."""
+    found = json.loads((LAYERS / f"{code}.json").read_text(encoding="utf-8"))["features"]
+    kept = GREEN / f"{code}.json"
+    if kept.exists():
+        found += json.loads(kept.read_text(encoding="utf-8"))["features"]
+    return found
+
+
+@st.cache_data(show_spinner=False)
+def green_shares(version: int) -> pd.DataFrame:
+    """Share of each municipality's land under forest, heath and lakes, and kilometres of beach."""
+    return pd.read_csv(GREEN_SHARES, dtype={"area_code": str}).set_index("area_code")
 
 
 @st.cache_data(show_spinner=False)
@@ -64,27 +90,83 @@ def _points(coordinates):
             yield from _points(part)
 
 
-def frame_of(geometry: dict, width: int = 320, height: int = 440) -> tuple[dict, float]:
-    """Centre and zoom that fit the shape into a map even on a phone."""
-    lon, lat = zip(*_points(geometry["coordinates"]))
-    centre = {"lon": (min(lon) + max(lon)) / 2, "lat": (min(lat) + max(lat)) / 2}
+def _mercator(lat: float) -> float:
+    """Height of a latitude on a web map, in radians of the world's width."""
+    return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
+
+
+def fit_view(west: float, south: float, east: float, north: float, width: int, height: int,
+             margin: float = 0.12) -> tuple[dict, float]:
+    """Centre and zoom that put a box inside a map of this size, with a margin all round.
+
+    Web maps are drawn in Web Mercator, so the height of a latitude is not linear; the margin
+    is a share of the box on each side, so that a tip or an island at the edge is never cut.
+    """
     tile = 512  # the map library counts zoom in tiles of this many pixels
-    across = math.log2(360 * width / (tile * max(max(lon) - min(lon), 0.01)))
-    up = math.log2(360 * height * math.cos(math.radians(centre["lat"]))
-                   / (tile * max(max(lat) - min(lat), 0.01)))
-    return centre, round(min(across, up) - 0.1, 2)
+    across = math.log2(360 * width / (tile * max(east - west, 0.01) * (1 + 2 * margin)))
+    span = max(_mercator(north) - _mercator(south), 1e-4)
+    up = math.log2(2 * math.pi * height / (tile * span * (1 + 2 * margin)))
+    middle = (_mercator(north) + _mercator(south)) / 2
+    lat = math.degrees(2 * math.atan(math.exp(middle)) - math.pi / 2)
+    return {"lon": (west + east) / 2, "lat": lat}, round(min(across, up), 2)
 
 
-def _map(code: str, chosen: list[str]) -> None:
-    found = shapes(code, (LAYERS / f"{code}.json").stat().st_mtime_ns)
+# Base maps, both open data: CARTO's pale map keeps the eye on the layers; OpenFreeMap (OpenStreetMap
+# data, free, no key) shows roads, woods, water and place names for finding one's way.
+BASES = {"simple": mark("Simple"), "detailed": mark("Detailed")}
+
+
+def base_style(kind: str | None, dark: bool) -> str:
+    """The base map's style: the address of OpenFreeMap's, or the name of CARTO's."""
+    if kind == "detailed":
+        return "https://tiles.openfreemap.org/styles/" + ("fiord" if dark else "liberty")
+    return "carto-darkmatter" if dark else "carto-positron"
+
+
+def base_choice(where) -> str:
+    """The reader's choice of base map, as a control in ``where`` (a page or a column)."""
+    return i18n.choose(where.segmented_control, t("Base map"), list(BASES), names=BASES.get, default="simple",
+                       required=True, key="base_map", persist_state="session")
+
+
+def map_width() -> int:
+    """About how wide a map will be on this reader's screen: a phone, a tablet or a computer."""
+    try:
+        agent = (st.context.headers.get("User-Agent") or "").lower()
+    except Exception:  # outside a running page there are no headers
+        agent = ""
+    if "iphone" in agent or ("android" in agent and "mobile" in agent):
+        return 340
+    if "ipad" in agent or "tablet" in agent or "android" in agent:
+        return 640
+    return 700
+
+
+def frame_of(geometry: dict, width: int | None = None, height: int = 600) -> tuple[dict, float]:
+    """Centre and zoom that fit the shape into the map with a margin, on the reader's screen."""
+    lon, lat = zip(*_points(geometry["coordinates"]))
+    return fit_view(min(lon), min(lat), max(lon), max(lat), width or map_width(), height)
+
+
+def _map(code: str, chosen: list[str], base: str = "simple") -> None:
+    kept = GREEN / f"{code}.json"
+    found = shapes(code, (LAYERS / f"{code}.json").stat().st_mtime_ns, kept.stat().st_mtime_ns if kept.exists() else 0)
     border = outline(code, OUTLINES.stat().st_mtime_ns)
     dark = theme.colours() is theme.DARK
-    layers = [
-        {"sourcetype": "geojson", "source": {"type": "FeatureCollection", "features": [f]},
-         "type": "fill", "color": SHAPES[key][1], "opacity": 0.45}
-        for key in SHAPES if key in chosen
-        for f in found if f["properties"]["layer"] == key
-    ]
+    layers = []
+    for key in SHAPES:  # one layer for each kind, drawn in this order: land cover under the protected outlines
+        if key not in chosen:
+            continue
+        here = [f for f in found if f["properties"]["layer"] == key]
+        if not here:
+            continue
+        source = {"type": "FeatureCollection", "features": here}
+        if key in OUTLINED:
+            layers.append({"sourcetype": "geojson", "source": source, "type": "line", "color": SHAPES[key][1],
+                           "line": {"width": 2.2}})
+        else:
+            layers.append({"sourcetype": "geojson", "source": source, "type": "fill", "color": SHAPES[key][1],
+                           "opacity": 0.6 if key in ("beach", "lake") else 0.5})
     layers.append({"sourcetype": "geojson", "source": border, "type": "line",
                    "color": "#f1f5f9" if dark else "#334155", "line": {"width": 1.6}})
     figure = go.Figure()
@@ -102,32 +184,40 @@ def _map(code: str, chosen: list[str]) -> None:
                 ))
     else:  # a map needs one trace, even an empty one
         figure.add_trace(go.Scattermap(lon=[], lat=[], showlegend=False))
-    centre, zoom = frame_of(border["geometry"])
+    centre, zoom = frame_of(border["geometry"], height=600)
     figure.update_layout(
-        map={"style": "carto-darkmatter" if dark else "carto-positron", "center": centre,
+        map={"style": base_style(base, dark), "center": centre,
              "zoom": zoom, "layers": layers},
-        height=460, margin={"l": 0, "r": 0, "t": 0, "b": 0},
+        height=600, margin={"l": 0, "r": 0, "t": 0, "b": 0},
         paper_bgcolor="rgba(0,0,0,0)", showlegend=any(t.showlegend is not False for t in figure.data),
         legend={"orientation": "h", "y": 0.01, "x": 0.01, "title": {"text": t("Bathing water")},
                 "bgcolor": "rgba(15,23,42,.75)" if dark else "rgba(255,255,255,.85)"},
     )
     theme.figures(figure)
     theme.describe(t("Map of the chosen municipality with its flood and nature layers. The municipalities are ranked below it."))
-    st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
+    st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": True})
 
 
 def ranked(data, chosen: str) -> None:
     """Every municipality by the share of its land the sea could flood, as a table that sorts."""
     frame = data.facts.reindex(data.towns).sort_values("sea_flood", ascending=False)
-    table = pd.DataFrame({
+    columns = {
         t("Rank"): range(1, len(frame) + 1),
         t("Municipality"): [data.names[c] for c in frame.index],
         t("Flood, %"): frame.sea_flood.round(1).to_numpy(),
         t("Natura, %"): frame.natura.round(1).to_numpy(),
         t("Bathing spots"): frame.bathing.round(0).to_numpy(),
-    })
+    }
+    formats = {t("Flood, %"): "%.1f", t("Natura, %"): "%.1f", t("Bathing spots"): "%d"}
+    if GREEN_SHARES.exists():
+        green = green_shares(GREEN_SHARES.stat().st_mtime_ns).reindex(frame.index)
+        for column, label, form in (("forest", mark("Forest, %"), "%.1f"), ("heath", mark("Heath, %"), "%.1f"),
+                                    ("lake", mark("Lakes, %"), "%.1f"), ("beach_km", mark("Beach, km"), "%.1f")):
+            columns[t(label)] = green[column].to_numpy()
+            formats[t(label)] = form
+    table = pd.DataFrame(columns)
     order = list(frame.index)
-    theme.table(table, {t("Flood, %"): "%.1f", t("Natura, %"): "%.1f", t("Bathing spots"): "%d"},
+    theme.table(table, formats,
                 shade={order.index(chosen): "area"} if chosen in order else None, height=38 + 35 * 11)
 
 
@@ -177,6 +267,20 @@ def land(data, pick) -> None:
                     if mine is not None else "—",
                     note, delta_color="off", delta_arrow="off", border=True, help=t(indicator.help),
                 )
+    if one and GREEN_SHARES.exists():
+        green = green_shares(GREEN_SHARES.stat().st_mtime_ns)
+        if code in green.index:
+            theme.section(t("Green and blue land in {name}", name=name), "nature", "forest")
+            with st.container(key="cards_green"):
+                for column, label, unit in (("forest", mark("Forest"), "%"), ("heath", mark("Heath"), "%"),
+                                            ("lake", mark("Lakes"), "%"), ("beach_km", mark("Beach"), " km")):
+                    mine = float(green.loc[code, column])
+                    more = int((green.reindex(data.towns)[column] > mine).sum())
+                    st.metric(t(label), i18n.number(mine, 1) + (i18n.percent_gap() + unit if unit == "%" else unit),
+                              t("{more} of {count} have more", more=more, count=len(data.towns) - 1),
+                              delta_color="off", delta_arrow="off", border=True)
+            st.caption(t("Share of the municipality's land, from OpenStreetMap. A forest is counted once, however "
+                         "many times it is mapped. Beach is the kilometres of shore."))
     air = area_profile.value(data, code, "pm25")
     if air is not None:
         st.caption(t(
@@ -191,7 +295,13 @@ def land(data, pick) -> None:
             default=None if "layers" in st.session_state else SHOWN_FIRST, key="layers",
             persist_state="session",
         )
-        _map(code, chosen)
+        key = "".join(
+            f'<span style="--dot:{SHAPES[k][1]}">{html.escape(t(SHAPES[k][0]))}</span>'
+            for k in SHAPES if k in chosen and k != "bathing")
+        if key:
+            st.markdown(f'<div class="key">{key}</div>', unsafe_allow_html=True)
+        base = base_choice(st)
+        _map(code, chosen, base)
         st.caption(t(MEANING))
     elif published:
         st.info(t("Pick a municipality under Area to see its map."))

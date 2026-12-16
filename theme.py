@@ -60,7 +60,7 @@ def colours() -> dict:
 
 
 CSS = """<style>
-[data-testid='stMainBlockContainer'] { max-width: 1120px; padding-top: 3.2rem; }
+[data-testid='stMainBlockContainer'] { max-width: 1120px; padding-top: 4.6rem; }
 .hero { background-color: #0f1b2a;
   background-image: linear-gradient(115deg, #0f1b2a 0%, #16406b 58%, #17624c 100%);
   color: #fff; border-radius: 16px; padding: 1.25rem 1.5rem 1.2rem; }
@@ -168,6 +168,12 @@ CSS = """<style>
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
   white-space: nowrap; }
+/* The map credit stays, small and see-through, so that it does not hide the lower right of a map. */
+.maplibregl-ctrl-attrib { background: rgba(255,255,255,.45) !important; font-size: 9px !important;
+  line-height: 1.2 !important; padding: 0 4px !important; border-radius: 3px 0 0 0 !important; margin: 0 !important; }
+.maplibregl-ctrl-attrib a { font-size: 9px !important; }
+.maplibregl-ctrl-attrib-button { display: none !important; }
+.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner { display: block !important; }
 .key { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .84rem; margin: .3rem 0; align-items: center; }
 .key span::before { content: ''; display: inline-block; width: .75rem; height: .75rem;
   border-radius: 50%; margin-right: .35rem; background: var(--dot); vertical-align: -1px; }
@@ -300,7 +306,7 @@ def section(title: str, domain: str = "money", icon: str = "") -> None:
 
 
 # A map leaves this much room under it for its colour bar: numbered breaks, then the title.
-MAP_MARGIN = {"l": 0, "r": 0, "t": 0, "b": 84}
+MAP_MARGIN = {"l": 8, "r": 8, "t": 16, "b": 84}  # room for the tips of Skagen and Bornholm
 
 
 def scale_ends(values, steps: int = 4) -> tuple[float, float, list[float]]:
@@ -402,7 +408,7 @@ def spark(years: list[int], values: list[float], colour: str, label: str) -> str
 
 def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: dict[int, str] | None = None,
           bars: dict[str, tuple[float, float]] | None = None, height: int | None = None,
-          select: tuple[str, object] | None = None):
+          select: tuple[str, object] | None = None, links: tuple[str, ...] = ()):
     """A table whose headings stay put while it scrolls and sort the rows when clicked.
 
     Parameters
@@ -420,15 +426,30 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
     select : tuple, optional
         (widget key, callback): a click on a row calls the callback; the row is read from
         ``st.session_state[key]["selection"]["rows"]``, as positions in ``frame`` however it is sorted.
+    links : tuple, optional
+        Columns that hold addresses, drawn as a link reading "Open".
     """
     config = {}
-    for column in frame.columns:
-        if bars and column in bars:
+    for place, column in enumerate(frame.columns):
+        pin = place == 0  # the row's name stays in view when the table scrolls sideways
+        width = "small" if len(str(column)) <= 12 else "medium"
+        if column in links:
+            config[column] = st.column_config.LinkColumn(column, display_text=t("Open"), width="small")
+        elif pd.api.types.is_datetime64_any_dtype(frame[column]):
+            config[column] = st.column_config.DateColumn(column, format="D MMM YYYY", width="medium")
+        elif bars and column in bars:
             low, high = math.floor(bars[column][0]), math.ceil(bars[column][1])  # whole numbers: the bar's ends
             config[column] = st.column_config.ProgressColumn(
-                column, format=(formats or {}).get(column, "%g"), min_value=low, max_value=high)
+                column, format=(formats or {}).get(column, "%g"), min_value=low, max_value=high, width="medium")
         elif pd.api.types.is_numeric_dtype(frame[column]):
-            config[column] = st.column_config.NumberColumn(column, format=(formats or {}).get(column, "%g"))
+            config[column] = st.column_config.NumberColumn(
+                column, format=(formats or {}).get(column, "%g"), width=width, pinned=pin)
+        else:
+            longest = frame[column].astype(str).str.len().max() if len(frame) else 0
+            config[column] = st.column_config.TextColumn(
+                column, width="large" if longest > 26 else "medium", pinned=pin)
+    if any(pd.api.types.is_numeric_dtype(frame[c]) and frame[c].isna().any() for c in frame.columns):
+        st.caption(t("A blank cell means no figure is published."))
     shown = frame
     if shade:
         tint = {"area": "rgba(37,125,224,.16)", "other": "rgba(244,114,48,.16)"}

@@ -29,6 +29,7 @@ VIEWS = {
     "profile": mark("Area profile"),
     "homes": mark("Home types"),
     "nature": mark("Climate and nature"),
+    "transport": mark("Getting around"),
     "sdg": mark("Sustainable Development Goals"),
     "circular": mark("Waste and recycling (experimental)"),
     "afford": mark("Affordability"),
@@ -46,6 +47,7 @@ QUESTIONS = {
     "nature": mark("Could it flood, what has the weather been since 1992, and what climate lies ahead?"),
     "sdg": mark("How does a municipality score on the UN Sustainable Development Goals that can be measured, and what is left out?"),
     "circular": mark("How much household waste does each kind of municipality produce, and how much is recycled?"),
+    "transport": mark("Which trains, metro and light rail serve a municipality, and where can I change?"),
     "afford": mark("What would a home cost a month, and how much cash is needed on the day?"),
     "tax": mark("What are the tax rates, how have they changed, and what would I pay on this home?"),
     "buy": mark("What must I get from the seller, sort out and check before I sign?"),
@@ -57,6 +59,7 @@ SECTIONS = {
     "prices": (mark("Prices"), "monitoring", ("price", "economy")),
     "areas": (mark("Areas"), "map", ("find", "profile", "homes", "nature")),
     "environment": (mark("Environment"), "eco", ("sdg", "circular")),
+    "areas": (mark("Areas"), "map", ("find", "profile", "homes", "nature", "transport")),
     "costs": (mark("Costs"), "calculate", ("afford", "tax")),
     "guide": (mark("Buying guide"), "checklist", ("buy", "sources")),
 }
@@ -343,6 +346,13 @@ def chart(frame, column, lines, value_format, height) -> None:
                          opacity=0.15, line_width=0)
     theme.plot(figure, height, hovermode="x unified", showlegend=len(figure.data) > 1,
                xaxis={"hoverformat": i18n.quarter_format()}, yaxis={"rangemode": "tozero"})
+    if column == "price_per_m2":
+        gaps = [name for code, name, _, _ in lines
+                if (series := frame[frame.area_code == code][column]).notna().any() and series.isna().any()]
+        if gaps:  # the source withholds a price below five sales; the chart says so instead of leaving a hole
+            st.caption(t("A line breaks, or a lone dot stands, in a quarter with no published price: the source "
+                         "gives none where there were fewer than five sales. Affected here: {names}.",
+                         names=", ".join(gaps)))
 
 
 def _lines(data: Data, pick: "Selection", with_denmark: bool = True) -> list:

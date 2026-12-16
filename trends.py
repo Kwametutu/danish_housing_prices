@@ -91,14 +91,14 @@ def chart(i, found) -> None:
                    "%" if i.unit.startswith("%") else "")})
 
 
-def table(i, found) -> str:
+def table(i, found) -> None:
+    """The chart's figures, newest year first; the figures stay numbers, so a click sorts them."""
     years = sorted({int(y) for _, values, _, _ in found for y in values.index}, reverse=True)
-    rows = ["| " + t("Year") + " | " + " | ".join(name for name, *_ in found) + " |",
-            "|:---|" + "---:|" * len(found)]
-    for year in years:
-        cells = [area_profile.text(values.get(year), i.decimals) for _, values, _, _ in found]
-        rows.append(f"| {year} | " + " | ".join(cells) + " |")
-    return "\n".join(rows)
+    frame = pd.DataFrame({t("Year"): years})
+    for name, values, _, _ in found:
+        frame[name] = [area_profile.number_of(values.get(year), i.decimals) for year in years]
+    theme.table(frame, {t("Year"): "%d", **{name: "localized" for name, *_ in found}},
+                height=min(38 + 35 * len(frame), 320))
 
 
 @st.fragment
@@ -144,7 +144,7 @@ def panel(data, pick) -> None:
     st.caption(" ".join([note, *rest, t("Source: Statistics Denmark; weather from DMI." if i.domain == "climate"
                                         else "Source: Statistics Denmark.")]).strip())
     with st.expander(t("Show as a table")):
-        st.markdown(table(i, found))
+        table(i, found)
 
 
 def draw(data, pick) -> None:

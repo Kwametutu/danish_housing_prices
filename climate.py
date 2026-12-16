@@ -1,6 +1,8 @@
 """The weather an area has had, from DMI's records, and what DMI expects ahead."""
 
+import datetime as dt
 import html
+import json
 
 import pandas as pd
 import plotly.graph_objects as go
@@ -8,6 +10,7 @@ import streamlit as st
 
 import area_profile
 import context
+import housing
 import i18n
 import theme
 import weather
@@ -43,8 +46,34 @@ AHEAD = {
     "frost_days": (mark("Days with frost a year"), mark("days"), 0,
                    mark("Less frost wear on pipes, paving and brickwork.")),
 }
-RETRIEVED = "11 December 2026"  # when scripts/build_outlook.py last read the Climate Atlas
-VERSION = "v2025a"
+
+
+def _atlas() -> dict:
+    """Which Climate Atlas the figures are from, read where scripts/build_outlook.py wrote it.
+
+    Read on every call, not once at import: the host updates a running app in place, and a module
+    that is already imported would keep the old version after a rebuild.
+    """
+    return json.loads((housing.DATA / "reference" / "outlook_source.json").read_text(encoding="utf-8"))
+
+
+def version() -> str:
+    return _atlas()["version"]
+
+
+def retrieved() -> str:
+    """The day the Atlas was last read, as ``11 December 2026``."""
+    day = dt.date.fromisoformat(_atlas()["retrieved"])
+    return f"{day.day} {day:%B %Y}"
+
+
+def __getattr__(name: str) -> str:
+    """``climate.VERSION`` and ``climate.RETRIEVED`` stay, but come from the file each time."""
+    if name == "VERSION":
+        return version()
+    if name == "RETRIEVED":
+        return retrieved()
+    raise AttributeError(name)
 
 
 def usual_difference(years: pd.Series) -> pd.Series:
@@ -107,13 +136,16 @@ def rain_story(years: pd.Series, name: str) -> str:
              "than usual.", **values)
 
 
-def years_table(temperatures: pd.Series, rain: pd.Series) -> str:
-    """The two charts' figures, newest year first."""
-    rows = [t("| Year | Temperature, °C | Rain and snow, mm |"), "|:---|---:|---:|"]
-    for year in sorted(set(temperatures.index) | set(rain.index), reverse=True):
-        warm, wet = temperatures.get(year), rain.get(year)
-        rows.append(f"| {year} | {area_profile.text(warm, 1)} | {area_profile.text(wet, 0)} |")
-    return "\n".join(rows)
+def years_table(temperatures: pd.Series, rain: pd.Series) -> None:
+    """The two charts' figures, newest year first; numbers, so a click sorts them."""
+    years = sorted(set(temperatures.index) | set(rain.index), reverse=True)
+    frame = pd.DataFrame({
+        t("Year"): years,
+        t("Temperature, °C"): [area_profile.number_of(temperatures.get(y), 1) for y in years],
+        t("Rain and snow, mm"): [area_profile.number_of(rain.get(y), 0) for y in years],
+    })
+    theme.table(frame, {t("Year"): "%d", t("Temperature, °C"): "%.1f", t("Rain and snow, mm"): "%d"},
+                height=min(38 + 35 * len(frame), 320))
 
 
 def draw_weather(data, pick) -> None:
@@ -167,7 +199,7 @@ def draw_weather(data, pick) -> None:
         st.caption(t("Dotted line: the average of {mm:,.0f} mm for {first} to {last}.",
                      mm=usual, first=USUAL[0], last=USUAL[1]))
     with st.expander(t("Show as a table")):
-        st.markdown(years_table(temperatures, rain))
+        years_table(temperatures, rain)
     st.caption(t("Source: DMI's climate data (CC BY 4.0); the comparisons are ours."))
 
 
@@ -267,10 +299,10 @@ def draw_future(data, pick) -> None:
     theme.plot(figure, 280, table=False, hovermode="x unified", yaxis={"ticksuffix": " °C"},
                xaxis={"type": "category"})
     with st.expander(t("Show as a table")):
-        rows = [t("| Years | Low | Medium | Very high |"), "|:---|---:|---:|---:|"]
-        rows += [f"| {label} | " + " | ".join(i18n.number(paths[k][i], 1) for k in lines) + " |"
-                 for i, label in enumerate(labels)]
-        st.markdown("\n".join(rows))
+        frame = pd.DataFrame({t("Years"): list(labels), **{
+            t(name): [round(float(v), 1) for v in paths[k]] for k, name in zip(lines, (
+                mark("Low"), mark("Medium"), mark("Very high")))}})
+        theme.table(frame, {c: "%.1f" for c in frame.columns[1:]}, height=min(38 + 35 * len(frame), 320))
     st.caption(t(
         "Source: DMI's Klimaatlas, version {version}, retrieved {day} (CC BY 4.0). Low, "
         "medium and very high are the UN climate panel's RCP2.6, RCP4.5 and RCP8.5. These are "
@@ -278,5 +310,5 @@ def draw_future(data, pick) -> None:
         "Source: DMI's Klimaatlas, version {version}, retrieved {day} (CC BY 4.0). Low, "
         "medium and very high are the UN climate panel's RCP2.6, RCP4.5 and RCP8.5. These are "
         "projections for the whole municipality, not for one address.",
-        version=VERSION, day=i18n.day(RETRIEVED),
+        version=version(), day=i18n.day(retrieved()),
     ))
