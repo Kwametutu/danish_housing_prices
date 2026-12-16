@@ -234,14 +234,22 @@ def chart(found: pd.DataFrame) -> None:
                yaxis={"autorange": "reversed", "ticksuffix": "  "})
 
 
-def table(found: pd.DataFrame) -> str:
-    """Four columns, so that it fits a phone: the typical address, its range and who is near."""
-    rows = [t("| Postcode | Typical (average in brackets) | Range | Within 1 km |"), "|:---|---:|---:|---:|"]
-    rows += [f"| {r.label} | {read_km(r.median_m)} ({read_km(r.mean_m)}) | "
-             f"{i18n.number(r.p10_m / 1000, 1)}-{i18n.number(r.p90_m / 1000, 1)} km | "
-             f"{i18n.localise(f'{r.within_1km:.0f}%')} |"
-             for r in found.itertuples()]
-    return "\n".join(rows)
+def table_of(found: pd.DataFrame) -> pd.DataFrame:
+    """The postcodes' distances as numbers, in km, so that a click on a heading sorts them."""
+    return pd.DataFrame({
+        t("Postcode"): found.label.to_numpy(),
+        t("Typical, km"): (found.median_m / 1000).round(2).to_numpy(),
+        t("Average, km"): (found.mean_m / 1000).round(2).to_numpy(),
+        t("Nearest tenth, km"): (found.p10_m / 1000).round(2).to_numpy(),
+        t("Furthest tenth, km"): (found.p90_m / 1000).round(2).to_numpy(),
+        t("Within 1 km, %"): found.within_1km.round(0).to_numpy(),
+    })
+
+
+def table(found: pd.DataFrame) -> None:
+    frame = table_of(found)
+    theme.table(frame, {c: "%.2f" for c in frame.columns[1:5]} | {t("Within 1 km, %"): "%d"},
+                height=min(38 + 35 * len(frame), 320))
 
 
 def draw(data, pick) -> None:
@@ -290,6 +298,6 @@ def draw(data, pick) -> None:
             "quarters as many sites as Statistics Denmark counts day-care units; schools are "
             "given everywhere."))
     with st.expander(t("Show as a table")):
-        st.markdown(table(found))
-        st.caption(t("Range: from the nearest tenth of addresses to the furthest tenth. "
-                     "Within 1 km: the share of the postcode's addresses."))
+        table(found)
+        st.caption(t("Nearest and furthest tenth: the distance to the nearest and to the furthest tenth of the "
+                     "postcode's addresses. Within 1 km: the share of its addresses."))

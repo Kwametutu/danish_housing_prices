@@ -86,8 +86,10 @@ def draw(data, pick) -> None:
         "- **[Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning)**: "
         "the state's draft sea-flood maps (CC BY 4.0).\n"
         "- **[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)**: municipal "
-        "borders, and the addresses and the day-care and school sites behind the distances "
-        "to them (ODbL). The background maps are by CARTO.\n"
+        "borders, the addresses and the day-care and school sites behind the distances "
+        "to them, the railway, S-tog, metro and light-rail lines and stations, and the forest, heath, "
+        "lakes and beaches (ODbL). "
+        "The background maps are by CARTO and OpenFreeMap.\n"
         "- **[Overture Maps Foundation](https://docs.overturemaps.org/guides/places/)**: day-care places "
         "that the map lacks, added to the distances to day care (CDLA Permissive 2.0 and Apache 2.0)."
     ))

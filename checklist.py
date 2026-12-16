@@ -64,6 +64,23 @@ LOOK_UP = [
      [(mark("School statistics"), "https://uddannelsesstatistik.dk/pages/topics/13.aspx")]),
 ]
 
+# Where homes for sale are listed: (name, address, kind, what it shows). Checked to answer on 16 Dec 2026.
+SEARCH = [
+    ("Boligsiden", "https://www.boligsiden.dk/", mark("Portal"),
+     mark("Homes from most estate agents, with houses, flats, holiday homes and plots")),
+    ("Boliga", "https://www.boliga.dk/", mark("Portal"),
+     mark("Homes for sale and earlier sale prices; a saved search (boligagent) tells you of new matches")),
+    ("home", "https://www.home.dk/", mark("Agent chain"), mark("The homes its own offices sell")),
+    ("danbolig", "https://danbolig.dk/", mark("Agent chain"), mark("The homes its own offices sell")),
+    ("EDC", "https://www.edc.dk/", mark("Agent chain"),
+     mark("The largest chain, with about 230 offices; the homes its own offices sell")),
+    ("Nybolig", "https://www.nybolig.dk/", mark("Agent chain"), mark("The homes its own offices sell")),
+    ("Estate", "https://www.estate.dk/", mark("Agent chain"), mark("The homes its own offices sell")),
+    ("LokalBolig", "https://www.lokalbolig.dk/", mark("Agent chain"), mark("The homes its own offices sell")),
+    ("RealMæglerne", "https://www.realmaeglerne.dk/", mark("Agent chain"), mark("The homes its own offices sell")),
+    ("RobinHus", "https://www.robinhus.dk/", mark("Agent chain"), mark("The homes its own offices sell")),
+]
+
 RIGHTS = mark(
     "- **You can change your mind** within {days} working days of the deal, "
     "in writing.\n"
@@ -91,6 +108,9 @@ def as_text(done: set[str]) -> str:
             lines.append(f"  [{'x' if f'done_{key}' in done else ' '}] {t(name)}")
             lines.append(f"      {meaning(what)}")
         lines.append("")
+    lines.append(t("Where to search for a home"))
+    lines.extend(f"  {name}: {url}" for name, url, _, _ in SEARCH)
+    lines.append("")
     lines.append(t("Check the address"))
     for question, tools in LOOK_UP:
         lines.append(f"  [ ] {t(question)}")
@@ -110,6 +130,15 @@ def draw(data, pick) -> None:
         for key, name, what in steps:
             st.checkbox(t(name), key=f"done_{key}", persist_state="session")
             st.caption(meaning(what))
+
+    theme.section(t("Where to search for a home"), "homes", "search")
+    st.markdown(
+        t("A portal gathers the homes of many agents; an agent chain shows only what its own offices sell, so "
+          "no one site lists every home. Where a site offers a saved search, use it on a portal and on the "
+          "chains in your area, to be told when a new home matches.")
+        + "\n\n" + t("| Site | Kind | What it shows |") + "\n|:---|:---|:---|\n"
+        + "\n".join(f"| [{name}]({url}) | {t(kind)} | {t(what)} |" for name, url, kind, what in SEARCH)
+    )
 
     theme.section(t("Your rights"), "daily", "gavel")
     st.markdown(t(RIGHTS, days=rules.WITHDRAWAL_DAYS, fee=rules.WITHDRAWAL_FEE))

@@ -21,6 +21,7 @@ The menu has four sections, in the order a buyer asks.
 | Areas | Area profile | What is a municipality like, how has it changed, and how far is day care and school? |
 | Areas | Home types | What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes? |
 | Areas | Climate and nature | Could it flood, what has the weather been since 1992, and what climate lies ahead? |
+| Areas | Getting around | Which trains, metro and light rail serve a municipality, and where can I change? |
 | Costs | Affordability | What would a home cost a month, and how much cash is needed on the day? |
 | Costs | Taxes | What are the tax rates, how have they changed, and what would I pay on this home? |
 | Buying guide | Before you buy | What must I get from the seller, sort out and check before I sign? |
@@ -279,6 +280,8 @@ included. It says nothing about rain, rivers or groundwater.
 | `data/reference/distances_postcode.csv`, `distances.csv`, `distances_coverage.csv`, `care_sites.csv`, `distances_source.json` | `scripts/build_distances.py` | OpenStreetMap (Geofabrik extract of Denmark) and, for day care, Overture Maps places (`scripts/fetch_overture.py` → `overture_daycare.csv`, pinned release in `overture_source.json`; rules in `distances.extra_sites`): the nearest day care and school to every address; each municipality's day care tested against Statistics Denmark's count of units (BOERN4) |
 | `data/gold/fact_postcode_distances.csv` | `pipeline.build` | `data/reference/distances_postcode.csv`, checked by `distances.check` |
 | `data/geo/municipalities.geojson` | `scripts/build_map.py` | OpenStreetMap (Nominatim lookup); municipality codes from Wikidata |
+| `data/geo/green/<code>.json`, `data/reference/green_shares.csv`, `green_source.json` | `scripts/build_green.py` (`uv run --with shapely`, yearly) | OpenStreetMap through the Overpass API: forest, heath, lakes and beaches clipped to each municipality, and the share of each municipality's land they cover; the health check warns when the file is older than 460 days |
+| `data/geo/transport.json`, `data/reference/transport_source.json` | `scripts/build_transport.py` (`uv run --with shapely`, quarterly) | OpenStreetMap through the Overpass API: railway, S-tog, metro and light-rail lines and stations, each station placed in its municipality; the health check warns when the file is older than a quarter and a half |
 | `assets/qidcas_partners_logo_white.svg` | copied by hand | The Qidcas partners brand files; the footer shows it with the motto |
 | `see.py` (`LETTERS`) | outlines of S and E at weight 600 | Source Serif 4 (SIL Open Font License 1.1), as shipped with Streamlit; the header badges fill their blocks with them |
 
@@ -295,7 +298,7 @@ included. It says nothing about rain, rivers or groundwater.
 | [Danmarks Miljøportal](https://arealdata.miljoeportal.dk) | Natura 2000, conservation areas, bathing water | CC0; credit "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data" |
 | Aarhus University, DCE | Fine particles | CC BY 4.0 |
 | [Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning) | Draft sea-flood maps | CC BY 4.0 |
-| [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Municipal borders; the addresses and the day-care and school sites for the distances | ODbL |
+| [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | Municipal borders; the addresses and the day-care and school sites for the distances; the railway, metro and light-rail lines and stations; forest, heath, lakes and beaches | ODbL |
 | [Overture Maps Foundation](https://docs.overturemaps.org/guides/places/) | Day-care places added to those of the map, for the distances | CDLA Permissive 2.0, Apache 2.0 |
 | Danish law and public guidance | Taxes, fees, buying rules | Cited one by one in `rules.py` |
 

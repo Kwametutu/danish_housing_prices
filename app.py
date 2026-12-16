@@ -22,7 +22,7 @@ from pathlib import Path
 # A push updates the running app in place: drop our modules if their files changed.
 _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
-         "checklist", "outlook", "sources", "homes", "distances", "history", "trends")
+         "checklist", "outlook", "sources", "homes", "distances", "history", "trends", "transport")
 if any(
     (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
     for n in _OURS
@@ -46,6 +46,7 @@ import housing  # noqa: E402
 import i18n  # noqa: E402
 import market  # noqa: E402
 import nature  # noqa: E402
+import transport  # noqa: E402
 import outlook  # noqa: E402
 import rules  # noqa: E402, F401
 import see  # noqa: E402, F401
@@ -78,6 +79,7 @@ DRAW = {
     "profile": _profile,
     "homes": homes.draw,
     "nature": nature.draw,
+    "transport": transport.draw,
     "afford": costs.draw,
     "tax": taxes.draw,
     "buy": checklist.draw,
@@ -90,6 +92,7 @@ FILTERS = {
     "profile": ("area", "vs"),
     "homes": ("area", "vs"),
     "nature": ("area",),
+    "transport": ("area",),
     "afford": ("area", "type"),
     "tax": ("area", "vs"),
     "buy": (),

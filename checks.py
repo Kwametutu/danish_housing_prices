@@ -87,6 +87,7 @@ MANUAL = {
     "OpenStreetMap extract": ("distances_source.json", "extract_timestamp", "yearly"),
     "Overture Maps release": ("overture_source.json", "release", "yearly"),
     "DMI Climate Atlas": ("outlook_source.json", "retrieved", "yearly"),
+    "OpenStreetMap railway network": ("transport_source.json", "built", "quarterly"),
 }
 QUIET_DAYS = 2  # the most days without a run that ended well, three runs a day
 # What the refresh writes as the last line of a run that ended well.

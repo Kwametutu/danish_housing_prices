@@ -78,7 +78,7 @@ def test_the_profile_can_be_read_as_one_table_with_the_rank_of_every_measure():
     app.run()
     frame = max(app.dataframe, key=lambda d: len(d.value)).value
     assert {"Measure", "Section"} <= set(frame.columns)
-    assert any(c.startswith("Rank of") for c in frame.columns) and "Higher than, % of municipalities" in frame.columns
+    assert any(c.startswith("Rank of") for c in frame.columns) and "Higher than, %" in frame.columns
     assert frame.select_dtypes("number").shape[1] >= 2  # rank and share stay numbers, so a click sorts them
     assert any(c.startswith("Rank of") for c in frame.columns)
     assert len(frame) >= 10
@@ -105,3 +105,13 @@ def test_a_colour_bar_starts_and_ends_on_round_numbers_that_hold_the_data():
                                                 "zmax": theme.scale_ends([5436, 70117])[1]}
     bar = theme.legend_bar("Holiday homes", "%", values=[0.2, 58.0])
     assert all(text.endswith("%") for text in bar["ticktext"]) and "ticksuffix" not in bar  # the unit is not lost
+
+
+def test_a_price_chart_with_gaps_says_why_the_line_breaks():
+    """Dragør has no flat price in most quarters because the source withholds a price below five sales."""
+    app = open_app()
+    app.selectbox(key="area").set_value("155").run()
+    app.radio(key="type").set_value("2103").run()
+    assert not app.exception
+    captions = " ".join(c.value for c in app.caption)
+    assert "fewer than five sales" in captions and "Dragør" in captions

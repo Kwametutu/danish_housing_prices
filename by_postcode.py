@@ -66,15 +66,20 @@ def summary(found: pd.DataFrame, name: str) -> str | None:
              "**{bottom}** (DKK {high:,.0f} against {low:,.0f}).", gap=(ratio - 1) * 100, **values)
 
 
-def table(found: pd.DataFrame) -> str:
-    """The chart's figures, dearest first, with the homes sold behind each."""
-    rows = [t("| Postcode | DKK per m² | 1 year | Sold |"), "|:---|---:|---:|---:|"]
-    rows += [
-        f"| {r.label} | {i18n.number(r.price)} | {'—' if pd.isna(r.change) else housing.signed(r.change)} "
-        f"| {'—' if pd.isna(r.sales) else i18n.number(r.sales)} |"
-        for r in found.itertuples()
-    ]
-    return "\n".join(rows)
+def table_of(found: pd.DataFrame) -> pd.DataFrame:
+    """The chart's figures, dearest first, with the homes sold behind each; numbers, so a click sorts them."""
+    return pd.DataFrame({
+        t("Postcode"): found.label.to_numpy(),
+        t("DKK per m²"): pd.to_numeric(found.price, errors="coerce").round(0).to_numpy(),
+        t("1 year, %"): pd.to_numeric(found.change, errors="coerce").round(1).to_numpy(),
+        t("Sold"): pd.to_numeric(found.sales, errors="coerce").to_numpy(),
+    })
+
+
+def table(found: pd.DataFrame) -> None:
+    frame = table_of(found)
+    theme.table(frame, {t("DKK per m²"): "localized", t("1 year, %"): "%+.1f", t("Sold"): "localized"},
+                height=min(38 + 35 * len(frame), 320))
 
 
 def draw(data, pick) -> None:
@@ -135,4 +140,4 @@ def draw(data, pick) -> None:
     notes.append(t("Our yearly average of Finans Danmark's quarterly postcode prices."))
     st.caption(" ".join(notes))
     with st.expander(t("Show as a table, with homes sold")):
-        st.markdown(table(found))
+        table(found)

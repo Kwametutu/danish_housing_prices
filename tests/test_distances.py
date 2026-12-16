@@ -171,9 +171,9 @@ def test_the_table_has_four_columns_so_that_it_fits_a_phone():
         type("D", (), {"postcode_areas": pd.read_csv(housing.GOLD / "dim_postcode.csv", dtype={"postcode": str, "area_code": str}),
                        "distances": pd.read_csv(housing.GOLD / distances.FACT, dtype={"postcode": str, "area_code": str})}),
         "101", "school")
-    lines = distances.table(found).splitlines()
-    assert lines[0].count("|") == 5 and len(lines) == len(found) + 2
-    assert all(line.count("|") == 5 for line in lines)
+    frame = distances.table_of(found)
+    assert len(frame) == len(found) and frame.shape[1] == 6  # the postcode and five figures, all numbers but the first
+    assert frame.iloc[:, 1:].select_dtypes("number").shape[1] == 5  # so that a click sorts them as numbers
 
 
 def places(*rows) -> pd.DataFrame:

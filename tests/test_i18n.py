@@ -20,7 +20,7 @@ DANISH = json.loads((ROOT / "locales" / "da.json").read_text(encoding="utf-8"))
 # Danish that is spelt as the English: names, codes and units.
 SAME = {
     "Bornholm", "DMI", "Energinet", "Natura 2000", "BBR", "borger.dk", "Tjek dit net", "km",
-    "°C", "%", "Natura %", "Natura, %", "Finans Danmark", "Statistics Denmark", "Danmarks Nationalbank",
+    "°C", "%", "Natura %", "Natura, %", "Metro", "%{{text}}<br>{kind}<extra></extra>", "%{{text}}<br>{kind}<br>%{{customdata}}<extra></extra>", "Portal", "Finans Danmark", "Statistics Denmark", "Danmarks Nationalbank",
     "Danmarks Miljøportal", "Inflation", "Index", "EN", "DA", "Klimadatastyrelsen",
     "{name}: {value}", "{first}-{last}", " °C", " mm", "Data", "mm", "Gigabit %",
     "Danmarks Miljøportal, Natura 2000", "Energinet, Energi Data Service",
