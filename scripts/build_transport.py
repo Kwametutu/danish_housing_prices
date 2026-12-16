@@ -53,8 +53,8 @@ def fetch(query: str, name: str, work: Path) -> dict:
                 if error.code not in (429, 500, 502, 503, 504) or attempt == 3:
                     raise
                 time.sleep(20 * (attempt + 1))
-        if b'"elements"' not in body:
-            raise SystemExit(f"{name}: the answer holds no elements")
+        if b'"elements"' not in body or b'"remark"' in body:  # a remark is a time-out or a cut answer
+            raise SystemExit(f"{name}: the answer is empty, cut short or timed out; nothing was saved")
         saved.write_bytes(body)
     return json.loads(saved.read_text(encoding="utf-8"))
 
