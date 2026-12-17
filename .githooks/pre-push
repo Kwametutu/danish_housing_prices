@@ -1,3 +1,6 @@
 #!/bin/sh
-# Nothing is pushed with a failing test (no paid CI runner needed).
-exec uv run pytest -q
+# Nothing is pushed with a failing test (no paid CI runner needed), or with a reference file or
+# map that is smaller, emptier or on another scale than the published one (reference_jobs.py).
+uv run python reference_jobs.py --hold-committed || exit 1
+# shapely and openpyxl are only for the builder tests (tests/test_builders.py); without them those tests skip
+exec uv run --with shapely --with openpyxl --with pytest pytest -q

@@ -185,6 +185,8 @@ def main() -> None:
     for kind in KINDS:
         found = read_kind(kind, work)
         print(f"{kind}: {len(found)} shapes read")
+        if not found:  # Denmark has forest, heath, lakes and beaches: no shape means the service returned nothing
+            raise SystemExit(f"{kind}: no shape was read; nothing was written")
         index = STRtree(found)
         for code in codes:
             outline = outlines[code]

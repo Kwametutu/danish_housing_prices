@@ -4,6 +4,7 @@
     uv run python reference_jobs.py --run --here     # build the first due source; exit 10 = ready to publish
     uv run python reference_jobs.py --run --here --only distances --force --accept-reference-rebuild
     uv run python reference_jobs.py --settle failed "the tests failed"
+    uv run python reference_jobs.py --hold-committed # what the pre-push hook runs: changed reference and map files against origin/main
 
 The statistical tables are fetched by ``pipeline.py``. Five more sources are built from open data
 that no publisher offers as a table: the day-care and school distances (OpenStreetMap and
@@ -52,6 +53,7 @@ from pathlib import Path
 import pandas as pd
 
 import extract
+import reference
 
 REPO = Path(__file__).resolve().parent
 STATE_FILE = Path(os.environ.get(
@@ -365,7 +367,8 @@ def expand(names: tuple[str, ...], files) -> list[str]:
     return sorted(f for f in files if any(f == n or (n.endswith("/") and f.startswith(n)) for n in names))
 
 
-def hold(unit: Unit, before: dict[str, bytes], after: dict[str, bytes], accepted: bool = False) -> list[str]:
+def hold(unit: Unit, before: dict[str, bytes], after: dict[str, bytes], accepted: bool = False,
+         today: dt.date | None = None, ask: str = "run again by hand with --accept-reference-rebuild") -> list[str]:
     """Hold a rebuilt set of files against the published one; raise ``Broken`` or ``NeedsYou``."""
     notes, smaller = [], []
     for name in expand(unit.outputs, before):
@@ -385,6 +388,11 @@ def hold(unit: Unit, before: dict[str, bytes], after: dict[str, bytes], accepted
             if len(new) < len(old):
                 smaller.append(f"{name} has {len(new):,} rows, fewer than the {len(old):,} published")
             notes.append(f"{name}: {len(old):,} -> {len(new):,} rows")
+            if name in reference.FIGURES:
+                reasons, asks = reference.figures(reference.FIGURES[name], old, new, today or dt.date.today())
+                if reasons:
+                    raise Broken("; ".join(reasons))
+                smaller += asks
         elif name.endswith(".json"):
             old, new = json.loads(before[name]), json.loads(after[name])
             if isinstance(old, dict) and isinstance(new, dict):
@@ -409,8 +417,41 @@ def hold(unit: Unit, before: dict[str, bytes], after: dict[str, bytes], accepted
         if not new or new < old:
             raise Broken(f"{file} says {field} {new or 'nothing'}, older than the published {old}")
     if smaller and not accepted:
-        raise NeedsYou("; ".join(smaller) + ". If that is meant, run again by hand with --accept-reference-rebuild")
+        raise NeedsYou("; ".join(smaller) + f". If that is meant, {ask}")
     return notes
+
+
+def hold_committed(root: Path, base: str = "origin/main", today: dt.date | None = None,
+                   accepted: bool = False) -> list[str]:
+    """Hold every reference and map file that differs from ``base`` against the file in ``base``.
+
+    This is the check for what is built by hand (``environment.csv`` and the 98 nature maps have no
+    unit) and the last check before a push: a faulty rebuild that was committed without the readme's
+    ``pipeline.py --offline`` step is refused here, not found at the next release. ``accepted`` is
+    ``HOUSING_ACCEPT_REFERENCE=1``, a person's word that a smaller table is meant; a table on another
+    scale or a vanished map is never accepted. A ``base`` that does not exist holds nothing.
+    """
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+    def git(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False, env=env)
+
+    if git("rev-parse", "--verify", "-q", f"{base}^{{commit}}").returncode:
+        return []
+    names = git("ls-tree", "-r", "--name-only", base, "--", "data/reference", "data/geo").stdout.decode().split("\n")
+    before, after = {}, {}
+    for name in (n for n in names if n.endswith((".csv", ".json", ".geojson"))):
+        old = git("show", f"{base}:{name}").stdout
+        path = root / name
+        new = path.read_bytes() if path.exists() else None
+        if new is None or new != old:  # a file that is the same is held by an earlier push
+            before[name] = old
+            if new is not None:
+                after[name] = new
+    if not before:
+        return []
+    unit = dc.replace(UNITS[0], outputs=tuple(before), stamp=("-", "-"))
+    return hold(unit, before, after, accepted, today, ask="push again with HOUSING_ACCEPT_REFERENCE=1 in front of git push")
 
 
 def command(argv: list[str], root: Path, limit: float) -> str:
@@ -576,10 +617,21 @@ def main(argv=None) -> int:
     parser.add_argument("--force", action="store_true", help="build although nothing is due or it backs off")
     parser.add_argument("--accept-reference-rebuild", action="store_true", dest="accepted")
     parser.add_argument("--settle", nargs="+", metavar=("failed", "REASON"), help="record that publishing failed")
+    parser.add_argument("--hold-committed", nargs="?", const="origin/main", metavar="BASE",
+                        help="hold the reference and map files in the working tree against BASE (default origin/main)")
     parser.add_argument("--root", type=Path, default=REPO)
     parser.add_argument("--state", type=Path, default=STATE_FILE)
     options = parser.parse_args(argv)
     today = dt.date.today()
+    if options.hold_committed:
+        try:
+            notes = hold_committed(options.root, options.hold_committed, today,
+                                   os.environ.get("HOUSING_ACCEPT_REFERENCE") == "1")
+        except (Broken, NeedsYou) as fault:
+            print(f"push refused: {fault}", file=sys.stderr)
+            return FAILED
+        print(f"reference files held against {options.hold_committed}: {len(notes)} changed, none refused")
+        return 0
     if options.settle:
         return settle(options.state, today, " ".join(options.settle[1:]) or "publishing failed")
     if options.run and not (options.here or options.root.name == "refresh_job"):

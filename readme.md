@@ -49,7 +49,11 @@ Then open <http://localhost:8501>. The address option keeps it to this computer.
 uv run pytest -q
 ```
 
-After cloning, run `git config core.hooksPath .githooks` so that tests run before each push.
+After cloning, run `git config core.hooksPath .githooks` so that tests run before each push. The hook first holds every
+changed file under `data/reference` and `data/geo` (the nature maps, `environment.csv` and the rebuilt tables, whoever
+committed them) against `origin/main` with `uv run python reference_jobs.py --hold-committed`: a vanished map, a lost
+column, a table on another scale or a share above 100 stops the push. A change that is meant (a smaller table, a typical
+figure that moved) is pushed with `HOUSING_ACCEPT_REFERENCE=1 git push`; a table on another scale is never accepted.
 
 ## How the data stay current
 
@@ -168,8 +172,8 @@ call, and the job then tests, commits and pushes it as one commit. No GitHub Act
 | OpenStreetMap railway network | `scripts/build_transport.py` (Overpass) | A few times a year, when a line opens | None: a change count would use as much of the service as the build | The held map is 80 days old |
 | OpenStreetMap forest, heath, lakes, beaches | `scripts/build_green.py` (Overpass, restartable) | Slowly | None | The held map is 335 days old |
 
-The transport and green builders are in the session that is writing them; a checkout that lacks a builder
-skips that source (`absent` in the log) and starts building it on the first run after it arrives.
+A checkout that lacks a builder skips that source (`absent` in the log) and starts building it on the first
+run after it arrives. Both Overpass builders refuse a cut or timed-out answer and save nothing.
 
 ```mermaid
 flowchart TD
@@ -191,7 +195,9 @@ flowchart TD
 What a rebuild is held to (`reference_jobs.hold`, then `reference.py`): every published file is still there;
 no column lost; a table of at least 60% of the published rows (a table under that is broken and no key accepts
 it); fewer rows than published, or a map file under 90% of the published one, waits for you; the date it
-carries is not older than the published one. A failed or refused rebuild puts every file under `data` back,
+carries is not older than the published one. The figures of the forest, heath, lake and beach table are held too (the number of municipalities with a
+figure above zero, the typical figure, no share above 100), so an empty tile cannot become "0% forest".
+A failed or refused rebuild puts every file under `data` back,
 byte for byte, so that all files are published or none, and the date stamp moves only with them. A checkout that
 holds uncommitted work under `data` is never built in. A step that runs out of time is killed with its
 children.

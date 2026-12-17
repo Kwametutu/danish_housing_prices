@@ -53,7 +53,8 @@ def fetch(query: str, name: str, work: Path) -> dict:
                 if error.code not in (429, 500, 502, 503, 504) or attempt == 3:
                     raise
                 time.sleep(20 * (attempt + 1))
-        if b'"elements"' not in body or b'"remark"' in body:  # a remark is a time-out or a cut answer
+        if b'"elements"' not in body or b'"remark"' in body or not json.loads(body).get("elements"):
+            # a remark is a time-out or a cut answer; no element at all is a service that returned nothing
             raise SystemExit(f"{name}: the answer is empty, cut short or timed out; nothing was saved")
         saved.write_bytes(body)
     return json.loads(saved.read_text(encoding="utf-8"))
@@ -83,7 +84,8 @@ def lines_by_mode(elements: list) -> dict[str, list]:
             parts[mode].append(LineString(points))
     out = {}
     for mode, strings in parts.items():
-        merged = linemerge(shapely.union_all(strings)) if strings else LineString()
+        joined = shapely.union_all(strings) if strings else LineString()
+        merged = joined if joined.geom_type == "LineString" else linemerge(joined)  # linemerge refuses a single line
         pieces = [merged] if merged.geom_type == "LineString" else list(merged.geoms)
         simple = [p.simplify(SIMPLIFY) for p in pieces]
         out[mode] = [[[round(x, 4), round(y, 4)] for x, y in p.coords] for p in simple if len(p.coords) > 1]

@@ -90,6 +90,11 @@ def main(spreadsheet: str) -> None:
     if unknown:
         raise SystemExit("names not in the classification: " + ", ".join(sorted(unknown)))
     areas = {r[0] for r in found}
+    if len({tuple(r[:4]) for r in found}) != len(found):
+        raise SystemExit("a key (area, measure, scenario, period) appears twice")
+    for measure in MEASURES.values():
+        if not any(r[4] for r in found if r[1] == measure):
+            raise SystemExit(f"{measure} has no figure in any row")
     # A reference period, and three scenarios in three periods, for every measure.
     expected = len(areas) * len(MEASURES) * 10
     if len(areas) != 99 or len(found) != expected:  # 98 municipalities and Denmark

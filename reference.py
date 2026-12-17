@@ -13,6 +13,8 @@ or a table under 60% of the published rows) is never accepted: its unit or its s
 and the reference file is to be repaired.
 """
 
+import datetime as dt
+import re
 from dataclasses import dataclass
 
 import pandas as pd
@@ -122,3 +124,100 @@ def hold(spec: Hold, held: pd.DataFrame, new: pd.DataFrame, rebuilt: bool = Fals
                 "rebuild is meant, run again with --accept-reference-rebuild")
     shown = f"typical {spec.value} up to {ratio[worst]:.2f} times the published" if worst is not None else "no group to compare"
     return f"{name}: {len(new):,} rows from {new[spec.version].max()}, {shown}"
+
+
+@dataclass(frozen=True)
+class Figures:
+    """What to hold for a table that is built by hand or by a map job and carries no release column.
+
+    Two tiers, as for ``Hold``: a reason in ``broken`` is never accepted (a table on another scale, a
+    column that went blank, a period in the future, a column that lost a fifth of its places); a reason
+    in ``needs`` waits for a person (a typical figure outside the ordinary bound, one place fewer).
+    """
+
+    name: str                      # the path under the repository, as the build files are named
+    key: tuple[str, ...]           # one row per key
+    values: tuple[str, ...]        # the numeric columns
+    group: str | None = None       # the typical figure is compared within each value of this column
+    period: str | None = None      # column holding a year such as "2026" or "draft 2026"
+    percent_groups: tuple[str, ...] = ()   # groups whose figure is a share of an area, at most 100
+    percent_columns: tuple[str, ...] = ()  # value columns that are shares of an area, at most 100
+    ordinary: tuple[float, float] = (0.85, 1.2)   # new typical / published typical inside this: no person needed
+    impossible: tuple[float, float] = (0.7, 1.4)  # outside this: refused, whatever a person accepts
+    kept: float = 0.8              # share of the published non-zero figures that must stay non-zero
+
+
+ENVIRONMENT = Figures("data/reference/environment.csv", ("area_code", "indicator"), ("value",), "indicator",
+                      "period", percent_groups=("natura", "preserved", "sea_flood", "protected_nature"))
+GREEN = Figures("data/reference/green_shares.csv", ("area_code",), ("forest", "heath", "lake", "beach_km"),
+                percent_columns=("forest", "heath", "lake"), ordinary=(0.85, 1.2), impossible=(0.5, 2.0))
+FIGURES = {spec.name: spec for spec in (ENVIRONMENT, GREEN)}
+
+
+def _years(text: pd.Series) -> list[int]:
+    return [int(y) for t in text.dropna() for y in re.findall(r"\b(\d{4})\b", str(t))]
+
+
+def figures(spec: Figures, old: pd.DataFrame, new: pd.DataFrame, today: dt.date) -> tuple[list[str], list[str]]:
+    """Hold ``new`` against ``old``; return ``(broken, needs)``, the reasons never accepted and those a person may."""
+    broken, needs = [], []
+    name = spec.name.rsplit("/", 1)[-1]
+    lost = sorted(set(old.columns) - set(new.columns))
+    if lost:
+        return [f"{name} has lost the column {', '.join(lost)}"], needs
+    if new.duplicated(list(spec.key)).any():
+        broken.append(f"{name} holds {int(new.duplicated(list(spec.key)).sum()):,} rows twice")
+    numbers = {}
+    for column in spec.values:
+        was, now = pd.to_numeric(old[column], errors="coerce"), pd.to_numeric(new[column], errors="coerce")
+        typed = new[column].notna() & new[column].astype(str).str.strip().ne("")
+        if (now.isna() & typed).any():
+            broken.append(f"{name}: {column} holds text where a number belongs, e.g. "
+                          f"{new[column][now.isna() & typed].iloc[0]}")
+        if now.isna().mean() - was.isna().mean() > BLANK:
+            broken.append(f"{name}: {column} is blank in {now.isna().mean():.0%} of the rows, was {was.isna().mean():.0%}")
+        numbers[column] = (was, now)
+    if broken:
+        return broken, needs
+    groups = [None] if spec.group is None else sorted(set(old[spec.group]))
+    if spec.group is not None:
+        for group in groups:
+            if group not in set(new[spec.group]):
+                broken.append(f"{name} has no rows for {group}, which the published table has")
+    for group in groups:
+        in_old = slice(None) if group is None else (old[spec.group] == group)
+        in_new = slice(None) if group is None else (new[spec.group] == group)
+        label = "" if group is None else f" for {group}"
+        if group is not None and not (new[spec.group] == group).any():
+            continue
+        for column, (was, now) in numbers.items():
+            was, now = was[in_old], now[in_new]
+            if column in spec.percent_columns or group in spec.percent_groups:
+                if (now > 100).any():
+                    broken.append(f"{name}: {column}{label} holds {now.max():g}, more than 100% of an area")
+            before, after = int((was > 0).sum()), int((now > 0).sum())
+            if before and after < spec.kept * before:
+                broken.append(f"{name}: {column}{label} has a figure above zero for {after} places, "
+                              f"was {before}: a shape or a tile is missing")
+            elif before and after < before:
+                needs.append(f"{name}: {column}{label} has a figure above zero for {after} places, was {before}")
+            if before and after:
+                factor = now[now > 0].median() / was[was > 0].median()
+                if not spec.impossible[0] <= factor <= spec.impossible[1]:
+                    broken.append(f"{name}: the typical {column}{label} is {factor:.2f} times the published "
+                                  "figure, a wrong unit or source")
+                elif not spec.ordinary[0] <= factor <= spec.ordinary[1]:
+                    needs.append(f"{name}: the typical {column}{label} is {factor:.2f} times the published figure "
+                                 f"(ordinary {spec.ordinary[0]} to {spec.ordinary[1]})")
+        if spec.period:
+            future = [y for y in _years(new[spec.period][in_new]) if y > today.year]
+            if future:
+                broken.append(f"{name}: a period in {max(future)}{label}, after {today.year}")
+            then, now_year = _years(old[spec.period][in_old]), _years(new[spec.period][in_new])
+            if then and now_year and max(now_year) < max(then):
+                needs.append(f"{name}: the period{label} is {max(now_year)}, older than the published {max(then)}")
+    gone = old[list(spec.key)].merge(new[list(spec.key)], how="left", indicator=True)
+    gone = int((gone._merge == "left_only").sum())
+    if gone:
+        needs.append(f"{name}: {gone:,} published rows vanished")
+    return broken, needs
