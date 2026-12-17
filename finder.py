@@ -99,11 +99,13 @@ def table(data, kind: str, size: int) -> pd.DataFrame:
 
 
 def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int, green: int,
-            flood: int = NO_LIMIT["flood"]):
+            flood: int = NO_LIMIT["flood"], rank_by: str | None = None):
     """Which municipalities pass, and how many fail only because a figure is missing.
 
     A municipality with no figure for an active filter is left out: it cannot be shown
-    to pass.
+    to pass. So is one with no figure for ``rank_by``, the measure the list is ordered by:
+    it cannot be given a place, and counting it would make "98 of 98 match" and "number 44 of
+    the 98" claim places that do not exist.
     """
     keep = pd.Series(True, index=frame.index)
     unknown = pd.Series(False, index=frame.index)
@@ -121,6 +123,9 @@ def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int,
         passes = frame[column] <= limit if is_maximum else frame[column] >= limit
         unknown |= keep & frame[column].isna()
         keep &= passes.fillna(False)
+    if rank_by is not None:
+        unknown |= keep & frame[rank_by].isna()
+        keep &= frame[rank_by].notna()
     return keep, int((unknown & ~keep).sum())
 
 
@@ -212,10 +217,7 @@ def draw(data, pick) -> None:
         st.button(t("Clear all filters"), on_click=reset)
 
     frame = table(data, pick.kind, size)
-    keep, unknown = matches(frame, within, budget, km, safe, green, flood)
-    # A municipality with no figure for the measure the list is ordered by cannot be ranked, so it is not counted as a match.
-    unranked = keep & frame[shade].isna()
-    keep, unknown = keep & frame[shade].notna(), unknown + int(unranked.sum())
+    keep, unknown = matches(frame, within, budget, km, safe, green, flood, rank_by=shade)
     found = int(keep.sum())
     note = t("**{found} of {total} municipalities** match.", found=found, total=len(frame))
     if unknown:

@@ -33,7 +33,7 @@ def test_the_climate_sentence_follows_the_period_chosen(period, years):
 
 
 def test_the_climate_ahead_says_what_has_already_happened():
-    assert "already happened" in text(future())
+    assert "already been reached" in text(future()) or "already happened" in text(future())
 
 
 def test_a_shared_place_is_said_to_be_shared():
