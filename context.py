@@ -61,6 +61,10 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "idrfac01.csv": ("IDRFAC01", {"OMRÅDE": ["*"], "IDRFAC": ["*"], "Tid": LATEST}),
     "bygv33.csv": ("BYGV33", {"OMRÅDE": ["*"], "BYGFASE": ["3"], "Tid": ["(-n+4)"]}),
     "tvang3.csv": ("TVANG3", {"OMRÅDE": ["*"], "Tid": LATEST}),
+    # Average market value (DKK) of one-family houses (A) and owner-occupied flats (B), by the municipality
+    # where the owners live (BOPKOM). Statistics Denmark models it from sales (EJDFOE1, read 17 December 2026).
+    "ejdfoe1.csv": ("EJDFOE1", {"VAERDI": ["100"], "BOPKOM": ["*"], "ENHED": ["120"], "EJENTYP": ["A", "B"],
+                                "Tid": LATEST}),
     "erhv2.csv": ("ERHV2", {"OMRÅDE": ["*"], "TAL": ["ANSATTE"], "Tid": LATEST}),
     "sundaf01.csv": ("SUNDAF01", {"KOMMUNEDK": ["*"], "BNØGLE": ["0010"], "LIVSKONT": ["2005"],
                                   "KØN": ["00"], "ALDER": ["IALT"], "Tid": LATEST}),
@@ -115,7 +119,7 @@ HISTORY_WHEN = {
     "folk1a_ages.csv": [EVERY_K4],
     "indkp106.csv": FROM_2016, "hfudd11.csv": FROM_2016, "afstb4.csv": FROM_2016,
     "bev107.csv": FROM_2016, "kvotien.csv": FROM_2016, "erhv2.csv": FROM_2016,
-    "tvang3.csv": FROM_2016, "bil710.csv": FROM_2018, "laby51.csv": FROM_2016,
+    "tvang3.csv": FROM_2016, "ejdfoe1.csv": FROM_2016, "bil710.csv": FROM_2018, "laby51.csv": FROM_2016,
     "bol102_heating.csv": FROM_2016, "aed16.csv": FROM_2016, "uheldk1.csv": FROM_2016,
     "straf11.csv": FROM_2016_Q, "bygv33.csv": FROM_2016_Q, "aup01.csv": [">=2017M07"],
 }
@@ -185,6 +189,12 @@ INDICATORS = [
     Indicator("land_tax", "money", mark("Land tax rate"), mark("per 1,000 of land value"), 1, "PSKAT",
               0, 60, 1.0,
               mark("Paid every year by the owner on the value of the land, not the building.")),
+    Indicator("home_value_house", "homes", mark("Average value of a house"), mark("DKK thousand"), 0, "EJDFOE1",
+              300, 30_000, 0.95,
+              mark("Statistics Denmark's estimate of what an average one-family house is worth, for houses owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.")),
+    Indicator("home_value_flat", "homes", mark("Average value of an owner-occupied flat"), mark("DKK thousand"), 0,
+              "EJDFOE1", 200, 20_000, 0.95,
+              mark("Statistics Denmark's estimate of what an average owner-occupied flat is worth, for flats owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.")),
     Indicator("district_heating", "homes", mark("Homes with district heating"), mark("% of homes"), 1,
               "BOL102", 0, 100, 1.0,
               mark("Heat piped in from a local plant. As registered by owners, so a recent "
@@ -369,7 +379,7 @@ INDICATORS = [
 ]
 BY_KEY = {i.key: i for i in INDICATORS}
 
-NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
+NEVER_ZERO = {"home_value_house", "home_value_flat", "income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
               "over_65", "higher_education", "commute", "crime", "nursery_ratio",
               "kindergarten_ratio", "class_size", "gp_distance", "daycare_distance",
               "school_distance", "jobs", "nursing_wait", "pm25",
@@ -510,7 +520,7 @@ def _by_area(frame: pd.DataFrame, **chosen) -> pd.Series:
 
     An area with any missing part has no total.
     """
-    area = next(c for c in ("OMRÅDE", "BOPOMR", "KOMMUNEDK", "AMT", "KOMGRP")
+    area = next(c for c in ("OMRÅDE", "BOPOMR", "BOPKOM", "KOMMUNEDK", "AMT", "KOMGRP")
                 if c in frame.columns)
     for column, wanted in chosen.items():
         wanted = [wanted] if isinstance(wanted, str) else wanted
@@ -714,6 +724,8 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "jobs": (_by_area(t["erhv2"]) / people * 100, t["erhv2"]),
         "new_homes": (per_1000(_by_area(t["bygv33"])), t["bygv33"]),
         "forced_sales": (_by_area(t["tvang3"]) / people * 10_000, t["tvang3"]),
+        "home_value_house": (_by_area(t["ejdfoe1"], EJENTYP="A") / 1000, t["ejdfoe1"]),
+        "home_value_flat": (_by_area(t["ejdfoe1"], EJENTYP="B") / 1000, t["ejdfoe1"]),
         "population_forecast": (
             (ten_on[first + 10] / ten_on[first] - 1) * 100,
             forecast[forecast.TID.isin([str(first), str(first + 10)])],

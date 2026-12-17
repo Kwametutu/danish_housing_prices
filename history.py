@@ -99,6 +99,8 @@ def measures(raw: dict[str, str], areas: list[str]) -> dict[str, pd.DataFrame]:
         "jobs": per(_by_year(_wide(_read(raw, "erhv2.csv"))), 100),
         "new_homes": per(_summed(_read(raw, "bygv33.csv"), 4), 1000),
         "forced_sales": per(_by_year(_wide(_read(raw, "tvang3.csv"))), 10_000),
+        "home_value_house": _by_year(_wide(_read(raw, "ejdfoe1.csv"), EJENTYP="A")) / 1000,
+        "home_value_flat": _by_year(_wide(_read(raw, "ejdfoe1.csv"), EJENTYP="B")) / 1000,
         "electric_cars": (_by_year(_wide(cars, DRIV="20225")) / _by_year(_wide(cars, DRIV="20200")) * 100),
         "broadband": _by_year(_wide(_read(raw, "laby51.csv"))),
         "district_heating": (_by_year(_wide(heating, OPVARMNING="FJ"))

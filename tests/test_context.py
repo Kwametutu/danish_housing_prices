@@ -82,6 +82,56 @@ def test_a_faulty_answer_stops_the_run(published, tmp_path, name, change, reason
     assert checksums(root) == before
 
 
+def scaled_values(text, factor):
+    lines = text.splitlines()
+    out = [lines[0]]
+    for line in lines[1:]:
+        *head, last = line.split(";")
+        out.append(";".join([*head, str(round(float(last) * factor)) if last not in ("", "..") else last]))
+    return "\n".join(out) + "\n"
+
+
+@pytest.mark.parametrize("change, reason", [
+    (lambda t: scaled_values(t, 1000), "home_value_house"),      # kroner given in thousands of kroner
+    (lambda t: scaled_values(t, 0.001), "home_value_house"),     # or the other way round
+    (lambda t: "\n".join(l for l in t.splitlines() if ";B;" not in l) + "\n", "EJENTYP"),  # flats vanish
+    (lambda t: "\n".join(l for l in t.splitlines() if not l.startswith("100;101;")) + "\n", "no longer holds BOPKOM 101"),
+])
+def test_a_faulty_property_value_answer_stops_the_run(published, tmp_path, change, reason):
+    """The average values of houses and flats (EJDFOE1): a unit, a category or a municipality lost."""
+    import shutil
+
+    root = tmp_path / "data"
+    shutil.copytree(published, root)
+    before = checksums(root)
+    with pytest.raises(checks.Refused, match=reason):
+        pipeline.run(root, Fake({**REAL, "ejdfoe1.csv": change(REAL["ejdfoe1.csv"])},
+                                stamp="2027-03-01T08:00:00"))
+    assert checksums(root) == before
+
+
+def test_property_values_are_the_publishers_figures_in_thousands_of_kroner(published):
+    frame = areas(published)
+    raw = context._read(REAL, "ejdfoe1.csv")
+    for code, indicator, kind in (("101", "home_value_house", "A"), ("147", "home_value_flat", "B"),
+                                  ("860", "home_value_house", "A")):
+        row = raw[(raw.BOPKOM == code) & (raw.EJENTYP == kind)].value.iloc[0]
+        assert value(frame, code, indicator) == pytest.approx(row / 1000, abs=0.001)
+    houses = frame[frame.indicator == "home_value_house"].value
+    assert 600 < houses.min() and houses.max() < 25_000, "kroner in thousands: Lolland about 770, Frederiksberg about 17,000"
+
+
+def test_property_values_have_a_history_that_ends_in_the_headline_year(published):
+    history = pd.read_csv(published / "gold/fact_area_history.csv", dtype={"area_code": str})
+    mine = history[history.indicator == "home_value_house"]
+    assert mine.year.min() == 2016 and mine.year.max() == 2025
+    assert mine.groupby("year").area_code.nunique().min() >= 95
+    head = areas(published)
+    head = head[head.indicator == "home_value_house"].set_index("area_code").value
+    newest = mine[mine.year == 2025].set_index("area_code").value
+    assert (newest.reindex(head.index) / head).dropna().between(0.999, 1.001).all()
+
+
 def test_figures_never_move_back_in_time(published):
     frame = areas(published)
     economy = pd.read_csv(published / "gold/fact_economy.csv")

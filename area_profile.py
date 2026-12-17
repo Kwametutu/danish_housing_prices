@@ -32,7 +32,8 @@ AUDIENCES = {
         "electric_cars", "solar_power", "wind_power", "heat_pumps", "protected_nature", "sealed_land",
         "green_per_resident", "no2", "n_deposition")),
     "careful": (mark("Costs and risks"), (
-        "land_tax", "municipal_tax", "old_homes", "oil_gas_heating", "district_heating",
+        "home_value_house", "home_value_flat", "land_tax", "municipal_tax", "old_homes", "oil_gas_heating",
+        "district_heating",
         "burglary", "sea_flood", "rain", "population_forecast", "broadband")),
 }
 

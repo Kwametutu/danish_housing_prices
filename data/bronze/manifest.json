@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-11T22:54Z",
+  "fetched_at": "2026-12-17T07:38Z",
   "releases": {
     "table_updated": {
       "EJ56": "2026-11-30T08:00:00",
@@ -17,6 +17,7 @@
       "BYGV33": "2026-11-13T08:00:00",
       "DNRENTM": "2026-12-01T08:00:00",
       "DNRNURI": "2026-11-26T08:00:00",
+      "EJDFOE1": "2026-05-12T08:00:00",
       "ERHV2": "2025-11-18T08:00:00",
       "FOLK1A": "2026-11-10T08:00:00",
       "FRKM126": "2026-06-12T08:00:00",
@@ -79,6 +80,7 @@
     "dnrentm.csv": "1f7176429ea2234f99747f06c83f820ed9f9cc26075fc91ce0464e3e2dfb5b4e",
     "dnrnuri.csv": "6f7603c2cc641f352542c08dba2f8fa02bd6b464ad179facaa9daf74833f00a0",
     "ej56.csv": "488e2e03516b92e450ea1ded92a1493d5fc58447527044236964bc8ecd2babc5",
+    "ejdfoe1.csv": "5ef4707a53b60e355684ce014ae18e518956bcf1b686098e03401553f4df53cf",
     "ejen77.csv": "1d4bda25c35bd753c98712dce0c666bf8d3f840579ea7d38801cc53cc0689abf",
     "energinet_capacity.csv": "9f51c947f365c60d96e65f0f9d6319b1e1f897bda0bc88877f8279bac2b20bdd",
     "erhv2.csv": "6a29906c1b07807c79e442fe469cbefdd5732ede5a247c784dfedb4f5c578a49",
@@ -94,6 +96,7 @@
     "history_bil710.csv": "e3bbc36c3d48e21c6892f61eeec44d6d6e06d4294dd3dc835b799220a0bb2e05",
     "history_bol102_heating.csv": "05c496c41070729a1c32e69d61e9affdc4854aadab3d1b1c81217dbd8838d3a7",
     "history_bygv33.csv": "043cbd33e855e5b4731a3e8d0100e07da739aaf75d1610e1435095f044bcec05",
+    "history_ejdfoe1.csv": "aebc914da915fe5a3eb380e08e7c02b2ce1cdc4cfb7252b4fc93e3d4d06c1496",
     "history_erhv2.csv": "c5dda371a071e22fb367a25cfac2e26a3041d89edbc5b6b6a1920077ba0efb3f",
     "history_folk1a_ages.csv": "5d47fd4831024d3617fb39f0449356675498c28bbf2e420fe68863752dec0f95",
     "history_hfudd11.csv": "76fc7ff648c045faee772555921fc2cc811021ae98417139a7b7fd0651cc0a02",
@@ -151,6 +154,7 @@
     "dnrentm.csv": "e1145f0686f529e255c7b98e306c6e50f0f9a30dc1997998d973d3dba2c2e293",
     "dnrnuri.csv": "d8532f5b0daa392d80573bf9a4afd789a020404436f159ac9ba1f29cd80747de",
     "ej56.csv": "e38a679ea71bcbcfaa60d6bfcf64a6cdbbf345b13e14e8ebe735f01155cd0352",
+    "ejdfoe1.csv": "fcf79491b926426db88833d0f0cd225fdfa3a0198b5b9e6ba323004307ef3f79",
     "ejen77.csv": "97e830a17327d1f25563216b9f785e7754b8f42c88a50035aa019e8fd0e8da49",
     "energinet_capacity.csv": "2472e43e8c8498d7ee7332e834aa7add3b6a0ec610ba364bd4591232248407d8",
     "erhv2.csv": "2dc835991219d0a62363af951be3a1a19947a039458c114f06f1faf759455881",
@@ -166,6 +170,7 @@
     "history_bil710.csv": "4545bbd33c719ff42afe02e52d21552f980bced1509d8e2a268a8d4bf623d81f",
     "history_bol102_heating.csv": "ac4fe0b385c3089e6d510d94101edfaa8a4a0e3ed4df3a8e3e31d800b1395c48",
     "history_bygv33.csv": "86c49f207b4b6439feb5343626b10c22c85425538243528685b71137677c99a5",
+    "history_ejdfoe1.csv": "5169258d4614194bc31e0d25501d2f789dcd969492cbcc4afa9990c0ceb4b10c",
     "history_erhv2.csv": "f8645e51261732c58f5ad59884548b67223359af0eb3c68463591acc27a1e208",
     "history_folk1a_ages.csv": "b18c5db20b15b08f78def12358a2a5cf047f0c485e1ec2efbf4cc30275321ca6",
     "history_hfudd11.csv": "9c545903f359e897c400eca3f3ea8fdc7566d994cd22f5e026dae003755523b8",

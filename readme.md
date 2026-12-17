@@ -306,6 +306,15 @@ published for fewer than five trades, and the latest four quarters are prelimina
 ([method note](https://finansdanmark.dk/tal-og-data/boligstatistik/definitioner-og-metode/metodenotat-boligmarkedsstatistikken/),
 in Danish). It is not set against Statistics Denmark's price index, which measures differently.
 
+The average value of a house and of an owner-occupied flat (`EJDFOE1`, yearly, 2004 on, asked from 2016 for the
+trend) is Statistics Denmark's estimate, not a price paid. It applies the average ratio of sale price to official
+valuation, within an area and property type, to the official valuation of every property that has not sold
+([documentation](https://dst.dk/en/Statistik/dokumentation/documentationofstatistics/market-value-for-households-real-estate)).
+The table groups properties by the municipality where the **owner lives**, so a house owned by someone living in
+another municipality counts there, and the figures are for the previous year (2025 in December 2026). It
+answers "what is a typical house worth here"; for what homes sell for, the price per m² above remains the
+measure. The table has no sold prices by single municipality and none by postcode.
+
 The sea-flood share is the part of a municipality's land inside the state's **draft** hazard map for
 a once-in-100-years storm surge with the sea level of 2150 under high emissions, existing dikes
 included. It says nothing about rain, rivers or groundwater.

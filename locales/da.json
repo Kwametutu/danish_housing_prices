@@ -1044,5 +1044,10 @@
  "Peace and justice": "Fred og retfærdighed",
  "Partnerships": "Partnerskaber",
  "Score from 0 to 100 for each goal; the further out, the higher. A gap in a polygon means the municipality has too few figures for that goal.": "Score fra 0 til 100 for hvert mål; jo længere ude, jo højere. Et hul i figuren betyder, at kommunen har for få tal for det mål.",
- "%{{customdata}}: %{{r:.0f}} of 100<extra>{name}</extra>": "%{{customdata}}: %{{r:.0f}} af 100<extra>{name}</extra>"
+ "%{{customdata}}: %{{r:.0f}} of 100<extra>{name}</extra>": "%{{customdata}}: %{{r:.0f}} af 100<extra>{name}</extra>",
+ "Average value of a house": "Gennemsnitlig værdi af et hus",
+ "Average value of an owner-occupied flat": "Gennemsnitlig værdi af en ejerlejlighed",
+ "DKK thousand": "tusind kr.",
+ "Statistics Denmark's estimate of what an average one-family house is worth, for houses owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.": "Danmarks Statistiks skøn over, hvad et gennemsnitligt enfamiliehus er værd, for huse ejet af personer, der bor i kommunen. Det er beregnet ud fra salg og offentlige vurderinger og er derfor ikke en betalt pris.",
+ "Statistics Denmark's estimate of what an average owner-occupied flat is worth, for flats owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.": "Danmarks Statistiks skøn over, hvad en gennemsnitlig ejerlejlighed er værd, for lejligheder ejet af personer, der bor i kommunen. Det er beregnet ud fra salg og offentlige vurderinger og er derfor ikke en betalt pris."
 }

@@ -4,6 +4,8 @@ unemployment,money,Unemployment,% of labour force,1,AUP01,Average of the latest 
 jobs,money,Jobs in the municipality,per 100 residents,0,ERHV2,Jobs located there. Higher than Denmark's figure means more work close to home.
 municipal_tax,money,Municipal income tax,%,2,PSKAT,The rate the municipality adds to your income tax.
 land_tax,money,Land tax rate,"per 1,000 of land value",1,PSKAT,"Paid every year by the owner on the value of the land, not the building."
+home_value_house,homes,Average value of a house,DKK thousand,0,EJDFOE1,"Statistics Denmark's estimate of what an average one-family house is worth, for houses owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid."
+home_value_flat,homes,Average value of an owner-occupied flat,DKK thousand,0,EJDFOE1,"Statistics Denmark's estimate of what an average owner-occupied flat is worth, for flats owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid."
 district_heating,homes,Homes with district heating,% of homes,1,BOL102,"Heat piped in from a local plant. As registered by owners, so a recent change may be missing."
 oil_gas_heating,homes,Homes heated by oil or gas,% of homes,1,BOL102,Their own oil or natural gas boiler. Check what a particular home has: replacing a boiler is a cost to plan for.
 old_homes,homes,Homes built before 1960,% of homes,1,BOL102,"Older homes often need more spent on roof, windows, drains and insulation."
