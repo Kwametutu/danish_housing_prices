@@ -54,6 +54,12 @@ NO_HISTORY = {
     "bathing": "one season's water quality", "pm25": "modelled for one year",
     "sea_flood": "a flood map, not a series",
     "solar_power": "capacity at one date", "wind_power": "capacity at one date",
+    "life_expectancy": "a five-year pooled figure, so each year overlaps the next",
+    "relative_poverty": "not yet given a yearly history", "election_turnout": "one election, every fourth year",
+    "sealed_land": "a land-cover map of one year", "intensive_farmland": "a land-cover map of one year",
+    "green_per_resident": "a land-cover map of one year",
+    "protected_nature": "a register as it stands now, which the municipalities revise",
+    "no2": "modelled for one year", "pm10": "modelled for one year", "n_deposition": "modelled for one year",
 }
 
 
@@ -100,6 +106,8 @@ def measures(raw: dict[str, str], areas: list[str]) -> dict[str, pd.DataFrame]:
         "oil_gas_heating": (_by_year(_wide(heating, OPVARMNING=["CO", "CN"]))
                             / _by_year(_wide(heating)) * 100),
         "nursing_wait": _by_year(_wide(_read(raw, "aed16.csv"))),
+        "heat_pumps": (_by_year(_wide(heating, OPVARMNING="VP")) / _by_year(_wide(heating)) * 100),
+        "car_density": per(_by_year(_wide(cars, DRIV="20200")), 1000),
     }
     # The headline is the average of the latest three years, so a year is the average of its own
     # and the two before it; a year with fewer than three behind it is left out.

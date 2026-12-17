@@ -18,6 +18,7 @@ import i18n
 import market
 import postcodes
 import theme
+import waste
 from i18n import mark, t
 
 # Page -> its name. Listed section by section: the menu hides pages by their position.
@@ -29,6 +30,8 @@ VIEWS = {
     "homes": mark("Home types"),
     "nature": mark("Climate and nature"),
     "transport": mark("Getting around"),
+    "sdg": mark("Sustainable Development Goals"),
+    "circular": mark("Waste and recycling (experimental)"),
     "afford": mark("Affordability"),
     "tax": mark("Taxes"),
     "buy": mark("Before you buy"),
@@ -42,6 +45,8 @@ QUESTIONS = {
     "profile": mark("What is a municipality like, how has it changed, and how far is day care and school?"),
     "homes": mark("What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes?"),
     "nature": mark("Could it flood, what has the weather been since 1992, and what climate lies ahead?"),
+    "sdg": mark("How does a municipality score on the UN Sustainable Development Goals that can be measured, and what is left out?"),
+    "circular": mark("How much household waste does each kind of municipality produce, and how much is recycled?"),
     "transport": mark("Which trains, metro and light rail serve a municipality, and where can I change?"),
     "afford": mark("What would a home cost a month, and how much cash is needed on the day?"),
     "tax": mark("What are the tax rates, how have they changed, and what would I pay on this home?"),
@@ -52,6 +57,8 @@ QUESTIONS = {
 # homes cost, where to look, what you can carry, what to check before signing.
 SECTIONS = {
     "prices": (mark("Prices"), "monitoring", ("price", "economy")),
+    "areas": (mark("Areas"), "map", ("find", "profile", "homes", "nature")),
+    "environment": (mark("Environment"), "eco", ("sdg", "circular")),
     "areas": (mark("Areas"), "map", ("find", "profile", "homes", "nature", "transport")),
     "costs": (mark("Costs"), "calculate", ("afford", "tax")),
     "guide": (mark("Buying guide"), "checklist", ("buy", "sources")),
@@ -116,6 +123,10 @@ class Data:
     history: pd.DataFrame
     weather: pd.DataFrame
     ahead: pd.DataFrame
+    sdg_dim: pd.DataFrame
+    sdg_scores: pd.DataFrame
+    waste: pd.DataFrame
+    waste_gate: pd.DataFrame
 
 
 REFERENCES = {"national": mark("Denmark"), "median": mark("Typical municipality"),
@@ -205,6 +216,10 @@ def load(version: str) -> Data:
             housing.GOLD / postcodes.DIM, dtype={"postcode": str, "area_code": str}),
         weather=pd.read_csv(housing.GOLD / "fact_weather_years.csv", dtype={"area_code": str}),
         ahead=pd.read_csv(housing.GOLD / "fact_climate_outlook.csv", dtype={"area_code": str}),
+        sdg_dim=pd.read_csv(housing.GOLD / "dim_sdg_indicator.csv"),
+        sdg_scores=pd.read_csv(housing.GOLD / "fact_sdg_scores.csv", dtype={"area_code": str, "key": str}),
+        waste=pd.read_csv(housing.GOLD / waste.FACT, dtype={"area_code": str}),
+        waste_gate=pd.read_csv(housing.GOLD / waste.GATE),
         m2=m2,
         index=index,
         areas=areas,

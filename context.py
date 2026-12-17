@@ -21,6 +21,17 @@ from weather import Bad
 AGES_25_TO_64 = [f"{a}-{a + 4}" for a in range(25, 65, 5)]
 HIGHER = ["H40", "H50", "H60", "H70", "H80"]  # short, medium and long higher education
 NATURE = ["E", "F1", "F2", "G1", "G2"]  # forest, dry and wet open nature, lakes, streams
+# AREALDK2's land-cover classes (names read from the table's metadata, 16 December 2026):
+# A1 roads and railroads, A2 airports and runways, B1 built-up areas (except commercial and
+# industrial), B2 commercial and industrial built-up areas, C1 pits and quarries, C2 sport
+# facilities, burial grounds and other recreational areas, D1 and D2 intensive agriculture
+# (temporary, permanent crops), D3 extensive agriculture, D4 unspecified agriculture, E forest,
+# F1 dry and F2 wet open natural habitats, G1 lakes, G2 streams, H unclassified.
+SEALED = ["A1", "A2", "B1", "B2"]  # roads, airports, built-up and commercial land
+INTENSIVE = ["D1", "D2"]  # intensive agriculture
+GREEN = ["E", "F1", "F2", "C2"]  # forest, open nature and recreational land
+LAND_COVER = ["A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2", "D3", "D4", "E", "F1", "F2",
+              "G1", "G2", "H"]
 LATEST = ["(1)"]
 
 # File the answer is kept under -> (table, selection). "(-n+4)" is the latest four
@@ -58,7 +69,8 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "boern8.csv": ("BOERN8", {"KOMMUNEDK": ["*"], "PASKAT": ["2", "3"], "Tid": LATEST}),
     "kvotien.csv": ("KVOTIEN", {"OMRÅDE": ["*"], "KLASSE": ["0000"], "SKTPE": ["ANTAL1012"],
                                 "Tid": LATEST}),
-    "arealdk2.csv": ("AREALDK2", {"ARE1": ["TOT", *NATURE], "OMRÅDE": ["*"], "ENHED": ["8120"],
+    # Every land-cover class, in km² (8120) and in m² per resident (8130).
+    "arealdk2.csv": ("AREALDK2", {"ARE1": ["TOT", *LAND_COVER], "OMRÅDE": ["*"], "ENHED": ["8120", "8130"],
                                   "Tid": LATEST}),
     "dnrnuri.csv": ("DNRNURI", {"DATA": ["AL51EFFR"], "INDSEK": ["1430"], "VALUTA": ["Z01"],
                                 "LØBETID1": ["ALLE"], "RENTFIX": ["ALLE", "M1A", "S10A"],
@@ -70,6 +82,18 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "bil710.csv": ("BIL710", {"OMRÅDE": ["*"], "EJER": ["1100"], "DRIV": ["20200", "20225"],
                               "Tid": LATEST}),
     "laby51.csv": ("LABY51", {"KOMGRP": ["*"], "BREDHAST": ["105"], "Tid": LATEST}),
+    # For the SDG index: relative poverty, life expectancy (five years pooled) and the turnout at
+    # the last municipal election (voters, and those who voted).
+    "laby07.csv": ("LABY07", {"KOMGRP": ["*"], "ALDER": ["IALT"], "Tid": LATEST}),
+    "hisbk.csv": ("HISBK", {"OMRÅDE": ["*"], "KØN": ["TOT"], "Tid": LATEST}),
+    "kvstem1.csv": ("KVSTEM1", {"STEMMETYPE": ["TOT", "STEMT"], "OMRÅDE": ["*"], "ALDER": ["TOT"],
+                                "Tid": LATEST}),
+    # Household waste, every year the tables hold, for the country, the five municipality
+    # groups and every municipality (waste.py): tonnes by treatment and waste category, and
+    # kilograms per resident.
+    "laby24.csv": ("LABY24", {"KOMGRP": ["*"], "BEHANDLING": ["TOT", "GENANV", "FORBRND"],
+                              "AFFFRAK": ["TOTHHAFFALD", "A"], "Tid": ["*"]}),
+    "laby25.csv": ("LABY25", {"KOMGRP": ["*"], "BNØGLE": ["AFFALDIND"], "Tid": ["*"]}),
     # Every dwelling and holiday home in the building register on 1 January, by use and by
     # whether anyone is registered there, for every year the table holds.
     "bol101_stock.csv": ("BOL101", {"OMRÅDE": ["*"], "BEBO": ["*"], "ANVENDELSE": ["*"],
@@ -114,6 +138,7 @@ OTHER_SOURCES = {
     "PRESERVED": (mark("Danmarks Miljøportal, conservation orders"), MAPS),
     "SEAFLOOD": (mark("State draft sea-flood maps"),
                  "https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning"),
+    "PROTECTED": (mark("Danmarks Miljøportal, protected nature (section 3)"), MAPS),
     "AIR": (mark("Aarhus University (DCE), via Danmarks Miljøportal"), MAPS),
     "BATHING": (mark("Danmarks Miljøportal, bathing water"), MAPS),
 }
@@ -285,6 +310,52 @@ INDICATORS = [
     Indicator("pm25", "nature", mark("Fine particles in the air"), mark("µg per m³"), 1, "AIR", 1, 40, 1.0,
               mark("Yearly average (PM2.5), modelled on 1 km squares. It differs little between "
               "municipalities.")),
+    Indicator("sealed_land", "nature", mark("Land covered by roads and buildings"), mark("% of area"), 1,
+              "AREALDK2", 0.5, 95, 1.0,
+              mark("Roads, railways, airports, built-up land and commercial land as a share of the "
+              "municipality's area, from the land-cover map. Less sealed land means more soil that "
+              "can take rain and carry plants.")),
+    Indicator("intensive_farmland", "nature", mark("Intensively farmed land"), mark("% of area"), 1,
+              "AREALDK2", 0, 100, 1.0,
+              mark("Fields of annual crops and of orchards or other permanent crops, from the "
+              "land-cover map. Pasture and other extensive farmland are not counted.")),
+    Indicator("green_per_resident", "nature", mark("Green land for each resident"), mark("m² per resident"), 0,
+              "AREALDK2", 0.5, 200_000, 1.0,
+              mark("Forest, heath, dunes, meadows and bogs together with sport grounds, cemeteries and "
+              "other recreational land, divided by the residents. A large rural municipality has far "
+              "more than a city, so read it against similar places.")),
+    Indicator("protected_nature", "nature", mark("Land with protected nature"), mark("% of area"), 1,
+              "PROTECTED", 0, 100, 1.0,
+              mark("Meadows, bogs, heaths, lakes and the like that the Nature Protection Act protects "
+              "from change, from the municipalities' own register. The register is guidance: "
+              "registrations can change from year to year, so ask the municipality about a given parcel.")),
+    Indicator("no2", "nature", mark("Nitrogen dioxide in the air"), mark("µg per m³"), 1, "AIR", 0.5, 60, 1.0,
+              mark("Yearly average, modelled on 1 km squares. It comes mostly from traffic, so it is "
+              "highest in cities.")),
+    Indicator("pm10", "nature", mark("Coarse particles in the air"), mark("µg per m³"), 1, "AIR", 3, 60, 1.0,
+              mark("Yearly average of PM10, modelled on 1 km squares. It differs little between "
+              "municipalities.")),
+    Indicator("n_deposition", "nature", mark("Nitrogen falling on the land"), mark("kg per hectare a year"), 1,
+              "AIR", 2, 40, 1.0,
+              mark("Nitrogen deposited from the air in 2024, modelled by Aarhus University. Too much "
+              "harms heath, bogs and other nature that needs poor soil.")),
+    Indicator("heat_pumps", "energy", mark("Homes with a heat pump"), mark("% of homes"), 1, "BOL102", 0, 100, 1.0,
+              mark("Homes with a registered resident whose main heating is a heat pump. As registered "
+              "by owners, so a recent change may be missing.")),
+    Indicator("car_density", "energy", mark("Cars owned by households"), mark("per 1,000 residents"), 0,
+              "BIL710", 20, 1000, 1.0,
+              mark("Passenger cars owned by households on 1 January, per 1,000 residents. Cars owned "
+              "by firms are not counted.")),
+    Indicator("life_expectancy", "people", mark("Life expectancy at birth"), mark("years"), 1, "HISBK", 70, 90, 0.9,
+              mark("How long a baby born now can expect to live if today's death rates stay the same, "
+              "for women and men together, pooled over five years. Left out where Statistics Denmark "
+              "publishes no figure.")),
+    Indicator("relative_poverty", "people", mark("Relative poverty"), mark("% of residents"), 1, "LABY07", 0, 30, 1.0,
+              mark("Residents in households with less than half of the median income. It is a "
+              "comparison with others in Denmark, not a measure of going without.")),
+    Indicator("election_turnout", "people", mark("Turnout at the municipal election"), mark("% of voters"), 1,
+              "KVSTEM1", 40, 95, 1.0,
+              mark("Share of those entitled to vote who voted in the last election to the municipal council.")),
     Indicator("temperature", "climate", mark("Average temperature"), mark("°C"), 1, "DMI", 4, 14, 1.0,
               mark("Day and night, all year, averaged over ten years.")),
     Indicator("rain", "climate", mark("Rain and snow in a year"), mark("mm"), 0, "DMI", 300, 1600, 1.0,
@@ -302,7 +373,9 @@ NEVER_ZERO = {"income", "unemployment", "municipal_tax", "land_tax", "population
               "over_65", "higher_education", "commute", "crime", "nursery_ratio",
               "kindergarten_ratio", "class_size", "gp_distance", "daycare_distance",
               "school_distance", "jobs", "nursing_wait", "pm25",
-              "electric_cars", "temperature", "rain", "sunshine", "frost_days"}
+              "electric_cars", "temperature", "rain", "sunshine", "frost_days", "car_density", "no2", "pm10",
+              "n_deposition", "green_per_resident", "sealed_land", "life_expectancy",
+              "election_turnout"}
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
@@ -459,6 +532,8 @@ def collected(frame: pd.DataFrame, column: str) -> pd.DataFrame:
 def _period(frame: pd.DataFrame) -> str:
     """The period a figure covers, as the reader would write it."""
     def plain(code: str) -> str:
+        if ":" in code:  # five years pooled: 2021:2025
+            return code.replace(":", "-")
         if "K" in code:
             return f"{code[:4]} Q{code[-1]}"
         if "M" in code:
@@ -575,13 +650,18 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     per_1000 = lambda count: count / people * 1000
 
     land = t["arealdk2"]
-    area_of = {code: _by_area(land, ARE1=code) for code in ("TOT", *NATURE)}
+    in_km2 = land[land.ENHED == "8120"]
+    area_of = {code: _by_area(in_km2, ARE1=code) for code in ("TOT", *LAND_COVER)}
     # The table has no figure for the whole country; its five regions add up to it.
     for code, series in area_of.items():
         regions = series.reindex(["081", "082", "083", "084", "085"])
         if "000" not in series.index and regions.notna().all():
             area_of[code] = pd.concat([series, pd.Series({"000": regions.sum()})])
     nature = sum(area_of[code] for code in NATURE) / area_of["TOT"] * 100
+    share_of_land = lambda codes: sum(area_of[code] for code in codes) / area_of["TOT"] * 100
+    # The table's own figure per resident (m² per resident), each class counted by the publisher.
+    per_resident = land[(land.ENHED == "8130") & land.ARE1.isin(GREEN)]
+    green = _by_area(per_resident, ARE1=GREEN)
 
     education = t["hfudd11"]
     tax = t["pskat"][t["pskat"].TID == t["pskat"].TID.max()]
@@ -617,6 +697,10 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "class_size": (_by_area(t["kvotien"]), t["kvotien"]),
         "nature": (nature, land),
         "forest": (area_of["E"] / area_of["TOT"] * 100, land),
+        "sealed_land": (share_of_land(SEALED), land),
+        "intensive_farmland": (share_of_land(INTENSIVE), land),
+        "green_per_resident": (green, land),
+        "heat_pumps": (share_of(heating, "OPVARMNING", ["VP"]), heating),
     }
     forecast = t["frkm126"]
     # The projection lists every municipality but no total, so Denmark is their sum.
@@ -643,6 +727,11 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "electric_cars": (
             _by_area(cars, DRIV="20225") / _by_area(cars, DRIV="20200") * 100, cars),
         "broadband": (_by_area(t["laby51"]), t["laby51"]),
+        "car_density": (per_1000(_by_area(cars, DRIV="20200")), cars),
+        "life_expectancy": (_by_area(t["hisbk"]), t["hisbk"]),
+        "relative_poverty": (_by_area(t["laby07"]), t["laby07"]),
+        "election_turnout": (_by_area(t["kvstem1"], STEMMETYPE="STEMT")
+                             / _by_area(t["kvstem1"], STEMMETYPE="TOT") * 100, t["kvstem1"]),
     }
     stock = home_stock(raw, areas)
     year = int(stock.year.max())
