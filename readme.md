@@ -46,8 +46,13 @@ uv run streamlit run app.py --server.address localhost
 Then open <http://localhost:8501>. The address option keeps it to this computer.
 
 ```bash
-uv run pytest -q
+uv run --group builders pytest -q
 ```
+
+The `builders` group (shapely and openpyxl, pinned in `uv.lock`, not in the app's own dependencies) is what the 54 tests of
+the build scripts in `tests/test_builders.py` need. Without it a developer's run skips them; the refresh job and the push
+hook set `HOUSING_REQUIRE_BUILDER_DEPS=1`, under which a missing package fails the suite instead of skipping, so the
+full 841 run (17 Dec 2026) wherever the tests gate publishing.
 
 After cloning, run `git config core.hooksPath .githooks` so that tests run before each push. The hook first holds every
 changed file under `data/reference` and `data/geo` (the nature maps, `environment.csv` and the rebuilt tables, whoever
