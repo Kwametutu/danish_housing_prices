@@ -3,8 +3,15 @@
 ``scripts/build_environment.py`` and ``scripts/build_sdg_inputs.py`` measure each municipality
 on the maps; the steps that need no maps live here, so that they are tested: how a figure is
 rolled up to a wider area, which areas are made of municipalities, and how new figures are
-added to the published file without touching the ones already there.
+added to the published file without touching the ones already there. The source file
+(``environment_source.json``) says when each layer was built and which vintage it holds; the
+health check watches its date (``checks.MANUAL``).
 """
+
+import datetime as dt
+import json
+import re
+from pathlib import Path
 
 import pandas as pd
 
@@ -54,3 +61,45 @@ def merge(held: pd.DataFrame, new: pd.DataFrame, owned: set[str]) -> pd.DataFram
     kept = held[~held.indicator.isin(owned)]
     both = pd.concat([kept, new[COLUMNS]], ignore_index=True)
     return both.sort_values(["indicator", "area_code"], ignore_index=True)[COLUMNS]
+
+
+# What a layer's record must say. ``basis`` tells how the vintage was read: the year in the layer's
+# name or address, or, for a register that is always the current one, the year of the build.
+LAYER_FIELDS = ("built", "vintage", "publisher", "licence", "source", "basis", "script")
+
+
+def year_in(text: str) -> str:
+    """The one year (2000-2099) written in a layer's name or address."""
+    years = set(re.findall(r"(?<!\d)(20\d\d)(?!\d)", text))
+    if not years:
+        raise ValueError(f"no year in {text!r}")
+    if len(years) > 1:
+        raise ValueError(f"more than one year in {text!r}")
+    return years.pop()
+
+
+def update_source(held: dict | None, layers: dict[str, dict]) -> dict:
+    """The source record with ``layers`` (measure -> its record) put in; the others stay as they were.
+
+    ``built`` at the top is the date of the oldest layer, so that a layer left out of a rebuild
+    is what the health check sees go stale.
+    """
+    for key, record in layers.items():
+        for field in LAYER_FIELDS:
+            if not str(record.get(field, "")).strip():
+                raise ValueError(f"{key}: the layer has no {field}")
+        try:
+            dt.date.fromisoformat(record["built"])
+        except ValueError:
+            raise ValueError(f"{key}: the build date {record['built']!r} is not a date like 2026-12-11") from None
+    merged = {**(held or {}).get("layers", {}), **layers}
+    ordered = {key: merged[key] for key in sorted(merged)}
+    return {"built": min(record["built"] for record in ordered.values()), "layers": ordered}
+
+
+def write_source(path: Path, layers: dict[str, dict]) -> dict:
+    """Put ``layers`` into the source file at ``path`` (made if it is not there yet)."""
+    held = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    record = update_source(held, layers)
+    path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return record
