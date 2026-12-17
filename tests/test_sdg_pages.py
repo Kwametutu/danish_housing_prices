@@ -6,6 +6,7 @@ from pathlib import Path
 import pandas as pd
 
 import circular
+import i18n
 import sdg
 import sdg_view
 import waste
@@ -110,3 +111,35 @@ def test_the_goal_scores_are_a_radar_with_a_closed_polygon_per_area():
         assert all(0 <= v <= 100 for v in trace.r if v is not None)
     assert "the further out, the higher" in " ".join(c.value for c in app.caption)
 
+
+
+def test_no_spoke_label_breaks_a_word_in_either_language():
+    """A long Danish word stays whole: "retfærdighed" must not read "ret" / "færdighed"."""
+    for language in ("en", "da"):
+        with i18n.using(language):
+            for goal, short in sdg_view.SHORT.items():
+                words = i18n.t(short).split()
+                lines = sdg_view.spoke(goal).split("<br>")[1:]
+                assert [w for line in lines for w in line.split()] == words, (language, goal, lines)
+
+
+def test_the_bottom_spoke_labels_have_room_below_the_circle():
+    """A label of three lines (15 px each and a gap) must fit under the polar area, as drawn at laptop width."""
+    import streamlit as st
+    drawn = []
+    real = st.plotly_chart
+    st.plotly_chart = lambda figure, **kw: (drawn.append(figure), real(figure, **kw))[1]
+    try:
+        app = open_app("sdg")
+        app.selectbox(key="area").set_value("183").run()
+    finally:
+        st.plotly_chart = real
+    radar = [f for f in drawn if f.data and f.data[-1].type == "scatterpolar"][-1]
+    layout = radar.layout
+    plot_height = layout.height - layout.margin.t - layout.margin.b
+    room = layout.margin.b + layout.polar.domain.y[0] * plot_height
+    longest = 0
+    for language in ("en", "da"):
+        with i18n.using(language):
+            longest = max(longest, *(sdg_view.spoke(g).count("<br>") + 1 for g in sdg_view.scored_goals(load())))
+    assert room >= 15 * longest + 5, f"{room:.0f} px under the circle for a {longest}-line label"

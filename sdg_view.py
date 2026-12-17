@@ -138,9 +138,10 @@ FILL = 0.16  # how much of the polygon's colour shows inside it
 def spoke(goal: int) -> str:
     """A spoke's label: the number, then the short name on as many short lines as it needs.
 
-    Lines of at most 11 characters keep a label inside the margin beside the polygon on a phone.
+    Lines of at most 11 characters keep a label inside the margin beside the polygon on a phone;
+    a word longer than that stays whole, because a split word ("ret" / "færdighed") reads wrongly.
     """
-    return f"<b>{goal}</b><br>" + "<br>".join(textwrap.wrap(t(SHORT[goal]), 11))
+    return f"<b>{goal}</b><br>" + "<br>".join(textwrap.wrap(t(SHORT[goal]), 11, break_long_words=False))
 
 
 def translucent(colour: str, alpha: float) -> str:
@@ -169,8 +170,9 @@ def goal_chart(data, pick) -> None:
             hovertemplate=t("%{{customdata}}: %{{r:.0f}} of 100<extra>{name}</extra>", name=name)))
     grid = "rgba(128,128,128,0.35)"
     theme.plot(
-        figure, 420 if nature.map_width() < 400 else 520, showlegend=True,
-        margin={"l": 12, "r": 12, "t": 72, "b": 16},
+        figure, 420 if nature.map_width() < 400 else 560, showlegend=True,
+        # The bottom row of labels (up to three lines, 15 px each) hangs below the circle.
+        margin={"l": 12, "r": 12, "t": 72, "b": 56},
         polar={"bgcolor": "rgba(0,0,0,0)", "domain": {"x": [0.2, 0.8], "y": [0.0, 0.86]},
                "radialaxis": {"range": [0, 100], "tickvals": [25, 50, 75, 100], "angle": 90, "tickangle": 0,
                               "gridcolor": grid, "linecolor": grid, "tickfont": {"size": 11}, "ticks": ""},

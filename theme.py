@@ -192,6 +192,9 @@ CSS = """<style>
 .key span.mid::before { width: .6rem; height: .6rem; border-radius: 0; background: currentColor;
   transform: rotate(45deg); }
 /* Four cards in a row need a wide screen; a tablet gets two. */
+/* The chosen segment (the language, a choice of reference) is text in the primary colour, 3.89:1 on the dark page;
+   the primary colour stays as it is because white text on the chip needs it to be darker. */
+button[data-variant='segmented_control'][aria-checked='true'] p { color: light-dark(#1c64b4, #7ab6ff) !important; }
 @media (max-width: 900px) {
   .foot .columns { grid-template-columns: 1fr 1fr; }
   .foot .columns > div:first-child { grid-column: 1 / -1; }
@@ -214,7 +217,7 @@ CSS = """<style>
   .hero.compact { padding: .5rem .8rem; gap: .3rem .6rem; }
   .hero.compact .name { font-size: .95rem; }
   .hero.compact .chips { flex: 1 1 100%; gap: .3rem; }
-  .hero.compact .chips span { font-size: .66rem; padding: .02rem .45rem; }
+  .hero.compact .chips span { font-size: .7rem; padding: .02rem .45rem; }
   .hero h1 { font-size: 1.3rem !important; }
   .hero p { font-size: .85rem; }
   /* A phone gets the three letters and names, so the figures start sooner. */
