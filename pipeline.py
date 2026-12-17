@@ -147,13 +147,27 @@ def outdated(root: Path, releases: dict, force: bool = False) -> list[str]:
             not held.exists()
             or _checksum(held.read_bytes()) != manifest["sha256"].get(name)
             or manifest["requests"].get(name) != _checksum(question.encode("utf-8"))
-            or (source and _stamp(before, source) != _stamp(releases, source))
+            or (source and _moved(before, releases, source, name))
         ):
             wanted.append(name)
     # The classification has no release date, so it comes along with any download.
     if wanted and extract.NUTS_FILE not in wanted:
         wanted.append(extract.NUTS_FILE)
     return sorted(wanted)
+
+
+def _moved(before: dict, now: dict, source: str, name: str) -> bool:
+    """Has the release behind the file ``name`` moved?
+
+    A Finans Danmark file follows its own table, so a table the publisher did not offer (and so
+    kept its published date) is not asked for again while the others are.
+    """
+    table = extract._px_files().get(name, (None,))[0]
+    if source == extract.FINANS_DANMARK and table:
+        old, new = before.get("finans_danmark_tables"), now.get("finans_danmark_tables")
+        if old and new and table in old and table in new:
+            return old[table] != new[table]
+    return _stamp(before, source) != _stamp(now, source)
 
 
 def _stamp(releases: dict, source: str) -> str | None:
@@ -226,10 +240,14 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         for name, stamp in releases.get("table_updated", {}).items():
             if stamp is None and published:
                 releases["table_updated"][name] = published.get("table_updated", {}).get(name)
+        # So does a Finans Danmark table that offered no file: its files stay as they are.
+        for name, stamp in releases.get("finans_danmark_tables", {}).items():
+            if stamp is None and published:
+                releases["finans_danmark_tables"][name] = published.get("finans_danmark_tables", {}).get(name)
         if published and not ok("older-release") and (back := gone_back(published, releases)):
             raise checks.Refused(f"{', '.join(back)} shows an older release than the one published")
         for name, days in checks.overdue(releases, dt.date.today()):
-            log(f"stale: {name} has released nothing for {days} days ({checks.RHYTHM[name]})")
+            log(f"stale: {name} has released nothing for {days} days ({checks.RHYTHM.get(name, 'quarterly')})")
         wanted = outdated(root, releases, force)
         if releases == published and not wanted:
             return "no change: no publisher has released anything new"

@@ -134,6 +134,13 @@ def overdue(releases: dict, today: dt.date) -> list[tuple[str, int]]:
             age = (today - dt.date.fromisoformat(day)).days
             if age > PATIENCE[rhythm]:
                 late.append((source, age))
+    # A table held at its last copy because the publisher did not offer it is late on its own, even while
+    # the others release (the newest date of the three would hide it).
+    for table, stamp in releases.get("finans_danmark_tables", {}).items():
+        if stamp:
+            age = (today - dt.date.fromisoformat(stamp[:10])).days
+            if age > PATIENCE["quarterly"]:
+                late.append((table, age))
     return sorted(late)
 MISSING = ".."  # how both publishers write "no figure"
 NUMBER = r"-?\d+(\.\d+)?"

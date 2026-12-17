@@ -42,7 +42,7 @@ def problems(root: Path, log: Path, now: dt.datetime, state: Path | None = None)
                      f"{checks.QUIET_DAYS} days ago: see launchctl print gui/$(id -u)/com.kwametutu.housing-refresh")
     releases = json.loads((root / "data/gold/sources.json").read_text(encoding="utf-8"))
     for source, days in checks.overdue(releases, now.date()):
-        found.append(f"{source} has released nothing for {days} days ({checks.RHYTHM[source]})")
+        found.append(f"{source} has released nothing for {days} days ({checks.RHYTHM.get(source, 'quarterly')})")
     try:
         for source, days in checks.manual_overdue(root / "data/reference", now.date()):
             if source in reference_jobs.BY_HAND:
