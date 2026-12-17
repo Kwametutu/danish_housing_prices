@@ -1,6 +1,19 @@
 #!/bin/sh
 # Nothing is pushed with a failing test (no paid CI runner needed), or with a reference file or
 # map that is smaller, emptier or on another scale than the published one (reference_jobs.py).
+#
+# Timing: other sessions push to main every few minutes, so the push is refused in seconds, not after
+# the suite, when main already holds commits this branch lacks. The suite runs on four workers
+# (about 2 minutes; one worker took 6), so the window in which main can move is short.
+while read -r _ _ remote_ref _; do
+    if [ "$remote_ref" = "refs/heads/main" ]; then
+        git fetch -q origin main 2>/dev/null
+        if git rev-parse -q --verify origin/main >/dev/null && ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "pre-push: origin/main has commits this branch lacks. Run: git rebase origin/main, then push again." >&2
+            exit 1
+        fi
+    fi
+done
 uv run python reference_jobs.py --hold-committed || exit 1
 # shapely and openpyxl are only for the builder tests (tests/test_builders.py); without them those tests skip
-exec uv run --with shapely --with openpyxl --with pytest pytest -q
+exec uv run --with shapely --with openpyxl --with pytest --with pytest-xdist pytest -q -n 4
