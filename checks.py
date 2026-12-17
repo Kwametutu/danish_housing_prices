@@ -90,6 +90,8 @@ MANUAL = {
     "DMI Climate Atlas": ("outlook_source.json", "retrieved", "yearly"),
     "OpenStreetMap railway network": ("transport_source.json", "built", "quarterly"),
     "OpenStreetMap forest and beaches": ("green_source.json", "built", "yearly"),
+    # The date of the oldest map layer (``environment.update_source``). Rebuilt by hand, once a year.
+    "Environment layers": ("environment_source.json", "built", "yearly"),
 }
 QUIET_DAYS = 2  # the most days without a run that ended well, three runs a day
 # What the job writes when a run has ended well: after the tests and the push, never earlier (the
