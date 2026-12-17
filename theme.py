@@ -518,6 +518,12 @@ def figure_table(figure: go.Figure) -> pd.DataFrame | None:
     """
     columns = []
     for trace in figure.data:
+        if trace.type == "scatterpolar" and trace.name and trace.r is not None and trace.theta is not None:
+            # A radar: one row per spoke (its full name when it has one); the closing point repeats the first.
+            names = list(trace.customdata) if trace.customdata is not None else list(trace.theta)
+            part = pd.Series(list(trace.r), index=pd.Index(names), name=trace.name)
+            columns.append(part[~part.index.duplicated()])
+            continue
         if trace.type not in ("scatter", "bar") or not trace.name or trace.x is None or trace.y is None:
             continue
         x, y = list(trace.x), list(trace.y)
@@ -565,9 +571,8 @@ def plot(figure: go.Figure, height: int, *, table: bool = True, **layout) -> Non
     """
     figure.update_layout(
         height=height,
-        margin={"l": 0, "r": 0, "t": 8, "b": 0},
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0},
-        **layout,
+        **{"margin": {"l": 0, "r": 0, "t": 8, "b": 0}, **layout},
     )
     figures(figure)
     figure.update_xaxes(fixedrange=True)

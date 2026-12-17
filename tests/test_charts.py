@@ -90,3 +90,15 @@ def test_the_modules_that_are_dropped_after_a_push_are_the_modules_the_app_impor
             imported |= {n for n in names if n in local}
     needed = {m for m in imported if m not in ("app",)}
     assert needed <= set(ours), sorted(needed - set(ours))
+
+
+def test_a_radar_is_given_as_a_table_with_one_row_per_spoke():
+    radar = go.Figure([
+        go.Scatterpolar(r=[10, 20, 30, 10], theta=["a", "b", "c", "a"], customdata=["Alpha", "Beta", "Gamma", "Alpha"],
+                        name="One"),
+        go.Scatterpolar(r=[5, None, 15, 5], theta=["a", "b", "c", "a"], customdata=["Alpha", "Beta", "Gamma", "Alpha"],
+                        name="Two"),
+    ])
+    table = theme.figure_table(radar)
+    assert table.columns.tolist() == ["Category", "One", "Two"]
+    assert table.values.tolist() == [["Alpha", "10", "5"], ["Beta", "20", "—"], ["Gamma", "30", "15"]]

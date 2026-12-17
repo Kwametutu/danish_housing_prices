@@ -4,6 +4,8 @@
 municipalities with each other: it does not say that a goal is met anywhere.
 """
 
+import textwrap
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -11,6 +13,7 @@ import streamlit as st
 import area_profile
 import context
 import i18n
+import nature
 import sdg
 import theme
 from i18n import mark, t
@@ -121,20 +124,60 @@ def cards(data, pick) -> None:
                   goal_name(int(worst)), delta_color="off", delta_arrow="off", border=True)
 
 
+# What each spoke of the radar says, short enough to stand beside the chart on a phone.
+SHORT = {
+    1: mark("No poverty"), 2: mark("Zero hunger"), 3: mark("Health"), 4: mark("Education"),
+    5: mark("Gender equality"), 6: mark("Clean water"), 7: mark("Clean energy"), 8: mark("Work and growth"),
+    9: mark("Industry"), 10: mark("Equality"), 11: mark("Cities"), 12: mark("Consumption"),
+    13: mark("Climate"), 14: mark("Life below water"), 15: mark("Life on land"), 16: mark("Peace and justice"),
+    17: mark("Partnerships"),
+}
+FILL = 0.16  # how much of the polygon's colour shows inside it
+
+
+def spoke(goal: int) -> str:
+    """A spoke's label: the number, then the short name on as many short lines as it needs.
+
+    Lines of at most 11 characters keep a label inside the margin beside the polygon on a phone.
+    """
+    return f"<b>{goal}</b><br>" + "<br>".join(textwrap.wrap(t(SHORT[goal]), 11))
+
+
+def translucent(colour: str, alpha: float) -> str:
+    red, green, blue = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({red},{green},{blue},{alpha})"
+
+
 def goal_chart(data, pick) -> None:
+    """One polygon per area on a 0-100 scale: the shape shows where an area is strong and weak.
+
+    A radar suits this because the seven goals share one scale and the shape is the point; the
+    goals have no natural order, so the figures are also given in the table under the chart.
+    """
     goals = scored_goals(data)
     lines = [line for line in area_profile.compared_lines(data, pick, national=False)]
+    symbols = ("circle", "square", "diamond", "triangle-up", "cross")
     figure = go.Figure()
-    for code, name, shade, _ in lines:
+    for place, (code, name, shade, dash) in enumerate(lines):
         values = [score_of(data, code, "goal", str(g)) for g in goals]
-        figure.add_trace(go.Bar(
-            y=[goal_name(g) for g in goals], x=values, name=name, orientation="h",
-            marker={"color": shade, "cornerradius": 3},
-            hovertemplate=t("%{{y}}: %{{x:.0f}} of 100<extra>{name}</extra>", name=name)))
-    theme.plot(figure, 120 + 34 * len(goals) * len(lines) // 2 + 40 * len(goals), barmode="group", bargap=0.25,
-               xaxis={"range": [0, 100], "dtick": 25}, yaxis={"autorange": "reversed", "automargin": True},
-               showlegend=True)
-    st.caption(t("Score from 0 to 100 for each goal. A gap means the municipality has too few figures for that goal."))
+        ring = [*goals, goals[0]]  # a polygon is closed by returning to its first spoke
+        figure.add_trace(go.Scatterpolar(
+            r=[*values, values[0]], theta=[spoke(g) for g in ring], customdata=[goal_name(g) for g in ring],
+            name=name, mode="lines+markers", fill="toself", fillcolor=translucent(shade, FILL),
+            line={"color": shade, "width": 2.8, "dash": dash},
+            marker={"color": shade, "size": 8, "symbol": symbols[place % len(symbols)]},
+            hovertemplate=t("%{{customdata}}: %{{r:.0f}} of 100<extra>{name}</extra>", name=name)))
+    grid = "rgba(128,128,128,0.35)"
+    theme.plot(
+        figure, 420 if nature.map_width() < 400 else 520, showlegend=True,
+        margin={"l": 12, "r": 12, "t": 72, "b": 16},
+        polar={"bgcolor": "rgba(0,0,0,0)", "domain": {"x": [0.2, 0.8], "y": [0.0, 0.86]},
+               "radialaxis": {"range": [0, 100], "tickvals": [25, 50, 75, 100], "angle": 90, "tickangle": 0,
+                              "gridcolor": grid, "linecolor": grid, "tickfont": {"size": 11}, "ticks": ""},
+               "angularaxis": {"direction": "clockwise", "rotation": 90, "gridcolor": grid, "linecolor": grid,
+                               "tickfont": {"size": 12}}})
+    st.caption(t("Score from 0 to 100 for each goal; the further out, the higher. A gap in a polygon means "
+                 "the municipality has too few figures for that goal."))
 
 
 def coverage(data) -> pd.DataFrame:

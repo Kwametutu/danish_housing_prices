@@ -9,7 +9,7 @@ import circular
 import sdg
 import sdg_view
 import waste
-from test_app import go, open_app, text
+from test_app import go, load, open_app, text
 
 ROOT = Path(__file__).resolve().parent.parent
 GOLD = ROOT / "data" / "gold"
@@ -88,3 +88,25 @@ def test_the_circularity_page_shows_only_the_groups_while_the_gate_fails():
     assert "Every municipality" not in page
     assert any("did not pass the stability test" in w.value for w in app.warning)
     assert not circular.waste.passed(pd.read_csv(GOLD / "fact_waste_gate.csv"))
+
+
+def test_the_goal_scores_are_a_radar_with_a_closed_polygon_per_area():
+    import streamlit as st
+    drawn = []
+    real = st.plotly_chart
+    st.plotly_chart = lambda figure, **kw: (drawn.append(figure), real(figure, **kw))[1]
+    try:
+        app = open_app("sdg")
+        app.selectbox(key="area").set_value("183").run()  # Ishøj
+        app.multiselect(key="vs").set_value(["461"]).run()  # compared with Odense
+    finally:
+        st.plotly_chart = real
+    assert not app.exception
+    radar = [f for f in drawn if f.data and f.data[-1].type == "scatterpolar"][-1]
+    assert len(radar.data) == 2 and len({t.line.color for t in radar.data}) == 2
+    for trace in radar.data:
+        assert trace.r[0] == trace.r[-1] and trace.theta[0] == trace.theta[-1], "the polygon is closed"
+        assert len(trace.r) == len(sdg_view.scored_goals(load())) + 1
+        assert all(0 <= v <= 100 for v in trace.r if v is not None)
+    assert "the further out, the higher" in " ".join(c.value for c in app.caption)
+
