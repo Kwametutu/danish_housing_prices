@@ -317,11 +317,22 @@ class Publishers:
         except Exception as error:
             print(f"warning: Energinet did not answer ({type(error).__name__}: {error})")
             updated["ENERGINET"] = None
-        prices = {table: market.released(_px(table, "1", ["00"])) for table in FD_TABLES}
-        prices |= {table: market.released(_px(table, "1", ["5000"])) for table in postcodes.TABLES}
+        prices = {}
+        for table, areas in (*((t, ["00"]) for t in FD_TABLES), *((t, ["5000"]) for t in postcodes.TABLES)):
+            try:
+                prices[table] = market.released(_px(table, "1", areas))
+            except Exception as error:
+                # A table the publisher did not offer keeps its published date (the pipeline fills it in),
+                # so its files are not asked for and the copy already held stays.
+                print(f"warning: Finans Danmark did not offer {table} ({type(error).__name__}: {error}); "
+                      f"the copy already kept is kept and the table is asked for again at the next run")
+                prices[table] = None
+        offered = [stamp for stamp in prices.values() if stamp]
+        if not offered:
+            raise RuntimeError("Finans Danmark offered no file for any table")
         return {
             "table_updated": updated,
-            "finans_danmark_released": max(prices.values()),
+            "finans_danmark_released": max(offered),
             "finans_danmark_tables": prices,
         }
 
