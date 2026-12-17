@@ -306,7 +306,7 @@ published for fewer than five trades, and the latest four quarters are prelimina
 ([method note](https://finansdanmark.dk/tal-og-data/boligstatistik/definitioner-og-metode/metodenotat-boligmarkedsstatistikken/),
 in Danish). It is not set against Statistics Denmark's price index, which measures differently.
 
-The average value of a house and of an owner-occupied flat (`EJDFOE1`, yearly, 2004 on, asked from 2016 for the
+The average value of a house and of a flat in a block of flats (`EJDFOE1`, the publisher's category B, Danish "Ejerlejligheder", yearly, 2004 on, asked from 2016 for the
 trend) is Statistics Denmark's estimate, not a price paid. It applies the average ratio of sale price to official
 valuation, within an area and property type, to the official valuation of every property that has not sold
 ([documentation](https://dst.dk/en/Statistik/dokumentation/documentationofstatistics/market-value-for-households-real-estate)).

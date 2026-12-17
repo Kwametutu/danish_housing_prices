@@ -61,7 +61,7 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "idrfac01.csv": ("IDRFAC01", {"OMRÅDE": ["*"], "IDRFAC": ["*"], "Tid": LATEST}),
     "bygv33.csv": ("BYGV33", {"OMRÅDE": ["*"], "BYGFASE": ["3"], "Tid": ["(-n+4)"]}),
     "tvang3.csv": ("TVANG3", {"OMRÅDE": ["*"], "Tid": LATEST}),
-    # Average market value (DKK) of one-family houses (A) and owner-occupied flats (B), by the municipality
+    # Average market value (DKK) of one-family houses (A) and flats in a block of flats (B, "Ejerlejligheder"), by the municipality
     # where the owners live (BOPKOM). Statistics Denmark models it from sales (EJDFOE1, read 17 December 2026).
     "ejdfoe1.csv": ("EJDFOE1", {"VAERDI": ["100"], "BOPKOM": ["*"], "ENHED": ["120"], "EJENTYP": ["A", "B"],
                                 "Tid": LATEST}),
@@ -192,9 +192,9 @@ INDICATORS = [
     Indicator("home_value_house", "homes", mark("Average value of a house"), mark("DKK thousand"), 0, "EJDFOE1",
               300, 30_000, 0.95,
               mark("Statistics Denmark's estimate of what an average one-family house is worth, for houses owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.")),
-    Indicator("home_value_flat", "homes", mark("Average value of an owner-occupied flat"), mark("DKK thousand"), 0,
+    Indicator("home_value_flat", "homes", mark("Average value of a flat (in a block of flats)"), mark("DKK thousand"), 0,
               "EJDFOE1", 200, 20_000, 0.95,
-              mark("Statistics Denmark's estimate of what an average owner-occupied flat is worth, for flats owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.")),
+              mark("Statistics Denmark's estimate of what an average flat (in a block of flats) is worth, for flats owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.")),
     Indicator("district_heating", "homes", mark("Homes with district heating"), mark("% of homes"), 1,
               "BOL102", 0, 100, 1.0,
               mark("Heat piped in from a local plant. As registered by owners, so a recent "
