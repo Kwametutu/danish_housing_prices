@@ -215,6 +215,7 @@ What you do, by the log line (`~/Library/Logs/danish_housing_refresh.log`) and t
 | `rebuilt: X; ready to test and publish` then `reference rebuild pushed` | Done. Open the live page and read the map date |
 | `failed: X was not published, the published data are unchanged: ...` | The cause is the end of the line. The source is tried again after 3 days (`Unit.retry`); `reference_jobs.py --run --here --only X --force` tries at once |
 | `needs you: ... fewer than ... If that is meant, run again by hand with --accept-reference-rebuild` | The rebuild is smaller or moved far. Look at it: `uv run python reference_jobs.py --run --here --only X --force --accept-reference-rebuild`, then `pipeline.py --offline` is already done; run the tests, commit and push. Until a newer release appears the job does not build it again |
+| `warning: Finans Danmark did not offer BM0xx (...)` | The publisher's form gave no file or refused (HTTP 429) for one table, as BM021 did on 17 December 2026. The run goes on: that table keeps its published date, its files are not asked for again, and it is asked at the next run. If it stays silent the health check reports it as late after 130 days |
 | `X: ... could not ask the publisher (...)` | The weekly question failed; the cadence still applies. After 120 days the health check says so |
 | `failed: ... only N GB free` | Free disk space; the 500 MB extract is deleted after a successful build and leftovers go after 14 days |
 
