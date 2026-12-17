@@ -280,7 +280,7 @@ def repo(tmp_path):
     (tmp_path / "data/gold").mkdir(parents=True)
     (tmp_path / "data/gold/sources.json").write_text((REPO / "data/gold/sources.json").read_text())
     (tmp_path / "data/reference").mkdir()
-    for name in ("distances_source.json", "overture_source.json", "outlook_source.json", "transport_source.json"):
+    for name in sorted({file for file, _, _ in checks.MANUAL.values()}):  # a source added to MANUAL is copied too
         (tmp_path / "data/reference" / name).write_text((REFERENCE / name).read_text())
     (tmp_path / "log.txt").write_text(GOOD)
     return tmp_path
@@ -473,3 +473,26 @@ def test_one_unreadable_date_does_not_hide_the_other_checks(repo):
     found = causes(repo)
     assert any("cannot be read" in c for c in found)
     assert health_check.problems(repo, repo / "log.txt", NOW) == found
+
+
+def test_a_missed_yearly_rebuild_of_the_map_layers_is_named(repo):
+    """Planted fault (17 Dec 2026): the layers made from maps had no date and no watcher."""
+    source = repo / "data/reference/environment_source.json"
+    record = json.loads(source.read_text())
+    assert causes(repo) == []  # as published, nothing is late
+    for layer in record["layers"].values():
+        layer["built"] = "2025-01-02"
+    record["built"] = "2025-01-02"
+    source.write_text(json.dumps(record))
+    found = causes(repo)
+    assert len(found) == 1 and found[0].startswith("Environment layers is ")
+    assert "by hand" in found[0] and "Upkeep once a year" in found[0]
+
+
+def test_one_layer_left_out_of_a_rebuild_is_what_makes_the_source_late(repo):
+    source = repo / "data/reference/environment_source.json"
+    record = json.loads(source.read_text())
+    record["layers"]["no2"]["built"] = "2025-01-02"
+    record["built"] = "2025-01-02"  # what environment.update_source would have written
+    source.write_text(json.dumps(record))
+    assert any(c.startswith("Environment layers is ") for c in causes(repo))
