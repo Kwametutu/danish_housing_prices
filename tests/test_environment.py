@@ -82,3 +82,62 @@ def test_wider_areas_are_made_only_of_municipalities_we_have():
     assert groups["083"] == ["1"]  # Christiansø is not a municipality and is left out
     dim = pd.DataFrame({"area_code": ["084"], "municipalities": ["Alpha, Delta"]})
     assert "084" not in environment.area_groups(dim, by_name, ["1", "2", "3"])
+
+
+# --- the source file: when each layer was built and which vintage it holds ---------------------
+
+import datetime as dt
+import json
+from pathlib import Path
+
+REFERENCE = Path(__file__).resolve().parent.parent / "data" / "reference"
+
+
+def layer(built="2026-12-11", vintage="2024", **more):
+    return {"built": built, "vintage": vintage, "publisher": "Aarhus University (DCE)",
+            "licence": "CC BY 4.0", "source": "luft:ID7_Luft_Koncentration_2024_PM2_5",
+            "basis": "the layer's name", "script": "scripts/build_environment.py", **more}
+
+
+def test_a_vintage_is_read_from_the_year_in_a_layer_name_or_an_address():
+    assert environment.year_in("luft:ID7_Luft_Koncentration_2024_PM2_5") == "2024"
+    assert environment.year_in("ftp://ftp.sdfe.dk/planlov/2026/{folder}/hav_farekort.gpkg") == "2026"
+    with pytest.raises(ValueError, match="no year"):
+        environment.year_in("dai:habitat_omr")
+    with pytest.raises(ValueError, match="more than one"):
+        environment.year_in("a_2023_b_2024")
+
+
+def test_the_source_holds_every_layer_and_the_date_of_the_oldest():
+    record = environment.update_source(None, {"pm25": layer("2026-12-11"), "no2": layer("2026-12-16")})
+    assert record["built"] == "2026-12-11"
+    assert list(record["layers"]) == ["no2", "pm25"]
+
+
+def test_building_some_layers_again_keeps_the_others_and_moves_the_oldest_date():
+    held = environment.update_source(None, {"pm25": layer("2026-12-11"), "no2": layer("2026-12-16")})
+    again = environment.update_source(held, {"pm25": layer("2027-12-02")})
+    assert again["layers"]["no2"]["built"] == "2026-12-16"
+    assert again["built"] == "2026-12-16"  # no2 is now the oldest: a rebuild of pm25 alone does not renew the file
+
+
+@pytest.mark.parametrize("change, match", [
+    ({"built": "11 December 2026"}, "date"),
+    ({"built": ""}, "no built"),
+    ({"vintage": ""}, "vintage"),
+    ({"publisher": ""}, "publisher"),
+])
+def test_a_layer_without_a_proper_date_vintage_or_publisher_is_refused(change, match):
+    with pytest.raises(ValueError, match=match):
+        environment.update_source(None, {"pm25": layer(**change)})
+
+
+def test_the_published_source_describes_exactly_the_measures_and_periods_in_the_file():
+    record = json.loads((REFERENCE / "environment_source.json").read_text(encoding="utf-8"))
+    table = pd.read_csv(REFERENCE / "environment.csv", dtype=str)
+    periods = table.groupby("indicator").period.agg(lambda s: sorted(set(s)))
+    assert set(record["layers"]) == set(periods.index)
+    for key, found in record["layers"].items():
+        assert periods[key] == [found["vintage"]], key
+        assert dt.date.fromisoformat(found["built"]) <= dt.date.today(), key
+    assert record["built"] == min(found["built"] for found in record["layers"].values())

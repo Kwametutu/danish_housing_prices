@@ -45,8 +45,12 @@ def problems(root: Path, log: Path, now: dt.datetime, state: Path | None = None)
         found.append(f"{source} has released nothing for {days} days ({checks.RHYTHM[source]})")
     try:
         for source, days in checks.manual_overdue(root / "data/reference", now.date()):
-            found.append(f"{source} is {days} days old and is refreshed by hand "
-                         f"({checks.MANUAL[source][2]}) and the rebuild job has not renewed it: see Reference rebuilds in the readme")
+            if source in reference_jobs.BY_HAND:
+                found.append(f"{source} is {days} days old and is rebuilt by hand ({checks.MANUAL[source][2]}): "
+                             "see Upkeep once a year in the readme")
+            else:
+                found.append(f"{source} is {days} days old and is refreshed by hand "
+                             f"({checks.MANUAL[source][2]}) and the rebuild job has not renewed it: see Reference rebuilds in the readme")
     except (OSError, KeyError, ValueError) as error:  # one unreadable date must not hide the other checks
         found.append(f"the date of a hand-built source cannot be read ({type(error).__name__}: {error}): "
                      "see data/reference/*_source.json")

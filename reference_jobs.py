@@ -215,6 +215,12 @@ def steps_overpass(script: str) -> Callable[[Ctx, Probe | None], list[list[str]]
     return steps
 
 
+# Sources in ``checks.MANUAL`` that no unit rebuilds, because a person has to: the map layers need
+# geopandas and the publishers' map servers, and the build scripts name each layer by its year, so a
+# new year's layer has to be found and its name changed first (see "Upkeep once a year" in the readme).
+BY_HAND = ("Environment layers",)
+
+
 @dc.dataclass(frozen=True)
 class Unit:
     key: str

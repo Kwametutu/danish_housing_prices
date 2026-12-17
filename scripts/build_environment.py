@@ -15,6 +15,8 @@ account:
 - Municipal borders: OpenStreetMap contributors (ODbL), see build_map.py
 """
 
+import datetime as dt
+import datetime as dt
 import ftplib
 import io
 import json
@@ -41,6 +43,9 @@ NATURE_SERVER = "https://arealeditering-dist-geo.miljoeportal.dk/geoserver/dai/o
 AIR_SERVER = "https://arld-extgeo.miljoeportal.dk/geoserver/ows"
 WATER_SERVER = "https://pulsgeo.miljoeportal.dk/geoserver/wfs"
 FLOOD = "ftp://ftp.sdfe.dk/planlov/2026/{folder}/hav_farekort.gpkg"
+PM25_LAYER = "luft:ID7_Luft_Koncentration_2024_PM2_5"
+OWNED = {"natura", "preserved", "sea_flood", "pm25", "bathing"}  # the measures this script writes
+SOURCE = ROOT / "data/reference/environment_source.json"
 # Our name -> the flood server's folder, where spelling it out is not enough.
 FOLDERS = {"Copenhagen": "koebenhavn"}
 AROUND = (440_000, 6_030_000, 900_000, 6_410_000)  # all of Denmark, in metres
@@ -182,7 +187,7 @@ def main(work: Path) -> None:
     preserved["geometry"] = preserved.geometry.make_valid()
 
     print("fine particles")
-    air = layer(work, AIR_SERVER, "luft:ID7_Luft_Koncentration_2024_PM2_5",
+    air = layer(work, AIR_SERVER, PM25_LAYER,
                 bbox=",".join(map(str, AROUND)) + "," + METRIC)
     air["pm25"] = pd.to_numeric(air.PM2_5)
     centres = gpd.GeoDataFrame(air[["pm25"]], geometry=air.geometry.centroid, crs=METRIC)
@@ -247,15 +252,34 @@ def main(work: Path) -> None:
         if part.pm25_cells.sum():
             rows.append((code, "pm25", part.pm25_sum.sum() / part.pm25_cells.sum()))
         rows.append((code, "bathing", part.bathing.sum()))
-    periods = {"natura": "2026", "preserved": "2026", "sea_flood": "draft 2026",
-               "pm25": "2024", "bathing": "2026"}
+    # The vintage of a layer is read from its name or address; a register that is always the current
+    # one carries the year it was downloaded. Nothing here is typed, so the file and its source agree.
+    built = dt.date.today()
+    periods = {"natura": str(built.year), "preserved": str(built.year), "bathing": str(built.year),
+               "sea_flood": "draft " + environment.year_in(FLOOD), "pm25": environment.year_in(PM25_LAYER)}
     table = pd.DataFrame(rows, columns=["area_code", "indicator", "value"])
     table["period"] = table.indicator.map(periods)
     table["value"] = table.value.astype(float).round(3)
-    table = table.sort_values(["indicator", "area_code"])
     path = ROOT / "data/reference/environment.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
-    table[["area_code", "indicator", "period", "value"]].to_csv(path, index=False, lineterminator="\n")
+    # Only this script's measures are replaced: the ones build_sdg_inputs.py adds stay as they were.
+    held = pd.read_csv(path, dtype={"area_code": str, "period": str}) if path.exists() else table.iloc[:0]
+    environment.merge(held, table, OWNED).to_csv(path, index=False, lineterminator="\n")
+    publisher, register = "Danmarks Miljøportal", "the register as downloaded: the year of the build"
+    environment.write_source(SOURCE, {key: {
+        "built": built.isoformat(), "vintage": periods[key], "script": "scripts/build_environment.py", **more}
+        for key, more in {
+            "natura": dict(publisher=publisher, licence="CC0", basis=register,
+                           source="dai:habitat_omr and dai:fugle_bes_omr (arealeditering-dist-geo.miljoeportal.dk)"),
+            "preserved": dict(publisher=publisher, licence="CC0", basis=register,
+                              source="dai:fredede_omr (arealeditering-dist-geo.miljoeportal.dk), church orders left out"),
+            "bathing": dict(publisher=publisher, licence="CC0", basis=register,
+                            source="puls:Badevand (pulsgeo.miljoeportal.dk)"),
+            "sea_flood": dict(publisher="Klimadatastyrelsen, the state's draft planning maps", licence="CC BY 4.0",
+                              basis="the year in the address", source=FLOOD),
+            "pm25": dict(publisher=f"Aarhus University (DCE), through {publisher}", licence="CC BY 4.0",
+                         basis="the year in the layer's name", source=f"{PM25_LAYER} (arld-extgeo.miljoeportal.dk)"),
+        }.items()})
 
     sizes = [p.stat().st_size for p in (ROOT / "data/geo/nature").glob("*.json")]
     print(f"{len(table)} figures; {len(sizes)} map files, {sum(sizes) / 1e6:.1f} MB in all, "

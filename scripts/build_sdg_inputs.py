@@ -19,6 +19,7 @@ kept in WORKDIR and not fetched twice. All sources are open and need no account:
   municipality.
 """
 
+import datetime as dt
 import sys
 from pathlib import Path
 
@@ -44,7 +45,10 @@ DEPOSITION = ("luft:ID14_Luft_Deposition_2024_TotN", "Tot_N", "kilogram N pr. he
 PROTECTED = "dai:bes_naturtyper"
 IN_FORCE = 3  # Statuskode 3, "Gældende / Vedtaget"
 OWNED = {"protected_nature", "no2", "pm10", "n_deposition"}
-PERIODS = {"protected_nature": "2026", "no2": "2024", "pm10": "2024", "n_deposition": "2024"}
+# The year in a layer's name; a register that is always the current one carries the year of the build.
+PERIODS = {"protected_nature": str(dt.date.today().year), "no2": environment.year_in(GRIDS["no2"][0]),
+           "pm10": environment.year_in(GRIDS["pm10"][0]), "n_deposition": environment.year_in(DEPOSITION[0])}
+SOURCE = ROOT / "data/reference/environment_source.json"
 # An outline may be covered less than this by the deposition zones only if the layer has holes.
 COVERED = 0.95
 
@@ -136,6 +140,18 @@ def main(work: Path) -> None:
     ], ignore_index=True)
     merged = environment.merge(held, new, OWNED)
     merged.to_csv(path, index=False, lineterminator="\n")
+    publisher, dce = "Danmarks Miljøportal", "Aarhus University (DCE), through Danmarks Miljøportal"
+    layers = {
+        key: {"built": dt.date.today().isoformat(), "vintage": PERIODS[key], "script": "scripts/build_sdg_inputs.py",
+              "publisher": dce, "licence": "CC BY 4.0", "basis": "the year in the layer's name",
+              "source": f"{name} (arld-extgeo.miljoeportal.dk)"}
+        for key, name in (("no2", GRIDS["no2"][0]), ("pm10", GRIDS["pm10"][0]), ("n_deposition", DEPOSITION[0]))}
+    layers["protected_nature"] = {
+        "built": dt.date.today().isoformat(), "vintage": PERIODS["protected_nature"],
+        "script": "scripts/build_sdg_inputs.py", "publisher": publisher, "licence": "CC0",
+        "basis": "the register as downloaded: the year of the build",
+        "source": f"{PROTECTED}, registrations in force (arealeditering-dist-geo.miljoeportal.dk)"}
+    environment.write_source(SOURCE, layers)
 
     for key, values in figures.items():
         mine = values.reindex(towns.index)

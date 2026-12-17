@@ -1,0 +1,86 @@
+{
+  "built": "2026-12-11",
+  "layers": {
+    "bathing": {
+      "built": "2026-12-11",
+      "vintage": "2026",
+      "publisher": "Danmarks Miljøportal",
+      "licence": "CC0",
+      "source": "puls:Badevand (pulsgeo.miljoeportal.dk)",
+      "basis": "the register as downloaded: the year of the build",
+      "script": "scripts/build_environment.py"
+    },
+    "n_deposition": {
+      "built": "2026-12-16",
+      "vintage": "2024",
+      "publisher": "Aarhus University (DCE), through Danmarks Miljøportal",
+      "licence": "CC BY 4.0",
+      "source": "luft:ID14_Luft_Deposition_2024_TotN (arld-extgeo.miljoeportal.dk)",
+      "basis": "the year in the layer's name",
+      "script": "scripts/build_sdg_inputs.py"
+    },
+    "natura": {
+      "built": "2026-12-11",
+      "vintage": "2026",
+      "publisher": "Danmarks Miljøportal",
+      "licence": "CC0",
+      "source": "dai:habitat_omr and dai:fugle_bes_omr (arealeditering-dist-geo.miljoeportal.dk)",
+      "basis": "the register as downloaded: the year of the build",
+      "script": "scripts/build_environment.py"
+    },
+    "no2": {
+      "built": "2026-12-16",
+      "vintage": "2024",
+      "publisher": "Aarhus University (DCE), through Danmarks Miljøportal",
+      "licence": "CC BY 4.0",
+      "source": "luft:ID6_Luft_Koncentration_2024_NO2 (arld-extgeo.miljoeportal.dk)",
+      "basis": "the year in the layer's name",
+      "script": "scripts/build_sdg_inputs.py"
+    },
+    "pm10": {
+      "built": "2026-12-16",
+      "vintage": "2024",
+      "publisher": "Aarhus University (DCE), through Danmarks Miljøportal",
+      "licence": "CC BY 4.0",
+      "source": "luft:ID8_Luft_Koncentration_2024_PM10 (arld-extgeo.miljoeportal.dk)",
+      "basis": "the year in the layer's name",
+      "script": "scripts/build_sdg_inputs.py"
+    },
+    "pm25": {
+      "built": "2026-12-11",
+      "vintage": "2024",
+      "publisher": "Aarhus University (DCE), through Danmarks Miljøportal",
+      "licence": "CC BY 4.0",
+      "source": "luft:ID7_Luft_Koncentration_2024_PM2_5 (arld-extgeo.miljoeportal.dk)",
+      "basis": "the year in the layer's name",
+      "script": "scripts/build_environment.py"
+    },
+    "preserved": {
+      "built": "2026-12-11",
+      "vintage": "2026",
+      "publisher": "Danmarks Miljøportal",
+      "licence": "CC0",
+      "source": "dai:fredede_omr (arealeditering-dist-geo.miljoeportal.dk), church orders left out",
+      "basis": "the register as downloaded: the year of the build",
+      "script": "scripts/build_environment.py"
+    },
+    "protected_nature": {
+      "built": "2026-12-16",
+      "vintage": "2026",
+      "publisher": "Danmarks Miljøportal",
+      "licence": "CC0",
+      "source": "dai:bes_naturtyper, registrations in force (arealeditering-dist-geo.miljoeportal.dk)",
+      "basis": "the register as downloaded: the year of the build",
+      "script": "scripts/build_sdg_inputs.py"
+    },
+    "sea_flood": {
+      "built": "2026-12-11",
+      "vintage": "draft 2026",
+      "publisher": "Klimadatastyrelsen, the state's draft planning maps",
+      "licence": "CC BY 4.0",
+      "source": "ftp://ftp.sdfe.dk/planlov/2026/{folder}/hav_farekort.gpkg",
+      "basis": "the year in the address",
+      "script": "scripts/build_environment.py"
+    }
+  }
+}

@@ -373,7 +373,8 @@ def test_without_zenodo_the_outlook_is_not_built_blind(tmp_path):
 
 def test_every_hand_built_source_the_health_check_watches_has_a_rebuild():
     covered = {name for unit in rj.UNITS for name in unit.manual}
-    assert set(checks.MANUAL) <= covered
+    assert set(checks.MANUAL) <= covered | set(rj.BY_HAND)
+    assert not covered & set(rj.BY_HAND)  # a source is rebuilt by a unit or by a person, not both
 
 
 def test_every_unit_present_in_this_checkout_has_its_stamp_files_and_a_cadence_the_health_check_tolerates():
