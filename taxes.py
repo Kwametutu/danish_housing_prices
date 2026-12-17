@@ -6,6 +6,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import device
 import i18n
 import rules
 import area_profile
@@ -176,16 +177,23 @@ def draw(data, pick) -> None:
 
     theme.section(t("Every municipality, {year}", year=year), "nature", "table_rows")
     headings = {name: t(name) for name in table.columns}
-    st.dataframe(
-        table.rename(columns=headings), hide_index=True, height=420,
-        column_config={
-            headings["Land tax"]: st.column_config.NumberColumn(format="%g", help=t("Per 1,000")),
-            headings["Land tax, change"]: st.column_config.NumberColumn(
-                format="%+g", help=t("Since {year}", year=year - 1)),
-            headings["Municipal income tax %"]: st.column_config.NumberColumn(format="%g"),
-            headings["Church tax %"]: st.column_config.NumberColumn(
-                format="%g", help=t("Paid only by members of the Church of Denmark")
-            ),
-        },
-    )
-    st.caption(t("Lowest land tax first. Tap a column heading to sort by it."))
+    shown = table.rename(columns=headings)
+    if device.phone():
+        theme.phone_table(shown, {headings["Land tax"]: "%g", headings["Land tax, change"]: "%+g",
+                                  headings["Municipal income tax %"]: "%g", headings["Church tax %"]: "%g"},
+                          height=420)
+    else:
+        st.dataframe(
+            shown, hide_index=True, height=420,
+            column_config={
+                headings["Land tax"]: st.column_config.NumberColumn(format="%g", help=t("Per 1,000")),
+                headings["Land tax, change"]: st.column_config.NumberColumn(
+                    format="%+g", help=t("Since {year}", year=year - 1)),
+                headings["Municipal income tax %"]: st.column_config.NumberColumn(format="%g"),
+                headings["Church tax %"]: st.column_config.NumberColumn(
+                    format="%g", help=t("Paid only by members of the Church of Denmark")
+                ),
+            },
+        )
+    st.caption(theme.hint(mark("Lowest land tax first. Tap a column heading to sort by it."),
+                          mark("Lowest land tax first.")))

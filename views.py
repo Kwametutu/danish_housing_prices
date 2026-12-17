@@ -608,7 +608,7 @@ def official(data: Data, pick: Selection) -> None:
         t("Sales"): listed.sales_in_price.to_numpy(),
     })
     st.markdown("**" + t("All areas, latest quarter") + "**")
-    st.caption(t("Click a column heading to sort. The areas you chose are shaded."))
+    st.caption(theme.hint(mark("Click a column heading to sort. The areas you chose are shaded."), mark("The areas you chose are shaded.")))
     theme.table(frame, {t("Index"): "%.1f", t("1 year, %"): "%+.1f", t("DKK million"): "%.2f", t("Sales"): "%d"},
                 shade={i: marks[c] for i, c in enumerate(listed.index) if c in marks})
 

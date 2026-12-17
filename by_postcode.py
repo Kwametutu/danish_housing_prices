@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import device
 import housing
 import i18n
 import postcodes
@@ -11,6 +12,15 @@ import theme
 from i18n import t
 
 WHOLE = 0.9  # a postcode with less of its residents here reaches into a neighbour
+
+
+def label_room() -> float:
+    """How far past the longest bar the axis runs: room for its label ("62,442 (+23%)", about 100 px).
+
+    On a computer 1.5 times leaves it; a phone's plot is about 190 px wide, so the bar must stop
+    short of 48% of it, or the label is cut at the edge of the figure.
+    """
+    return 2.2 if device.phone() else 1.5
 
 
 def in_town(data, code: str, kind: str) -> pd.DataFrame:
@@ -123,7 +133,7 @@ def draw(data, pick) -> None:
     ))
     theme.plot(
         figure, 20 + 34 * len(bars), table=False, showlegend=False, bargap=0.28,
-        xaxis={"visible": False, "range": [0, bars.price.max() * 1.5]},
+        xaxis={"visible": False, "range": [0, bars.price.max() * label_room()]},
         yaxis={"autorange": "reversed", "ticksuffix": "  "},
     )
     notes = [t("DKK per m², {kind}, {span}; the figure in brackets is the change on the year before.",

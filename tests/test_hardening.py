@@ -12,7 +12,9 @@ import pytest
 
 import checks
 import context
+import extract
 import history
+import market
 import pipeline
 from test_pipeline import REAL, Fake, checksums, edit, first, held, refused  # noqa: F401
 from test_guards import rows
@@ -496,3 +498,56 @@ def test_one_layer_left_out_of_a_rebuild_is_what_makes_the_source_late(repo):
     record["built"] = "2025-01-02"  # what environment.update_source would have written
     source.write_text(json.dumps(record))
     assert any(c.startswith("Environment layers is ") for c in causes(repo))
+
+
+# --- a Finans Danmark table that offers no file is held at its last copy -------------------
+
+
+class NoFileForOneTable(Fake):
+    """Finans Danmark answers for every table but BM021, as on 17 December 2026 (HTTP 429, then no file)."""
+
+    def releases(self):
+        found = super().releases()
+        found["finans_danmark_tables"] = {**found["finans_danmark_tables"], "BM021": None}
+        return found
+
+
+def test_a_finans_danmark_table_that_offers_no_file_keeps_its_last_copy_and_the_run_goes_on(held):  # noqa: F811
+    source = NoFileForOneTable(stamp=LATER)
+    assert not pipeline.run(held, source).startswith("failed")
+    asked = {name for names in source.asked for name in names}
+    assert any(name.startswith("bm011_") for name in asked), "the other tables still refresh"
+    assert not any(name.startswith("bm021_") for name in asked), "the missing table is not asked for again"
+    published = pd.read_json(held / "gold" / "sources.json", typ="series")["finans_danmark_tables"]
+    assert published["BM021"] == "2026-09-18" and published["BM011"] == LATER[:10]
+
+
+def test_the_publishers_hold_a_table_whose_file_was_not_offered_and_say_so(monkeypatch, capsys):
+    monkeypatch.setattr(extract, "_updated", lambda table: "2026-11-30T08:00:00")
+    monkeypatch.setattr(extract, "_power", lambda: "")
+    monkeypatch.setattr(extract, "power_month", lambda text: "2026-11")
+    monkeypatch.setattr(market, "released", lambda text: "2026-09-18")
+
+    def offered(table, category, areas):
+        if table == "BM021":
+            raise RuntimeError("BM021: Finans Danmark offered no file")
+        return "px"
+
+    monkeypatch.setattr(extract, "_px", offered)
+    found = extract.Publishers().releases()
+    assert found["finans_danmark_tables"]["BM021"] is None
+    assert found["finans_danmark_tables"]["BM011"] == "2026-09-18" and found["finans_danmark_released"] == "2026-09-18"
+    said = capsys.readouterr().out
+    assert "warning:" in said and "BM021" in said and "kept" in said
+
+    monkeypatch.setattr(extract, "_px", lambda *a: (_ for _ in ()).throw(RuntimeError("no file at all")))
+    with pytest.raises(RuntimeError):  # nothing known about any table: there is no copy to hold
+        extract.Publishers().releases()
+
+
+def test_a_held_table_that_stays_silent_is_reported_late_on_its_own():
+    import datetime as dt
+    found = checks.overdue({"finans_danmark_released": "2027-03-01",
+                            "finans_danmark_tables": {"BM010": "2027-03-01", "BM021": "2026-09-18"}},
+                           dt.date(2027, 3, 2))
+    assert ("BM021", 165) in found and not any(name == "BM010" for name, _ in found)

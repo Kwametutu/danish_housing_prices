@@ -143,3 +143,5 @@ def test_the_bottom_spoke_labels_have_room_below_the_circle():
         with i18n.using(language):
             longest = max(longest, *(sdg_view.spoke(g).count("<br>") + 1 for g in sdg_view.scored_goals(load())))
     assert room >= 15 * longest + 5, f"{room:.0f} px under the circle for a {longest}-line label"
+    # The rule: chart text is 12 px or more, the scale of the radius too.
+    assert layout.polar.radialaxis.tickfont.size >= 12 and layout.polar.angularaxis.tickfont.size >= 12

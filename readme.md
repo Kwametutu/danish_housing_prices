@@ -215,6 +215,7 @@ What you do, by the log line (`~/Library/Logs/danish_housing_refresh.log`) and t
 | `rebuilt: X; ready to test and publish` then `reference rebuild pushed` | Done. Open the live page and read the map date |
 | `failed: X was not published, the published data are unchanged: ...` | The cause is the end of the line. The source is tried again after 3 days (`Unit.retry`); `reference_jobs.py --run --here --only X --force` tries at once |
 | `needs you: ... fewer than ... If that is meant, run again by hand with --accept-reference-rebuild` | The rebuild is smaller or moved far. Look at it: `uv run python reference_jobs.py --run --here --only X --force --accept-reference-rebuild`, then `pipeline.py --offline` is already done; run the tests, commit and push. Until a newer release appears the job does not build it again |
+| `warning: Finans Danmark did not offer BM0xx (...)` | The publisher's form gave no file or refused (HTTP 429) for one table, as BM021 did on 17 December 2026. The run goes on: that table keeps its published date, its files are not asked for again, and it is asked at the next run. If it stays silent the health check reports it as late after 130 days |
 | `X: ... could not ask the publisher (...)` | The weekly question failed; the cadence still applies. After 120 days the health check says so |
 | `failed: ... only N GB free` | Free disk space; the 500 MB extract is deleted after a successful build and leftovers go after 14 days |
 
@@ -258,6 +259,27 @@ The audit of 16 December 2026 that led to this, with what each finding found and
   headline is an average over years. The population year needs no bump: it is read from the table.
 - **An area:** add its province to `housing.PROVINCES`, run the pipeline with `--force`, then
   `scripts/build_map.py` and `scripts/build_environment.py`.
+
+## Phones and tablets
+
+The pages are drawn for a phone first. `tests/test_devices.py` holds the rules as checks on the style sheet and the
+table function, each with a planted fault; `scripts/device_audit.py` measures the running app in a browser at 320, 360,
+390, 430, 768, 820, 1024 and 1180 px (the audit of 17 Dec 2026 found the faults those tests now guard).
+
+- **The screen is read from the browser's User-Agent** (`device.py`): an iPhone, or an Android phone ("Mobile"), is a
+  phone and gets a map 340 px wide; an iPad that names itself so, or an Android tablet, gets 640 px; the rest 700 px.
+  An iPad that presents itself as a Mac is drawn as a computer, which fits at 768 px and wider.
+- **A table on a phone does not scroll sideways.** `theme.table` draws the row's name and up to four columns of figures
+  as an HTML table whose headings and rows wrap, and puts the other columns under "More columns", each set repeating
+  the name. A phone cannot sort that table, so the captions say how it is ordered (`theme.hint` takes the computer's
+  sentence and the phone's); the chosen area stays shaded. A page that draws a table calls `theme.table`; a bare
+  `st.dataframe` needs its own `device.phone()` branch, which a test enforces. On a tablet and a computer the table is
+  the sortable grid, with the row's name pinned when a wide one scrolls inside its own box.
+- **Every control is 44 px or more** on a phone or tablet (buttons, pills, the select boxes, radio options, check
+  boxes, expander headings, number steppers, the handle of a slider by 16 px of invisible padding, and the small help
+  marks by padding that takes no room).
+- **The menu has one column per section** (`views.SECTIONS`); on a phone the five sections stand three above two.
+- **Charts keep their text at 12 px or more** and leave room for the label at the end of a bar.
 
 ## Languages
 
