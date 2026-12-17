@@ -8,6 +8,9 @@ Live and public: <https://danish-housing-prices.streamlit.app> (Streamlit Commun
 A push to `main` updates it in place; the host may put it to sleep when nobody visits, and a
 visitor can then wake it. The app is public whether or not the repository is: after changing the
 repository's visibility, check under the app's Sharing settings that the app is still public.
+After a push the app drops and re-imports its own modules once, under the lock in `reloads.py`, so
+first visitors arriving together cannot remove a module another visit is importing. `reloads.py` is
+the one module that is not replaced in place: a change to it takes a reboot of the app.
 
 ## What it answers
 

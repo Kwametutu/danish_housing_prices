@@ -16,51 +16,45 @@ reproduces them. The reader's income, the two valuation figures, the map layers 
 checklist ticks are not: they stay in the visit.
 """
 
-import sys
-from pathlib import Path
+import streamlit as st
 
-# A push updates the running app in place: drop our modules if their files changed.
+import reloads
+
+# A push updates the running app in place: drop our modules if their files changed. Visitors' sessions
+# run this at the same moment, so the check, the drop, the imports and the stamps run under one lock
+# (see reloads.py); outside it a session could drop modules another is still importing.
 _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
          "checklist", "outlook", "sources", "homes", "distances", "history", "trends", "transport", "sdg",
          "sdg_view", "circular", "waste")
-if any(
-    (m := sys.modules.get(n)) and getattr(m, "_mtime", None) != Path(m.__file__).stat().st_mtime_ns
-    for n in _OURS
-):
-    # They import one another, so they go together.
-    for _name in _OURS:
-        sys.modules.pop(_name, None)
+with reloads.LOCK:
+    reloads.drop_if_stale(_OURS)
 
-import streamlit as st  # noqa: E402
+    import area_profile  # noqa: E402
+    import homes  # noqa: E402
+    import distances  # noqa: E402
+    import trends  # noqa: E402
+    import checklist  # noqa: E402
+    import circular  # noqa: E402
+    import checks  # noqa: E402, F401
+    import context  # noqa: E402
+    import costs  # noqa: E402
+    import finder  # noqa: E402
+    import housing  # noqa: E402
+    import i18n  # noqa: E402
+    import market  # noqa: E402
+    import nature  # noqa: E402
+    import transport  # noqa: E402
+    import outlook  # noqa: E402
+    import rules  # noqa: E402, F401
+    import sdg_view  # noqa: E402
+    import see  # noqa: E402, F401
+    import sources  # noqa: E402
+    import taxes  # noqa: E402
+    import theme  # noqa: E402
+    import views  # noqa: E402
 
-import area_profile  # noqa: E402
-import homes  # noqa: E402
-import distances  # noqa: E402
-import trends  # noqa: E402
-import checklist  # noqa: E402
-import circular  # noqa: E402
-import checks  # noqa: E402, F401
-import context  # noqa: E402
-import costs  # noqa: E402
-import finder  # noqa: E402
-import housing  # noqa: E402
-import i18n  # noqa: E402
-import market  # noqa: E402
-import nature  # noqa: E402
-import transport  # noqa: E402
-import outlook  # noqa: E402
-import rules  # noqa: E402, F401
-import sdg_view  # noqa: E402
-import see  # noqa: E402, F401
-import sources  # noqa: E402
-import taxes  # noqa: E402
-import theme  # noqa: E402
-import views  # noqa: E402
-
-for _name in _OURS:
-    _module = sys.modules[_name]
-    _module._mtime = Path(_module.__file__).stat().st_mtime_ns
+    reloads.stamp(_OURS)
 
 i18n.start()
 st.set_page_config(page_title=i18n.t("SEE before you buy a home in Denmark"), page_icon=":material/home_work:",
