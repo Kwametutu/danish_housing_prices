@@ -280,7 +280,8 @@ def repo(tmp_path):
     (tmp_path / "data/gold").mkdir(parents=True)
     (tmp_path / "data/gold/sources.json").write_text((REPO / "data/gold/sources.json").read_text())
     (tmp_path / "data/reference").mkdir()
-    for name in ("distances_source.json", "overture_source.json", "outlook_source.json", "transport_source.json"):
+    for name in ("distances_source.json", "overture_source.json", "outlook_source.json", "transport_source.json",
+                 "green_source.json"):
         (tmp_path / "data/reference" / name).write_text((REFERENCE / name).read_text())
     (tmp_path / "log.txt").write_text(GOOD)
     return tmp_path
