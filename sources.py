@@ -167,7 +167,7 @@ def draw(data, pick) -> None:
     st.markdown(t(
         "| Here | Finans Danmark | Statistics Denmark |\n|:---|:---|:---|\n"
         "| Houses | Detached and terraced houses | One-family houses |\n"
-        "| Flats | Owner-occupied flats | Owner-occupied flats |\n"
+        "| Flats | Owner-occupied flats | Flats (in a block of flats); multi-dwelling houses in the home stock |\n"
         "| Holiday homes | Holiday homes | Weekend cottages |"
     ))
     st.markdown(t(

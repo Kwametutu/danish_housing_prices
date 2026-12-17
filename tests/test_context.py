@@ -36,6 +36,15 @@ def test_every_indicator_is_published_for_the_municipalities(published):
         assert found >= i.covers * MUNICIPALITIES, i.key
 
 
+def test_the_flat_value_is_named_as_its_publisher_names_it():
+    """EJDFOE1 calls category B "Flats (in a block of flats)" (Ejerlejligheder in Danish), not "owner-occupied flat"."""
+    flat = next(i for i in context.INDICATORS if i.key == "home_value_flat")
+    assert flat.label == "Average value of a flat (in a block of flats)"
+    assert "owner-occupied" not in (flat.label + flat.help).lower()
+    assert "flat (in a block of flats)" in flat.help
+    assert "live in the municipality" in flat.help  # the owner-residence caveat stays
+
+
 def test_figures_agree_with_the_publisher_files(published):
     frame = areas(published)
     ages = context._read(REAL, "folk1a_ages.csv")

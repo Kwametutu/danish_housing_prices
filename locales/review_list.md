@@ -106,6 +106,9 @@ Not yet checked by a native speaker. The seventeen goal names are the Danish nam
 | 88 | Land with protected nature | Areal med beskyttet natur | Skøn; §3-natur kaldes i teksten ”beskyttet natur” |
 | 89 | Sustainable Development Goals | FN's verdensmål | Skøn; ”verdensmål” er den gængse danske betegnelse |
 | 90 | The seventeen goal names, from “No poverty” to “Partnerships for the goals” | Afskaf fattigdom; Stop sult; Sundhed og trivsel; Kvalitetsuddannelse; Ligestilling mellem kønnene; Rent vand og sanitet; Bæredygtig energi; Anstændige jobs og økonomisk vækst; Industri, innovation og infrastruktur; Mindre ulighed; Bæredygtige byer og lokalsamfund; Ansvarligt forbrug og produktion; Klimaindsats; Livet i havet; Livet på land; Fred, retfærdighed og stærke institutioner; Partnerskaber for handling | Skøn; navnene er ikke slået op i en officiel liste |
+| 91 | Average value of a flat (in a block of flats) | Gennemsnitlig værdi af en ejerlejlighed | Udgiverens eget ord: tabel EJDFOE1 (StatBank, lang=da) kalder kategori B ”B. Ejerlejligheder”, på engelsk ”Flats (in a block of flats)” |
+| 92 | Statistics Denmark's estimate of what an average flat (in a block of flats) is worth, for flats owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid. | Danmarks Statistiks skøn over, hvad en gennemsnitlig ejerlejlighed er værd, for lejligheder ejet af personer, der bor i kommunen. Det er beregnet ud fra salg og offentlige vurderinger og er derfor ikke en betalt pris. | Skøn; ”ejerlejlighed” som i udgiverens tabel |
+| 93 | Flats \| Owner-occupied flats \| Flats (in a block of flats); multi-dwelling houses in the home stock | Ejerlejligheder; etageboliger i boligbestanden | Udgiverens egne ord: EJDFOE1 (”Ejerlejligheder”) og BOL101 kode 140 (”Etageboliger”, på engelsk ”Multi-dwelling houses”) |
 
 ## How to mark a string as checked
 
