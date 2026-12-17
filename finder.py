@@ -213,6 +213,9 @@ def draw(data, pick) -> None:
 
     frame = table(data, pick.kind, size)
     keep, unknown = matches(frame, within, budget, km, safe, green, flood)
+    # A municipality with no figure for the measure the list is ordered by cannot be ranked, so it is not counted as a match.
+    unranked = keep & frame[shade].isna()
+    keep, unknown = keep & frame[shade].notna(), unknown + int(unranked.sum())
     found = int(keep.sum())
     note = t("**{found} of {total} municipalities** match.", found=found, total=len(frame))
     if unknown:

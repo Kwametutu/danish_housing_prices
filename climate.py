@@ -289,7 +289,10 @@ def draw_future(data, pick) -> None:
               first=first, last=last)
     measured = _years(data, code, "temperature").iloc[-weather.AVERAGED:]
     if not measured.empty and measured.mean() > reference:
-        words += t(" Part of that has already happened: DMI measured **{mean:.1f} °C** "
+        reached = measured.mean() >= paths[scenario][at]
+        words += t(" That level has already been reached: DMI measured **{mean:.1f} °C** "
+                   "on average from {first} to {last}." if reached else
+                   " Part of that has already happened: DMI measured **{mean:.1f} °C** "
                    "on average from {first} to {last}.", mean=measured.mean(),
                    first=measured.index[0], last=measured.index[-1])
     st.markdown(words)

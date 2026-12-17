@@ -21,6 +21,8 @@ import theme
 import waste
 from i18n import mark, t
 
+LAND_TAX_REFORM = 2024  # a new basis for land tax: rates before and after cannot be compared (taxes.REFORM)
+
 # Page -> its name. Listed section by section: the menu hides pages by their position.
 VIEWS = {
     "price": mark("Home prices"),
@@ -57,9 +59,8 @@ QUESTIONS = {
 # homes cost, where to look, what you can carry, what to check before signing.
 SECTIONS = {
     "prices": (mark("Prices"), "monitoring", ("price", "economy")),
-    "areas": (mark("Areas"), "map", ("find", "profile", "homes", "nature")),
-    "environment": (mark("Environment"), "eco", ("sdg", "circular")),
     "areas": (mark("Areas"), "map", ("find", "profile", "homes", "nature", "transport")),
+    "environment": (mark("Environment"), "eco", ("sdg", "circular")),
     "costs": (mark("Costs"), "calculate", ("afford", "tax")),
     "guide": (mark("Buying guide"), "checklist", ("buy", "sources")),
 }
@@ -177,6 +178,12 @@ def _moved(coordinates, east: float, north: float):
     return [_moved(part, east, north) for part in coordinates]
 
 
+def comparable(frame: pd.DataFrame) -> pd.DataFrame:
+    """The yearly history without land-tax rates from before the 2024 reform, which cannot be compared with later ones."""
+    old = (frame.indicator == "land_tax") & (frame.year < LAND_TAX_REFORM)
+    return frame[~old].reset_index(drop=True)
+
+
 def outlines() -> dict:
     """The municipalities' shapes, with Bornholm drawn nearer."""
     shapes = json.loads(GEO.read_text(encoding="utf-8"))
@@ -207,7 +214,7 @@ def load(version: str) -> Data:
         geo=outlines(),
         taxes=pd.read_csv(housing.GOLD / "fact_tax_rates.csv", dtype={"area_code": str}),
         stock=pd.read_csv(housing.GOLD / context.HOME_STOCK, dtype={"area_code": str}),
-        history=pd.read_csv(housing.GOLD / history.FACT, dtype={"area_code": str}),
+        history=comparable(pd.read_csv(housing.GOLD / history.FACT, dtype={"area_code": str})),
         distances=pd.read_csv(housing.GOLD / distances.FACT,
                               dtype={"postcode": str, "area_code": str}),
         postcode_prices=pd.read_csv(
@@ -633,7 +640,7 @@ def header(data: Data) -> None:
         t("SEE before you buy a home"),
         t("Compare Denmark's municipalities on social, environmental and economic measures, not only on price."),
         (t("{count} municipalities", count=len(data.towns)), t("Prices to {quarter}", quarter=latest_quarter(data)),
-         t("Data released {day}", day=_day(data.released))),
+         t("Prices released {day}", day=_day(data.released))),
     )
 
 
