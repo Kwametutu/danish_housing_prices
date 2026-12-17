@@ -103,7 +103,7 @@ FILTERS = {
     "afford": ("area", "type"),
     "tax": ("area", "vs"),
     "buy": (),
-    "economy": ("type",),
+    "economy": (),  # its one property-type choice sits beside the chart it changes (outlook.py)
     "sources": (),
 }
 

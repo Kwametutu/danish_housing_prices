@@ -430,8 +430,6 @@
  "In today's money, a square metre cost DKK {peak:,.0f} at the {year} peak and costs DKK {now:,.0f} now, {gap:.0%} more.": "I dagens kroner kostede en kvadratmeter {peak:,.0f} kr. på toppen i {year} og koster nu {now:,.0f} kr., {gap:.0%} mere.",
  "In {name}, a square metre in **{top}** costs {gap:.0f}% more than one in **{bottom}** (DKK {high:,.0f} against {low:,.0f}).": "I {name} koster en kvadratmeter i **{top}** {gap:.0f} % mere end en i **{bottom}** ({high:,.0f} kr. mod {low:,.0f} kr.).",
  "In {name}, a square metre in **{top}** costs {ratio:.1f} times as much as one in **{bottom}** (DKK {high:,.0f} against {low:,.0f}).": "I {name} koster en kvadratmeter i **{top}** {ratio:.1f} gange så meget som en i **{bottom}** ({high:,.0f} kr. mod {low:,.0f} kr.).",
- "In {start}-{end}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C colder** than {first} to {last}.": "I {start}-{end} var middeltemperaturen **{mean:.1f} °C** i {name}, **{gap:.1f} °C koldere** end i {first} til {last}.",
- "In {start}-{end}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C warmer** than {first} to {last}.": "I {start}-{end} var middeltemperaturen **{mean:.1f} °C** i {name}, **{gap:.1f} °C varmere** end i {first} til {last}.",
  "Income": "Indkomst",
  "Income after tax per person aged 15 or over, not per household.": "Indkomst efter skat pr. person på 15 år og derover, ikke pr. husstand.",
  "Index": "Indeks",
@@ -988,7 +986,6 @@
  "{kind} in {name} sold for DKK {now:,.0f} per m², {change:.1f}% less than a year earlier": "{kind} i {name} blev solgt for {now:,.0f} kr. pr. m², {change:.1f} % mindre end et år før",
  "{kind} in {name} sold for DKK {now:,.0f} per m², {change:.1f}% more than a year earlier": "{kind} i {name} blev solgt for {now:,.0f} kr. pr. m², {change:.1f} % mere end et år før",
  "{kind} in {name}, {quarter}": "{kind} i {name}, {quarter}",
- "{kind}: prices in today's money": "{kind}: priser i dagens kroner",
  "{more} of {count} have more": "{more} af {count} har mere",
  "{name} has **{count}** stations, number {rank} of the {total} municipalities, and **{change}** where one can change between kinds of train.": "{name} har **{count}** stationer, nummer {rank} af de {total} kommuner, og **{change}** steder, hvor man kan skifte mellem togtyper.",
  "{name} has no index: it is calculated for municipalities with enough figures. Pick a municipality under Area.": "{name} har intet indeks: det beregnes for kommuner med nok tal. Vælg en kommune under Område.",
@@ -1032,5 +1029,9 @@
  "µg per m³": "µg pr. m³",
  "† Few sales (faded): fewer than {count} homes sold in the year, so treat the price with caution.": "† Få salg (lysere farve): færre end {count} boliger solgt i året, så tag prisen med forbehold.",
  " That level has already been reached: DMI measured **{mean:.1f} °C** on average from {first} to {last}.": " Det niveau er allerede nået: DMI målte **{mean:.1f} °C** i gennemsnit fra {first} til {last}.",
- "Prices released {day}": "Priser offentliggjort {day}"
+ "Prices released {day}": "Priser offentliggjort {day}",
+ "Prices in today's money": "Priser i dagens kroner",
+ "In {start}-{end}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C colder** than the {first}-{last} average.": "I {start}-{end} var middeltemperaturen **{mean:.1f} °C** i {name}, **{gap:.1f} °C koldere** end gennemsnittet for {first}-{last}.",
+ "In {start}-{end}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C warmer** than the {first}-{last} average.": "I {start}-{end} var middeltemperaturen **{mean:.1f} °C** i {name}, **{gap:.1f} °C varmere** end gennemsnittet for {first}-{last}.",
+ "The tile above gives the median of each model's change. This sentence and the chart give the median of the models' temperatures, so the two can differ by up to 0.3 °C.": "Feltet ovenfor viser medianen af hver models ændring. Denne sætning og kurven viser medianen af modellernes temperaturer, så de to kan afvige med op til 0,3 °C."
 }

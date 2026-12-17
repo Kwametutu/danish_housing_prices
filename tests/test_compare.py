@@ -130,3 +130,39 @@ def test_land_tax_history_stops_at_the_2024_reform_and_the_dark_chip_is_readable
     rgb = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
     assert 1.05 / (0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] + 0.05) >= 4.5, "white text on the chip"
+
+
+def test_every_line_in_a_comparison_has_its_own_style_and_colour_in_both_modes():
+    """Six lines can be told apart without colour: the chosen area is solid, Denmark dotted, the typical
+    municipality dash-dotted, and each compared area has a style of its own."""
+    styles = ["solid", "dot", "dashdot"] + [dash for _, dash, _ in theme.COMPARED]
+    assert len(set(styles)) == len(styles) == 3 + theme.MAX_COMPARED
+    for mode in (theme.LIGHT, theme.DARK):
+        chosen = [mode["area"], mode["other"], mode["violet"], mode["third"]]
+        assert len(set(chosen)) == 4
+
+
+def test_the_rates_page_has_no_filter_row_and_its_type_choice_sits_in_the_chart_it_changes():
+    app = open_app("economy")
+    assert not app.exception
+    assert [r.label for r in app.radio] == ["Property type"], "one radio, inside the page"
+    app.radio(key="type").set_value("2103").run()
+    assert not app.exception and app.radio(key="type").value == "2103"
+
+
+def test_the_temperature_sentence_uses_the_same_average_as_the_bars():
+    import climate
+    years = pd.Series({y: 8.0 for y in range(1992, 2021)} | {y: 9.0 for y in range(2021, 2026)} | {2016: 9.0})
+    years = years.sort_index()
+    words = climate.story(years, "Testby")
+    assert "1992-2020 average" in words and "warmer" in words
+
+
+def test_the_tile_and_chart_of_the_climate_ahead_differ_by_less_than_the_caption_says():
+    path = Path(__file__).resolve().parent.parent / "data" / "gold" / "fact_climate_outlook.csv"
+    d = pd.read_csv(path, dtype={"area_code": str})
+    t = d[d.measure == "temperature"]
+    ref = t[t.scenario == "reference"].set_index("area_code").value
+    future = t[t.scenario != "reference"]
+    gap = (future.value - future.area_code.map(ref) - future.change).abs().max()
+    assert gap <= 0.3, f"the caption says up to 0.3 °C; the data differ by {gap:.2f}"

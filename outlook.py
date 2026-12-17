@@ -84,9 +84,14 @@ def draw(data, pick) -> None:
     theme.plot(figure, 240, hovermode="x unified", yaxis={"ticksuffix": "%"}, **months())
     st.caption(t("How much consumer prices rose over the previous twelve months. Source: Statistics Denmark."))
 
-    kind = housing.kind_name(pick.kind)
-    theme.section(t("{kind}: prices in today's money", kind=kind), "nature", "trending_up")
-    frame = real_prices(data, pick.kind)
+    theme.section(t("Prices in today's money"), "nature", "trending_up")
+    # The type applies to this chart only, so it is chosen here and not above the whole page.
+    code = i18n.choose(
+        st.radio, t("Property type"), list(housing.PROPERTY_TYPES),
+        names=housing.PROPERTY_TYPES.get, shown=housing.kind_name,
+        horizontal=True, key="type", persist_state="session",
+    )
+    frame = real_prices(data, code)
     figure = go.Figure()
     _line(figure, frame.set_index("date").paid, t("Price paid"), colour["area"], unit=" DKK")
     _line(figure, frame.set_index("date").today, t("In today's money"), colour["violet"], unit=" DKK")

@@ -107,18 +107,19 @@ def difference(key: str, gap: float, decimals: int) -> str:
 
 
 def story(years: pd.Series, name: str) -> str | None:
-    """How much warmer the latest ten years were than the first ten on record."""
+    """How much warmer the latest ten years were than the same average the bars below use (USUAL)."""
     if len(years) < 2 * weather.AVERAGED:
         return None
-    first, last = years.iloc[: weather.AVERAGED], years.iloc[-weather.AVERAGED:]
-    gap = last.mean() - first.mean()
+    last = years.iloc[-weather.AVERAGED:]
+    usual = years[(years.index >= USUAL[0]) & (years.index <= USUAL[1])].mean()
+    gap = last.mean() - usual
     values = {"start": last.index[0], "end": last.index[-1], "mean": last.mean(), "name": name,
-              "gap": abs(gap), "first": first.index[0], "last": first.index[-1]}
+              "gap": abs(gap), "first": USUAL[0], "last": USUAL[1]}
     return t(
         "In {start}-{end}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C warmer** "
-        "than {first} to {last}." if gap > 0 else
+        "than the {first}-{last} average." if gap > 0 else
         "In {start}-{end}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C colder** "
-        "than {first} to {last}.", **values)
+        "than the {first}-{last} average.", **values)
 
 
 def rain_story(years: pd.Series, name: str) -> str:
@@ -296,6 +297,8 @@ def draw_future(data, pick) -> None:
                    "on average from {first} to {last}.", mean=measured.mean(),
                    first=measured.index[0], last=measured.index[-1])
     st.markdown(words)
+    st.caption(t("The tile above gives the median of each model's change. This sentence and the chart give "
+                 "the median of the models' temperatures, so the two can differ by up to 0.3 °C."))
     # The years chosen above are shaded on the chart.
     figure.add_vrect(x0=at - 0.4, x1=at + 0.4, fillcolor=colour["ink"], opacity=0.08,
                      line_width=0, layer="below")

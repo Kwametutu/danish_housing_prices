@@ -19,10 +19,10 @@ import i18n
 import see
 from i18n import mark, t
 
-LIGHT = {"area": "#257de0", "other": "#f47230", "third": "#00b894", "grey": "#898781", "violet": "#7a5ce6",
+LIGHT = {"area": "#257de0", "other": "#f47230", "third": "#00b894", "grey": "#898781", "violet": "#6624a8",
          "ink": "#191919", "land": "#e9e8e4", "line": "#ffffff",
          "ramp": ["#dcebfb", "#a9ccf2", "#6fa8e8", "#3d84d8", "#2263b5", "#123f78"]}
-DARK = {"area": "#338ced", "other": "#e76624", "third": "#00a888", "grey": "#9c9c9c", "violet": "#9a82f0",
+DARK = {"area": "#338ced", "other": "#e76624", "third": "#00a888", "grey": "#9c9c9c", "violet": "#bd28a4",
         "ink": "#efefef", "land": "#33353b", "line": "#0e1117",
         "ramp": ["#1d3354", "#244a7c", "#2f68ab", "#468bd8", "#7db3ee", "#c3dcf8"]}
 # One accent per subject, used on card edges and section headings.
@@ -39,9 +39,11 @@ LOGO = Path(__file__).resolve().parent / "assets" / "qidcas_partners_logo_white.
 MOTTO = ("Question", "Investigate", "Discover", "Communicate", "Act", "Sustain")
 
 
-# The areas compared with the chosen one, in a fixed order: the colour, the line style (so the lines
-# differ without colour too) and the name Streamlit's markdown gives the colour.
-COMPARED = (("other", "solid", "orange"), ("violet", "dash", "violet"), ("third", "dashdot", "green"))
+# The areas compared with the chosen one, in a fixed order: the colour, the line style and the name
+# Streamlit's markdown gives the colour. The four colours (the chosen area's first) are separated for
+# red-green and blue-yellow colour blindness in both modes (validate_palette, all pairs); the styles
+# differ too, and from the chosen area's solid line and the dotted and dash-dotted grey ones.
+COMPARED = (("other", "dash", "orange"), ("violet", "longdash", "violet"), ("third", "longdashdot", "green"))
 MAX_COMPARED = len(COMPARED)
 
 
@@ -89,6 +91,15 @@ CSS = """<style>
 .hero .chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .75rem; }
 .hero .chips span { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22);
   border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; color: #fff; }
+/* The slim band of every page after the first: letters, name and reach on one line. */
+.hero.compact { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .9rem; padding: .55rem 1rem; }
+.hero.compact .mini { display: flex; gap: .25rem; flex: none; }
+.hero.compact .mini b { position: relative; width: 1.35rem; height: 1.9rem; border-radius: 5px; background: var(--side); }
+.hero.compact .mini b svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
+.hero.compact .mini b svg.fit { display: none; }
+.hero.compact .name { font-size: 1.05rem; color: #fff; flex: 1 1 auto; }
+.hero.compact .chips { margin-top: 0; flex: none; }
+.hero.compact .chips span { font-size: .72rem; padding: .05rem .55rem; }
 /* The menu, top row: four sections as tabs on one line, the open one underlined. */
 .st-key-section, .st-key-section [data-testid='stButtonGroup'] { width: 100% !important; }
 .st-key-section [data-testid='stButtonGroup'] > div { display: grid !important; gap: 0;
@@ -200,6 +211,10 @@ CSS = """<style>
   .foot .columns { grid-template-columns: 1fr; gap: 1.1rem; }
   [data-testid='stMainBlockContainer'] { padding-left: 1rem; padding-right: 1rem; }
   .hero { padding: .85rem 1rem; border-radius: 12px; }
+  .hero.compact { padding: .5rem .8rem; gap: .3rem .6rem; }
+  .hero.compact .name { font-size: .95rem; }
+  .hero.compact .chips { flex: 1 1 100%; gap: .3rem; }
+  .hero.compact .chips span { font-size: .66rem; padding: .02rem .45rem; }
   .hero h1 { font-size: 1.3rem !important; }
   .hero p { font-size: .85rem; }
   /* A phone gets the three letters and names, so the figures start sooner. */
@@ -227,8 +242,13 @@ CSS = """<style>
 </style>"""
 
 
-def hero(title: str, subtitle: str, facts: tuple[str, ...]) -> None:
-    """The head of the page: what it is for, its three sides and how far its figures reach."""
+def hero(title: str, subtitle: str, facts: tuple[str, ...], compact: bool = False) -> None:
+    """The head of the page: what it is for, its three sides and how far its figures reach.
+
+    ``compact`` is the slim band for every page after the first: the three letters as small
+    blocks, the name and how far the figures reach on one line, so the page's own figures
+    start on the first screen.
+    """
     # The letters spell SEE in every language: they are the English initials.
     sides = "".join(
         f'<div style="--side:{colour}"><b>{letter(name[0])}</b><span><strong>{t(name)}</strong>'
@@ -236,6 +256,13 @@ def hero(title: str, subtitle: str, facts: tuple[str, ...]) -> None:
         for name, colour, covers, _ in see.SIDES.values()
     )
     chips = "".join(f"<span>{html.escape(fact)}</span>" for fact in facts)
+    if compact:
+        blocks = "".join(f'<b style="--side:{colour}">{letter(name[0])}</b>'
+                         for name, colour, _, _ in see.SIDES.values())
+        st.markdown(f'<div class="hero compact"><div class="mini">{blocks}</div>'
+                    f'<strong class="name">{html.escape(title)}</strong><div class="chips">{chips}</div></div>',
+                    unsafe_allow_html=True)
+        return
     st.markdown(
         f'<div class="hero"><div class="kicker">{t("Dashboard for home buyers in Denmark")}</div>'
         f"<h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p>"
