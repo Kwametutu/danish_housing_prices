@@ -62,9 +62,10 @@ def test_the_nature_ranking_is_a_table_that_sorts_and_holds_the_chosen_town():
     app.selectbox(key="area").set_value("461").run()
     go(app, "nature")
     frame = next(d.value for d in app.dataframe if "Flood, %" in d.value.columns)
-    assert list(frame.columns) == ["Rank", "Municipality", "Flood, %", "Natura, %", "Bathing spots"]  # five narrow columns
+    assert list(frame.columns) == ["Rank", "Municipality", "Flood, %", "Natura, %", "Bathing spots",
+                                   "Forest, %", "Heath, %", "Lakes, %", "Beach, km"]
     assert "Odense" in set(frame["Municipality"]) and len(frame) == 98
-    assert frame.select_dtypes("number").shape[1] == 4  # numbers stay numbers, so a click sorts them
+    assert frame.select_dtypes("number").shape[1] == 8  # numbers stay numbers, so a click sorts them
 
 
 @pytest.mark.parametrize("old, view", [
