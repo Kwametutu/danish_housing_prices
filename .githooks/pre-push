@@ -15,5 +15,8 @@ while read -r _ _ remote_ref _; do
     fi
 done
 uv run python reference_jobs.py --hold-committed || exit 1
-# shapely and openpyxl are only for the builder tests (tests/test_builders.py); without them those tests skip
-exec uv run --with shapely --with openpyxl --with pytest --with pytest-xdist pytest -q -n 4
+# shapely and openpyxl are only for the builder tests (tests/test_builders.py); they are the "builders" group
+# of pyproject.toml, pinned in uv.lock like every other package, and a missing one fails the suite
+# instead of skipping 54 tests. pytest-xdist only spreads the run over four workers.
+export HOUSING_REQUIRE_BUILDER_DEPS=1
+exec uv run --group builders --with pytest-xdist pytest -q -n 4

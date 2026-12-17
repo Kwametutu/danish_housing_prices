@@ -9,6 +9,9 @@
 # scripts/health_check.py, a job of its own, notices when this one has stopped running.
 set -uo pipefail
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+# The builder tests (tests/test_builders.py) gate what is published, so a missing shapely or openpyxl
+# fails the suite instead of skipping 54 tests; they come from the "builders" group of pyproject.toml.
+export HOUSING_REQUIRE_BUILDER_DEPS=1
 cd "$(dirname "$0")/.." || exit 1
 # This script discards local changes, so it only ever runs in its own checkout.
 if [ "$(basename "$PWD")" != "refresh_job" ]; then
@@ -62,7 +65,7 @@ publish_changes() {
     tests_began=$SECONDS
     # The suite takes 200 to 500 s on this Mac; 1500 s leaves room to grow, and its time is logged.
     TEST_LIMIT=1500
-    limit $TEST_LIMIT uv run pytest -q >>"$LOG" 2>&1
+    limit $TEST_LIMIT uv run --group builders pytest -q >>"$LOG" 2>&1
     tests_status=$?
     log "tests: exit $tests_status after $((SECONDS - tests_began)) s of the $TEST_LIMIT s allowed"
     if [ "$tests_status" -ne 0 ]; then
@@ -168,7 +171,7 @@ run_job() {
 
     reach_github || fail "could not reach GitHub"
     git checkout -q --force --detach origin/main 2>>"$LOG" || fail "could not update the code"
-    limit 600 uv sync -q --frozen 2>>"$LOG" || fail "could not set up Python"
+    limit 600 uv sync -q --frozen --group builders 2>>"$LOG" || fail "could not set up Python"
     local status=0
     statistics_stage || status=1
     reference_stage || status=1

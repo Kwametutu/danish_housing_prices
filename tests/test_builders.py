@@ -29,6 +29,7 @@ import importlib
 import importlib.util
 import itertools
 import json
+import os
 import re
 import shutil
 import sys
@@ -42,6 +43,27 @@ import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "scripts"
+
+
+def demanded() -> bool:
+    """True where the suite gates publishing (the refresh job and the push hook set this)."""
+    return os.environ.get("HOUSING_REQUIRE_BUILDER_DEPS") == "1"
+
+
+def unavailable(reason: str):
+    """A builder test that cannot run: a skip for a developer, a failure where the suite gates publishing."""
+    if demanded():
+        pytest.fail(f"{reason}; the builder tests must run here, so install the group: uv run --group builders pytest",
+                    pytrace=False)
+    pytest.skip(reason)
+
+
+def need(name: str):
+    """Import a package the builder tests use; ``unavailable`` when it is not installed."""
+    try:
+        return importlib.import_module(name)
+    except ImportError as error:
+        unavailable(f"{name} is not installed ({error})")
 COUNTER = itertools.count()
 STAMP = re.compile(rb'"(built|retrieved)":\s*"\d{4}-\d{2}-\d{2}"')
 
@@ -165,7 +187,7 @@ TRANSPORT_STATIONS = [
 
 @pytest.fixture
 def transport(tmp_path, monkeypatch):
-    pytest.importorskip("shapely")
+    need("shapely")
     root = make_root(tmp_path, TRANSPORT_TOWNS)
     module = load_script(root, "build_transport")
     monkeypatch.setattr(sys, "argv", ["build_transport.py", str(root / "work")])
@@ -330,7 +352,7 @@ GREEN_ANSWERS = {
 
 @pytest.fixture
 def green(tmp_path, monkeypatch):
-    pytest.importorskip("shapely")
+    need("shapely")
     root = make_root(tmp_path, GREEN_TOWNS)
     module = load_script(root, "build_green")
     monkeypatch.setattr(sys, "argv", ["build_green.py", str(root / "work")])
@@ -539,7 +561,7 @@ def write_book(path: Path, rows: list, header=OUTLOOK_HEADER, sheet: str = "Data
 
 @pytest.fixture
 def outlook(tmp_path):
-    pytest.importorskip("openpyxl")
+    need("openpyxl")
     root = make_root(tmp_path)
     module = load_script(root, "build_outlook")
     with open(root / "data/bronze/nuts_v1_2007_dk.csv", "w", encoding="utf-8-sig", newline="") as handle:
@@ -685,7 +707,7 @@ class FakeDuckdb(types.ModuleType):
 
 @pytest.fixture
 def overture(tmp_path, monkeypatch):
-    pd = pytest.importorskip("pandas")
+    pd = need("pandas")
     root = make_root(tmp_path)
     fake = FakeDuckdb(pd.DataFrame(OVERTURE_FRAME))
     monkeypatch.setitem(sys.modules, "duckdb", fake)
@@ -751,9 +773,9 @@ def stand_in(mp, name: str, **attrs) -> None:
 
 @pytest.fixture(scope="module")
 def build_distances():
-    pytest.importorskip("shapely")
-    pytest.importorskip("pandas")
-    np = pytest.importorskip("numpy")
+    need("shapely")
+    need("pandas")
+    np = need("numpy")
 
     class SimpleHandler:
         def __init__(self) -> None:
@@ -783,7 +805,7 @@ def build_distances():
         try:
             spec.loader.exec_module(module)
         except ImportError as error:  # nothing is claimed for a module that does not import
-            pytest.skip(f"build_distances cannot be imported even with stand-ins: {error}")
+            unavailable(f"build_distances cannot be imported even with stand-ins: {error}")
         yield module
 
 
@@ -902,8 +924,8 @@ def test_distances_a_renamed_option_in_the_official_table_stops_the_build(build_
 
 @pytest.fixture(scope="module")
 def build_environment():
-    pytest.importorskip("shapely")
-    pd = pytest.importorskip("pandas")
+    need("shapely")
+    pd = need("pandas")
 
     class GeoDataFrame(pd.DataFrame):
         @classmethod
@@ -920,7 +942,7 @@ def build_environment():
         try:
             spec.loader.exec_module(module)
         except ImportError as error:
-            pytest.skip(f"build_environment cannot be imported even with a stand-in geopandas: {error}")
+            unavailable(f"build_environment cannot be imported even with a stand-in geopandas: {error}")
         yield module
     for name in ("build_map",):  # bound to the stand-in; do not leave it for other tests
         sys.modules.pop(name, None)
@@ -1055,3 +1077,29 @@ def test_environment_outlines_are_held_against_the_official_areas(build_environm
     else:
         with pytest.raises(SystemExit):  # the guard at build_environment.py lines 169-170
             build_environment.checked_outlines(tmp_path, towns)
+
+
+# --- the builder tests must run where they gate publishing --------------------------------------------
+
+def test_a_missing_builder_package_fails_where_the_tests_gate_publishing(monkeypatch):
+    """The job and the push hook demand shapely and openpyxl: without them the suite fails, not skips."""
+    monkeypatch.setenv("HOUSING_REQUIRE_BUILDER_DEPS", "1")
+    with pytest.raises(pytest.fail.Exception, match="no_such_builder_package"):
+        need("no_such_builder_package")
+
+
+def test_a_developer_without_the_builder_packages_still_gets_a_skip(monkeypatch):
+    monkeypatch.delenv("HOUSING_REQUIRE_BUILDER_DEPS", raising=False)
+    with pytest.raises(pytest.skip.Exception):
+        need("no_such_builder_package")
+
+
+def test_the_job_and_the_push_hook_install_the_builder_group_and_demand_it():
+    """Planted fault (17 Dec 2026): both ran the suite without shapely and openpyxl, so 54 tests skipped."""
+    for name in ("scripts/refresh_job.sh", ".githooks/pre-push"):
+        text = (REPO / name).read_text(encoding="utf-8")
+        assert "export HOUSING_REQUIRE_BUILDER_DEPS=1" in text, name
+        assert re.search(r"uv (run|sync)[^\n]*--group builders", text), name
+    project = (REPO / "pyproject.toml").read_text(encoding="utf-8")
+    assert re.search(r"^builders = \[", project, re.M)
+    assert "shapely" not in project.split("[dependency-groups]")[1].split("builders")[0]  # only the builders group has it
