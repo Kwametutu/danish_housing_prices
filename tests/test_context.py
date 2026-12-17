@@ -5,6 +5,7 @@ import pytest
 
 import checks
 import context
+import i18n
 import pipeline
 from test_pipeline import REAL, Fake, checksums
 
@@ -398,3 +399,13 @@ def test_life_expectancy_poverty_and_turnout_come_from_their_tables(published):
         assert found.value.between(low, high).all(), key
     # a turnout is a share of those entitled to vote, never above 100
     assert frame[frame.indicator == "election_turnout"].value.max() <= 100
+
+
+def test_the_home_values_say_that_the_basis_changed_in_2023_in_both_languages():
+    """Statistics Denmark moved to the new public valuations in 2023 and notes a small break in the series, so a
+    change across 2023 is partly a change of basis; the figure's own help text has to say so."""
+    for key in ("home_value_house", "home_value_flat"):
+        indicator = next(i for i in context.INDICATORS if i.key == key)
+        assert "2023" in i18n.t(indicator.help) and "valuations" in i18n.t(indicator.help)
+        with i18n.using("da"):
+            assert "2023" in i18n.t(indicator.help) and "vurderinger" in i18n.t(indicator.help)

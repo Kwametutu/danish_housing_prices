@@ -318,7 +318,10 @@ valuation, within an area and property type, to the official valuation of every 
 The table groups properties by the municipality where the **owner lives**, so a house owned by someone living in
 another municipality counts there, and the figures are for the previous year (2025 in December 2026). It
 answers "what is a typical house worth here"; for what homes sell for, the price per m² above remains the
-measure. The table has no sold prices by single municipality and none by postcode.
+measure. The table has no sold prices by single municipality and none by postcode. From 2023 Statistics Denmark
+uses the new public property valuations and notes a small break in the series that year (Danish documentation,
+"Husholdningernes formue i fast ejendom", accuracy page, "Anden usikkerhed"), so the change from 2022 to
+2023 and after is partly a change of basis.
 
 The sea-flood share is the part of a municipality's land inside the state's **draft** hazard map for
 a once-in-100-years storm surge with the sea level of 2150 under high emissions, existing dikes

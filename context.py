@@ -191,10 +191,10 @@ INDICATORS = [
               mark("Paid every year by the owner on the value of the land, not the building.")),
     Indicator("home_value_house", "homes", mark("Average value of a house"), mark("DKK thousand"), 0, "EJDFOE1",
               300, 30_000, 0.95,
-              mark("Statistics Denmark's estimate of what an average one-family house is worth, for houses owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.")),
+              mark("Statistics Denmark's estimate of what an average one-family house is worth, for houses owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid. From 2023 it uses the new public valuations, so a change across 2023 is partly a change of basis.")),
     Indicator("home_value_flat", "homes", mark("Average value of a flat (in a block of flats)"), mark("DKK thousand"), 0,
               "EJDFOE1", 200, 20_000, 0.95,
-              mark("Statistics Denmark's estimate of what an average flat (in a block of flats) is worth, for flats owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid.")),
+              mark("Statistics Denmark's estimate of what an average flat (in a block of flats) is worth, for flats owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid. From 2023 it uses the new public valuations, so a change across 2023 is partly a change of basis.")),
     Indicator("district_heating", "homes", mark("Homes with district heating"), mark("% of homes"), 1,
               "BOL102", 0, 100, 1.0,
               mark("Heat piped in from a local plant. As registered by owners, so a recent "
