@@ -1,6 +1,7 @@
 """Several areas can be compared with the chosen one, against Denmark and the typical municipality."""
 
 import json
+from pathlib import Path
 
 import pandas as pd
 
@@ -115,3 +116,17 @@ def test_a_price_chart_with_gaps_says_why_the_line_breaks():
     assert not app.exception
     captions = " ".join(c.value for c in app.caption)
     assert "fewer than five sales" in captions and "Dragør" in captions
+
+
+def test_land_tax_history_stops_at_the_2024_reform_and_the_dark_chip_is_readable():
+    import tomllib
+    import views
+    frame = pd.DataFrame({"indicator": ["land_tax"] * 3 + ["income"], "area_code": ["101"] * 4,
+                          "year": [2023, 2024, 2025, 2023], "value": [34.0, 5.1, 5.0, 1.0]})
+    kept = views.comparable(frame)
+    assert sorted(kept[kept.indicator == "land_tax"].year) == [2024, 2025]
+    assert 2023 in set(kept[kept.indicator == "income"].year), "only land tax is cut"
+    colour = tomllib.loads((Path(__file__).resolve().parent.parent / ".streamlit" / "config.toml").read_text())["theme"]["dark"]["primaryColor"]
+    rgb = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    lin = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    assert 1.05 / (0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2] + 0.05) >= 4.5, "white text on the chip"

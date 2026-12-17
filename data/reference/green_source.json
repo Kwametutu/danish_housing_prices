@@ -1,0 +1,10 @@
+{
+  "built": "2026-12-17",
+  "source": "OpenStreetMap contributors (ODbL), via the Overpass API",
+  "kept": {
+    "forest": "3.0 ha and larger",
+    "heath": "3.0 ha and larger",
+    "lake": "5.0 ha and larger, named only",
+    "beach": "all"
+  }
+}

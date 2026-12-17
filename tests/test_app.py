@@ -167,15 +167,16 @@ def test_the_page_says_when_a_newer_quarter_should_be_out():
 def test_filters_narrow_the_list_and_clearing_brings_everyone_back():
     app = open_app("find")
     everyone = len(load().towns)
-    assert f"**{everyone} of {everyone} municipalities**" in text(app)
+    priced = int(finder.table(load(), "0111", 100)["price"].notna().sum())
+    assert f"**{priced} of {everyone} municipalities**" in text(app)
     app.slider(key="budget").set_value(2.0).run()
     app.slider(key="green").set_value(15).run()
     data = load()
-    keep, _ = finder.matches(finder.table(data, "0111", 100), "all", 2.0, 40, 150, 15)
+    keep, _ = finder.matches(finder.table(data, "0111", 100), "all", 2.0, 40, 150, 15, rank_by="price")
     assert 0 < keep.sum() < everyone
     assert f"**{keep.sum()} of {everyone} municipalities**" in text(app)
     app.button[[b.label for b in app.button].index("Clear all filters")].click().run()
-    assert f"**{everyone} of {everyone} municipalities**" in text(app)
+    assert f"**{priced} of {everyone} municipalities**" in text(app)
 
 
 def test_every_match_really_passes_every_filter():

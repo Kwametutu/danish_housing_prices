@@ -8,4 +8,5 @@ toolbarMode = "minimal"
 primaryColor = "#1c64b4"
 
 [theme.dark]
-primaryColor = "#7ab6ff"
+primaryColor = "#3574cc"
+linkColor = "#7ab6ff"

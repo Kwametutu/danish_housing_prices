@@ -255,7 +255,6 @@
  "Danmarks Nationalbank's policy rate": "Danmarks Nationalbanks pengepolitiske rente",
  "Dashboard for home buyers in Denmark": "Overblik for boligkøbere i Danmark",
  "Data": "Data",
- "Data released {day}": "Data offentliggjort {day}",
  "Date": "Dato",
  "Day and night, all year, averaged over ten years.": "Dag og nat, hele året, gennemsnit over ti år.",
  "Day care": "Dagtilbud",
@@ -1031,5 +1030,7 @@
  "| {rate:.2f}% ({words}) | {payment:,.0f} | {share:.0%} |": "| {rate:.2f} % ({words}) | {payment:,.0f} | {share:.0%} |",
  "°C": "°C",
  "µg per m³": "µg pr. m³",
- "† Few sales (faded): fewer than {count} homes sold in the year, so treat the price with caution.": "† Få salg (lysere farve): færre end {count} boliger solgt i året, så tag prisen med forbehold."
+ "† Few sales (faded): fewer than {count} homes sold in the year, so treat the price with caution.": "† Få salg (lysere farve): færre end {count} boliger solgt i året, så tag prisen med forbehold.",
+ " That level has already been reached: DMI measured **{mean:.1f} °C** on average from {first} to {last}.": " Det niveau er allerede nået: DMI målte **{mean:.1f} °C** i gennemsnit fra {first} til {last}.",
+ "Prices released {day}": "Priser offentliggjort {day}"
 }
