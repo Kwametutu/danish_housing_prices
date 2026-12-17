@@ -30,3 +30,30 @@ def test_the_planted_fault_is_caught(monkeypatch):
         assert "tiles" in str(error)
     else:
         raise AssertionError("a lost rule was not noticed")
+
+
+def _contrast(foreground: str, background: tuple[int, int, int]) -> float:
+    def light(rgb):
+        lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (v / 255 for v in rgb)]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    mine = light(tuple(int(foreground[i:i + 2], 16) for i in (1, 3, 5)))
+    other = light(background)
+    return (max(mine, other) + 0.05) / (min(mine, other) + 0.05)
+
+
+def test_the_chosen_segment_text_reads_at_4_5_to_1_in_both_themes():
+    """The primary colour that gives the chip white text (4.6:1) is only 3.89:1 as text on the dark page, so the
+    chosen language and the chosen segments take their own text colour (measured live on 17 December 2026: dark page
+    rgb(23, 22, 20))."""
+    rule = re.search(r"""\[data-variant=['"]?segmented_control['"]?\]\[aria-checked=['"]?true['"]?\] p\s*\{[^}]*"""
+                     r"""color:\s*light-dark\((#\w{6}),\s*(#\w{6})\)""", theme.CSS)
+    assert rule, "no text colour for the chosen segment"
+    assert _contrast(rule.group(1), (255, 255, 255)) >= 4.5 and _contrast(rule.group(2), (23, 22, 20)) >= 4.5
+    assert _contrast("#3574cc", (23, 22, 20)) < 4.5, "the primary colour alone fails, which is why the rule exists"
+
+
+def test_no_text_is_under_11_px_at_phone_width():
+    """The header chips were 0.66rem (10.56 px) on a phone."""
+    phone = theme.CSS[theme.CSS.index("@media (max-width: 640px)"):theme.CSS.index("@media (max-width: 360px)")]
+    sizes = [float(n) * 16 for n in re.findall(r"font-size:\s*(\d*\.?\d+)rem", phone)]
+    assert sizes and min(sizes) >= 11, sorted(sizes)[:3]
