@@ -12,6 +12,7 @@ import area_profile
 import checklist
 import climate
 import context
+import device
 import housing
 import i18n
 import theme
@@ -131,15 +132,7 @@ def base_choice(where) -> str:
 
 def map_width() -> int:
     """About how wide a map will be on this reader's screen: a phone, a tablet or a computer."""
-    try:
-        agent = (st.context.headers.get("User-Agent") or "").lower()
-    except Exception:  # outside a running page there are no headers
-        agent = ""
-    if "iphone" in agent or ("android" in agent and "mobile" in agent):
-        return 340
-    if "ipad" in agent or "tablet" in agent or "android" in agent:
-        return 640
-    return 700
+    return device.map_width()
 
 
 def frame_of(geometry: dict, width: int | None = None, height: int = 600) -> tuple[dict, float]:

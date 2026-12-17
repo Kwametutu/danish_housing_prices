@@ -6,8 +6,10 @@ is none of them takes violet or green, and the chosen area on a map is outlined 
 """
 
 import base64
+import datetime as dt
 import html
 import math
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +17,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
+import device
 import i18n
 import see
 from i18n import mark, t
@@ -66,7 +69,7 @@ CSS = """<style>
 .hero { background-color: #0f1b2a;
   background-image: linear-gradient(115deg, #0f1b2a 0%, #16406b 58%, #17624c 100%);
   color: #fff; border-radius: 16px; padding: 1.25rem 1.5rem 1.2rem; }
-.hero .kicker { color: #8fd9b0; font-size: .74rem; font-weight: 700; letter-spacing: .09em;
+.hero .kicker { color: #8fd9b0; font-size: .78rem; font-weight: 700; letter-spacing: .09em;
   text-transform: uppercase; margin-bottom: .3rem; }
 .hero h1 { color: #fff !important; font-size: 1.9rem !important; line-height: 1.2; margin: 0; padding: 0; }
 .hero p { color: #e4f0fa; margin: .35rem 0 0; font-size: .98rem; }
@@ -103,7 +106,7 @@ CSS = """<style>
 /* The menu, top row: four sections as tabs on one line, the open one underlined. */
 .st-key-section, .st-key-section [data-testid='stButtonGroup'] { width: 100% !important; }
 .st-key-section [data-testid='stButtonGroup'] > div { display: grid !important; gap: 0;
-  width: 100% !important; max-width: none !important; grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100% !important; max-width: none !important; grid-template-columns: repeat(5, minmax(0, 1fr));
   border-bottom: 1px solid rgba(128,128,128,.35); }
 .st-key-section [data-testid='stButtonGroup'] button { width: 100%; justify-content: center;
   margin: 0 !important; border: 0 !important; border-radius: 0 !important; min-height: 3rem;
@@ -192,9 +195,12 @@ CSS = """<style>
 .key span.mid::before { width: .6rem; height: .6rem; border-radius: 0; background: currentColor;
   transform: rotate(45deg); }
 /* Four cards in a row need a wide screen; a tablet gets two. */
-/* The chosen segment (the language, a choice of reference) is text in the primary colour, 3.89:1 on the dark page;
+/* The chosen segment or pill (the language, a choice of reference, a topic) and a slider's value are text in the primary colour, 3.89:1 on the dark page;
    the primary colour stays as it is because white text on the chip needs it to be darker. */
-button[data-variant='segmented_control'][aria-checked='true'] p { color: light-dark(#1c64b4, #7ab6ff) !important; }
+button[data-variant][aria-checked='true'] p, [data-testid='stSliderThumbValue'] p {
+  color: light-dark(#1c64b4, #7ab6ff) !important; }
+/* ...but a chosen page pill is a white label on its blue pill, which the rule above would turn blue on blue. */
+.st-key-view button[data-variant='segmented_control'][aria-checked='true'] p { color: #fff !important; }
 @media (max-width: 900px) {
   .foot .columns { grid-template-columns: 1fr 1fr; }
   .foot .columns > div:first-child { grid-column: 1 / -1; }
@@ -207,6 +213,10 @@ button[data-variant='segmented_control'][aria-checked='true'] p { color: light-d
   .st-key-section [data-testid='stButtonGroup'] button * { font-size: .8rem; white-space: nowrap;
     line-height: 1.25; margin: 0; }
   .st-key-section [data-testid='stIconMaterial'] { font-size: 1.25rem !important; }
+  /* Five sections: three above two, so that the longest name still has room. */
+  .st-key-section [data-testid='stButtonGroup'] > div { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .st-key-section [data-testid='stButtonGroup'] > div > button:nth-child(-n+3) { grid-column: span 2; }
+  .st-key-section [data-testid='stButtonGroup'] > div > button:nth-child(n+4) { grid-column: span 3; }
   .st-key-view [data-testid='stButtonGroup'] > div { gap: .35rem; }
   .st-key-view [data-testid='stButtonGroup'] button { padding: .15rem .6rem; }
   .st-key-view [data-testid='stButtonGroup'] button * { font-size: .8rem; }
@@ -235,13 +245,52 @@ button[data-variant='segmented_control'][aria-checked='true'] p { color: light-d
   [data-testid='stMetricValue'] { font-size: 1.3rem; }
   .tiles { grid-template-columns: 1fr; }
   [data-testid='stMarkdownContainer'] table { font-size: .8rem; width: 100%; }
-  [data-testid='stMarkdownContainer'] :is(th, td) { padding: .25rem .3rem; }
+  /* A long word (Danish compounds, dates) breaks rather than widen the table past the screen. */
+  [data-testid='stMarkdownContainer'] :is(th, td) { padding: .25rem .3rem; overflow-wrap: anywhere; }
 }
 /* The narrowest phones: the longest section name must still fit its tab. */
 @media (max-width: 360px) {
   .st-key-section [data-testid='stButtonGroup'] button { padding-left: .15rem; padding-right: .15rem; }
   .st-key-section [data-testid='stButtonGroup'] button * { font-size: .72rem !important; }
+  /* The three sides, one to a row: "Environmental" does not fit a third of the width at this size. */
+  .hero .sides { grid-template-columns: 1fr; }
+  .hero .sides > div { flex-direction: row; }
+  .hero .sides b { width: 2.4rem; height: 2.6rem; flex: none; }
+  .hero .sides span { text-align: left; align-self: center; padding: .3rem .6rem; }
+  .hero .sides strong { text-align: left; }
 }
+/* A finger needs 44 px: every control is at least that high, and the small help marks reach it with padding that
+   takes no room. */
+@media (pointer: coarse), (max-width: 1024px) {
+  [data-testid='stButtonGroup'] button, [data-testid^='stBaseButton'], [data-testid='stPopover'] button,
+  [data-testid='stNumberInputStepDown'], [data-testid='stNumberInputStepUp'] { min-height: 44px; min-width: 44px; }
+  .st-key-view [data-testid='stButtonGroup'] button { min-height: 44px; }
+  [data-testid='stSelectbox'] [role='group'], [data-testid='stSelectbox'] input,
+  [data-testid='stMultiSelect'] [role='group'], [data-testid='stMultiSelect'] input,
+  [data-testid='stNumberInputField'], [data-testid='stNumberInputContainer'] { min-height: 44px; }
+  [data-testid='stSelectbox'] button, [data-testid='stMultiSelect'] button { min-width: 44px; min-height: 44px; }
+  /* A slider's handle is a 12 px dot (the only element of it that is positioned by its own style); a finger
+     can take hold of it 16 px around, and of the track at 44 px. */
+  [data-testid='stSlider'] [data-orientation='horizontal'] { min-height: 44px; }
+  [data-testid='stSlider'] div[data-rac][style*='position: absolute']::after { content: ''; position: absolute;
+    inset: -16px; }
+  [data-testid='stRadioOption'], [data-testid='stCheckbox'] label { min-height: 44px; align-items: center;
+    padding-right: .5rem; }
+  [data-testid='stExpander'] summary { min-height: 44px; align-items: center; }
+  [data-testid='stTooltipHoverTarget'] button { box-sizing: content-box; padding: 14px; margin: -14px; }
+}
+/* A table on a phone: wrapped headings and rows, a bar behind the figure, the chosen area shaded. */
+.ptable { --bar: rgba(37,125,224,.22); margin: .3rem 0 .6rem; overflow-y: auto; overflow-x: hidden; }
+.ptable table { width: 100%; table-layout: auto; border-collapse: collapse; font-size: .82rem; }
+.ptable :is(th, td) { padding: .3rem .35rem; overflow-wrap: anywhere; vertical-align: top;
+  border-bottom: 1px solid rgba(128,128,128,.25); }
+/* A grey that suits both themes: the pop-up of "More columns" is outside the page, where light-dark() cannot tell. */
+.ptable th { background: rgba(128,128,128,.2); text-align: right;
+  font-weight: 650; line-height: 1.2; }
+.ptable td { text-align: right; font-variant-numeric: tabular-nums; }
+.ptable :is(th, td):first-child { text-align: left; width: 34%; }
+.ptable tr.area td { background-color: rgba(37,125,224,.16); font-weight: 650; }
+.ptable tr.other td { background-color: rgba(244,114,48,.16); }
 </style>"""
 
 
@@ -336,7 +385,9 @@ def section(title: str, domain: str = "money", icon: str = "") -> None:
 
 
 # A map leaves this much room under it for its colour bar: numbered breaks, then the title.
-MAP_MARGIN = {"l": 8, "r": 8, "t": 16, "b": 84}  # room for the tips of Skagen and Bornholm
+# The bar's own height, its numbered breaks and the title: 39 px and 15 px a line of the title (see ``legend_bar``).
+MAP_MARGIN = {"l": 8, "r": 8, "t": 16, "b": 100}  # room for the tips of Skagen and Bornholm; for a title of 4 lines
+TITLE_CHARS = 36  # a line of the colour bar's title, 12 px type: about 230 px, which a 320 px screen holds
 
 
 def scale_ends(values, steps: int = 4) -> tuple[float, float, list[float]]:
@@ -369,7 +420,7 @@ def legend_bar(title: str, suffix: str = "", values=None) -> dict:
     bar = {"orientation": "h", "thickness": 12, "len": 0.85, "x": 0.5, "xanchor": "center",
            "y": 0, "yanchor": "top", "ypad": 8, "nticks": 6, "ticks": "outside", "ticklen": 4,
            "ticksuffix": i18n.localise("0" + suffix)[1:], "tickfont": {"size": 12},
-           "title": {"text": title, "side": "bottom", "font": {"size": 12}}}
+           "title": {"text": "<br>".join(textwrap.wrap(title, TITLE_CHARS)), "side": "bottom", "font": {"size": 12}}}
     if values is not None and len(values):
         _, _, ticks = scale_ends(values)
         bar["tickmode"] = "array"
@@ -459,6 +510,8 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
     links : tuple, optional
         Columns that hold addresses, drawn as a link reading "Open".
     """
+    if device.phone():
+        return phone_table(frame, formats, shade=shade, bars=bars, height=height, links=links)
     config = {}
     for place, column in enumerate(frame.columns):
         pin = place == 0  # the row's name stays in view when the table scrolls sideways
@@ -491,6 +544,88 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
         shown, hide_index=True, column_config=config, width="stretch",
         height=height or min(38 + 35 * len(frame), 38 + 35 * 18),
         **({"key": select[0], "on_select": select[1], "selection_mode": "single-row"} if select else {}))
+
+
+# How many columns of figures a phone's table shows beside the row's name: the name takes a third of the
+# width and each figure a sixth, so a heading that wraps over two lines still stands over its own column.
+PHONE_UNITS = 4
+
+
+def _phone_cell(value, column: str, formats: dict[str, str], links: tuple[str, ...]) -> str:
+    """One cell of a phone table: a figure in the reader's separators, a link read "Open", or text."""
+    if value is None or (not isinstance(value, str) and pd.isna(value)):
+        return "—"
+    if column in links:
+        link = str(value)
+        return (f'<a href="{html.escape(link)}" target="_blank" rel="noopener">{html.escape(t("Open"))}</a>'
+                if link.startswith(("http://", "https://")) else "—")
+    if isinstance(value, (pd.Timestamp, dt.date)):
+        return html.escape(i18n.day(value.date() if isinstance(value, pd.Timestamp) else value))
+    if isinstance(value, (int, float, np.integer, np.floating)) and not isinstance(value, bool):
+        shape = formats.get(column)
+        if shape and "%" in shape:
+            return html.escape(i18n.localise(shape % value))
+        if shape == "localized" and float(value).is_integer():
+            return html.escape(i18n.number(float(value)))
+        return html.escape(_number(value))
+    return html.escape(str(value))
+
+
+def phone_table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: dict[int, str] | None = None,
+                bars: dict[str, tuple[float, float]] | None = None, height: int | None = None,
+                links: tuple[str, ...] = ()) -> None:
+    """A table drawn to a phone's width: headings wrap, rows wrap, and nothing scrolls sideways.
+
+    The row's name and the first columns of figures are shown; the other columns are one tap away
+    under "More columns", in sets that each repeat the name. A phone cannot sort it: the page's
+    caption says so (``hint``). A bar column is drawn as a bar behind the figure.
+    """
+    formats, bars, shade = formats or {}, bars or {}, shade or {}
+    first, others = frame.columns[0], list(frame.columns[1:])
+    sets, current, used = [], [], 0
+    for column in others:
+        longest = frame[column].astype(str).str.len().max() if len(frame) else 0
+        units = 2 if (not pd.api.types.is_numeric_dtype(frame[column]) and longest > 12) else 1
+        if current and used + units > PHONE_UNITS:
+            sets.append(current)
+            current, used = [], 0
+        current.append(column)
+        used += units
+    if current or not sets:
+        sets.append(current)
+    scroll = f' style="max-height:{height}px"' if height and len(frame) > 18 else ""
+
+    def draw(columns: list[str]) -> None:
+        shown = [first, *columns]
+        head = "".join(f"<th scope='col'>{html.escape(str(c))}</th>" for c in shown)
+        rows = []
+        for place, (_, row) in enumerate(frame.iterrows()):
+            cells = []
+            for c in shown:
+                style = ""
+                if c in bars and not pd.isna(row[c]):
+                    low, high = bars[c]
+                    share = 0 if high == low else max(0, min(100, 100 * (row[c] - low) / (high - low)))
+                    if share >= 1:  # a bar of nothing would still leave a hairline
+                        style = (f' style="background:linear-gradient(var(--bar),var(--bar)) no-repeat;'
+                                 f'background-size:{share:.0f}% 100%"')
+                cells.append(f"<td{style}>{_phone_cell(row[c], c, formats, links)}</td>")
+            rows.append(f'<tr class="{shade.get(place, "")}">{"".join(cells)}</tr>')
+        st.markdown(f'<div class="ptable"{scroll}><table><thead><tr>{head}</tr></thead>'
+                    f'<tbody>{"".join(rows)}</tbody></table></div>', unsafe_allow_html=True)
+
+    if any(pd.api.types.is_numeric_dtype(frame[c]) and frame[c].isna().any() for c in frame.columns):
+        st.caption(t("A blank cell means no figure is published."))
+    draw(sets[0])
+    if len(sets) > 1:
+        with st.popover(t("More columns"), width="stretch"):
+            for columns in sets[1:]:
+                draw(columns)
+
+
+def hint(desktop: str, phone: str, **values) -> str:
+    """A table's one-line instruction in the reader's language: how to sort on a computer, or how it reads on a phone."""
+    return t(phone, **values) if device.phone() else t(desktop, **values)
 
 
 def figures(figure: go.Figure) -> None:
@@ -594,4 +729,7 @@ def plot(figure: go.Figure, height: int, *, table: bool = True, **layout) -> Non
     st.plotly_chart(figure, config={"displayModeBar": False})
     if table and found is not None:
         with st.expander(t("Show as a table")):
-            st.dataframe(found, hide_index=True, height=min(38 + 35 * len(found), 320))
+            if device.phone():
+                phone_table(found, height=320)
+            else:
+                st.dataframe(found, hide_index=True, height=min(38 + 35 * len(found), 320))
