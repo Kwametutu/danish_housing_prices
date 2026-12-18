@@ -4,6 +4,7 @@
 municipalities with each other: it does not say that a goal is met anywhere.
 """
 
+import html
 import textwrap
 
 import pandas as pd
@@ -15,6 +16,7 @@ import context
 import i18n
 import nature
 import sdg
+import sdg_progress
 import theme
 from i18n import mark, t
 
@@ -35,6 +37,28 @@ RULES = (
          "four fifths of a goal's measures to get a score for that goal, and four fifths of the scored "
          "goals to get an index."),
 )
+ARROWS = {
+    "on_track": mark("On track"), "improving": mark("Moderately improving"),
+    "stagnating": mark("Stagnating"), "decreasing": mark("Decreasing"),
+}
+PROGRESS = (
+    mark("For each measure we compare its score in the first year of its history with the score in the last "
+         "year, on the scale of the index. The gain needed to reach 100 by 2030 is the required rate; the gain "
+         "made so far, per year, is the observed rate."),
+    mark("On track: the observed rate is at least the required one, or the score is already 100. Moderately "
+         "improving: at least half of the required rate. Stagnating: less than half, or no gain. Decreasing: "
+         "the score fell."),
+    mark("A goal's arrow is the average of the arrows of its measures that have a yearly history, rounded up "
+         "at the half, and is shown only when at least two of them do."),
+    mark("This follows the Sustainable Development Report 2024 (annex, printed pages 74-75) with three "
+         "differences: the history starts in 2016, or in 2018 for measures averaged over three years, not "
+         "in 2015; the best level is the one used for the index, not the report's green threshold; and "
+         "every year is scored on today's scale, so a change in score is a change in the figure."),
+)
+PROGRESS_LIMIT = mark(
+    "The arrow rests on the first and the last year only, so one unusual year moves it. Counting every year "
+    "instead changes about one arrow in five, mostly by one step. Measures with no yearly history, such as "
+    "nature and air quality, have no arrow, and a goal whose measures have none has none.")
 LIMITS = mark(
     "Several measures describe inputs, such as class size, rather than results. A few overlap: forest is "
     "part of nature, and burglary is part of all offences. Wind and solar power count the capacity that "
@@ -43,11 +67,12 @@ LIMITS = mark(
     "not that the goal is met.")
 
 
-def plain_table(frame: pd.DataFrame, decimals: dict[str, int | None] | None = None) -> None:
+def plain_table(frame: pd.DataFrame, decimals: dict[str, int | None] | None = None, markup: bool = False) -> None:
     """A table that wraps to the screen, so that a phone never scrolls it sideways.
 
     Numbers are right-aligned and written with the reader's separators; a missing one is a dash.
-    A column given ``None`` holds text that is already written, and is right-aligned too.
+    A column given ``None`` holds text that is already written, and is right-aligned too. With ``markup``
+    a cell may hold the markup of ``arrow_text``.
     """
     decimals = decimals or {}
 
@@ -62,7 +87,7 @@ def plain_table(frame: pd.DataFrame, decimals: dict[str, int | None] | None = No
     align = "|" + "|".join("---:" if c in decimals else ":---" for c in frame.columns) + "|"
     body = ["| " + " | ".join(cell(c, v) for c, v in zip(frame.columns, row)) + " |"
             for row in frame.itertuples(index=False)]
-    st.markdown("\n".join([head, align, *body]))
+    st.markdown("\n".join([head, align, *body]), unsafe_allow_html=markup)
 
 
 def scored_goals(data) -> list[int]:
@@ -206,6 +231,51 @@ def left_out(data) -> None:
                  "The index therefore says nothing about the goals marked No."))
 
 
+# The four arrows of the SDG Dashboards: a disc in the report's traffic-light colours with an arrow that
+# turns from up (on track) through up-right and right to down. The word always stands beside it, so
+# colour is never the only signal.
+DISC = {"on_track": ("#2e7d32", "#ffffff", -90), "improving": ("#f2b705", "#1f1f1f", -45),
+        "stagnating": ("#e8730c", "#ffffff", 0), "decreasing": ("#c62828", "#ffffff", 90)}
+
+
+def arrow_svg(arrow: str) -> str:
+    fill, ink, angle = DISC[arrow]
+    return (f'<svg role="img" aria-label="{html.escape(t(ARROWS[arrow]))}" width="20" height="20" '
+            f'viewBox="0 0 20 20" style="vertical-align:-5px;margin-right:6px">'
+            f'<circle cx="10" cy="10" r="10" fill="{fill}"/>'
+            f'<g transform="rotate({angle} 10 10)" fill="none" stroke="{ink}" stroke-width="2.2" '
+            f'stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10h11M11 5.5l4.5 4.5-4.5 4.5"/></g></svg>')
+
+
+def arrow_text(arrow: str) -> str:
+    return f"{arrow_svg(arrow)}{html.escape(t(ARROWS[arrow]))}"
+
+
+def progress_of(data, code: str, level: str) -> pd.DataFrame:
+    table = data.sdg_progress
+    return table[(table.area_code == code) & (table.level == level)].set_index("key")
+
+
+def progress(data, pick) -> None:
+    """One arrow for each goal that has enough measures with a yearly history."""
+    mine = progress_of(data, pick.area, "goal")
+    rows = []
+    for goal in scored_goals(data):
+        have = mine.loc[str(goal)] if str(goal) in mine.index else None
+        rows.append({
+            t("Goal"): goal_name(goal),
+            t("Progress"): arrow_text(have.arrow) if have is not None else None,
+            t("Based on"): t("{measures} of {all} measures", measures=int(have.measures), all=int(have.of))
+            if have is not None else None,
+        })
+    if mine.empty:
+        st.caption(t("Progress is calculated for each municipality. Pick one under Area."))
+        return
+    plain_table(pd.DataFrame(rows), {t("Progress"): None, t("Based on"): None}, markup=True)
+    st.caption(t("Arrows compare the gain so far with the gain needed to reach the best level by 2030. "
+                 "A dash: fewer than two measures of the goal have a yearly history."))
+
+
 @st.fragment
 def behind(data, pick) -> None:
     """The measures behind one goal for the chosen municipality; picking reruns only this panel."""
@@ -228,7 +298,11 @@ def behind(data, pick) -> None:
     if frame.empty or pick.area not in set(data.sdg_scores.area_code):
         st.caption(t("No figures for this area."))
         return
-    plain_table(frame, {t("Value"): None, t("Score"): 0})
+    moves = progress_of(data, pick.area, "indicator")
+    frame[t("Progress")] = [
+        f"{arrow_text(moves.arrow[k])} ({int(moves.start_year[k])}-{int(moves.end_year[k])})" if k in moves.index else None
+        for k in data.sdg_dim[(data.sdg_dim.goal == goal) & (data.sdg_dim.status == "used")].key]
+    plain_table(frame, {t("Value"): None, t("Score"): 0, t("Progress"): None}, markup=True)
     st.caption(t("Score 100: as good as the best level; 0: as low as the worst 2.5% of municipalities. A dash: "
                  "no figure is published."))
 
@@ -272,6 +346,8 @@ def draw(data, pick) -> None:
         goal_chart(data, pick)
     else:
         st.caption(t("The scores are calculated for each municipality. Pick one under Area."))
+    theme.section(t("Progress towards 2030"), "nature", "trending_up")
+    progress(data, pick)
     theme.section(t("What the index leaves out"), "nature", "rule")
     left_out(data)
     theme.section(t("Behind the score"), "nature", "list_alt")
@@ -281,5 +357,7 @@ def draw(data, pick) -> None:
     with st.expander(t("How the index is made")):
         st.markdown("\n".join(f"- {t(rule)}" for rule in RULES))
         st.markdown(t(LIMITS))
+        st.markdown("\n".join(f"- {t(rule)}" for rule in PROGRESS))
+        st.markdown(t(PROGRESS_LIMIT))
         bounds(data)
         st.caption(t(SOURCES))

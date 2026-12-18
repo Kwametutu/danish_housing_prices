@@ -32,6 +32,7 @@ import market
 import postcodes
 import reference
 import sdg
+import sdg_progress
 import waste
 import weather
 
@@ -39,6 +40,7 @@ FACTS = ("fact_housing_prices.csv", "fact_square_metre_prices.csv")
 AREA_FACTS, ECONOMY = "fact_area_indicators.csv", "fact_economy.csv"
 TAX_RATES = "fact_tax_rates.csv"
 SDG_DIM, SDG_FACT = "dim_sdg_indicator.csv", "fact_sdg_scores.csv"
+SDG_PROGRESS = "fact_sdg_progress.csv"
 HOME_STOCK = context.HOME_STOCK
 WEATHER, OUTLOOK = "fact_weather_years.csv", "fact_climate_outlook.csv"
 # From DMI's Climate Atlas, which is published about once a year (scripts/build_outlook.py).
@@ -104,6 +106,8 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     gold[TAX_RATES] = context.tax_rates(raw, every_area)
     gold[HOME_STOCK] = context.home_stock(raw, every_area)
     gold[history.FACT] = history.build(raw, every_area)
+    gold[SDG_PROGRESS] = sdg_progress.build(
+        gold[history.FACT], gold[SDG_DIM], set(towns.area_code[towns.level == "municipality"]))
     held = lambda table: [raw[n] for n in postcodes.FILES if n.startswith(table)]
     gold[postcodes.FACT] = postcodes.shape(held("bm011"), held("bm021"))
     gold[postcodes.DIM] = postcodes.areas(
@@ -278,6 +282,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         context.check_home_stock(gold[HOME_STOCK], municipalities)
         history.check(gold[history.FACT], gold[AREA_FACTS], municipalities)
         sdg.check(gold[SDG_DIM], gold[SDG_FACT], municipalities)
+        sdg_progress.check(gold[SDG_PROGRESS], municipalities)
         postcodes.check(gold[postcodes.FACT])
         distances.check(gold[distances.FACT], gold[postcodes.DIM])
         for spec in (reference.DISTANCES, reference.OUTLOOK):

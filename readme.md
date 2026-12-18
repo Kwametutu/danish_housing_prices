@@ -141,7 +141,21 @@ answers are asked without the sexes apart because a year-by-year question with t
 limit of a million cells. Life expectancy (HISBK) is pooled over five years and its history is named by
 the last year of each window.
 
-### What stops a publication
+### Progress towards 2030
+
+`sdg_progress.py` gives each scored measure with a yearly history, and each goal with at least two such
+measures, one of four arrows (`fact_sdg_progress.csv`): on track, moderately improving, stagnating or
+decreasing. It is the four-arrow rule of the Sustainable Development Report 2024 (annex, printed pp. 74-75):
+the gain per year since the first year of the history is compared with the gain per year that would reach a
+score of 100 by 2030, with 50% of it as the line between "stagnating" and "moderately improving". Three
+departures were accepted by the owner on 18 December 2026: the history starts in 2016 (2018 for the measures
+pooled over three years), not 2015; the best level is the index's own (the five best municipalities or a WHO
+limit), not the report's green threshold; and every year is scored on today's bounds. A goal's arrow is the
+rounded mean of its measures' arrows (our rule; the report does not say). The arrows are drawn as coloured
+discs (`sdg_view.arrow_svg`) with the word beside them. Counting every year instead of the first and the
+last changes 21% of the arrows, 96% of those by one step (`sdg_progress.by_slope`, held by a test).
+
+## What stops a publication
 
 - A file that is empty, a web page, or missing a column.
 - A value that is not a number, a figure given twice, or an implausible figure.
