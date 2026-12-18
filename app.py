@@ -57,7 +57,7 @@ with reloads.LOCK:
     reloads.stamp(_OURS)
 
 i18n.start()
-st.set_page_config(page_title=i18n.t("SEE before you buy a home in Denmark"), page_icon=":material/home_work:",
+st.set_page_config(page_title=i18n.t("Denmark, seen three ways | SEE"), page_icon=":material/insights:",
                    layout="wide")
 st.html(theme.CSS)
 

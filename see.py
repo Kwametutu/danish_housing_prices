@@ -7,11 +7,11 @@ from i18n import mark
 
 # side -> (name, colour that white text reads on, what it covers here, its groups of measures)
 SIDES = {
-    "social": (mark("Social"), "#6a4bd6", mark("Schools, day care, health care, safety and commuting"),
+    "social": (mark("Social"), "#6a4bd6", mark("Health, education, safety, equality and daily life"),
                ("daily", "people")),
-    "environmental": (mark("Environmental"), "#157a41", mark("Flood risk, nature, air, weather and energy"),
+    "environmental": (mark("Environmental"), "#157a41", mark("Nature, air, climate, energy and flood risk"),
                       ("nature", "climate", "energy")),
-    "economic": (mark("Economic"), "#1d5ea8", mark("Home prices, taxes, monthly cost and local jobs"),
+    "economic": (mark("Economic"), "#1d5ea8", mark("Income, jobs, wealth, taxes and home prices"),
                  ("money", "homes")),
 }
 

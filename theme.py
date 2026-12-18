@@ -316,7 +316,7 @@ def hero(title: str, subtitle: str, facts: tuple[str, ...], compact: bool = Fals
                     unsafe_allow_html=True)
         return
     st.markdown(
-        f'<div class="hero"><div class="kicker">{t("Dashboard for home buyers in Denmark")}</div>'
+        f'<div class="hero"><div class="kicker">{t("A triple-bottom-line view of Denmark's municipalities")}</div>'
         f"<h1>{html.escape(title)}</h1><p>{html.escape(subtitle)}</p>"
         f'<div class="sides">{sides}</div><div class="chips">{chips}</div></div>',
         unsafe_allow_html=True,
