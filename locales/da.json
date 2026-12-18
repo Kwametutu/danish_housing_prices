@@ -1055,5 +1055,19 @@
  "The areas you chose are shaded.": "De valgte områder er farvet.",
  "Higher than: the share of municipalities that are lower, shown as a bar.": "Højere end: andelen af kommuner, der ligger lavere, vist som en søjle.",
  "Lowest land tax first.": "Laveste grundskyld først.",
- "More columns": "Flere kolonner"
+ "More columns": "Flere kolonner",
+ "% of those aged 16-29": "% af de 16-29-årige",
+ "Births": "Fødsler",
+ "Children per woman": "Børn pr. kvinde",
+ "Deaths before 70, adjusted for age": "Dødsfald før 70 år, justeret for alder",
+ "Deaths of residents aged 30 to 69 from all causes, averaged over three years and adjusted for age. A small municipality has few such deaths, so its figure moves from one period to the next; read the trend rather than one year.": "Dødsfald blandt indbyggere på 30 til 69 år af alle årsager, som gennemsnit over tre år og justeret for alder. En lille kommune har få sådanne dødsfald, så tallet svinger fra en periode til den næste; læs udviklingen frem for ét år.",
+ "Deaths over the residents, averaged over three years and adjusted so that every area is read as if it had the age of the whole country. Without the adjustment, an area of old residents always shows more deaths.": "Dødsfald i forhold til indbyggerne, som gennemsnit over tre år og justeret, så alle områder læses, som om de havde hele landets alderssammensætning. Uden justeringen viser et område med mange ældre altid flere dødsfald.",
+ "Deaths, adjusted for age": "Dødsfald, justeret for alder",
+ "Live births over the residents, averaged over three years. A young area has more births than an old one, which says nothing about how healthy it is.": "Levendefødte i forhold til indbyggerne, som gennemsnit over tre år. Et ungt område har flere fødsler end et gammelt, og det siger intet om, hvor sundt det er.",
+ "Residents aged 16 to 29 who are neither employed nor in education, averaged over three years. A small municipality has few young people, so its share moves from one period to the next.": "Indbyggere på 16 til 29 år, som hverken er i arbejde eller under uddannelse, som gennemsnit over tre år. En lille kommune har få unge, så andelen svinger fra en periode til den næste.",
+ "The total fertility rate: how many children a woman would have in her life if each age kept the year's birth rate, averaged over three years. Left out where Statistics Denmark publishes no figure. About 2.1 keeps a population steady without moves.": "Samlet fertilitet: hvor mange børn en kvinde ville få i sit liv, hvis hver alder beholdt årets fødselsrate, som gennemsnit over tre år. Udeladt, hvor Danmarks Statistik ikke offentliggør et tal. Omkring 2,1 holder en befolkning stabil uden flytninger.",
+ "Young people not working or studying": "Unge uden arbejde eller uddannelse",
+ "children": "børn",
+ "per 100,000 residents aged 30-69 a year": "pr. 100.000 indbyggere på 30-69 år om året",
+ "Each point covers five years ending in that year, so neighbouring points share four of them: read the direction, not one step.": "Hvert punkt dækker fem år, der slutter i det pågældende år, så nabopunkter deler fire af dem: læs retningen, ikke ét skridt."
 }

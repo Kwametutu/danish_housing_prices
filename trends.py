@@ -11,6 +11,9 @@ import theme
 from i18n import t
 
 MIN_YEARS = 3
+# Measures whose every point pools that year with the two before it (vital.py), so that a small
+# municipality's few births, deaths and young people do not swing it.
+THREE_YEARS = {"birth_rate", "fertility", "death_rate", "premature_deaths", "neet"}
 # A count of people is drawn as an index, so that a town and the whole country share a scale.
 INDEXED = {"population"}
 SUBJECT, MEASURE = "trend_subject", "trend_measure"
@@ -136,9 +139,12 @@ def panel(data, pick) -> None:
         rest.append(t("The latest point is the rate set for the following year."))
     if i.key in {"temperature", "rain", "sunshine", "summer_days", "frost_days"}:
         rest.append(t("Each point is one year; the figure in the profile above averages ten years."))
-    if i.key in {"crime", "burglary", "new_homes", "unemployment", "road_injuries"}:
+    if i.key in {"crime", "burglary", "new_homes", "unemployment", "road_injuries", *THREE_YEARS}:
         rest.append(t("Each point is a calendar year (the average of that year and the two before it)."
-                      if i.key == "road_injuries" else "Each point is a calendar year."))
+                      if i.key == "road_injuries" or i.key in THREE_YEARS else "Each point is a calendar year."))
+    if i.key == "life_expectancy":
+        rest.append(t("Each point covers five years ending in that year, so neighbouring points share four of them: "
+                      "read the direction, not one step."))
     if i.key in HOME_COUNTS:
         rest.append(t("Counted on 1 January; the register has no count for 2021 and 2022."))
     st.caption(" ".join([note, *rest, t("Source: Statistics Denmark; weather from DMI." if i.domain == "climate"

@@ -10,6 +10,7 @@ publisher adds and drops categories from year to year, so a total is not compara
 import pandas as pd
 
 import context
+import vital
 import weather
 
 FACT = "fact_area_history.csv"
@@ -39,6 +40,11 @@ def _read(raw: dict[str, str], name: str) -> pd.DataFrame:
     return context._read(raw, context.HISTORY_PREFIX + name)
 
 
+def _by_window_end(wide: pd.DataFrame) -> pd.DataFrame:
+    """A five-year window ("2012:2016") is named by its last year, so that it sits with that year's figures."""
+    return wide.rename(columns=lambda c: int(str(c)[-4:]))
+
+
 # Measures that have no year-by-year history, and why. A new measure is either given a history
 # (``measures`` and ``context.HISTORY_WHEN``) or put here; a test fails until one has been done.
 NO_HISTORY = {
@@ -54,8 +60,7 @@ NO_HISTORY = {
     "bathing": "one season's water quality", "pm25": "modelled for one year",
     "sea_flood": "a flood map, not a series",
     "solar_power": "capacity at one date", "wind_power": "capacity at one date",
-    "life_expectancy": "a five-year pooled figure, so each year overlaps the next",
-    "relative_poverty": "not yet given a yearly history", "election_turnout": "one election, every fourth year",
+    "election_turnout": "one election, every fourth year",
     "sealed_land": "a land-cover map of one year", "intensive_farmland": "a land-cover map of one year",
     "green_per_resident": "a land-cover map of one year",
     "protected_nature": "a register as it stands now, which the municipalities revise",
@@ -110,7 +115,15 @@ def measures(raw: dict[str, str], areas: list[str]) -> dict[str, pd.DataFrame]:
         "nursing_wait": _by_year(_wide(_read(raw, "aed16.csv"))),
         "heat_pumps": (_by_year(_wide(heating, OPVARMNING="VP")) / _by_year(_wide(heating)) * 100),
         "car_density": per(_by_year(_wide(cars, DRIV="20200")), 1000),
+        "relative_poverty": _by_year(_wide(_read(raw, "laby07.csv"))),
+        # Each figure pools five years, so one year overlaps the four before it: read the direction, not a year.
+        "life_expectancy": _by_window_end(_wide(_read(raw, "hisbk.csv"))),
     }
+    # Births, deaths, fertility and young people outside work and school, each pooled over three years.
+    found |= vital.yearly(
+        {"births": _read(raw, "bev107_vital.csv"), "deaths": _read(raw, "fod207.csv"),
+         "fertility": _read(raw, "fod407.csv"), "neet": _read(raw, "neet4.csv")},
+        _read(raw, "folk1a_ages.csv"), int(context._read(raw, "fod207.csv").TID.max()))
     # The headline is the average of the latest three years, so a year is the average of its own
     # and the two before it; a year with fewer than three behind it is left out.
     count = per(_by_year(_wide(injuries)), 1000)

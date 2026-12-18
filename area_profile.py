@@ -19,18 +19,22 @@ AUDIENCES = {
         "school_distance", "crime", "burglary", "nature", "sea_flood", "broadband")),
     "all": (mark("Everything"), ()),
     "families": (mark("Families"), (
-        "nursery_ratio", "kindergarten_ratio", "class_size", "under_18", "crime", "burglary",
-        "road_injuries", "sports", "nature", "gp_distance", "daycare_distance", "school_distance")),
+        "nursery_ratio", "kindergarten_ratio", "class_size", "under_18", "birth_rate", "fertility",
+        "crime", "burglary", "road_injuries", "sports", "nature", "gp_distance", "daycare_distance",
+        "school_distance")),
     "commuters": (mark("Commuters"), (
         "commute", "jobs", "unemployment", "income", "municipal_tax", "broadband",
         "road_injuries", "electric_cars")),
     "retiring": (mark("Retiring"), (
-        "gp_distance", "nursing_wait", "over_65", "crime", "burglary", "land_tax", "bathing",
+        "gp_distance", "nursing_wait", "over_65", "life_expectancy", "crime", "burglary", "land_tax", "bathing",
         "nature", "sunshine")),
     "green": (mark("Green living"), (
         "nature", "forest", "natura", "bathing", "pm25", "district_heating", "oil_gas_heating",
         "electric_cars", "solar_power", "wind_power", "heat_pumps", "protected_nature", "sealed_land",
         "green_per_resident", "no2", "n_deposition")),
+    "health": (mark("Health"), (
+        "life_expectancy", "premature_deaths", "death_rate", "gp_distance", "nursing_wait", "road_injuries",
+        "over_65", "birth_rate", "fertility", "relative_poverty", "neet")),
     "careful": (mark("Costs and risks"), (
         "home_value_house", "home_value_flat", "land_tax", "municipal_tax", "old_homes", "oil_gas_heating",
         "district_heating",
