@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-18T07:20Z",
+  "fetched_at": "2026-12-18T11:20Z",
   "releases": {
     "table_updated": {
       "EJ56": "2026-11-30T08:00:00",
@@ -38,7 +38,7 @@
       "TVANG3": "2026-01-06T08:00:00",
       "UHELDK1": "2026-09-18T08:00:00",
       "DMI": "2025-12-31",
-      "ENERGINET": "2026-11-01"
+      "ENERGINET": "2026-12-01"
     },
     "finans_danmark_released": "2026-12-18",
     "finans_danmark_tables": {
@@ -82,7 +82,7 @@
     "ej56.csv": "488e2e03516b92e450ea1ded92a1493d5fc58447527044236964bc8ecd2babc5",
     "ejdfoe1.csv": "5ef4707a53b60e355684ce014ae18e518956bcf1b686098e03401553f4df53cf",
     "ejen77.csv": "1d4bda25c35bd753c98712dce0c666bf8d3f840579ea7d38801cc53cc0689abf",
-    "energinet_capacity.csv": "9f51c947f365c60d96e65f0f9d6319b1e1f897bda0bc88877f8279bac2b20bdd",
+    "energinet_capacity.csv": "84aa5cc94ce6604ae95fb2dace13f97ac0105dbc6e02f3c6963c7d47eff62f10",
     "erhv2.csv": "6a29906c1b07807c79e442fe469cbefdd5732ede5a247c784dfedb4f5c578a49",
     "folk1a_ages.csv": "dca6eade06c863f331cb6de13bc71c553f37b4162d65c376e3afb09da07cd067",
     "folk1a_before.csv": "b48765e26536d522c4ea85e049b724e4b9033396b498fd90c59986259d9979c1",
