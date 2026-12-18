@@ -36,9 +36,11 @@ def test_an_area_is_named_with_its_group_in_brackets():
     data = views.load(views.data_version())
     labels = [views.option(data, code) for code in data.codes]
     assert len(set(labels)) == len(labels), "two areas would share one name in the list"
-    assert "Aalborg (North Jutland)" in labels
-    assert "Bornholm (municipality)" in labels
-    assert not [label for label in labels if "·" in label]
+    assert "Aalborg (North Jutland) · 851" in labels
+    assert "Bornholm (municipality) · 400" in labels
+    # A municipality's number follows its name, so that the list can be searched by number; wider areas have none.
+    assert [label for label in labels if "·" in label] == [
+        views.option(data, code) for code in data.codes if data.levels[code] == "municipality"]
 
 
 def test_a_link_shared_before_the_brackets_still_opens_its_area():
@@ -62,3 +64,25 @@ def test_no_page_or_chart_shows_a_change_of_minus_or_plus_zero():
                     seen += [str(t) for t in trace.get("text") or [] if isinstance(t, (str, int, float))]
             bad = [line for line in seen if SIGNED_ZERO.search(line)]
             assert not bad, (view, code, bad[:3])
+
+
+def test_a_link_made_before_the_number_was_added_still_opens_the_area():
+    from streamlit.testing.v1 import AppTest
+    data = views.load(views.data_version())
+    app = AppTest.from_file("../app.py", default_timeout=90)
+    app.query_params.update({"area": views.bare_option(data, "851")})
+    app.run()
+    assert not app.exception
+    assert app.selectbox(key="area").value == "851"
+
+
+def test_the_list_can_be_searched_by_municipality_number():
+    data = views.load(views.data_version())
+    assert "· 101" in views.option(data, "101") and "· 851" in views.option(data, "851")
+
+
+def test_a_postcode_finds_the_municipality_where_most_of_its_residents_live():
+    data = views.load(views.data_version())
+    assert views.municipality_of_postcode(data, "2650") == "167"
+    assert views.municipality_of_postcode(data, " 2100 ") == "101"
+    assert views.municipality_of_postcode(data, "0000") is None

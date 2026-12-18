@@ -274,10 +274,11 @@ def test_the_drop_down_names_areas_in_danish_and_the_address_in_english():
     now, language = sys.modules["views"], sys.modules["i18n"]
     data = now.load(now.data_version())
     with language.using("da"):
-        assert now.shown_option(data, "101") == "København (Hovedstadsområdet)"
-        assert now.shown_option(data, "400") == "Bornholm (kommune)"
+        assert now.shown_option(data, "101") == "København (Hovedstadsområdet) · 101"
+        assert now.shown_option(data, "400") == "Bornholm (kommune) · 400"
         assert now.shown_option(data, "07") == "Hele Fyn"
-    assert now.option(data, "101") == "Copenhagen (Greater Copenhagen)"
+    assert now.option(data, "101") == "Copenhagen (Greater Copenhagen) · 101"
+    assert now.bare_option(data, "101") == "Copenhagen (Greater Copenhagen)"
 
 
 def test_a_danish_link_holds_the_english_names_and_opens_the_same_page():
