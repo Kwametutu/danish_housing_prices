@@ -57,7 +57,7 @@ with reloads.LOCK:
     reloads.stamp(_OURS)
 
 i18n.start()
-st.set_page_config(page_title=i18n.t("Denmark, seen three ways | SEE"), page_icon=":material/insights:",
+st.set_page_config(page_title=i18n.t("A multidimensional data-based outlook on Danish municipalities | SEE"), page_icon=":material/insights:",
                    layout="wide")
 st.html(theme.CSS)
 
@@ -150,15 +150,26 @@ if shown:
     if "area" in shown:
         known = {views.option(data, code) for code in data.codes}
         earlier = {views.earlier_option(data, code): code for code in data.codes}
+        earlier |= {views.bare_option(data, code): code for code in data.codes}
         asked = st.query_params.get("area")
         if "area" not in st.session_state and asked not in known:
             st.query_params.pop("area", None)  # an old link keeps its area; a mistyped one does not
             st.session_state["area"] = earlier.get(asked, DEFAULTS["area"])
+        postcodes_listed = views.postcode_entries(data)
+
+        def _open_postcode() -> None:
+            """A postcode was picked from the list: show the municipality where most of its residents live."""
+            picked = st.session_state.get("area", "")
+            if str(picked).startswith(views.POSTCODE):
+                st.session_state["area"] = views.municipality_of_postcode(data, picked[len(views.POSTCODE):])
+
         area = i18n.choose(
-            columns["area"].selectbox, i18n.t("Area"), data.codes, key="area",
-            names=lambda code: views.option(data, code), shown=lambda code: views.shown_option(data, code),
-            persist_state="session",
-            help=i18n.t("Type to search. The list holds {count} municipalities, the wider areas and all of Denmark.",
+            columns["area"].selectbox, i18n.t("Area"), [*data.codes, *postcodes_listed], key="area",
+            names=lambda code: postcodes_listed[code] + " (postcode)" if code in postcodes_listed else views.option(data, code),
+            shown=lambda code: (f"{postcodes_listed[code]} ({i18n.t('postcode')})" if code in postcodes_listed
+                                else views.shown_option(data, code)),
+            persist_state="session", on_change=_open_postcode,
+            help=i18n.t("Type a name, a municipality number or a postcode to search. The list holds {count} municipalities, the wider areas, all of Denmark and every postcode, which opens its municipality.",
                         count=len(data.towns)),
         )
     if "type" in shown:

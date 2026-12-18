@@ -244,18 +244,25 @@ def load(version: str) -> Data:
     )
 
 
-def option(data: Data, code: str) -> str:
-    """An area as listed in a drop-down.
-
-    This text is also what a link to the page holds, so it must not depend on any other
-    choice: a label that changed with the property type sent readers back to Copenhagen.
-    """
+def bare_option(data: Data, code: str) -> str:
+    """An area named as before 18 December 2026, without the municipality number."""
     name = data.names.english(code)
     if data.levels[code] == "municipality":
         # Bornholm is both a municipality and its own group.
         group = "municipality" if data.groups[code] == name else data.groups[code]
         name = f"{name} ({group})"
     return name
+
+
+def option(data: Data, code: str) -> str:
+    """An area as listed in a drop-down, with a municipality's number after its name so that the list
+    can be searched by number (101 finds Copenhagen).
+
+    This text is also what a link to the page holds, so it must not depend on any other
+    choice: a label that changed with the property type sent readers back to Copenhagen.
+    """
+    label = bare_option(data, code)
+    return f"{label} · {code}" if data.levels[code] == "municipality" else label
 
 
 def shown_option(data: Data, code: str) -> str:
@@ -265,7 +272,28 @@ def shown_option(data: Data, code: str) -> str:
     # Bornholm is both a municipality and its own group.
     group = (t("municipality") if data.groups[code] == data.names.english(code)
              else i18n.translated(data.groups[code]))
-    return f"{data.names[code]} ({group})"
+    return f"{data.names[code]} ({group}) · {code}"
+
+
+POSTCODE = "pc:"
+
+
+def postcode_entries(data: Data) -> dict[str, str]:
+    """Every postcode in the data as a drop-down entry, ``pc:2650`` -> ``2650 Hvidovre``.
+
+    A postcode that reaches into two municipalities is listed once, under the name of the one
+    where most of its residents live.
+    """
+    main = data.postcode_areas.sort_values("share", ascending=False).drop_duplicates("postcode")
+    return {f"{POSTCODE}{row.postcode}": row.label for row in main.sort_values("postcode").itertuples()}
+
+
+def municipality_of_postcode(data: Data, postcode: str) -> str | None:
+    """The municipality where most of a postcode's residents live, or None if the postcode is not in the data."""
+    found = data.postcode_areas[data.postcode_areas.postcode == postcode.strip()]
+    if found.empty:
+        return None
+    return found.sort_values("share", ascending=False).area_code.iloc[0]
 
 
 def earlier_option(data: Data, code: str) -> str:
@@ -640,7 +668,7 @@ def header(data: Data) -> None:
     i18n.switch()
     open_page = st.session_state.get("view") or view_of(st.query_params.get("view", "")) or "price"
     theme.hero(
-        t("Denmark, seen three ways"),
+        t("A multidimensional data-based outlook on Danish municipalities"),
         t("Social, environmental and economic measures for every municipality, with trends where the figures allow."),
         (t("{count} municipalities", count=len(data.towns)), t("{count} measures", count=len(context.INDICATORS)),
          t("Trends since {year}", year=context.HISTORY_FIRST), t("Data updated {day}", day=_day(data.updated))),
