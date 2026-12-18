@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-18T12:28Z",
+  "fetched_at": "2026-12-18T16:06Z",
   "releases": {
     "table_updated": {
       "EJ56": "2026-11-30T08:00:00",
@@ -48,7 +48,9 @@
       "TVANG3": "2026-01-06T08:00:00",
       "UHELDK1": "2026-09-18T08:00:00",
       "DMI": "2025-12-31",
-      "ENERGINET": "2026-12-01"
+      "ENERGINET": "2026-12-01",
+      "SOGN1": "2026-02-12T08:00:00",
+      "BY1": "2026-05-21T08:00:00"
     },
     "finans_danmark_released": "2026-12-18",
     "finans_danmark_tables": {
@@ -87,6 +89,7 @@
     "bol102_age.csv": "f4c1ccd120bd9c3a1d0a426e0d365e06a29ad1a04e51689cea06d22f36493f77",
     "bol102_heating.csv": "3cd62091edd749bf04a7db538c0be323d4d58f3a838162d74c1dac7e26191edd",
     "bu43.csv": "4c08f572050a1a0f9c234999ce60e992c9dcd53b9ff55f1adc3969ccb17e347e",
+    "by1_values.json": "33ba68d4984c5534cc224ec200479b5e86aea27f99f0735f902367b924df2505",
     "bygv33.csv": "dc22dd9de96ef38baa74a6ce6c40055690798806b778b443879b637051099ab2",
     "dmi_climate.csv": "d7eda52300af7a7496f2a25a36a2f1be90c4e9d9436e3454647430f99f613dec",
     "dnrentm.csv": "1f7176429ea2234f99747f06c83f820ed9f9cc26075fc91ce0464e3e2dfb5b4e",
@@ -151,9 +154,11 @@
     "neet4.csv": "438031347cbf9a0bc535de3c07cf40bc569ecc478c68e781d1acc8cebb5ac613",
     "nuts_v1_2007_dk.csv": "5206b8b2275665f1513ef45cad96c0c52cfb8303503520fcbf96434d8adb920c",
     "postnr2.csv": "314fb34c252539dc5b94d164feb6a74652f12d81e2c61d09791451eba6dd33f8",
+    "postnr2_values.json": "d9b7bb42a26417fa0b6a9868198f55e61f817034440f3eef4645d61b8fd06061",
     "pris01.csv": "95213b683ec55922d44ee158f75a9ee621dfec913a419e1347163ceda032a796",
     "pskat.csv": "09d47b5606bf1223ba544d6ffd5722fc059656be4acb4cf2dfcfc2a33a1ed37a",
     "ras200.csv": "3e0157b2d156abf666ce8813dbeb829dae60e1df5d2221a03919f6708e5123e3",
+    "sogn1_values.json": "251dd6a35f29edaf2cb8ddd643f0f33c867ffcd707b19902f9e0b8cb5943aa4f",
     "straf11.csv": "2f2bd0b9fa3a7a6a35ec4285052aee1ea636e47ec43f597ed7179c9f65b88e4b",
     "sundaf01.csv": "e79abf775595635e9cb9410f7a1501dc9b9de762e26fd4879f085816782418e8",
     "tvang3.csv": "515edfbd5c9182a474b00dbd2941a71be13f47df518129e7e6c264dabb2fe863",
@@ -187,6 +192,7 @@
     "bol102_age.csv": "e0e192ae354046b8f73719aeed77d9aebee6ffb490f17794917e3a8b52a5b028",
     "bol102_heating.csv": "bfac90bfba94f654c29bd831343e525efbfb9a0e505dd7969ca37da9ef533cbc",
     "bu43.csv": "d3efc89d3ec2dcc730d5eec3c90e70684931e48616b84eaf2a760d071b847267",
+    "by1_values.json": "d281779e658b83ee599effc14549b1c987dd321e91e38e02e46424b0de3a9c5a",
     "bygv33.csv": "1bcc162001f0f830fdef73a0b779d0354874667db98ecd4ac0d07f30c5910a5b",
     "dmi_climate.csv": "668ef364bcbdd66329cc64bc657b35f1173554e10f7a81993094331eee2633af",
     "dnrentm.csv": "e1145f0686f529e255c7b98e306c6e50f0f9a30dc1997998d973d3dba2c2e293",
@@ -251,9 +257,11 @@
     "neet4.csv": "71d6544f96bb1d7a7e6feed33ff1219da7b191e6285aae43de5dec6c86361d07",
     "nuts_v1_2007_dk.csv": "4fc897019861d017ab02acdaed7a1ab109ac8dae05e8c2d8484c886d15adac0d",
     "postnr2.csv": "30d25f6f946d7d03c0b15764ef4c9896a463bc62374a2937e08e3c6f87f2f461",
+    "postnr2_values.json": "98431f9e0c3a7408efa5f48c5cd41f56b815fe5b2bce5fdae103973aad171f9c",
     "pris01.csv": "fae47cebff88fc5b834e1f9170500ae1aaa3b2ca45da5015d71edaa66ca4158c",
     "pskat.csv": "4ce13b11224ecd7dffc3f7a5cb40a7217dd0046b82e6d64b2b4c5d292899ea8c",
     "ras200.csv": "1828d36cdd23fafc49ce752b002947517111248ad01e2d7ec16974727aadd021",
+    "sogn1_values.json": "1ecacb388e392b618182b03e6b82c1e8cc0e4c61671dcb69acb17c4dee8a8ab0",
     "straf11.csv": "91b2fc34ae063a0215078374143c0f45bd2c745e00b7227e486ddd2bc555ffe1",
     "sundaf01.csv": "934b443dab177dcbf4438d7a24f0fffb4a28c7aef6b40113318800df5ff0dd65",
     "tvang3.csv": "6d97f0ab23bea37c06523b21de974410fb4209435879fba2ba2dab5f7fea8d51",

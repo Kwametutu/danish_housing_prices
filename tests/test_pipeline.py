@@ -25,7 +25,7 @@ import pipeline
 
 REPO = Path(__file__).resolve().parent.parent
 REAL = {p.name: p.read_text(encoding="utf-8")
-        for p in (REPO / "tests/fixtures/bronze").iterdir() if p.suffix in (".csv", ".px")}
+        for p in (REPO / "tests/fixtures/bronze").iterdir() if p.suffix in (".csv", ".px", ".json")}
 
 
 def test_no_data_file_is_ignored_by_git():

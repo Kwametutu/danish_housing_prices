@@ -26,7 +26,7 @@ import reloads
 _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
          "checklist", "outlook", "sources", "homes", "distances", "history", "trends", "transport", "sdg",
-         "sdg_progress", "sdg_view", "circular", "waste", "device", "vital", "social")
+         "sdg_progress", "sdg_view", "circular", "waste", "device", "vital", "social", "places")
 with reloads.LOCK:
     reloads.drop_if_stale(_OURS)
 
