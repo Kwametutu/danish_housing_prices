@@ -64,6 +64,15 @@ premature_deaths,people,"Deaths before 70, adjusted for age","per 100,000 reside
 neet,people,Young people not working or studying,% of those aged 16-29,1,NEET4,"Residents aged 16 to 29 who are neither employed nor in education, averaged over three years. A small municipality has few young people, so its share moves from one period to the next."
 relative_poverty,people,Relative poverty,% of residents,1,LABY07,"Residents in households with less than half of the median income. It is a comparison with others in Denmark, not a measure of going without."
 election_turnout,people,Turnout at the municipal election,% of voters,1,KVSTEM1,Share of those entitled to vote who voted in the last election to the municipal council.
+employment_rate,money,People in work,% of those aged 16-64,1,RAS200,"Employed at the end of November, of all residents aged 16 to 64, whatever their origin."
+gender_employment_gap,people,Gap between men's and women's employment,percentage points,1,RAS200,"The difference between the employment rates of men and women aged 16 to 64, without its sign: zero is parity, and a gap in either direction counts the same."
+gender_income_gap,people,Gap between men's and women's income,% of men's income,1,INDKP106,"The difference between the average disposable income of men and of women, as a share of men's, without its sign."
+women_elected,people,Women on the municipal council,% of members elected,1,LIGEDI2,The women's share of the councillors elected at the last municipal election. Equal shares of women and men is 50%.
+cash_benefit_share,money,Adults on cash benefits,"per 1,000 aged 17-64",1,KY044,"People who received cash benefits for a whole year (part years added up), per 1,000 residents aged 17 to 64."
+negative_wealth,money,Residents in debt,% of those aged 18 or over,1,LABY14,Residents whose debts are larger than everything they own.
+median_wealth,money,Typical net wealth,thousand DKK,0,LABY11,"The middle resident's assets minus debts, adjusted for the age of the residents."
+children_support,people,Children and young people with support,% of those aged 0-17,1,BU43,"Those the municipality supports as disadvantaged children and young people, on 31 December."
+immigrants,people,Immigrants,% of residents,1,INDOPH1,Residents born abroad of parents who are not Danish citizens. Their children born in Denmark are not counted.
 temperature,climate,Average temperature,°C,1,DMI,"Day and night, all year, averaged over ten years."
 rain,climate,Rain and snow in a year,mm,0,DMI,"Average over ten years. More rain puts more strain on roofs, drains and basements."
 sunshine,climate,Sunshine in a year,hours,0,DMI,"Hours of bright sunshine, averaged over ten years."

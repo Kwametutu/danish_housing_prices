@@ -17,7 +17,7 @@ Two rules are ours, not SDSN's, and the page says so: a goal is scored only with
 indicators (the owner's decision of 16 December 2026), and the index needs at least 80% of the scored
 goals. A municipality needs at least 80% of a goal's indicators, otherwise that goal is missing.
 
-Only 7 of the 17 goals have three indicators that exist for every municipality, so this is a
+Only 9 of the 17 goals have three indicators that exist for every municipality, so this is a
 partial index, shown with the goals it leaves out. ``build`` is pure; ``check`` holds its output.
 """
 
@@ -94,6 +94,10 @@ CANDIDATES = [
     Candidate("election_turnout", 16, "higher"),
     # Goals with fewer than three indicators: listed so that the page shows what the index leaves out.
     Candidate("relative_poverty", 1, "lower"), Candidate("broadband", 9, "higher"),
+    Candidate("cash_benefit_share", 1, "lower"), Candidate("negative_wealth", 1, "lower"),
+    Candidate("employment_rate", 8, "higher"),
+    Candidate("gender_employment_gap", 5, "lower"), Candidate("gender_income_gap", 5, "lower"),
+    Candidate("women_elected", 5, "higher"),
     Candidate("sea_flood", 13, "lower"), Candidate("bathing", 14, "higher"),
 ]
 # Measured and shown, but not in the index, and why.
@@ -102,6 +106,9 @@ NOT_SCORED = {
     "car_density": "not in the goal list that was approved",
     "death_rate": "it counts the same deaths as deaths before 70, so only those count",
     "birth_rate": "more births is not better or worse for a goal, so it is shown but not scored",
+    "median_wealth": "no goal has a target for the wealth of the middle resident, so it is shown but not scored",
+    "children_support": "more support can mean more need or better reach, so it is shown but not scored",
+    "immigrants": "the share of immigrants is not better or worse for a goal, so it is shown but not scored",
     "fertility": "more children per woman is not better or worse for a goal, so it is shown but not scored",
 }
 

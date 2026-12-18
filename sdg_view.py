@@ -152,7 +152,7 @@ def cards(data, pick) -> None:
 # What each spoke of the radar says, short enough to stand beside the chart on a phone.
 SHORT = {
     1: mark("No poverty"), 2: mark("Zero hunger"), 3: mark("Health"), 4: mark("Education"),
-    5: mark("Gender equality"), 6: mark("Clean water"), 7: mark("Clean energy"), 8: mark("Work and growth"),
+    5: mark("Gender"), 6: mark("Clean water"), 7: mark("Clean energy"), 8: mark("Work and growth"),
     9: mark("Industry"), 10: mark("Equality"), 11: mark("Cities"), 12: mark("Consumption"),
     13: mark("Climate"), 14: mark("Life below water"), 15: mark("Life on land"), 16: mark("Peace and justice"),
     17: mark("Partnerships"),
@@ -177,7 +177,7 @@ def translucent(colour: str, alpha: float) -> str:
 def goal_chart(data, pick) -> None:
     """One polygon per area on a 0-100 scale: the shape shows where an area is strong and weak.
 
-    A radar suits this because the seven goals share one scale and the shape is the point; the
+    A radar suits this because the scored goals share one scale and the shape is the point; the
     goals have no natural order, so the figures are also given in the table under the chart.
     """
     goals = scored_goals(data)

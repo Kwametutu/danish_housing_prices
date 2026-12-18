@@ -106,6 +106,23 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "fod407.csv": ("FOD407", {"OMRÅDE": ["*"], "ALDER": ["TOT1"], "Tid": ["(-n+3)"]}),
     "neet4.csv": ("NEET4", {"STATUSNEET": ["00", "10"], "BOPOMR": ["*"], "KON": ["00"], "ALDER": ["IALT"],
                             "Tid": ["(-n+3)"]}),
+    # Work, gender, benefits, wealth, children and immigrants (social.py). RAS200: the employment rate
+    # of 16-64 year-olds (BFK) at the end of November, for both sexes and each; INDKP106 again, by sex;
+    # LIGEDI2: the women's share (LA2) of the elected (VK) councillors of every age (an election every
+    # four years); KY044: persons on cash benefits for a whole year (TAL 2); LABY14 and LABY11: the share
+    # with negative net wealth and the age-standardised median net wealth; BU43: children aged 0-17 who
+    # receive support; INDOPH1: immigrants on 1 January, all residence permit grounds together.
+    "ras200.csv": ("RAS200", {"OMRÅDE": ["*"], "HERKOMST": ["00"], "ALDER": ["16-64"], "KØN": ["TOT", "M", "K"],
+                              "BEREGNING": ["BFK"], "Tid": LATEST}),
+    "indkp106_sex.csv": ("INDKP106", {"OMRÅDE": ["*"], "ENHED": ["118"], "KOEN": ["M", "K"], "ALDER1": ["00"],
+                                      "INDKINTB": ["000"], "Tid": LATEST}),
+    "ligedi2.csv": ("LIGEDI2", {"KANDIDAT": ["VK"], "INDIKATOR": ["LA2"], "ALDER": ["TOT"], "KOMK": ["*"],
+                                "Tid": LATEST}),
+    "ky044.csv": ("KY044", {"TAL": ["2"], "OMRÅDE": ["*"], "Tid": LATEST}),
+    "laby14.csv": ("LABY14", {"KOMGRP": ["*"], "ALDER": ["1802"], "Tid": LATEST}),
+    "laby11.csv": ("LABY11", {"KOMGRP": ["*"], "ALDERSSTAND": ["3000"], "Tid": LATEST}),
+    "bu43.csv": ("BU43", {"OMRÅDE": ["*"], "FORANSTALT": ["IALT"], "ALDER": ["9917"], "Tid": LATEST}),
+    "indoph1.csv": ("INDOPH1", {"OPHGR1": ["0000"], "OMRÅDE": ["*"], "Tid": LATEST}),
     # Household waste, every year the tables hold, for the country, the five municipality
     # groups and every municipality (waste.py): tonnes by treatment and waste category, and
     # kilograms per resident.
@@ -140,6 +157,10 @@ HISTORY_WHEN = {
     "bev107_vital.csv": FROM_2016, "fod207.csv": FROM_2016, "fod407.csv": FROM_2016, "neet4.csv": FROM_2016,
     # Life expectancy is pooled over five years: every window the table holds, named by its last year.
     "hisbk.csv": ["*"], "laby07.csv": FROM_2016,
+    "ras200.csv": FROM_2016, "indkp106_sex.csv": FROM_2016, "ligedi2.csv": [">=2017"],  # an election every four years: 2017, 2021, 2025
+    "ky044.csv": FROM_2016,
+    "laby14.csv": FROM_2016, "laby11.csv": FROM_2016, "bu43.csv": FROM_2016,
+    "indoph1.csv": [f">={HISTORY_FIRST + 1}"],  # 1 January of the next year stands for the year before
 }
 for _name, _when in HISTORY_WHEN.items():
     _table, _selection = QUERIES[_name]
@@ -405,6 +426,35 @@ INDICATORS = [
     Indicator("election_turnout", "people", mark("Turnout at the municipal election"), mark("% of voters"), 1,
               "KVSTEM1", 40, 95, 1.0,
               mark("Share of those entitled to vote who voted in the last election to the municipal council.")),
+    Indicator("employment_rate", "money", mark("People in work"), mark("% of those aged 16-64"), 1, "RAS200",
+              40, 95, 1.0, mark("Employed at the end of November, of all residents aged 16 to 64, whatever their origin.")),
+    Indicator("gender_employment_gap", "people", mark("Gap between men's and women's employment"),
+              mark("percentage points"), 1, "RAS200", 0, 30, 1.0,
+              mark("The difference between the employment rates of men and women aged 16 to 64, without its sign: "
+                   "zero is parity, and a gap in either direction counts the same.")),
+    Indicator("gender_income_gap", "people", mark("Gap between men's and women's income"), mark("% of men's income"), 1,
+              "INDKP106", 0, 60, 1.0,
+              mark("The difference between the average disposable income of men and of women, as a share of "
+                   "men's, without its sign.")),
+    Indicator("women_elected", "people", mark("Women on the municipal council"), mark("% of members elected"), 1,
+              "LIGEDI2", 0, 100, 1.0,
+              mark("The women's share of the councillors elected at the last municipal election. "
+                   "Equal shares of women and men is 50%.")),
+    Indicator("cash_benefit_share", "money", mark("Adults on cash benefits"), mark("per 1,000 aged 17-64"), 1, "KY044",
+              1, 200, 1.0,
+              mark("People who received cash benefits for a whole year (part years added up), "
+                   "per 1,000 residents aged 17 to 64.")),
+    Indicator("negative_wealth", "money", mark("Residents in debt"), mark("% of those aged 18 or over"), 1, "LABY14",
+              0, 40, 1.0, mark("Residents whose debts are larger than everything they own.")),
+    Indicator("median_wealth", "money", mark("Typical net wealth"), mark("thousand DKK"), 0, "LABY11",
+              -500, 5_000, 1.0,
+              mark("The middle resident's assets minus debts, adjusted for the age of the residents.")),
+    Indicator("children_support", "people", mark("Children and young people with support"),
+              mark("% of those aged 0-17"), 1, "BU43", 0, 30, 1.0,
+              mark("Those the municipality supports as disadvantaged children and young people, on 31 December.")),
+    Indicator("immigrants", "people", mark("Immigrants"), mark("% of residents"), 1, "INDOPH1", 0, 60, 1.0,
+              mark("Residents born abroad of parents who are not Danish citizens. Their children born in "
+                   "Denmark are not counted.")),
     Indicator("temperature", "climate", mark("Average temperature"), mark("°C"), 1, "DMI", 4, 14, 1.0,
               mark("Day and night, all year, averaged over ten years.")),
     Indicator("rain", "climate", mark("Rain and snow in a year"), mark("mm"), 0, "DMI", 300, 1600, 1.0,
@@ -418,7 +468,7 @@ INDICATORS = [
 ]
 BY_KEY = {i.key: i for i in INDICATORS}
 
-NEVER_ZERO = {"home_value_house", "home_value_flat", "income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
+NEVER_ZERO = {"employment_rate", "cash_benefit_share", "negative_wealth", "children_support", "immigrants", "home_value_house", "home_value_flat", "income", "unemployment", "municipal_tax", "land_tax", "population", "under_18",
               "over_65", "higher_education", "commute", "crime", "nursery_ratio",
               "kindergarten_ratio", "class_size", "gp_distance", "daycare_distance",
               "school_distance", "jobs", "nursing_wait", "pm25",
@@ -477,6 +527,9 @@ def _steps(first: str, last: str, only_k4: bool = False) -> list[str]:
             for n in range(start, end + 1)]
 
 
+EVERY_FOUR_YEARS = {"history_ligedi2.csv"}  # municipal elections: 2017, 2021, 2025
+
+
 def _check_periods(frame: pd.DataFrame, name: str, wanted: list[str]) -> None:
     """The periods that came back are the periods asked for, with none missing in between."""
     held = sorted(frame.TID.unique())
@@ -489,7 +542,11 @@ def _check_periods(frame: pd.DataFrame, name: str, wanted: list[str]) -> None:
         first = f"{HISTORY_FIRST}K4" if wanted == [EVERY_K4] else wanted[0][2:]
         if not held or held[0] != first:
             raise Bad(f"{name} starts at {held[0] if held else 'nothing'}, not at {first} as asked")
-        gone = sorted(set(_steps(first, held[-1], wanted == [EVERY_K4])) - set(held))
+        if name in EVERY_FOUR_YEARS:  # an election every four years: the others are not missing
+            expected = [str(y) for y in range(int(first), int(held[-1]) + 1, 4)]
+        else:
+            expected = _steps(first, held[-1], wanted == [EVERY_K4])
+        gone = sorted(set(expected) - set(held))
         if gone:
             raise Bad(f"{name} is missing the periods {', '.join(gone[:5])}")
     elif all(re.fullmatch(r"\d{4}([KM]\d+)?", w) for w in wanted):
@@ -559,7 +616,7 @@ def _by_area(frame: pd.DataFrame, **chosen) -> pd.Series:
 
     An area with any missing part has no total.
     """
-    area = next(c for c in ("OMRÅDE", "BOPOMR", "BOPKOM", "KOMMUNEDK", "AMT", "KOMGRP")
+    area = next(c for c in ("OMRÅDE", "BOPOMR", "BOPKOM", "KOMMUNEDK", "AMT", "KOMGRP", "KOMK")
                 if c in frame.columns)
     for column, wanted in chosen.items():
         wanted = [wanted] if isinstance(wanted, str) else wanted
@@ -789,6 +846,11 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     for key, values in vital.latest(now, _read(raw, HISTORY_PREFIX + "folk1a_ages.csv")).items():
         series[key] = (values, now[{"birth_rate": "births", "death_rate": "deaths", "premature_deaths": "deaths",
                                     "fertility": "fertility", "neet": "neet"}[key]])
+    import social  # late, for the same reason
+    frames = {"employment": t["ras200"], "income_sex": t["indkp106_sex"], "women": t["ligedi2"], "cash": t["ky044"],
+              "negative_wealth": t["laby14"], "wealth": t["laby11"], "support": t["bu43"], "immigrants": t["indoph1"]}
+    for key, values in social.latest(frames, _read(raw, HISTORY_PREFIX + "folk1a_ages.csv")).items():
+        series[key] = (values, frames[social.SOURCE[key]])
     stock = home_stock(raw, areas)
     year = int(stock.year.max())
     series |= {key: (values, str(year)) for key, values in home_shares(stock, year).items()}

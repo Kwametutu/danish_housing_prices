@@ -165,11 +165,11 @@ def test_no_indicator_is_used_in_two_goals():
     assert len(keys) == len(set(keys))
 
 
-def test_the_real_candidates_are_scored_in_seven_goals_and_name_their_sources():
+def test_the_real_candidates_are_scored_in_nine_goals_and_name_their_sources():
     scored = {}
     for c in sdg.CANDIDATES:
         scored.setdefault(c.goal, []).append(c.key)
-    assert sorted(g for g, keys in scored.items() if len(keys) >= sdg.MIN_INDICATORS) == [3, 4, 7, 8, 11, 15, 16]
+    assert sorted(g for g, keys in scored.items() if len(keys) >= sdg.MIN_INDICATORS) == [1, 3, 4, 5, 7, 8, 11, 15, 16]
     for c in sdg.CANDIDATES:
         if c.fixed is not None:
             assert c.fixed.source and c.fixed.page, c.key  # a science-based bound is cited with its page

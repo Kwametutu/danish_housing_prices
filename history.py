@@ -10,11 +10,13 @@ publisher adds and drops categories from year to year, so a total is not compara
 import pandas as pd
 
 import context
+import social
 import vital
 import weather
 
 FACT = "fact_area_history.csv"
 COLUMNS = ["area_code", "indicator", "year", "value"]
+FEWEST_YEARS = {"women_elected": 3}  # an election every four years: 2017, 2021 and 2025
 AGREE = (0.9, 1.1)  # the median of the newest year over the published figure
 
 
@@ -124,6 +126,11 @@ def measures(raw: dict[str, str], areas: list[str]) -> dict[str, pd.DataFrame]:
         {"births": _read(raw, "bev107_vital.csv"), "deaths": _read(raw, "fod207.csv"),
          "fertility": _read(raw, "fod407.csv"), "neet": _read(raw, "neet4.csv")},
         _read(raw, "folk1a_ages.csv"), int(context._read(raw, "fod207.csv").TID.max()))
+    found |= social.yearly(
+        {"employment": _read(raw, "ras200.csv"), "income_sex": _read(raw, "indkp106_sex.csv"),
+         "women": _read(raw, "ligedi2.csv"), "cash": _read(raw, "ky044.csv"),
+         "negative_wealth": _read(raw, "laby14.csv"), "wealth": _read(raw, "laby11.csv"),
+         "support": _read(raw, "bu43.csv"), "immigrants": _read(raw, "indoph1.csv")}, ages)
     # The headline is the average of the latest three years, so a year is the average of its own
     # and the two before it; a year with fewer than three behind it is left out.
     count = per(_by_year(_wide(injuries)), 1000)
@@ -178,7 +185,7 @@ def check(history: pd.DataFrame, areas: pd.DataFrame, municipalities: set[str]) 
         if len(municipalities & set(part.area_code)) < i.covers * len(municipalities) * 0.9:
             raise context.Bad(f"{key}: history for only {len(municipalities & set(part.area_code))} "
                               f"of {len(municipalities)} municipalities")
-        if part.year.nunique() < 4:
+        if part.year.nunique() < FEWEST_YEARS.get(key, 4):
             raise context.Bad(f"{key}: history of only {part.year.nunique()} years")
         # Earlier years may lie beyond today's bounds: fewer electric cars, smaller incomes.
         low = 0 if key in ("electric_cars", "frost_days") else i.low * 0.5 if i.low > 0 else i.low * 2
