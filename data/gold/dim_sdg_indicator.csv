@@ -32,12 +32,21 @@ n_deposition,15,lower,used,,98,7.6226,4.0,the average of the five best municipal
 crime,16,lower,used,,98,27.151,4.0,the average of the five best municipalities (SDSN rule 4),80.878,"2.5th percentile of the municipalities, at the worse end"
 burglary,16,lower,used,,98,0.359,4.0,the average of the five best municipalities (SDSN rule 4),6.5093,"2.5th percentile of the municipalities, at the worse end"
 election_turnout,16,higher,used,,98,82.3804,4.0,the average of the five best municipalities (SDSN rule 4),60.1578,"2.5th percentile of the municipalities, at the worse end"
-relative_poverty,1,lower,goal not scored,goal 1 has 1 indicators; at least 3 are needed,98,,,,,
+relative_poverty,1,lower,used,,98,1.9,4.0,the average of the five best municipalities (SDSN rule 4),5.4,"2.5th percentile of the municipalities, at the worse end"
 broadband,9,higher,goal not scored,goal 9 has 1 indicators; at least 3 are needed,98,,,,,
+cash_benefit_share,1,lower,used,,98,10.335,4.0,the average of the five best municipalities (SDSN rule 4),37.0751,"2.5th percentile of the municipalities, at the worse end"
+negative_wealth,1,lower,used,,98,4.02,4.0,the average of the five best municipalities (SDSN rule 4),9.2575,"2.5th percentile of the municipalities, at the worse end"
+employment_rate,8,higher,used,,98,84.04,4.0,the average of the five best municipalities (SDSN rule 4),73.5,"2.5th percentile of the municipalities, at the worse end"
+gender_employment_gap,5,lower,used,,98,0.7,4.0,the average of the five best municipalities (SDSN rule 4),6.9875,"2.5th percentile of the municipalities, at the worse end"
+gender_income_gap,5,lower,used,,98,12.682,4.0,the average of the five best municipalities (SDSN rule 4),34.559,"2.5th percentile of the municipalities, at the worse end"
+women_elected,5,higher,used,,98,53.24,4.0,the average of the five best municipalities (SDSN rule 4),21.105,"2.5th percentile of the municipalities, at the worse end"
 sea_flood,13,lower,goal not scored,goal 13 has 1 indicators; at least 3 are needed,98,,,,,
 bathing,14,higher,goal not scored,goal 14 has 1 indicators; at least 3 are needed,98,,,,,
 pm10,,,not used,"PM10 and PM2.5 measure the same pollution, so only PM2.5 counts",98,,,,,
 car_density,,,not used,not in the goal list that was approved,98,,,,,
 death_rate,,,not used,"it counts the same deaths as deaths before 70, so only those count",98,,,,,
 birth_rate,,,not used,"more births is not better or worse for a goal, so it is shown but not scored",98,,,,,
+median_wealth,,,not used,"no goal has a target for the wealth of the middle resident, so it is shown but not scored",98,,,,,
+children_support,,,not used,"more support can mean more need or better reach, so it is shown but not scored",98,,,,,
+immigrants,,,not used,"the share of immigrants is not better or worse for a goal, so it is shown but not scored",98,,,,,
 fertility,,,not used,"more children per woman is not better or worse for a goal, so it is shown but not scored",94,,,,,

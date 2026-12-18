@@ -141,7 +141,25 @@ answers are asked without the sexes apart because a year-by-year question with t
 limit of a million cells. Life expectancy (HISBK) is pooled over five years and its history is named by
 the last year of each window.
 
-### Progress towards 2030
+### Work, gender, benefits, wealth, children and immigrants
+
+`social.py` adds nine measures that Statistics Denmark states for every municipality: the employment rate
+(RAS200), the gap between men's and women's employment (RAS200) and income (INDKP106, by sex), women among
+the councillors elected (LIGEDI2, at the elections of 2017, 2021 and 2025), adults on cash benefits (KY044,
+per 1,000 aged 17-64), residents in debt and the typical net wealth (LABY14, LABY11), children and young people
+with support (BU43) and immigrants (INDOPH1). The same function gives the newest figure and the yearly history.
+The two gaps are taken without their sign, so that parity is zero whichever sex is ahead. Cash benefits, debt
+and the employment gaps enter the SDG index (goals 1, 5 and 8); typical wealth, support for children and the
+share of immigrants are shown and left out of it, with the reason on the page. Municipal tables that are
+published only for groups of municipalities (energy and emissions, voluntary work, business demography, the
+share of renters, educational attainment) were checked on 18 December 2026 and are not used.
+
+**Data note.** Kerteminde's average disposable income for men rose 80% in 2025 (to 496,318 DKK from about
+276,000), and its all-resident average 37% where no other municipality rose more than 9%. The figure is the
+publisher's; it makes Kerteminde's income gap 51% and its income score for 2025 unusual. It is shown as
+published.
+
+## Progress towards 2030
 
 `sdg_progress.py` gives each scored measure with a yearly history, and each goal with at least two such
 measures, one of four arrows (`fact_sdg_progress.csv`): on track, moderately improving, stagnating or
@@ -423,9 +441,9 @@ to the states of one country.
 - Ours, not SDSN's: a measure needs a figure for at least four fifths of the municipalities, a goal
   is scored only with at least three measures, a municipality needs four fifths of a goal's measures
   for that goal and four fifths of the scored goals for an index, and a measure counts under one goal.
-- Goals scored: 3, 4, 7, 8, 11, 15 and 16. Goals 1, 9, 13 and 14 each have one measure that exists for
-  every municipality (relative poverty, gigabit broadband, the 2150 sea-flood share and bathing
-  water), so they are not scored. Goals 2, 5, 6, 10, 12 and 17 have none. Goal 13 would rest on
+- Goals scored: 1, 3, 4, 5, 7, 8, 11, 15 and 16. Goals 9, 13 and 14 each have one measure that exists for
+  every municipality (gigabit broadband, the 2150 sea-flood share and bathing water), so they are not
+  scored. Goals 2, 6, 10, 12 and 17 have none. Goal 13 would rest on
   Klimaregnskabet's emissions, which are not republished (see the table above).
 - The index compares municipalities with each other. A score of 100 means a municipality is as good as
   the five best, not that a goal is met.

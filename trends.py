@@ -145,6 +145,10 @@ def panel(data, pick) -> None:
     if i.key == "life_expectancy":
         rest.append(t("Each point covers five years ending in that year, so neighbouring points share four of them: "
                       "read the direction, not one step."))
+    if i.key == "women_elected":
+        rest.append(t("Municipal elections are held every four years, so each point is one election."))
+    if i.key == "immigrants":
+        rest.append(t("Counted on 1 January of the next year and set against the residents of the year named."))
     if i.key in HOME_COUNTS:
         rest.append(t("Counted on 1 January; the register has no count for 2021 and 2022."))
     st.caption(" ".join([note, *rest, t("Source: Statistics Denmark; weather from DMI." if i.domain == "climate"

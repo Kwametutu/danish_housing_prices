@@ -35,6 +35,9 @@ AUDIENCES = {
     "health": (mark("Health"), (
         "life_expectancy", "premature_deaths", "death_rate", "gp_distance", "nursing_wait", "road_injuries",
         "over_65", "birth_rate", "fertility", "relative_poverty", "neet")),
+    "equality": (mark("Equality"), (
+        "gender_employment_gap", "gender_income_gap", "women_elected", "relative_poverty", "cash_benefit_share",
+        "negative_wealth", "median_wealth", "children_support", "immigrants", "employment_rate")),
     "careful": (mark("Costs and risks"), (
         "home_value_house", "home_value_flat", "land_tax", "municipal_tax", "old_homes", "oil_gas_heating",
         "district_heating",

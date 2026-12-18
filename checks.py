@@ -75,6 +75,8 @@ RHYTHM = {
     "AREALDK2": "irregular", "SUNDAF01": "irregular",
     "BIL710": "yearly", "LABY51": "yearly", "POSTNR2": "yearly", "LABY07": "yearly", "LABY24": "yearly", "LABY25": "yearly", "HISBK": "yearly",
     "FOD207": "yearly", "FOD407": "yearly", "NEET4": "yearly",
+    "RAS200": "yearly", "KY044": "yearly", "LABY14": "yearly", "LABY11": "yearly", "BU43": "yearly",
+    "INDOPH1": "yearly", "LIGEDI2": "irregular",
     "KVSTEM1": "irregular",
     "DMI": "yearly", "ENERGINET": "monthly",
 }
