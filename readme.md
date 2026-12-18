@@ -329,6 +329,19 @@ table function, each with a planted fault; `scripts/device_audit.py` measures th
 - **The menu has one column per section** (`views.SECTIONS`); on a phone the five sections stand three above two.
 - **Charts keep their text at 12 px or more** and leave room for the label at the end of a bar.
 
+## Places and municipalities
+
+Many places lie in one municipality, so the Area list also holds every postcode, parish and town
+(`dim_place.csv`, built by `places.py`). Typing Brønshøj lists "Brønshøj (parish) → Copenhagen" and
+"2700 Brønshøj (postcode) → Copenhagen"; choosing one opens the municipality it lies in. The lists are
+the value lists of Statistics Denmark's POSTNR2 (postcode by municipality), SOGN1 (parishes, each named with
+its municipality) and BY1 (localities, whose number starts with the municipality's), kept in bronze as
+`postnr2_values.json`, `sogn1_values.json` and `by1_values.json`. A postcode that crosses a border is listed
+under a municipality only if that holds at least 10% of the postcode's residents or 5% of its own (the rule of
+`dim_postcode`); a parish that crosses one is listed under the first municipality its entry names. Not in the
+lists: city districts that are neither a postcode, parish nor town (Nørrebro, Østerbro, Vesterbro), which the
+municipalities publish themselves.
+
 ## Languages
 
 The page is in English and Danish; the EN | DA switch in the header chooses, and `?lang=da` in

@@ -1114,6 +1114,9 @@
  "Income, jobs, wealth, taxes and home prices": "Indkomst, job, formue, skat og boligpriser",
  "A multidimensional data-based outlook on Danish municipalities": "Et flerdimensionelt, datadrevet blik på danske kommuner",
  "A multidimensional data-based outlook on Danish municipalities | SEE": "Et flerdimensionelt, datadrevet blik på danske kommuner | SEE",
- "Type a name, a municipality number or a postcode to search. The list holds {count} municipalities, the wider areas, all of Denmark and every postcode, which opens its municipality.": "Skriv et navn, et kommunenummer eller et postnummer for at søge. Listen har {count} kommuner, de større områder, hele Danmark og alle postnumre, som åbner deres kommune.",
- "postcode": "postnummer"
+ "postcode": "postnummer",
+ "Type a name, a municipality number, a postcode, a parish or a town to search. The list holds {count} municipalities, the wider areas and all of Denmark, and every postcode, parish and town, which opens the municipality it lies in.": "Skriv et navn, et kommunenummer, et postnummer, et sogn eller en by for at søge. Listen har {count} kommuner, de større områder og hele Danmark samt alle postnumre, sogne og byer, som åbner den kommune, de ligger i.",
+ "parish": "sogn",
+ "town": "by",
+ "parish and town": "sogn og by"
 }

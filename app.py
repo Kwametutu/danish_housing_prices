@@ -155,21 +155,20 @@ if shown:
         if "area" not in st.session_state and asked not in known:
             st.query_params.pop("area", None)  # an old link keeps its area; a mistyped one does not
             st.session_state["area"] = earlier.get(asked, DEFAULTS["area"])
-        postcodes_listed = views.postcode_entries(data)
+        placed = views.place_entries(data)
 
-        def _open_postcode() -> None:
-            """A postcode was picked from the list: show the municipality where most of its residents live."""
+        def _open_place() -> None:
+            """A postcode, parish or town was picked from the list: show the municipality it lies in."""
             picked = st.session_state.get("area", "")
-            if str(picked).startswith(views.POSTCODE):
-                st.session_state["area"] = views.municipality_of_postcode(data, picked[len(views.POSTCODE):])
+            if picked in placed:
+                st.session_state["area"] = placed[picked][3]
 
         area = i18n.choose(
-            columns["area"].selectbox, i18n.t("Area"), [*data.codes, *postcodes_listed], key="area",
-            names=lambda code: postcodes_listed[code] + " (postcode)" if code in postcodes_listed else views.option(data, code),
-            shown=lambda code: (f"{postcodes_listed[code]} ({i18n.t('postcode')})" if code in postcodes_listed
-                                else views.shown_option(data, code)),
-            persist_state="session", on_change=_open_postcode,
-            help=i18n.t("Type a name, a municipality number or a postcode to search. The list holds {count} municipalities, the wider areas, all of Denmark and every postcode, which opens its municipality.",
+            columns["area"].selectbox, i18n.t("Area"), [*data.codes, *placed], key="area",
+            names=lambda code: views.place_label(data, placed[code], False) if code in placed else views.option(data, code),
+            shown=lambda code: views.place_label(data, placed[code], True) if code in placed else views.shown_option(data, code),
+            persist_state="session", on_change=_open_place,
+            help=i18n.t("Type a name, a municipality number, a postcode, a parish or a town to search. The list holds {count} municipalities, the wider areas and all of Denmark, and every postcode, parish and town, which opens the municipality it lies in.",
                         count=len(data.towns)),
         )
     if "type" in shown:
