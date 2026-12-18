@@ -1131,5 +1131,7 @@
  "A parish with fewer than {count} residents behind a figure shows no share or average. The municipality and Denmark are added up from the same parish counts, so they can differ a little from the figures above. A parish across a border counts in one municipality. Figures: Statistics Denmark.": "Et sogn med færre end {count} indbyggere bag et tal viser ingen andel eller gennemsnit. Kommunen og Danmark er lagt sammen af de samme sognetal, så de kan afvige lidt fra tallene ovenfor. Et sogn på tværs af en kommunegrænse tæller i én kommune. Tal: Danmarks Statistik.",
  "Compare the parishes on": "Sammenlign sognene på",
  "All of {name}": "Hele {name}",
- "Measure": "Mål"
+ "Measure": "Mål",
+ "The figures for {name} parish are at the end of this page.": "Tallene for {name} Sogn står nederst på siden.",
+ "See the figures for {name} parish": "Se tallene for {name} Sogn"
 }
