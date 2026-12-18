@@ -175,7 +175,7 @@ def goal_chart(data, pick) -> None:
         margin={"l": 12, "r": 12, "t": 72, "b": 56},
         polar={"bgcolor": "rgba(0,0,0,0)", "domain": {"x": [0.2, 0.8], "y": [0.0, 0.86]},
                "radialaxis": {"range": [0, 100], "tickvals": [25, 50, 75, 100], "angle": 90, "tickangle": 0,
-                              "gridcolor": grid, "linecolor": grid, "tickfont": {"size": 11}, "ticks": ""},
+                              "gridcolor": grid, "linecolor": grid, "tickfont": {"size": 12}, "ticks": ""},
                "angularaxis": {"direction": "clockwise", "rotation": 90, "gridcolor": grid, "linecolor": grid,
                                "tickfont": {"size": 12}}})
     st.caption(t("Score from 0 to 100 for each goal; the further out, the higher. A gap in a polygon means "

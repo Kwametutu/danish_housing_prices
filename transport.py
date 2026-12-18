@@ -277,8 +277,11 @@ def draw(data, pick) -> None:
         st.markdown(f'<div class="key">{key}</div>', unsafe_allow_html=True)
     _map(data, held, counted, pick, scope == "area", shade, kinds, [k for k in (chosen or []) if k == CITY_KEY], base)
     theme.section(t("Every municipality"), "daily", "table_rows")
-    st.caption(t("Click a column heading to sort. The chosen area is shaded. Gold rings on the map mark "
-                 "stations within about 400 m of a station of another kind."))
+    st.caption(theme.hint(
+        mark("Click a column heading to sort. The chosen area is shaded. Gold rings on the map mark "
+        "stations within about 400 m of a station of another kind."),
+        mark("The chosen area is shaded. Gold rings on the map mark stations within about 400 m of a station of "
+        "another kind.")))
     _table(data, counted, rate, pick)
     st.caption(t(
         "Source: OpenStreetMap contributors (ODbL), read on {day}. Heritage railways and yard tracks are left "

@@ -45,7 +45,7 @@ def test_the_chosen_segment_text_reads_at_4_5_to_1_in_both_themes():
     """The primary colour that gives the chip white text (4.6:1) is only 3.89:1 as text on the dark page, so the
     chosen language and the chosen segments take their own text colour (measured live on 17 December 2026: dark page
     rgb(23, 22, 20))."""
-    rule = re.search(r"""\[data-variant=['"]?segmented_control['"]?\]\[aria-checked=['"]?true['"]?\] p\s*\{[^}]*"""
+    rule = re.search(r"""button\[data-variant\]\[aria-checked=['"]?true['"]?\] p,\s*\[data-testid='stSliderThumbValue'\] p\s*\{[^}]*"""
                      r"""color:\s*light-dark\((#\w{6}),\s*(#\w{6})\)""", theme.CSS)
     assert rule, "no text colour for the chosen segment"
     assert _contrast(rule.group(1), (255, 255, 255)) >= 4.5 and _contrast(rule.group(2), (23, 22, 20)) >= 4.5

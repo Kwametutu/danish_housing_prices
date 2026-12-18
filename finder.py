@@ -257,7 +257,9 @@ def draw(data, pick) -> None:
             f"**{label_of(shade)}**: {label[0].lower()}{label[1:]}. " + ". ".join(explained[c] for c in extra)
             + ". " + credit(shade)
         )
-        st.caption(t("Click a column heading to sort the list; click a row to choose that municipality."))
+        st.caption(theme.hint(
+            mark("Click a column heading to sort the list; click a row to choose that municipality."),
+            mark("The list is in the order set above; choose a municipality in the Area box.")))
         first = label_of(shade)
         columns = {t("Municipality"): listed["name"].to_numpy(), t("Region"): [
             i18n.translated(data.groups[c]) for c in listed.index], first: listed[shade].round(decimals).to_numpy()}

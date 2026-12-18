@@ -262,8 +262,10 @@ def scorecard(data, pick, shown: list, ordered_domains: list[str]) -> None:
             rows.append(row)
     frame = pd.DataFrame(rows)
     rank_column, share_column = frame.columns[-2], frame.columns[-1]
-    st.caption(t("Click a heading to sort, for example by where {name} stands. Higher than: the share of "
-                 "municipalities that are lower, shown as a bar.", name=data.names[pick.area]))
+    st.caption(theme.hint(
+        mark("Click a heading to sort, for example by where {name} stands. Higher than: the share of "
+        "municipalities that are lower, shown as a bar."),
+        mark("Higher than: the share of municipalities that are lower, shown as a bar."), name=data.names[pick.area]))
     formats = {c: "localized" for c in frame.columns[2:-2]}
     theme.table(frame, {**formats, rank_column: "%d", share_column: "%d"}, bars={share_column: (0, 100)},
                 height=min(38 + 35 * len(frame), 38 + 35 * 14))

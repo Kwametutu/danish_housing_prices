@@ -263,6 +263,27 @@ The audit of 16 December 2026 that led to this, with what each finding found and
 - **An area:** add its province to `housing.PROVINCES`, run the pipeline with `--force`, then
   `scripts/build_map.py` and `scripts/build_environment.py`.
 
+## Phones and tablets
+
+The pages are drawn for a phone first. `tests/test_devices.py` holds the rules as checks on the style sheet and the
+table function, each with a planted fault; `scripts/device_audit.py` measures the running app in a browser at 320, 360,
+390, 430, 768, 820, 1024 and 1180 px (the audit of 17 Dec 2026 found the faults those tests now guard).
+
+- **The screen is read from the browser's User-Agent** (`device.py`): an iPhone, or an Android phone ("Mobile"), is a
+  phone and gets a map 340 px wide; an iPad that names itself so, or an Android tablet, gets 640 px; the rest 700 px.
+  An iPad that presents itself as a Mac is drawn as a computer, which fits at 768 px and wider.
+- **A table on a phone does not scroll sideways.** `theme.table` draws the row's name and up to four columns of figures
+  as an HTML table whose headings and rows wrap, and puts the other columns under "More columns", each set repeating
+  the name. A phone cannot sort that table, so the captions say how it is ordered (`theme.hint` takes the computer's
+  sentence and the phone's); the chosen area stays shaded. A page that draws a table calls `theme.table`; a bare
+  `st.dataframe` needs its own `device.phone()` branch, which a test enforces. On a tablet and a computer the table is
+  the sortable grid, with the row's name pinned when a wide one scrolls inside its own box.
+- **Every control is 44 px or more** on a phone or tablet (buttons, pills, the select boxes, radio options, check
+  boxes, expander headings, number steppers, the handle of a slider by 16 px of invisible padding, and the small help
+  marks by padding that takes no room).
+- **The menu has one column per section** (`views.SECTIONS`); on a phone the five sections stand three above two.
+- **Charts keep their text at 12 px or more** and leave room for the label at the end of a bar.
+
 ## Languages
 
 The page is in English and Danish; the EN | DA switch in the header chooses, and `?lang=da` in
