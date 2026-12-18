@@ -620,7 +620,7 @@
  "Price index (2022 = 100)": "Prisindeks (2022 = 100)",
  "Price of this home, DKK": "Boligens pris, kr.",
  "Price paid": "Betalt pris",
- "Price per m², DKK": "Kvadratmeterpris, kr.",
+ "Price per m², DKK": "Pris pr. m², kr.",
  "Prices": "Priser",
  "Prices by postcode": "Priser efter postnummer",
  "Prices: Finans Danmark. Other figures: Statistics Denmark.": "Priser: Finans Danmark. Øvrige tal: Danmarks Statistik.",
@@ -1133,5 +1133,12 @@
  "All of {name}": "Hele {name}",
  "Measure": "Mål",
  "The figures for {name} parish are at the end of this page.": "Tallene for {name} Sogn står nederst på siden.",
- "See the figures for {name} parish": "Se tallene for {name} Sogn"
+ "See the figures for {name} parish": "Se tallene for {name} Sogn",
+  "Quarter": "Kvartal",
+  "The cards, the sentence and the comparison show this quarter. The charts show every quarter.": "Kortene, sætningen og sammenligningen viser dette kvartal. Figurerne viser alle kvartaler.",
+  "No price per square metre is published for {kind} in {name} in {quarter}, because there were fewer than five sales.": "Der er ikke offentliggjort en kvadratmeterpris for {kind} i {name} i {quarter}, fordi der var færre end fem salg.",
+  "No price per square metre is published for {kind} in {name} in {quarter}.": "Der er ikke offentliggjort en kvadratmeterpris for {kind} i {name} i {quarter}.",
+  ". Over the five years before, the price rose {gap:.0f}%": ". I de fem forudgående år steg prisen {gap:.0f} %",
+  ". Over the five years before, the price fell {gap:.0f}%": ". I de fem forudgående år faldt prisen {gap:.0f} %",
+  "Only {sold:.0f} {kind} were sold here in that quarter, so a single unusual sale can move the price a lot.": "Der blev kun solgt {sold:.0f} {kind} her i det kvartal, så et enkelt usædvanligt salg kan flytte prisen meget."
 }

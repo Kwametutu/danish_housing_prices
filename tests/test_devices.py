@@ -220,6 +220,33 @@ def test_a_table_that_keeps_every_column_in_view_is_caught(monkeypatch):
         check_a_phone_table_fits(drawn, FRAME)
 
 
+def words(text: str) -> int:
+    """The length of the longest word a column must hold on one line."""
+    return max((len(w) for w in re.split(r"[\s\-/]+", str(text))), default=0)
+
+
+def test_a_column_with_a_long_word_gets_the_room_for_it(monkeypatch):
+    """"Grundskyld" in a sixth of a phone was drawn "Grun|dskyl|d", and 10594 as two numbers."""
+    drawn = Drawn(monkeypatch)
+    frame = pd.DataFrame({"Kommune": ["Frederiksberg"], "Grundskyld": [3.1], "Kommuneskat %": [24.5],
+                          "Kirkeskat %": [0.5], "Kr. i alt": [1234567.0], "Ændring": [0.0]})
+    theme.phone_table(frame, {"Kr. i alt": "localized"})
+    check_a_phone_table_fits(drawn, frame)
+    for place, table in enumerate(drawn.tables):
+        cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", table)
+        columns = len(drawn.heads(place))
+        units = [theme.phone_units(max(words(c) for c in cells[i::columns])) for i in range(1, columns)]
+        assert sum(units) <= theme.PHONE_UNITS or columns == 2, (drawn.heads(place), units)
+
+
+def test_no_table_may_break_inside_a_word():
+    """`anywhere` lets a column shrink below its longest word, so the browser cuts words and figures in two."""
+    rules = [block for block in theme.CSS.split("}") if re.search(r"\b(th|td)\b|ptable", block.split("{")[0])]
+    assert rules, "no table rules found"
+    for block in rules:
+        assert "anywhere" not in block and "break-all" not in block, block.strip()
+
+
 def test_every_table_the_pages_draw_goes_through_the_phone_path():
     """A `st.dataframe` in a page scrolls sideways on a phone: only `theme` may call it, behind `device.phone()`."""
     from pathlib import Path
@@ -274,20 +301,3 @@ def test_a_title_in_one_long_line_is_caught(monkeypatch):
     with pytest.raises(AssertionError):
         check_the_titles_fit_a_phone(36, 40)
 
-
-# --- a markdown table (Sources, the SDG pages) on a phone: its words break instead of widening it ----------------
-
-def check_a_markdown_table_may_break_words(css: str) -> None:
-    phone = css[css.index("@media (max-width: 640px)"):css.index("@media (max-width: 360px)")]
-    rule = re.search(r"stMarkdownContainer'\] :is\(th, td\) \{([^}]*)\}", phone)
-    assert rule and "overflow-wrap: anywhere" in rule.group(1), "a long word widens the table past a 320 px screen"
-
-
-def test_a_markdown_table_breaks_long_words_on_a_phone():
-    check_a_markdown_table_may_break_words(theme.CSS)
-
-
-def test_a_markdown_table_that_keeps_its_words_whole_is_caught():
-    with pytest.raises(AssertionError, match="widens the table"):
-        check_a_markdown_table_may_break_words(theme.CSS.replace("overflow-wrap: anywhere; }\n}", "}\n}", 1).replace(
-            "padding: .25rem .3rem; overflow-wrap: anywhere;", "padding: .25rem .3rem;"))

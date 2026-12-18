@@ -80,6 +80,45 @@ def test_the_page_opens_on_copenhagen_with_the_published_figures():
     assert app.metric[0].delta == f"{row.change_1y:+.1f}% in a year"
 
 
+def test_the_price_cards_can_be_read_for_an_earlier_quarter():
+    """The cards showed only the newest quarter: the period buttons below them change the chart alone."""
+    fact, _, _ = market.load()
+    rows = fact[(fact.property_code == "0111") & (fact.area_code == "101")].set_index(["year", "quarter"])
+    then, before = rows.loc[(2019, 3)].price_per_m2, rows.loc[(2018, 3)].price_per_m2
+    app = open_app()
+    app.selectbox(key="quarter").set_value("2019 Q3").run()
+    assert not app.exception
+    assert app.metric[0].value == f"{then:,.0f}"
+    assert app.metric[0].delta == f"{(then / before - 1) * 100:+.1f}% in a year"
+    assert app.metric[1].value == f"{rows.loc[(2019, 3)].sales:,.0f}"
+    said = text(app)
+    assert "2019 Q3" in said and "the price rose" in said and "has risen" not in said
+
+
+def test_a_quarter_before_sales_were_published_shows_a_dash():
+    app = open_app()
+    app.selectbox(key="quarter").set_value("1992 Q1").run()
+    assert not app.exception
+    assert app.metric[1].value == "—"
+
+
+def test_reset_brings_the_cards_back_to_the_newest_quarter():
+    app = open_app()
+    newest = app.metric[0].value
+    app.selectbox(key="quarter").set_value("2019 Q3").run()
+    next(b for b in app.button if b.label == "Reset all choices").click().run()
+    assert app.metric[0].value == newest
+
+
+@pytest.mark.parametrize("view, shown", [("price", ("area", "type", "vs")), ("profile", ("area", "vs")),
+                                         ("find", ("area", "type")), ("nature", ("area",))])
+def test_the_compared_areas_have_a_row_to_themselves(view, shown):
+    rows = views.filter_rows(view, shown)
+    placed = [name for row in rows for name in row]
+    assert set(shown) <= set(placed) and len(placed) == len(set(placed))
+    assert all(row == ["vs"] for row in rows if "vs" in row), rows
+
+
 def test_choices_survive_a_change_of_view_and_back():
     app = open_app()
     app.selectbox(key="area").set_value("370").run()
