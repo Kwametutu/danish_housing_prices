@@ -24,6 +24,24 @@ def _figure(value, decimals: int) -> str:
     return "—" if value is None or pd.isna(value) else i18n.number(float(value), decimals)
 
 
+def _open_profile() -> None:
+    st.session_state["view"] = "profile"
+
+
+def note(data, area: str, view: str, where) -> None:
+    """Under the Area list, after a parish was picked there: the figures are far from where the reader is."""
+    picked = st.session_state.get("parish_picked")
+    held = data.parishes[(data.parishes.parish == picked) & (data.parishes.area_code == area)]
+    if held.empty:
+        return
+    name = held["name"].iloc[0]
+    if view == "profile":
+        where.caption(t("The figures for {name} parish are at the end of this page.", name=name))
+    else:
+        where.button(t("See the figures for {name} parish", name=name), on_click=_open_profile,
+                     key="open_parish")
+
+
 def draw(data, pick) -> None:
     """The parishes of the chosen municipality: one in detail, and all of them in a sortable table."""
     if data.levels[pick.area] != "municipality":

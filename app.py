@@ -168,7 +168,7 @@ if shown:
                 # A parish picked here is the one the parish panel opens with.
                 found = data.parishes[(data.parishes["name"] == place) & (data.parishes.area_code == code)]
                 if "parish" in kind and len(found):
-                    st.session_state["parish"] = found.parish.iloc[0]
+                    st.session_state["parish"] = st.session_state["parish_picked"] = found.parish.iloc[0]
 
         area = i18n.choose(
             columns["area"].selectbox, i18n.t("Area"), [*data.codes, *placed], key="area",
@@ -178,6 +178,7 @@ if shown:
             help=i18n.t("Type a name, a municipality number, a postcode, a parish or a town to search. The list holds {count} municipalities, the wider areas and all of Denmark, and every postcode, parish and town, which opens the municipality it lies in.",
                         count=len(data.towns)),
         )
+        parish_view.note(data, area, view, columns["area"])
     if "type" in shown:
         kind = i18n.choose(
             columns["type"].radio, i18n.t("Property type"), list(housing.PROPERTY_TYPES),

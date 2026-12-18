@@ -129,3 +129,40 @@ def test_a_wider_area_has_no_parish_panel():
     app.selectbox(key="area").select("000").run()
     assert not app.exception
     assert not any("Parish by parish" in m.value for m in app.markdown)
+
+
+def pick_bronshoj(view: str | None = None):
+    from streamlit.testing.v1 import AppTest
+
+    import views
+    app = AppTest.from_file("../app.py", default_timeout=90)
+    if view:
+        app.query_params["view"] = view
+    app.run()
+    data = views.load(views.data_version())
+    key = next(k for k, e in views.place_entries(data).items() if e[:3] == ("Brønshøj", "parish", ""))
+    app.selectbox(key="area").select(key).run()
+    assert not app.exception
+    return app
+
+
+def notes(app) -> list[str]:
+    return [b.label for b in app.button if "parish" in b.label]
+
+
+def test_a_parish_picked_on_another_page_offers_its_figures():
+    app = pick_bronshoj()
+    assert notes(app) == ["See the figures for Brønshøj parish"]
+    next(b for b in app.button if "parish" in b.label).click().run()
+    assert not app.exception
+    assert app.session_state["view"] == "profile"
+    assert app.selectbox(key="parish").value == "7068"
+    # There already: the page says where the figures are instead of offering to go.
+    assert notes(app) == []
+    assert any("Brønshøj parish are at the end of this page" in c.value for c in app.caption)
+
+
+def test_the_offer_goes_when_the_reader_moves_to_another_area():
+    app = pick_bronshoj()
+    app.selectbox(key="area").select("167").run()
+    assert not app.exception and notes(app) == []
