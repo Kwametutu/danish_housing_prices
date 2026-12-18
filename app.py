@@ -107,6 +107,7 @@ FILTERS = {
 def reset() -> None:
     local = {"from": "2004", "measure": "index", "for": "key", "part": "land",
              "scenario": "medium", "ahead": "2041-2070"}
+    local["quarter"] = views.quarters(data, DEFAULTS["type"])[0]
     for key, value in {**DEFAULTS, **local}.items():
         st.session_state[key] = list(value) if isinstance(value, list) else value
     finder.reset()
@@ -147,7 +148,7 @@ kind, area, others, reference = DEFAULTS["type"], DEFAULTS["area"], [], DEFAULTS
 shown = FILTERS[view]
 if shown:
     columns = dict(zip(shown, st.columns(
-        [{"area": 5, "type": 7, "vs": 5}[name] for name in shown], vertical_alignment="bottom"
+        [{"area": 5, "type": 7, "vs": 5}[name] for name in shown], vertical_alignment="top"
     )))
     if "area" in shown:
         known = {views.option(data, code) for code in data.codes}

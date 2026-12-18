@@ -9,6 +9,7 @@ import base64
 import datetime as dt
 import html
 import math
+import re
 import textwrap
 from pathlib import Path
 
@@ -256,12 +257,19 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
   .hero .sides strong { font-size: .76rem; text-align: center; }
   .hero .sides small { display: none; }
   [class*='st-key-cards'] { gap: .5rem; }
-  [data-testid='stMetric'] { padding: .5rem .7rem; }
+  /* A card is padded once: padded twice, its label had 106 px and long words broke. */
+  [data-testid='stMetric'] { padding: .5rem .55rem; }
+  [data-testid='stMetric'] > div { padding-left: 0; padding-right: 0; }
+  [data-testid='stMetricLabel'] p { font-size: .82rem; }
   [data-testid='stMetricValue'] { font-size: 1.3rem; }
   .tiles { grid-template-columns: 1fr; }
   [data-testid='stMarkdownContainer'] table { font-size: .8rem; width: 100%; }
-  /* A long word (Danish compounds, dates) breaks rather than widen the table past the screen. */
-  [data-testid='stMarkdownContainer'] :is(th, td) { padding: .25rem .3rem; overflow-wrap: anywhere; }
+  /* A column is never narrower than its longest word, so no word or figure is cut in two. */
+  [data-testid='stMarkdownContainer'] :is(th, td) { padding: .25rem .3rem; overflow-wrap: break-word; }
+}
+/* At 320 px: one card to a row and smaller table text, so that long Danish words stay whole. */
+@media (max-width: 340px) {
+  [class*='st-key-cards'] { grid-template-columns: 1fr; }
 }
 /* The narrowest phones: the longest section name must still fit its tab. */
 @media (max-width: 360px) {
@@ -297,7 +305,7 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
 /* A table on a phone: wrapped headings and rows, a bar behind the figure, the chosen area shaded. */
 .ptable { --bar: rgba(37,125,224,.22); margin: .3rem 0 .6rem; overflow-y: auto; overflow-x: hidden; }
 .ptable table { width: 100%; table-layout: auto; border-collapse: collapse; font-size: .82rem; }
-.ptable :is(th, td) { padding: .3rem .35rem; overflow-wrap: anywhere; vertical-align: top;
+.ptable :is(th, td) { padding: .3rem .3rem; overflow-wrap: break-word; vertical-align: top;
   border-bottom: 1px solid rgba(128,128,128,.25); }
 /* A grey that suits both themes: the pop-up of "More columns" is outside the page, where light-dark() cannot tell. */
 .ptable th { background: rgba(128,128,128,.2); text-align: right;
@@ -306,6 +314,20 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
 .ptable :is(th, td):first-child { text-align: left; width: 34%; }
 .ptable tr.area td { background-color: rgba(37,125,224,.16); font-weight: 650; }
 .ptable tr.other td { background-color: rgba(244,114,48,.16); }
+/* Every chosen area stays in view: the chips take as many lines as they need instead of scrolling out of sight. */
+[data-testid='stMultiSelect'] [role='group'] { max-height: none !important; height: auto !important; }
+[data-testid='stMultiSelectTagsContainer'] { flex-wrap: wrap !important; overflow: visible !important; gap: .3rem; }
+[data-testid='stMultiSelectTagsContainer'] [data-tag] { max-width: 100% !important; height: auto !important; min-height: 1.75rem; }
+[data-testid='stMultiSelectTagsContainer'] [data-tag] > span:first-child { max-width: none !important; height: auto !important;
+  white-space: normal; line-height: 1.25; padding-top: .2rem; padding-bottom: .2rem; }
+/* The language switch is small to look at; a finger still gets 44 px. */
+.st-key-language button { position: relative; }
+.st-key-language button::after { content: ''; position: absolute; inset: -10px 0; }
+/* Last, so that it wins over the table rules above: at 320 px the tables are set a size smaller. */
+@media (max-width: 340px) {
+  .ptable table, [data-testid='stMarkdownContainer'] table { font-size: .72rem; }
+  .ptable :is(th, td), [data-testid='stMarkdownContainer'] :is(th, td) { padding: .2rem .18rem; }
+}
 </style>"""
 
 
@@ -564,6 +586,13 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
 # How many columns of figures a phone's table shows beside the row's name: the name takes a third of the
 # width and each figure a sixth, so a heading that wraps over two lines still stands over its own column.
 PHONE_UNITS = 4
+# The longest word, in characters, that one of those sixths holds on the narrowest phone (360 px).
+UNIT_CHARS = 6
+
+
+def phone_units(longest_word: int) -> int:
+    """How many of ``PHONE_UNITS`` a column of figures needs so that its longest word stays whole."""
+    return min(PHONE_UNITS, max(1, math.ceil(longest_word / UNIT_CHARS)))
 
 
 def _phone_cell(value, column: str, formats: dict[str, str], links: tuple[str, ...]) -> str:
@@ -601,6 +630,8 @@ def phone_table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, s
     for column in others:
         longest = frame[column].astype(str).str.len().max() if len(frame) else 0
         units = 2 if (not pd.api.types.is_numeric_dtype(frame[column]) and longest > 12) else 1
+        drawn = [str(column), *(html.unescape(_phone_cell(v, column, formats, links)) for v in frame[column])]
+        units = max(units, phone_units(max(len(w) for text in drawn for w in re.split(r"[\s\-/\u00ad]+", text))))
         if current and used + units > PHONE_UNITS:
             sets.append(current)
             current, used = [], 0

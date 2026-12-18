@@ -11,6 +11,7 @@ import streamlit as st
 import area_profile
 import by_postcode
 import context
+import device
 import distances
 import history
 import housing
@@ -335,9 +336,9 @@ def _value(frame: pd.DataFrame, code: str, column: str):
     return None if pd.isna(value) else float(value)
 
 
-def _years_back(data: Data, code: str, kind: str, years: int, column: str):
-    """A figure the same quarter ``years`` earlier than the latest, or None."""
-    now = data.latest[kind].iloc[0]
+def _years_back(data: Data, code: str, kind: str, years: int, column: str, now=None):
+    """A figure the same quarter ``years`` earlier than ``now`` (default: the latest), or None."""
+    now = data.latest[kind].iloc[0] if now is None else now
     row = data.m2[
         (data.m2.area_code == code) & (data.m2.property_code == kind)
         & (data.m2.year == now.year - years) & (data.m2.quarter == now.quarter)
@@ -435,8 +436,34 @@ def show(code: str) -> None:
 FEW_SALES = 20  # below this a quarter's price says little
 
 
+def quarters(data: Data, kind: str) -> list[str]:
+    """Every quarter with a price for this property type, newest first, as "2026 Q3"."""
+    priced = data.m2[(data.m2.property_code == kind) & data.m2.price_per_m2.notna()]
+    found = priced[["year", "quarter"]].drop_duplicates().sort_values(["year", "quarter"], ascending=False)
+    return [f"{int(r.year)} Q{int(r.quarter)}" for r in found.itertuples()]
+
+
+def _parts(key: str) -> tuple[int, int]:
+    year, number = key.split(" Q")
+    return int(year), int(number)
+
+
+def at_quarter(data: Data, kind: str, key: str) -> pd.DataFrame:
+    """Every area's figures in the quarter ``key``, shaped as ``data.latest[kind]``."""
+    year, number = _parts(key)
+    until = data.m2[data.m2.year * 4 + data.m2.quarter <= year * 4 + number]
+    return market.latest(until, kind).set_index("area_code")
+
+
 def price(data: Data, pick: Selection) -> None:
-    latest = data.latest[pick.kind]
+    options = quarters(data, pick.kind)
+    chosen_quarter = i18n.choose(
+        st.selectbox, t("Quarter the cards show"), options, key="quarter", names=str,
+        shown=lambda key: i18n.quarter(*_parts(key)), persist_state="session", width=320,
+        help=t("The cards, the sentence and the comparison show this quarter. The charts show every quarter."),
+    )
+    newest = chosen_quarter == options[0]
+    latest = data.latest[pick.kind] if newest else at_quarter(data, pick.kind, chosen_quarter)
     when = latest.iloc[0]
     kind = housing.kind_name(pick.kind)
     name = data.names[pick.area]
@@ -446,24 +473,27 @@ def price(data: Data, pick: Selection) -> None:
     if now is None:
         count = _value(latest, pick.area, "sales")
         few = count is not None and count < 5
-        st.warning(t(
-            "No price per square metre is published for {kind} in {name} this quarter, because "
-            "there were fewer than five sales." if few else
-            "No price per square metre is published for {kind} in {name} this quarter.",
-            kind=kind.lower(), name=name,
-        ))
-        wider = wider_with_price(data, pick.area, pick.kind)
+        if newest:
+            why = (mark("No price per square metre is published for {kind} in {name} this quarter, because "
+                        "there were fewer than five sales.") if few else
+                   mark("No price per square metre is published for {kind} in {name} this quarter."))
+        else:
+            why = (mark("No price per square metre is published for {kind} in {name} in {quarter}, because "
+                        "there were fewer than five sales.") if few else
+                   mark("No price per square metre is published for {kind} in {name} in {quarter}."))
+        st.warning(t(why, kind=kind.lower(), name=name, quarter=i18n.quarter(*_parts(chosen_quarter))))
+        wider = wider_with_price(data, pick.area, pick.kind) if newest else None
         if wider:
             st.button(t("Show {name} instead", name=data.names[wider]), on_click=show, args=(wider,))
 
     change = _value(latest, pick.area, "change_1y")
     national = _value(latest, "000", "price_per_m2")
     against = _percent(now, national)
-    five = _percent(now, _years_back(data, pick.area, pick.kind, 5, "price_per_m2"))
+    five = _percent(now, _years_back(data, pick.area, pick.kind, 5, "price_per_m2", when))
     sold = _value(latest, pick.area, "sales")
-    sold_change = _percent(sold, _years_back(data, pick.area, pick.kind, 1, "sales"))
+    sold_change = _percent(sold, _years_back(data, pick.area, pick.kind, 1, "sales", when))
     days = _value(latest, pick.area, "days_on_market")
-    days_before = _years_back(data, pick.area, pick.kind, 1, "days_on_market")
+    days_before = _years_back(data, pick.area, pick.kind, 1, "days_on_market", when)
     with st.container(horizontal=True, key="cards"):
         # A rising price is good news to an owner and bad to a buyer, so it has no colour.
         st.metric(t("Price per m², DKK"), _fmt(now, "{:,.0f}"), border=True, delta_color="off",
@@ -500,17 +530,24 @@ def price(data: Data, pick: Selection) -> None:
             else:
                 words += t(" and {gap:.0f}% below the Danish average", gap=abs(against))
         if five is not None:
-            words += t(". Over five years the price has risen {gap:.0f}%" if five > 0
-                       else ". Over five years the price has fallen {gap:.0f}%", gap=abs(five))
+            if newest:
+                over = (mark(". Over five years the price has risen {gap:.0f}%") if five > 0
+                        else mark(". Over five years the price has fallen {gap:.0f}%"))
+            else:
+                over = (mark(". Over the five years before, the price rose {gap:.0f}%") if five > 0
+                        else mark(". Over the five years before, the price fell {gap:.0f}%"))
+            words += t(over, gap=abs(five))
         st.markdown(words + ".")
         if sold is not None and sold < FEW_SALES:
             st.caption(t(
-                "Only {sold:.0f} {kind} were sold here this quarter, so a single unusual "
-                "sale can move the price a lot.", sold=sold, kind=kind.lower(),
+                mark("Only {sold:.0f} {kind} were sold here this quarter, so a single unusual "
+                     "sale can move the price a lot.") if newest else
+                mark("Only {sold:.0f} {kind} were sold here in that quarter, so a single unusual "
+                     "sale can move the price a lot."), sold=sold, kind=kind.lower(),
             ))
 
     if pick.others or pick.typical:
-        side_by_side(data, pick)
+        side_by_side(data, pick, latest)
 
     theme.section(t("Sale price per m², DKK"), "money", "trending_up")
     period = _period_control()
@@ -536,8 +573,8 @@ def price(data: Data, pick: Selection) -> None:
         official(data, pick)
 
 
-def side_by_side(data: Data, pick: Selection) -> None:
-    latest = data.latest[pick.kind]
+def side_by_side(data: Data, pick: Selection, latest: pd.DataFrame) -> None:
+    when = latest.iloc[0]
     codes = [*pick.codes]
     if pick.national and "000" not in codes:
         codes.append("000")
@@ -546,7 +583,7 @@ def side_by_side(data: Data, pick: Selection) -> None:
     names = {**{c: data.names[c] for c in codes if c != area_profile.MEDIAN}, area_profile.MEDIAN: t("Typical municipality")}
 
     def five(code):
-        return _percent(_value(latest, code, "price_per_m2"), _years_back(data, code, pick.kind, 5, "price_per_m2"))
+        return _percent(_value(latest, code, "price_per_m2"), _years_back(data, code, pick.kind, 5, "price_per_m2", when))
 
     def middle(column, function=None):
         """The typical municipality's figure: the middle one of all municipalities (a figure each lacks is left out)."""
@@ -566,6 +603,10 @@ def side_by_side(data: Data, pick: Selection) -> None:
         (t("Homes sold"), lambda c: _fmt(of(c, "sales"), "{:,.0f}")),
         (t("Days on market"), lambda c: _fmt(of(c, "days_on_market"), "{:,.0f}")),
     ]
+    if device.phone():  # six columns do not fit a phone: every area is a row, so all of them stay in view
+        theme.phone_table(pd.DataFrame([[names[c], *(cell(c) for _, cell in rows)] for c in codes],
+                                       columns=[t("Area"), *(label for label, _ in rows)]))
+        return
     table = ["| | " + " | ".join(names[c] for c in codes) + " |",
              "|:---|" + "---:|" * len(codes)]
     table += ["| " + " | ".join([label, *(cell(c) for c in codes)]) + " |" for label, cell in rows]
