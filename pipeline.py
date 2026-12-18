@@ -256,6 +256,15 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         for name, stamp in releases.get("finans_danmark_tables", {}).items():
             if stamp is None and published:
                 releases["finans_danmark_tables"][name] = published.get("finans_danmark_tables", {}).get(name)
+        # Energinet has taken back its newest month before (18 December 2026). The month held is kept,
+        # as when it does not answer, so that it cannot hold back the other publishers. No accept key
+        # takes the older month: a measure may never move back in time (context.compare).
+        power_held = (published or {}).get("table_updated", {}).get("ENERGINET")
+        power_now = releases.get("table_updated", {}).get("ENERGINET")
+        if power_held and power_now and power_now < power_held:
+            releases["table_updated"]["ENERGINET"] = power_held
+            log(f"warning: Energinet shows an older month ({power_now}) than the one held ({power_held}), "
+                f"which is kept")
         if published and not ok("older-release") and (back := gone_back(published, releases)):
             raise checks.Refused(f"{', '.join(back)} shows an older release than the one published")
         for name, days in checks.overdue(releases, dt.date.today()):
@@ -268,7 +277,14 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         # The power file says which month it is for, even when asking for the date failed.
         if weather.POWER_FILE in fetched and not releases["table_updated"].get("ENERGINET"):
             releases["table_updated"]["ENERGINET"] = extract.power_month(fetched[weather.POWER_FILE])
-        raw = {n: _bronze(root, n) for n in extract.requests() if n not in wanted} | fetched
+        # A full download can bring the older month too.
+        power = fetched.get(weather.POWER_FILE)
+        if (power and power_held and extract.power_month(power) < power_held
+                and (root / "bronze" / weather.POWER_FILE).exists()):
+            del fetched[weather.POWER_FILE]
+            log(f"warning: Energinet shows an older month ({extract.power_month(power)}) than the one held "
+                f"({power_held}), which is kept")
+        raw = {n: _bronze(root, n) for n in extract.requests() if n not in fetched} | fetched
 
     for warning in checks.responses(raw):
         log(f"warning: {warning}")
