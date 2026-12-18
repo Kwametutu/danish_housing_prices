@@ -50,7 +50,7 @@ def draw(data, pick) -> None:
             series = of_parish.loc[measure]
             first, last = series.index.min(), series.index.max()
             then, now = (parishes.shown(series.value[y], series.base[y], measure) for y in (first, last))
-            notes = [t("{year}: {value}", year=first, value=_figure(then, decimals))]
+            notes = [f"{first}: {_figure(then, decimals)}"]
             # A total of residents beside a single parish says nothing.
             if measure != "population":
                 for whose, held_by in ((name, whole), (t("All Denmark"), country)):
