@@ -3,6 +3,7 @@
 import pytest
 from streamlit.testing.v1 import AppTest
 
+import context
 import views
 from test_app import go, load, open_app, text
 
@@ -50,10 +51,10 @@ def test_a_link_with_a_page_s_earlier_name_still_opens_it(old, view):
 
 def test_the_header_says_how_far_the_figures_reach():
     data = load()
-    newest = data.m2[data.m2.price_per_m2.notna()].sort_values(["year", "quarter"]).iloc[-1]
     header = next(m.value for m in open_app().markdown if 'class="hero"' in m.value)
-    assert f"Prices to {newest.year} Q{newest.quarter}" in header
     assert f"{len(data.towns)} municipalities" in header
+    assert f"{len(context.INDICATORS)} measures" in header
+    assert f"Trends since {context.HISTORY_FIRST}" in header
 
 
 @pytest.mark.parametrize("view", ["price", "buy", "sources"])

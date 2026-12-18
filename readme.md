@@ -1,8 +1,9 @@
-# SEE before you buy a home
+# Denmark, seen three ways (SEE)
 
-A free dashboard for people buying or owning a home in Denmark, covering all 98
-municipalities from three sides: Social, Environmental and Economic. It reads official and industry figures held in this
-repository, refreshes them by itself and makes no data call when a page loads.
+A free dashboard that sets Denmark's 98 municipalities side by side on three sides, the triple bottom
+line: **S**ocial, **E**nvironmental and **E**conomic, with the trend of each measure where the figures
+allow. Home prices, costs and a buying guide are part of the economic side. It reads official and
+industry figures held in this repository, refreshes them by itself and makes no data call when a page loads.
 
 Live and public: <https://danish-housing-prices.streamlit.app> (Streamlit Community Cloud, free).
 A push to `main` updates it in place; the host may put it to sleep when nobody visits, and a

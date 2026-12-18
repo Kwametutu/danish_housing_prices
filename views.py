@@ -640,10 +640,10 @@ def header(data: Data) -> None:
     i18n.switch()
     open_page = st.session_state.get("view") or view_of(st.query_params.get("view", "")) or "price"
     theme.hero(
-        t("SEE before you buy a home"),
-        t("Compare Denmark's municipalities on social, environmental and economic measures, not only on price."),
-        (t("{count} municipalities", count=len(data.towns)), t("Prices to {quarter}", quarter=latest_quarter(data)),
-         t("Prices released {day}", day=_day(data.released))),
+        t("Denmark, seen three ways"),
+        t("Social, environmental and economic measures for every municipality, with trends where the figures allow."),
+        (t("{count} municipalities", count=len(data.towns)), t("{count} measures", count=len(context.INDICATORS)),
+         t("Trends since {year}", year=context.HISTORY_FIRST), t("Data updated {day}", day=_day(data.updated))),
         compact=open_page != "price",
     )
 
