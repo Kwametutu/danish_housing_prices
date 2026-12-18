@@ -822,7 +822,6 @@
  "Top floors and large south-facing windows get hot.": "Øverste etager og store vinduer mod syd bliver varme.",
  "Trains, metro and light rail in {name}": "Tog, metro og letbane i {name}",
  "Turnout at the municipal election": "Valgdeltagelse ved kommunalvalget",
- "Type to search. The list holds {count} municipalities, the wider areas and all of Denmark.": "Skriv for at søge. Listen har {count} kommuner, de større områder og hele Danmark.",
  "Types of home": "Boligtyper",
  "Typical address (median)": "Typisk adresse (median)",
  "Typical municipality": "Typisk kommune",
@@ -1105,8 +1104,6 @@
  "percentage points": "procentpoint",
  "thousand DKK": "1.000 kr.",
  "Gender": "Køn",
- "Denmark, seen three ways": "Danmark, set på tre måder",
- "Denmark, seen three ways | SEE": "Danmark, set på tre måder | SEE",
  "Social, environmental and economic measures for every municipality, with trends where the figures allow.": "Sociale, miljømæssige og økonomiske mål for alle kommuner, med udvikling over tid, hvor tallene tillader det.",
  "{count} measures": "{count} mål",
  "Trends since {year}": "Udvikling siden {year}",
@@ -1114,5 +1111,11 @@
  "A triple-bottom-line view of Denmark's municipalities": "Danmarks kommuner set med tredobbelt bundlinje",
  "Health, education, safety, equality and daily life": "Sundhed, uddannelse, tryghed, lighed og hverdagsliv",
  "Nature, air, climate, energy and flood risk": "Natur, luft, klima, energi og oversvømmelsesrisiko",
- "Income, jobs, wealth, taxes and home prices": "Indkomst, job, formue, skat og boligpriser"
+ "Income, jobs, wealth, taxes and home prices": "Indkomst, job, formue, skat og boligpriser",
+ "Type a name or a municipality number to search. The list holds {count} municipalities, the wider areas and all of Denmark.": "Skriv et navn eller et kommunenummer for at søge. Listen har {count} kommuner, de større områder og hele Danmark.",
+ "A multidimensional data-based outlook on Danish municipalities": "Et flerdimensionelt, datadrevet blik på danske kommuner",
+ "A multidimensional data-based outlook on Danish municipalities | SEE": "Et flerdimensionelt, datadrevet blik på danske kommuner | SEE",
+ "Or find it by postcode": "Eller find den via postnummer",
+ "For example 2650": "For eksempel 2650",
+ "No municipality has the postcode {postcode} in the data.": "Ingen kommune har postnummeret {postcode} i data."
 }

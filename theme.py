@@ -65,7 +65,9 @@ def colours() -> dict:
 
 
 CSS = """<style>
-[data-testid='stMainBlockContainer'] { max-width: 1120px; padding-top: 4.6rem; }
+[data-testid='stMainBlockContainer'] { max-width: 1120px; padding-top: .75rem; }
+/* The page's own header band is the head of the page: Streamlit's empty strip above it only costs height. */
+[data-testid='stHeader'] { display: none; }
 .hero { background-color: #0f1b2a;
   background-image: linear-gradient(115deg, #0f1b2a 0%, #16406b 58%, #17624c 100%);
   color: #fff; border-radius: 16px; padding: 1.25rem 1.5rem 1.2rem; }
@@ -201,6 +203,19 @@ button[data-variant][aria-checked='true'] p, [data-testid='stSliderThumbValue'] 
   color: light-dark(#1c64b4, #7ab6ff) !important; }
 /* ...but a chosen page pill is a white label on its blue pill, which the rule above would turn blue on blue. */
 .st-key-view button[data-variant='segmented_control'][aria-checked='true'] p { color: #fff !important; }
+/* The language switch sits inside the top right corner of the header band, small and text-only (a flag stands for a
+   country, not a language, and English has no one flag). Its box takes no height, so the header keeps its place. */
+.st-key-language { position: relative; z-index: 20; height: 0 !important; min-height: 0 !important; }
+div:has(> .st-key-language) { margin-bottom: -1rem; }
+.st-key-language [data-testid='stSegmentedControl'], .st-key-language > div { position: absolute; right: .7rem; top: .5rem; }
+.st-key-language button[data-variant='segmented_control'] { min-height: 1.55rem !important; height: 1.55rem; padding: 0 .55rem;
+  background: rgba(255,255,255,.12) !important; border-color: rgba(255,255,255,.3) !important; }
+.st-key-language button[data-variant='segmented_control'] p { font-size: .72rem !important; font-weight: 700; letter-spacing: .04em;
+  color: #e4f0fa !important; }
+.st-key-language button[data-variant='segmented_control'][aria-checked='true'] { background: #fff !important; }
+.st-key-language button[data-variant='segmented_control'][aria-checked='true'] p { color: #0f3d73 !important; }
+.hero .kicker, .hero.compact .name { padding-right: 5.2rem; }
+.hero.compact { padding-right: 5.6rem; }
 @media (max-width: 900px) {
   .foot .columns { grid-template-columns: 1fr 1fr; }
   .foot .columns > div:first-child { grid-column: 1 / -1; }
