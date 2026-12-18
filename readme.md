@@ -342,6 +342,17 @@ under a municipality only if that holds at least 10% of the postcode's residents
 lists: city districts that are neither a postcode, parish nor town (Nørrebro, Østerbro, Vesterbro), which the
 municipalities publish themselves.
 
+## Parish by parish
+
+The area profile ends with the municipality's parishes (`parishes.py`, `dim_parish.csv`, `fact_parish.csv`):
+residents, average age, share in work, share with higher education and jobs per 100 residents in work, from
+2016, out of Statistics Denmark's SOGN1, KMGALDER, KMSTA005, KMST007A and KMSTA009. The municipality and
+Denmark beside them are added up from the same parish counts, so all three are measured alike; they can
+differ a little from the municipality figures higher on the page, which come from other tables and age
+groups. A share or average with fewer than 300 residents behind it is not shown (`MIN_BASE`): every parish
+has figures, but in a small one they jump from year to year on a handful of people. A parish across a
+municipal border counts in the first municipality its entry names.
+
 ## Languages
 
 The page is in English and Danish; the EN | DA switch in the header chooses, and `?lang=da` in

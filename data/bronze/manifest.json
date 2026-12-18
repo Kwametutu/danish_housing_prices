@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-18T16:06Z",
+  "fetched_at": "2026-12-18T16:40Z",
   "releases": {
     "table_updated": {
       "EJ56": "2026-11-30T08:00:00",
@@ -50,7 +50,11 @@
       "DMI": "2025-12-31",
       "ENERGINET": "2026-12-01",
       "SOGN1": "2026-02-12T08:00:00",
-      "BY1": "2026-05-21T08:00:00"
+      "BY1": "2026-05-21T08:00:00",
+      "KMGALDER": "2026-02-12T08:00:00",
+      "KMSTA005": "2026-02-27T08:00:00",
+      "KMST007A": "2026-05-01T08:00:00",
+      "KMSTA009": "2026-02-27T08:00:00"
     },
     "finans_danmark_released": "2026-12-18",
     "finans_danmark_tables": {
@@ -153,6 +157,11 @@
     "ligedi2.csv": "06878e4546585df4db3812809e73109f6b27e5863000b074bfd589f25631cda4",
     "neet4.csv": "438031347cbf9a0bc535de3c07cf40bc569ecc478c68e781d1acc8cebb5ac613",
     "nuts_v1_2007_dk.csv": "5206b8b2275665f1513ef45cad96c0c52cfb8303503520fcbf96434d8adb920c",
+    "parish_age.csv": "410af2942571e6dc3a810bcb230324992054db5085fbabc7d55c6f7a338570b8",
+    "parish_commute.csv": "fc516206013564ec4e5e488e311fedc5a33f32b5e3799397ef6c69fbc0c09b33",
+    "parish_education.csv": "f28a564232dcbe36efb551ba10ffb911cef961316e0c03747007c1c4dc55725e",
+    "parish_population.csv": "222d9d13b21bc076139b2729e0fcbf782dcdcb2eec7f1790089a1e0105a11ea6",
+    "parish_work.csv": "03819481d4d209735c0629733858aa9c83f76e50c9f2fe64247c90bd701aa886",
     "postnr2.csv": "314fb34c252539dc5b94d164feb6a74652f12d81e2c61d09791451eba6dd33f8",
     "postnr2_values.json": "d9b7bb42a26417fa0b6a9868198f55e61f817034440f3eef4645d61b8fd06061",
     "pris01.csv": "95213b683ec55922d44ee158f75a9ee621dfec913a419e1347163ceda032a796",
@@ -256,6 +265,11 @@
     "ligedi2.csv": "db20aabb02cdfc4d70d189a2c7d0370c96146208d1c4533e74e5f8603b19948a",
     "neet4.csv": "71d6544f96bb1d7a7e6feed33ff1219da7b191e6285aae43de5dec6c86361d07",
     "nuts_v1_2007_dk.csv": "4fc897019861d017ab02acdaed7a1ab109ac8dae05e8c2d8484c886d15adac0d",
+    "parish_age.csv": "6dd264a9baf6b607b0fdaa8a64a63978d7667d74649311c128ce977956fc234f",
+    "parish_commute.csv": "dd89370961a955ee8a844e72469170070d27fb203c0b1a5075caa3603b1c1079",
+    "parish_education.csv": "522b6c774e0f072a07181c015181a3c844b96aebc58da2e502fd6432d68bfdeb",
+    "parish_population.csv": "2d7da3f7cce4e758c1ac23cb5898fa004d415f5fa5c0289c92f8c45613dd8f7c",
+    "parish_work.csv": "41bcfff6df2163c0eb2842fa28ae3bd43a3122557e27ffaba99bf2fa290cc5f3",
     "postnr2.csv": "30d25f6f946d7d03c0b15764ef4c9896a463bc62374a2937e08e3c6f87f2f461",
     "postnr2_values.json": "98431f9e0c3a7408efa5f48c5cd41f56b815fe5b2bce5fdae103973aad171f9c",
     "pris01.csv": "fae47cebff88fc5b834e1f9170500ae1aaa3b2ca45da5015d71edaa66ca4158c",

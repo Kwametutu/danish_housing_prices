@@ -69,7 +69,9 @@ def _postcodes(postcodes: str, residents: str, municipalities: set[str]) -> list
     return rows
 
 
-def _parishes(parishes: str, codes: dict[str, str], municipalities: set[str]) -> list[tuple]:
+def _parishes(parishes: str, codes: dict[str, str], municipalities: set[str],
+              with_code: bool = False) -> list[tuple]:
+    """Each parish as a place or, ``with_code``, as (parish number, name, municipality)."""
     rows = []
     for value in _values(parishes, "SOGN1"):
         match = re.match(r"^(\d{4}) (.+) \((.+?) Municipality(?:, .*)?\)$", value["text"])
@@ -77,7 +79,8 @@ def _parishes(parishes: str, codes: dict[str, str], municipalities: set[str]) ->
             continue
         code = codes.get(_same(match.group(3)))
         if code in municipalities:
-            rows.append((match.group(2).strip(), "parish", "", code))
+            name = match.group(2).strip()
+            rows.append((match.group(1), name, code) if with_code else (name, "parish", "", code))
     return rows
 
 

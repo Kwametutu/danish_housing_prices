@@ -16,6 +16,7 @@ import history
 import housing
 import i18n
 import market
+import parishes
 import places
 import postcodes
 import theme
@@ -122,6 +123,8 @@ class Data:
     postcode_prices: pd.DataFrame
     postcode_areas: pd.DataFrame
     places: pd.DataFrame
+    parishes: pd.DataFrame
+    parish_facts: pd.DataFrame
     distances: pd.DataFrame
     history: pd.DataFrame
     weather: pd.DataFrame
@@ -225,6 +228,8 @@ def load(version: str) -> Data:
         postcode_areas=pd.read_csv(
             housing.GOLD / postcodes.DIM, dtype={"postcode": str, "area_code": str}),
         places=pd.read_csv(housing.GOLD / places.DIM, dtype={"postcode": str, "area_code": str}),
+        parishes=pd.read_csv(housing.GOLD / parishes.DIM, dtype={"parish": str, "area_code": str}),
+        parish_facts=pd.read_csv(housing.GOLD / parishes.FACT, dtype={"parish": str, "measure": "category"}),
         weather=pd.read_csv(housing.GOLD / "fact_weather_years.csv", dtype={"area_code": str}),
         ahead=pd.read_csv(housing.GOLD / "fact_climate_outlook.csv", dtype={"area_code": str}),
         sdg_dim=pd.read_csv(housing.GOLD / "dim_sdg_indicator.csv"),

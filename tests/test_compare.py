@@ -77,8 +77,8 @@ def test_the_profile_can_be_read_as_one_table_with_the_rank_of_every_measure():
     go(app, "profile")
     app.session_state["layout"] = "table"
     app.run()
-    frame = max(app.dataframe, key=lambda d: len(d.value)).value
-    assert {"Measure", "Section"} <= set(frame.columns)
+    # The page also lists the municipality's parishes, so the table is picked by its columns.
+    frame = next(d.value for d in app.dataframe if {"Measure", "Section"} <= set(d.value.columns))
     assert any(c.startswith("Rank of") for c in frame.columns) and "Higher than, %" in frame.columns
     assert frame.select_dtypes("number").shape[1] >= 2  # rank and share stay numbers, so a click sorts them
     assert any(c.startswith("Rank of") for c in frame.columns)

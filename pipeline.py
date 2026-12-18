@@ -29,6 +29,7 @@ import extract
 import history
 import housing
 import market
+import parishes
 import places
 import postcodes
 import reference
@@ -117,6 +118,9 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     gold[places.DIM] = places.shape(
         raw["postnr2_values.json"], raw[postcodes.RESIDENTS_FILE], raw["sogn1_values.json"],
         raw["by1_values.json"], set(towns.area_code[towns.level == "municipality"]))
+    gold[parishes.DIM], gold[parishes.FACT] = parishes.shape(
+        raw, raw["sogn1_values.json"], raw["postnr2_values.json"],
+        set(towns.area_code[towns.level == "municipality"]))
     years = weather.yearly(raw)
     gold[WEATHER] = years[years.area_code.isin(every_area)].reset_index(drop=True)
     gold[distances.FACT] = pd.read_csv(DISTANCES_SOURCE, dtype={"postcode": str, "area_code": str})
@@ -289,6 +293,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         sdg_progress.check(gold[SDG_PROGRESS], municipalities)
         postcodes.check(gold[postcodes.FACT])
         places.check(gold[places.DIM], municipalities)
+        parishes.check(gold[parishes.DIM], gold[parishes.FACT], municipalities)
         distances.check(gold[distances.FACT], gold[postcodes.DIM])
         for spec in (reference.DISTANCES, reference.OUTLOOK):
             if (root / "gold" / spec.name).exists():

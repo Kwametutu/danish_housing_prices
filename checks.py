@@ -12,6 +12,7 @@ import pandas as pd
 import context
 import housing
 import market
+import parishes
 import places
 import postcodes
 import weather
@@ -58,7 +59,7 @@ PX_VARIABLES = {
 }
 PX_FILES = [f"{table}_{category}.px" for table in PX_VARIABLES for category in market.PROPERTY_CODES]
 EXPECTED = [*DST_COLUMNS, "nuts_v1_2007_dk.csv", *PX_FILES, *context.QUERIES,
-            *postcodes.FILES, postcodes.RESIDENTS_FILE, *places.FILES, *weather.FILES]
+            *postcodes.FILES, postcodes.RESIDENTS_FILE, *places.FILES, *parishes.FILES, *weather.FILES]
 
 # How often each source normally releases something new.
 RHYTHM = {
@@ -74,7 +75,7 @@ RHYTHM = {
     "TVANG3": "yearly", "ERHV2": "yearly",
     # No fixed rhythm: land cover is mapped now and then, the doctor figures are new.
     "AREALDK2": "irregular", "SUNDAF01": "irregular",
-    "BIL710": "yearly", "LABY51": "yearly", "POSTNR2": "yearly", "SOGN1": "yearly", "BY1": "yearly", "LABY07": "yearly", "LABY24": "yearly", "LABY25": "yearly", "HISBK": "yearly",
+    "BIL710": "yearly", "LABY51": "yearly", "POSTNR2": "yearly", "SOGN1": "yearly", "BY1": "yearly", "KMGALDER": "yearly", "KMSTA005": "yearly", "KMST007A": "yearly", "KMSTA009": "yearly", "LABY07": "yearly", "LABY24": "yearly", "LABY25": "yearly", "HISBK": "yearly",
     "FOD207": "yearly", "FOD407": "yearly", "NEET4": "yearly",
     "RAS200": "yearly", "KY044": "yearly", "LABY14": "yearly", "LABY11": "yearly", "BU43": "yearly",
     "INDOPH1": "yearly", "LIGEDI2": "irregular",
