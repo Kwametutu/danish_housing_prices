@@ -81,26 +81,26 @@ def test_the_list_can_be_searched_by_municipality_number():
     assert "· 101" in views.option(data, "101") and "· 851" in views.option(data, "851")
 
 
-def test_a_postcode_finds_the_municipality_where_most_of_its_residents_live():
+def test_places_are_many_to_one_and_open_the_municipality_they_lie_in():
     data = views.load(views.data_version())
-    assert views.municipality_of_postcode(data, "2650") == "167"
-    assert views.municipality_of_postcode(data, " 2100 ") == "101"
-    assert views.municipality_of_postcode(data, "0000") is None
+    entries = views.place_entries(data)
+    assert len(entries) == len(data.places)
+    lies = {(place, kind, postcode): code for place, kind, postcode, code in entries.values()}
+    assert lies[("Brønshøj", "parish", "")] == "101"          # Copenhagen
+    assert lies[("Brønshøj", "postcode", "2700")] == "101"
+    assert lies[("Hvidovre", "postcode", "2650")] == "167"
+    # Many places, one municipality: Copenhagen holds well over a hundred.
+    assert sum(code == "101" for *_, code in entries.values()) > 100
+    assert all(code in data.codes for *_, code in entries.values())
+    assert views.place_label(data, ("Brønshøj", "postcode", "2700", "101"), False) == "2700 Brønshøj (postcode) → Copenhagen"
 
 
-def test_every_postcode_is_listed_once_and_opens_its_municipality():
-    data = views.load(views.data_version())
-    entries = views.postcode_entries(data)
-    assert len(entries) == data.postcode_areas.postcode.nunique()
-    assert entries["pc:2650"] == "2650 Hvidovre"
-    for key in entries:
-        assert views.municipality_of_postcode(data, key[len(views.POSTCODE):]) in data.codes
-
-
-def test_picking_a_postcode_in_the_area_list_opens_its_municipality():
+def test_picking_a_place_in_the_area_list_opens_its_municipality():
     from streamlit.testing.v1 import AppTest
     app = AppTest.from_file("../app.py", default_timeout=90)
     app.run()
-    app.selectbox(key="area").select("pc:2650").run()
+    data = views.load(views.data_version())
+    key = next(k for k, e in views.place_entries(data).items() if e[:3] == ("Brønshøj", "parish", ""))
+    app.selectbox(key="area").select(key).run()
     assert not app.exception
-    assert app.selectbox(key="area").value == "167"
+    assert app.selectbox(key="area").value == "101"

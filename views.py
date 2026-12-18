@@ -16,6 +16,7 @@ import history
 import housing
 import i18n
 import market
+import places
 import postcodes
 import theme
 import waste
@@ -120,6 +121,7 @@ class Data:
     releases: dict
     postcode_prices: pd.DataFrame
     postcode_areas: pd.DataFrame
+    places: pd.DataFrame
     distances: pd.DataFrame
     history: pd.DataFrame
     weather: pd.DataFrame
@@ -222,6 +224,7 @@ def load(version: str) -> Data:
             housing.GOLD / postcodes.FACT, dtype={"postcode": str, "property_code": str}),
         postcode_areas=pd.read_csv(
             housing.GOLD / postcodes.DIM, dtype={"postcode": str, "area_code": str}),
+        places=pd.read_csv(housing.GOLD / places.DIM, dtype={"postcode": str, "area_code": str}),
         weather=pd.read_csv(housing.GOLD / "fact_weather_years.csv", dtype={"area_code": str}),
         ahead=pd.read_csv(housing.GOLD / "fact_climate_outlook.csv", dtype={"area_code": str}),
         sdg_dim=pd.read_csv(housing.GOLD / "dim_sdg_indicator.csv"),
@@ -275,25 +278,28 @@ def shown_option(data: Data, code: str) -> str:
     return f"{data.names[code]} ({group}) · {code}"
 
 
-POSTCODE = "pc:"
+PLACE = "place:"
 
 
-def postcode_entries(data: Data) -> dict[str, str]:
-    """Every postcode in the data as a drop-down entry, ``pc:2650`` -> ``2650 Hvidovre``.
+def place_entries(data: Data) -> dict[str, tuple[str, str, str, str]]:
+    """Every postcode, parish and town as a drop-down entry: ``place:12`` -> (place, kind, postcode, municipality).
 
-    A postcode that reaches into two municipalities is listed once, under the name of the one
-    where most of its residents live.
+    Many places lie in one municipality; choosing one opens the municipality it lies in.
     """
-    main = data.postcode_areas.sort_values("share", ascending=False).drop_duplicates("postcode")
-    return {f"{POSTCODE}{row.postcode}": row.label for row in main.sort_values("postcode").itertuples()}
+    return {f"{PLACE}{i}": (row.place, row.kind, "" if pd.isna(row.postcode) else str(row.postcode), row.area_code)
+            for i, row in enumerate(data.places.itertuples())}
 
 
-def municipality_of_postcode(data: Data, postcode: str) -> str | None:
-    """The municipality where most of a postcode's residents live, or None if the postcode is not in the data."""
-    found = data.postcode_areas[data.postcode_areas.postcode == postcode.strip()]
-    if found.empty:
-        return None
-    return found.sort_values("share", ascending=False).area_code.iloc[0]
+KINDS = {"postcode": mark("postcode"), "parish": mark("parish"), "town": mark("town"),
+         "parish and town": mark("parish and town")}
+
+
+def place_label(data: Data, entry: tuple[str, str, str, str], shown: bool) -> str:
+    """A place as listed: ``2700 Brønshøj (postcode) → Copenhagen``, in the reader's language when ``shown``."""
+    place, kind, postcode, code = entry
+    kind = t(KINDS[kind]) if shown else kind
+    municipality = data.names[code] if shown else data.names.english(code)
+    return f"{postcode + ' ' if postcode else ''}{place} ({kind}) → {municipality}"
 
 
 def earlier_option(data: Data, code: str) -> str:
