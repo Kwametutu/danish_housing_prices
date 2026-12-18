@@ -15,6 +15,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
 import signal
 import sys
 import time
@@ -190,6 +191,18 @@ def _stamp(releases: dict, source: str) -> str | None:
     return releases.get("table_updated", {}).get(source)
 
 
+def _older_month(power: str, kept: str) -> str | None:
+    """The month ``power`` is for, when all of it is one month before ``kept``; else None.
+
+    Anything else (an error page, two months, the same month) goes on to the checks.
+    """
+    months = {line.split(";")[0] for line in power.strip().split("\n")[1:]}
+    if len(months) != 1:
+        return None
+    month = months.pop()
+    return month if re.fullmatch(r"\d{4}-\d{2}-\d{2}", month) and month < kept else None
+
+
 def gone_back(published: dict, releases: dict) -> list[str]:
     """Sources whose latest release is older than the one already published."""
     old = {**published.get("table_updated", {}), **published.get("finans_danmark_tables", {}),
@@ -278,12 +291,12 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         if weather.POWER_FILE in fetched and not releases["table_updated"].get("ENERGINET"):
             releases["table_updated"]["ENERGINET"] = extract.power_month(fetched[weather.POWER_FILE])
         # A full download can bring the older month too.
-        power = fetched.get(weather.POWER_FILE)
-        if (power and power_held and extract.power_month(power) < power_held
-                and (root / "bronze" / weather.POWER_FILE).exists()):
-            del fetched[weather.POWER_FILE]
-            log(f"warning: Energinet shows an older month ({extract.power_month(power)}) than the one held "
-                f"({power_held}), which is kept")
+        if weather.POWER_FILE in fetched and (root / "bronze" / weather.POWER_FILE).exists():
+            kept = extract.power_month(_bronze(root, weather.POWER_FILE))
+            if older := _older_month(fetched[weather.POWER_FILE], kept):
+                del fetched[weather.POWER_FILE]
+                log(f"warning: Energinet shows an older month ({older}) than the one held ({kept}), "
+                    f"which is kept")
         raw = {n: _bronze(root, n) for n in extract.requests() if n not in fetched} | fetched
 
     for warning in checks.responses(raw):
