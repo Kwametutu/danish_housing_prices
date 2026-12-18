@@ -19,6 +19,7 @@ from i18n import mark
 from weather import Bad
 
 AGES_25_TO_64 = [f"{a}-{a + 4}" for a in range(25, 65, 5)]
+DEATH_AGES = [*(str(a) for a in range(99)), "99-"]  # FOD207's single years of age; "99-" is 99 and over
 HIGHER = ["H40", "H50", "H60", "H70", "H80"]  # short, medium and long higher education
 NATURE = ["E", "F1", "F2", "G1", "G2"]  # forest, dry and wet open nature, lakes, streams
 # AREALDK2's land-cover classes (names read from the table's metadata, 16 December 2026):
@@ -92,6 +93,19 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "hisbk.csv": ("HISBK", {"OMRÅDE": ["*"], "KØN": ["TOT"], "Tid": LATEST}),
     "kvstem1.csv": ("KVSTEM1", {"STEMMETYPE": ["TOT", "STEMT"], "OMRÅDE": ["*"], "ALDER": ["TOT"],
                                 "Tid": LATEST}),
+    # Births, deaths, fertility and young people outside work and school, three years each so that a
+    # small municipality's few cases do not swing a figure (vital.py). BEV107 holds the births (B02)
+    # and deaths (B03) of every municipality; deaths by age come from FOD207 (the standard for the
+    # age adjustment), the total fertility rate from FOD407 (TOT1, per 1,000 women), and NEET4 the
+    # people aged 16 to 29 who are not active (10) among all of them (00).
+    "bev107_vital.csv": ("BEV107", {"OMRÅDE": ["*"], "BEVÆGELSE": ["B02"], "KØN": ["M", "K"],
+                                    "Tid": ["(-n+3)"]}),
+    # No sex is asked for, so that the answer holds both together: with the sexes apart the history is over the
+    # table's limit of a million cells for one answer.
+    "fod207.csv": ("FOD207", {"OMRÅDE": ["*"], "ALDER": DEATH_AGES, "Tid": ["(-n+3)"]}),
+    "fod407.csv": ("FOD407", {"OMRÅDE": ["*"], "ALDER": ["TOT1"], "Tid": ["(-n+3)"]}),
+    "neet4.csv": ("NEET4", {"STATUSNEET": ["00", "10"], "BOPOMR": ["*"], "KON": ["00"], "ALDER": ["IALT"],
+                            "Tid": ["(-n+3)"]}),
     # Household waste, every year the tables hold, for the country, the five municipality
     # groups and every municipality (waste.py): tonnes by treatment and waste category, and
     # kilograms per resident.
@@ -122,6 +136,10 @@ HISTORY_WHEN = {
     "tvang3.csv": FROM_2016, "ejdfoe1.csv": FROM_2016, "bil710.csv": FROM_2018, "laby51.csv": FROM_2016,
     "bol102_heating.csv": FROM_2016, "aed16.csv": FROM_2016, "uheldk1.csv": FROM_2016,
     "straf11.csv": FROM_2016_Q, "bygv33.csv": FROM_2016_Q, "aup01.csv": [">=2017M07"],
+    # Pooled over three years, so a figure for 2018 is the first with two years behind it.
+    "bev107_vital.csv": FROM_2016, "fod207.csv": FROM_2016, "fod407.csv": FROM_2016, "neet4.csv": FROM_2016,
+    # Life expectancy is pooled over five years: every window the table holds, named by its last year.
+    "hisbk.csv": ["*"], "laby07.csv": FROM_2016,
 }
 for _name, _when in HISTORY_WHEN.items():
     _table, _selection = QUERIES[_name]
@@ -360,6 +378,27 @@ INDICATORS = [
               mark("How long a baby born now can expect to live if today's death rates stay the same, "
               "for women and men together, pooled over five years. Left out where Statistics Denmark "
               "publishes no figure.")),
+    Indicator("birth_rate", "people", mark("Births"), mark("per 1,000 residents a year"), 1, "BEV107", 2, 30, 0.9,
+              mark("Live births over the residents, averaged over three years. A young area has more births "
+              "than an old one, which says nothing about how healthy it is.")),
+    Indicator("fertility", "people", mark("Children per woman"), mark("children"), 2, "FOD407", 0.8, 3.5, 0.9,
+              mark("The total fertility rate: how many children a woman would have in her life if each age "
+              "kept the year's birth rate, averaged over three years. Left out where Statistics Denmark "
+              "publishes no figure. About 2.1 keeps a population steady without moves.")),
+    Indicator("death_rate", "people", mark("Deaths, adjusted for age"), mark("per 1,000 residents a year"), 1,
+              "FOD207", 2, 40, 0.9,
+              mark("Deaths over the residents, averaged over three years and adjusted so that every area is "
+              "read as if it had the age of the whole country. Without the adjustment, an area of old "
+              "residents always shows more deaths.")),
+    Indicator("premature_deaths", "people", mark("Deaths before 70, adjusted for age"),
+              mark("per 100,000 residents aged 30-69 a year"), 0, "FOD207", 100, 2500, 0.9,
+              mark("Deaths of residents aged 30 to 69 from all causes, averaged over three years and adjusted "
+              "for age. A small municipality has few such deaths, so its figure moves from one period to the "
+              "next; read the trend rather than one year.")),
+    Indicator("neet", "people", mark("Young people not working or studying"), mark("% of those aged 16-29"), 1,
+              "NEET4", 1, 60, 0.9,
+              mark("Residents aged 16 to 29 who are neither employed nor in education, averaged over three "
+              "years. A small municipality has few young people, so its share moves from one period to the next.")),
     Indicator("relative_poverty", "people", mark("Relative poverty"), mark("% of residents"), 1, "LABY07", 0, 30, 1.0,
               mark("Residents in households with less than half of the median income. It is a "
               "comparison with others in Denmark, not a measure of going without.")),
@@ -385,7 +424,7 @@ NEVER_ZERO = {"home_value_house", "home_value_flat", "income", "unemployment", "
               "school_distance", "jobs", "nursing_wait", "pm25",
               "electric_cars", "temperature", "rain", "sunshine", "frost_days", "car_density", "no2", "pm10",
               "n_deposition", "green_per_resident", "sealed_land", "life_expectancy",
-              "election_turnout"}
+              "election_turnout", "birth_rate", "fertility", "death_rate", "premature_deaths"}
 
 RATES = {"ALLE": "mortgage_average", "M1A": "mortgage_variable", "S10A": "mortgage_fixed"}
 SERIES = {
@@ -745,6 +784,11 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "election_turnout": (_by_area(t["kvstem1"], STEMMETYPE="STEMT")
                              / _by_area(t["kvstem1"], STEMMETYPE="TOT") * 100, t["kvstem1"]),
     }
+    import vital  # late, because vital reads this module's helpers
+    now = {"births": t["bev107_vital"], "deaths": t["fod207"], "fertility": t["fod407"], "neet": t["neet4"]}
+    for key, values in vital.latest(now, _read(raw, HISTORY_PREFIX + "folk1a_ages.csv")).items():
+        series[key] = (values, now[{"birth_rate": "births", "death_rate": "deaths", "premature_deaths": "deaths",
+                                    "fertility": "fertility", "neet": "neet"}[key]])
     stock = home_stock(raw, areas)
     year = int(stock.year.max())
     series |= {key: (values, str(year)) for key, values in home_shares(stock, year).items()}

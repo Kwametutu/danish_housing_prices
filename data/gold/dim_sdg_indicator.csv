@@ -2,6 +2,7 @@ key,goal,better,status,reason,n_values,upper_bound,upper_rule,upper_source,lower
 life_expectancy,3,higher,used,,94,83.92,4.0,the average of the five best municipalities (SDSN rule 4),79.765,"2.5th percentile of the municipalities, at the worse end"
 gp_distance,3,lower,used,,98,0.7,4.0,the average of the five best municipalities (SDSN rule 4),5.215,"2.5th percentile of the municipalities, at the worse end"
 road_injuries,3,lower,used,,98,0.1906,4.0,the average of the five best municipalities (SDSN rule 4),0.8241,"2.5th percentile of the municipalities, at the worse end"
+premature_deaths,3,lower,used,,98,235.1268,4.0,the average of the five best municipalities (SDSN rule 4),460.2626,"2.5th percentile of the municipalities, at the worse end"
 higher_education,4,higher,used,,98,69.0716,4.0,the average of the five best municipalities (SDSN rule 4),25.1503,"2.5th percentile of the municipalities, at the worse end"
 class_size,4,lower,used,,98,16.18,4.0,the average of the five best municipalities (SDSN rule 4),22.6575,"2.5th percentile of the municipalities, at the worse end"
 nursery_ratio,4,lower,used,,97,2.46,4.0,the average of the five best municipalities (SDSN rule 4),3.1,"2.5th percentile of the municipalities, at the worse end"
@@ -14,6 +15,7 @@ heat_pumps,7,higher,used,,98,31.0192,4.0,the average of the five best municipali
 unemployment,8,lower,used,,98,1.7,4.0,the average of the five best municipalities (SDSN rule 4),4.3401,"2.5th percentile of the municipalities, at the worse end"
 income,8,higher,used,,98,478212.2,4.0,the average of the five best municipalities (SDSN rule 4),248125.8,"2.5th percentile of the municipalities, at the worse end"
 jobs,8,higher,used,,98,89.5606,4.0,the average of the five best municipalities (SDSN rule 4),30.3902,"2.5th percentile of the municipalities, at the worse end"
+neet,8,lower,used,,98,8.576,4.0,the average of the five best municipalities (SDSN rule 4),16.3747,"2.5th percentile of the municipalities, at the worse end"
 nature,11,higher,used,,98,57.4208,4.0,the average of the five best municipalities (SDSN rule 4),8.1915,"2.5th percentile of the municipalities, at the worse end"
 pm25,11,lower,used,,98,5.0,3.0,"WHO global air quality guidelines 2021, Table 0.1 (annual guideline level), p. xvii",7.3906,"2.5th percentile of the municipalities, at the worse end"
 electric_cars,11,higher,used,,98,21.5534,4.0,the average of the five best municipalities (SDSN rule 4),8.159,"2.5th percentile of the municipalities, at the worse end"
@@ -36,3 +38,6 @@ sea_flood,13,lower,goal not scored,goal 13 has 1 indicators; at least 3 are need
 bathing,14,higher,goal not scored,goal 14 has 1 indicators; at least 3 are needed,98,,,,,
 pm10,,,not used,"PM10 and PM2.5 measure the same pollution, so only PM2.5 counts",98,,,,,
 car_density,,,not used,not in the goal list that was approved,98,,,,,
+death_rate,,,not used,"it counts the same deaths as deaths before 70, so only those count",98,,,,,
+birth_rate,,,not used,"more births is not better or worse for a goal, so it is shown but not scored",98,,,,,
+fertility,,,not used,"more children per woman is not better or worse for a goal, so it is shown but not scored",94,,,,,

@@ -125,9 +125,21 @@ again. Not yet tried on this repository.
 ### The history tables
 
 Each table in `data/bronze/history_*.csv` is asked from the first period, anchored at
-`context.HISTORY_FIRST` (2016; 2018 for three measures), so that no year slides out. The last year
+`context.HISTORY_FIRST` (2016; 2018 for the measures that need two earlier years or start later), so that no year slides out. The last year
 of the population history is read from the table, so nothing is bumped by hand. When a publisher does
 trim a window, the refusal names the figures and `--accept-trimmed-history` publishes the rest.
+
+### Births, deaths, fertility and young people outside work and school
+
+`vital.py` works these out from BEV107 (births), FOD207 (deaths by single year of age), FOD407 (total
+fertility rate), NEET4 (people aged 16 to 29 who are neither employed nor in education) and the
+population by age (FOLK1A). Every figure pools three years (the year and the two before it), so a small
+municipality's few cases do not swing it, and the headline is the newest year of the same series as the
+history. Deaths are adjusted for age by direct standardisation: each ten-year band's death rate is
+weighted by Denmark's residents of that band in the newest year, the same standard for every year. The
+answers are asked without the sexes apart because a year-by-year question with them is over the API's
+limit of a million cells. Life expectancy (HISBK) is pooled over five years and its history is named by
+the last year of each window.
 
 ### What stops a publication
 

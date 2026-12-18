@@ -69,17 +69,20 @@ class Candidate(NamedTuple):
 
 WHO = "WHO global air quality guidelines 2021, Table 0.1 (annual guideline level)"
 WHO_PAGE = "p. xvii"
-# The goal of each measure: the proposal's coverage table of 16 December 2026. The 2.5th percentile
+# The goal of each measure: the proposal's coverage table of 16 December 2026, with premature deaths
+# (goal 3) and young people not working or studying (goal 8) added on 18 December 2026, when the owner
+# asked for health and other missing measures to be added. The 2.5th percentile
 # is taken at the worse end, so a measure where less is better has its lower bound at the 97.5th.
 CANDIDATES = [
     Candidate("life_expectancy", 3, "higher"), Candidate("gp_distance", 3, "lower"),
-    Candidate("road_injuries", 3, "lower"),
+    Candidate("road_injuries", 3, "lower"), Candidate("premature_deaths", 3, "lower"),
     Candidate("higher_education", 4, "higher"), Candidate("class_size", 4, "lower"),
     Candidate("nursery_ratio", 4, "lower"), Candidate("kindergarten_ratio", 4, "lower"),
     Candidate("school_distance", 4, "lower"),
     Candidate("solar_power", 7, "higher"), Candidate("wind_power", 7, "higher"),
     Candidate("oil_gas_heating", 7, "lower"), Candidate("heat_pumps", 7, "higher"),
     Candidate("unemployment", 8, "lower"), Candidate("income", 8, "higher"), Candidate("jobs", 8, "higher"),
+    Candidate("neet", 8, "lower"),
     Candidate("nature", 11, "higher"), Candidate("pm25", 11, "lower", Bound(5, WHO, WHO_PAGE)),
     Candidate("electric_cars", 11, "higher"), Candidate("commute", 11, "lower"),
     Candidate("no2", 11, "lower", Bound(10, WHO, WHO_PAGE)), Candidate("sealed_land", 11, "lower"),
@@ -97,6 +100,9 @@ CANDIDATES = [
 NOT_SCORED = {
     "pm10": "PM10 and PM2.5 measure the same pollution, so only PM2.5 counts",
     "car_density": "not in the goal list that was approved",
+    "death_rate": "it counts the same deaths as deaths before 70, so only those count",
+    "birth_rate": "more births is not better or worse for a goal, so it is shown but not scored",
+    "fertility": "more children per woman is not better or worse for a goal, so it is shown but not scored",
 }
 
 
