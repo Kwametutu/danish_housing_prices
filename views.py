@@ -275,6 +275,19 @@ def shown_option(data: Data, code: str) -> str:
     return f"{data.names[code]} ({group}) · {code}"
 
 
+POSTCODE = "pc:"
+
+
+def postcode_entries(data: Data) -> dict[str, str]:
+    """Every postcode in the data as a drop-down entry, ``pc:2650`` -> ``2650 Hvidovre``.
+
+    A postcode that reaches into two municipalities is listed once, under the name of the one
+    where most of its residents live.
+    """
+    main = data.postcode_areas.sort_values("share", ascending=False).drop_duplicates("postcode")
+    return {f"{POSTCODE}{row.postcode}": row.label for row in main.sort_values("postcode").itertuples()}
+
+
 def municipality_of_postcode(data: Data, postcode: str) -> str | None:
     """The municipality where most of a postcode's residents live, or None if the postcode is not in the data."""
     found = data.postcode_areas[data.postcode_areas.postcode == postcode.strip()]

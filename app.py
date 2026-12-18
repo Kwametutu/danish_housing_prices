@@ -155,29 +155,23 @@ if shown:
         if "area" not in st.session_state and asked not in known:
             st.query_params.pop("area", None)  # an old link keeps its area; a mistyped one does not
             st.session_state["area"] = earlier.get(asked, DEFAULTS["area"])
-        def _find_postcode() -> None:
-            """Open the municipality of the postcode typed in the box, then empty the box."""
-            typed = st.session_state.get("postcode_find", "").strip()
-            st.session_state["postcode_find"] = ""
-            code = views.municipality_of_postcode(data, typed) if typed else None
-            st.session_state["postcode_missing"] = "" if code or not typed else typed
-            if code:
-                st.session_state["area"] = code
+        postcodes_listed = views.postcode_entries(data)
+
+        def _open_postcode() -> None:
+            """A postcode was picked from the list: show the municipality where most of its residents live."""
+            picked = st.session_state.get("area", "")
+            if str(picked).startswith(views.POSTCODE):
+                st.session_state["area"] = views.municipality_of_postcode(data, picked[len(views.POSTCODE):])
 
         area = i18n.choose(
-            columns["area"].selectbox, i18n.t("Area"), data.codes, key="area",
-            names=lambda code: views.option(data, code), shown=lambda code: views.shown_option(data, code),
-            persist_state="session",
-            help=i18n.t("Type a name or a municipality number to search. The list holds {count} municipalities, the wider areas and all of Denmark.",
+            columns["area"].selectbox, i18n.t("Area"), [*data.codes, *postcodes_listed], key="area",
+            names=lambda code: postcodes_listed[code] + " (postcode)" if code in postcodes_listed else views.option(data, code),
+            shown=lambda code: (f"{postcodes_listed[code]} ({i18n.t('postcode')})" if code in postcodes_listed
+                                else views.shown_option(data, code)),
+            persist_state="session", on_change=_open_postcode,
+            help=i18n.t("Type a name, a municipality number or a postcode to search. The list holds {count} municipalities, the wider areas, all of Denmark and every postcode, which opens its municipality.",
                         count=len(data.towns)),
         )
-        columns["area"].text_input(
-            i18n.t("Or find it by postcode"), key="postcode_find", placeholder=i18n.t("For example 2650"),
-            max_chars=4, on_change=_find_postcode,
-        )
-        if st.session_state.get("postcode_missing"):
-            columns["area"].caption(i18n.t("No municipality has the postcode {postcode} in the data.",
-                                           postcode=st.session_state["postcode_missing"]))
     if "type" in shown:
         kind = i18n.choose(
             columns["type"].radio, i18n.t("Property type"), list(housing.PROPERTY_TYPES),

@@ -86,3 +86,21 @@ def test_a_postcode_finds_the_municipality_where_most_of_its_residents_live():
     assert views.municipality_of_postcode(data, "2650") == "167"
     assert views.municipality_of_postcode(data, " 2100 ") == "101"
     assert views.municipality_of_postcode(data, "0000") is None
+
+
+def test_every_postcode_is_listed_once_and_opens_its_municipality():
+    data = views.load(views.data_version())
+    entries = views.postcode_entries(data)
+    assert len(entries) == data.postcode_areas.postcode.nunique()
+    assert entries["pc:2650"] == "2650 Hvidovre"
+    for key in entries:
+        assert views.municipality_of_postcode(data, key[len(views.POSTCODE):]) in data.codes
+
+
+def test_picking_a_postcode_in_the_area_list_opens_its_municipality():
+    from streamlit.testing.v1 import AppTest
+    app = AppTest.from_file("../app.py", default_timeout=90)
+    app.run()
+    app.selectbox(key="area").select("pc:2650").run()
+    assert not app.exception
+    assert app.selectbox(key="area").value == "167"

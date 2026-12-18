@@ -1112,10 +1112,8 @@
  "Health, education, safety, equality and daily life": "Sundhed, uddannelse, tryghed, lighed og hverdagsliv",
  "Nature, air, climate, energy and flood risk": "Natur, luft, klima, energi og oversvømmelsesrisiko",
  "Income, jobs, wealth, taxes and home prices": "Indkomst, job, formue, skat og boligpriser",
- "Type a name or a municipality number to search. The list holds {count} municipalities, the wider areas and all of Denmark.": "Skriv et navn eller et kommunenummer for at søge. Listen har {count} kommuner, de større områder og hele Danmark.",
  "A multidimensional data-based outlook on Danish municipalities": "Et flerdimensionelt, datadrevet blik på danske kommuner",
  "A multidimensional data-based outlook on Danish municipalities | SEE": "Et flerdimensionelt, datadrevet blik på danske kommuner | SEE",
- "Or find it by postcode": "Eller find den via postnummer",
- "For example 2650": "For eksempel 2650",
- "No municipality has the postcode {postcode} in the data.": "Ingen kommune har postnummeret {postcode} i data."
+ "Type a name, a municipality number or a postcode to search. The list holds {count} municipalities, the wider areas, all of Denmark and every postcode, which opens its municipality.": "Skriv et navn, et kommunenummer eller et postnummer for at søge. Listen har {count} kommuner, de større områder, hele Danmark og alle postnumre, som åbner deres kommune.",
+ "postcode": "postnummer"
 }
