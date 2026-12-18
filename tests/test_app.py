@@ -110,6 +110,15 @@ def test_reset_brings_the_cards_back_to_the_newest_quarter():
     assert app.metric[0].value == newest
 
 
+@pytest.mark.parametrize("view, shown", [("price", ("area", "type", "vs")), ("profile", ("area", "vs")),
+                                         ("find", ("area", "type")), ("nature", ("area",))])
+def test_the_compared_areas_have_a_row_to_themselves(view, shown):
+    rows = views.filter_rows(view, shown)
+    placed = [name for row in rows for name in row]
+    assert set(shown) <= set(placed) and len(placed) == len(set(placed))
+    assert all(row == ["vs"] for row in rows if "vs" in row), rows
+
+
 def test_choices_survive_a_change_of_view_and_back():
     app = open_app()
     app.selectbox(key="area").set_value("370").run()

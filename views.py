@@ -150,6 +150,7 @@ class Selection:
     kind: str
     others: tuple[str, ...] = ()
     reference: str = "national"
+    quarter: str | None = None  # the price cards' quarter, as "2026 Q3"; None is the newest
 
     @property
     def other(self) -> str | None:
@@ -455,13 +456,29 @@ def at_quarter(data: Data, kind: str, key: str) -> pd.DataFrame:
     return market.latest(until, kind).set_index("area_code")
 
 
-def price(data: Data, pick: Selection) -> None:
-    options = quarters(data, pick.kind)
-    chosen_quarter = i18n.choose(
-        st.selectbox, t("Quarter the cards show"), options, key="quarter", names=str,
-        shown=lambda key: i18n.quarter(*_parts(key)), persist_state="session", width=320,
+def filter_rows(view: str, shown: tuple[str, ...]) -> list[list[str]]:
+    """The filters of a page in full rows. The chips of the compared areas take a row of their own: in a
+    narrow column they stack into a tall box beside empty space."""
+    first = [name for name in ("area", "type") if name in shown] + (["quarter"] if view == "price" else [])
+    if "vs" not in shown:
+        return [first]
+    if "type" in shown:
+        return [first, ["vs"], ["ref"]]
+    return [[*first, "ref"], ["vs"]]
+
+
+def quarter_control(data: Data, kind: str, where) -> str:
+    """The picker of the price cards' quarter, drawn in the column ``where`` of the filter row."""
+    return i18n.choose(
+        where.selectbox, t("Quarter"), quarters(data, kind), key="quarter", names=str,
+        shown=lambda key: i18n.quarter(*_parts(key)), persist_state="session",
         help=t("The cards, the sentence and the comparison show this quarter. The charts show every quarter."),
     )
+
+
+def price(data: Data, pick: Selection) -> None:
+    options = quarters(data, pick.kind)
+    chosen_quarter = pick.quarter if pick.quarter in options else options[0]
     newest = chosen_quarter == options[0]
     latest = data.latest[pick.kind] if newest else at_quarter(data, pick.kind, chosen_quarter)
     when = latest.iloc[0]

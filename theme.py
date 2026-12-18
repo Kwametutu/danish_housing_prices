@@ -320,6 +320,9 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
 [data-testid='stMultiSelectTagsContainer'] [data-tag] { max-width: 100% !important; height: auto !important; min-height: 1.75rem; }
 [data-testid='stMultiSelectTagsContainer'] [data-tag] > span:first-child { max-width: none !important; height: auto !important;
   white-space: normal; line-height: 1.25; padding-top: .2rem; padding-bottom: .2rem; }
+/* With the three areas chosen nothing more can be typed, so the empty search box takes no line of its own. */
+[data-testid='stMultiSelectTagsContainer']:has([data-tag-index='2']) input { position: absolute; opacity: 0;
+  width: 1px !important; min-width: 0 !important; }
 /* The language switch is small to look at; a finger still gets 44 px. */
 .st-key-language button { position: relative; }
 .st-key-language button::after { content: ''; position: absolute; inset: -10px 0; }

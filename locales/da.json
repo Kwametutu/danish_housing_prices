@@ -1134,7 +1134,7 @@
  "Measure": "Mål",
  "The figures for {name} parish are at the end of this page.": "Tallene for {name} Sogn står nederst på siden.",
  "See the figures for {name} parish": "Se tallene for {name} Sogn",
-  "Quarter the cards show": "Kvartal på kortene",
+  "Quarter": "Kvartal",
   "The cards, the sentence and the comparison show this quarter. The charts show every quarter.": "Kortene, sætningen og sammenligningen viser dette kvartal. Figurerne viser alle kvartaler.",
   "No price per square metre is published for {kind} in {name} in {quarter}, because there were fewer than five sales.": "Der er ikke offentliggjort en kvadratmeterpris for {kind} i {name} i {quarter}, fordi der var færre end fem salg.",
   "No price per square metre is published for {kind} in {name} in {quarter}.": "Der er ikke offentliggjort en kvadratmeterpris for {kind} i {name} i {quarter}.",

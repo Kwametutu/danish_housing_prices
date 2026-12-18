@@ -145,11 +145,16 @@ theme.only(views.SECTIONS[section][2], list(views.VIEWS))
 st.caption(i18n.t(views.QUESTIONS[view]))
 
 kind, area, others, reference = DEFAULTS["type"], DEFAULTS["area"], [], DEFAULTS["ref"]
+quarter = None
 shown = FILTERS[view]
+# How wide each filter is in its row, against the others.
+WIDTHS = {"area": 6, "type": 6, "quarter": 3, "vs": 1, "ref": 6}
+
+
 if shown:
-    columns = dict(zip(shown, st.columns(
-        [{"area": 5, "type": 7, "vs": 5}[name] for name in shown], vertical_alignment="top"
-    )))
+    columns = {}
+    for row in views.filter_rows(view, shown):
+        columns |= zip(row, st.columns([WIDTHS[name] for name in row], vertical_alignment="top"))
     if "area" in shown:
         known = {views.option(data, code) for code in data.codes}
         earlier = {views.earlier_option(data, code): code for code in data.codes}
@@ -186,6 +191,8 @@ if shown:
             names=housing.PROPERTY_TYPES.get, shown=housing.kind_name,
             horizontal=True, key="type", persist_state="session",
         )
+    if "quarter" in columns:
+        quarter = views.quarter_control(data, kind, columns["quarter"])
     if "vs" in shown:
         options = [code for code in data.codes if code not in (area, "000")]
         asked = st.query_params.get_all("vs")
@@ -205,12 +212,12 @@ if shown:
             help=i18n.t("Up to {count} areas, drawn beside the one you chose.", count=theme.MAX_COMPARED),
         )
         reference = i18n.choose(
-            st.segmented_control, i18n.t("Rest of the country shown as"), list(views.REFERENCES),
+            columns["ref"].segmented_control, i18n.t("Rest of the country shown as"), list(views.REFERENCES),
             names=views.REFERENCES.get, default=None if "ref" in st.session_state else "national",
             key="ref", required=True, persist_state="session",
         )
 
-DRAW[view](data, views.Selection(area=area, kind=kind, others=tuple(others), reference=reference))
+DRAW[view](data, views.Selection(area=area, kind=kind, others=tuple(others), reference=reference, quarter=quarter))
 if shown:
     st.button(i18n.t("Reset all choices"), on_click=reset,
               help=i18n.t("Back to Copenhagen houses, no filters and the starting figures."))
