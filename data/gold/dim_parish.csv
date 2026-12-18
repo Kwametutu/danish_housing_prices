@@ -1,0 +1,2203 @@
+parish,name,area_code
+7002,Helligånds,101
+7003,Trinitatis,101
+7011,Bethlehem,101
+7024,Valby,101
+7026,Timotheus,101
+7027,Vigerslev,101
+7028,Aalholm,101
+7036,Holmens,101
+7037,Garnisons,101
+7038,Frederiks,101
+7039,Sankt Pauls,101
+7040,Østervold,101
+7041,Kastels,101
+7043,Rosenvænget,101
+7044,Sankt Jakobs,101
+7046,Hans Egedes,101
+7050,Anna,101
+7051,Sankt Stefans,101
+7053,Kingo-Samuel,101
+7054,Aldersro,101
+7055,Kildevælds,101
+7056,Sions,101
+7057,Hyltebjerg,101
+7058,Vanløse,101
+7059,Advents,101
+7060,Grøndals,101
+7061,Ansgarkirkens,101
+7062,Kapernaums,101
+7063,Tagensbo,101
+7064,Bispebjerg,101
+7065,Emdrup,101
+7066,Lundehus,101
+7067,Husum,101
+7068,Brønshøj,101
+7070,Husumvold,101
+7080,Islands Brygges,101
+7081,Christians,101
+7082,Vor Frelsers,101
+7083,Nathanaels,101
+7084,Sundby,101
+7085,Allehelgens,101
+7086,Filips,101
+7087,Sundkirkens,101
+7088,Højdevangs,101
+7089,Simon Peters,101
+7090,Solvang,101
+7102,Sankt Lukas,147
+7103,Solbjerg,147
+7104,Lindevang,147
+7105,Flintholm,147
+7106,Sankt Thomas,147
+7107,Mariendals,147
+7108,Godthaabs,147
+7109,Sankt Markus,147
+7110,Helleruplund,157
+7111,Gentofte,157
+7112,Jægersborg,157
+7113,Vangede,157
+7114,Dyssegård,157
+7115,Ordrup,157
+7116,Skovshoved,157
+7117,Hellerup,157
+7118,Maglegårds,157
+7119,Kongens Lyngby,173
+7120,Christians,173
+7121,Virum,173
+7122,Sorgenfri,173
+7123,Lundtofte,173
+7124,Taarbæk,173
+7125,Søllerød,230
+7126,Vedbæk,230
+7127,Ny Holte,230
+7128,Gammel Holte,230
+7129,Nærum,230
+7130,Gladsaxe,159
+7131,Søborggård,159
+7132,Bagsværd,159
+7133,Stengård,159
+7134,Mørkhøj,159
+7135,Herlev,163
+7136,Præstebro,163
+7137,Rødovre,175
+7138,Grøndalslund,175
+7139,Islev,175
+7140,Hendriksholm,175
+7141,Hvidovre,167
+7142,Strandmarks,167
+7143,Risbjerg,167
+7144,Brøndbyvester,153
+7145,Brøndbyøster,153
+7146,Avedøre,167
+7147,Glostrup,161
+7148,Herstedøster,165
+7149,Vallensbæk,187
+7150,Torslunde,183
+7151,Ishøj,183
+7152,Høje Tåstrup,169
+7153,Tåstrup Nykirke,169
+7154,Værløse,190
+7155,Herstedvester,165
+7156,Roskilde Domsogn,265
+7157,Roskilde Søndre,265
+7158,Vor Frue,265
+7159,Sankt Jørgensbjerg,265
+7160,Himmelev,265
+7161,Hvedstrup,265
+7162,Fløng,169
+7163,Herslev,350
+7164,Gevninge,350
+7165,Kornerup,350
+7166,Svogerslev,265
+7167,Ågerup,265
+7168,Kirkerup,265
+7169,Jyllinge,265
+7170,Gundsømagle,265
+7171,Osted,350
+7172,Allerslev,350
+7173,Kirke Hvalsø,350
+7174,Særløse,350
+7175,Kirke Saaby,350
+7176,Kisserup,350
+7177,Rye,350
+7178,Kirke Sonnerup,350
+7179,Kirke Hyllinge,350
+7180,Lyndby,350
+7181,Sæby,350
+7182,Gershøj,350
+7184,Sengeløse,169
+7185,Ledøje,240
+7186,Smørum,240
+7187,Ballerup,151
+7188,Måløv,151
+7189,Skovlunde,151
+7190,Tårnby,185
+7191,Kastrup,185
+7192,Store Magleby,155
+7193,Dragør,155
+7194,Greve,253
+7195,Hundige-Kildebrønde,253
+7196,Reerslev,169
+7197,Vindinge,265
+7198,Snoldelev,265
+7199,Tune,253
+7200,Karlslunde,253
+7201,Karlstrup,269
+7202,Havdrup,269
+7203,Solrød,269
+7204,Jersie,269
+7205,Kirke Skensved,269
+7206,Køge,259
+7207,Ølsemagle,259
+7208,Rorup,350
+7209,Glim,350
+7210,Gadstrup,265
+7211,Syv,265
+7212,Ørsted,265
+7213,Dåstrup,265
+7214,Borup,259
+7215,Kimmerslev,259
+7216,Ejby,259
+7217,Nørre Dalby,259
+7218,Højelse,259
+7219,Ubby,326
+7220,Svallerup,326
+7221,Store Fuglede,326
+7222,Lille Fuglede,326
+7223,Sæby,326
+7224,Hallenslev,326
+7225,Buerup,326
+7226,Reerslev,326
+7227,Ruds Vedby,340
+7228,Tersløse,340
+7229,Skellebjerg,340
+7230,Niløse,340
+7231,Ørslev,326
+7232,Solbjerg,326
+7233,Havrebjerg,330
+7234,Gierslev,326
+7235,Finderup,326
+7236,Gørlev,326
+7237,Bakkendrup,326
+7238,Kirke Helsinge,326
+7239,Drøsselbjerg,326
+7245,Stenlille,340
+7246,Orø,316
+7247,Føllenslev,326
+7248,Særslev,326
+7249,Bregninge,326
+7250,Bjergsted,326
+7251,Viskinge,326
+7252,Aunsø,326
+7253,Værslev,326
+7254,Jorløse,326
+7255,Vallekilde,306
+7256,Hørve,306
+7257,Sejerø,326
+7258,Nykøbing Sj,306
+7259,Rørvig,306
+7260,Odden,306
+7261,Højby,306
+7262,Vig,306
+7263,Nørre Asmindrup,306
+7264,Egebjerg,306
+7265,Grevinge,306
+7266,Asnæs,306
+7267,Fårevejle,306
+7268,Vor Frue,326
+7269,Raklev,326
+7270,Røsnæs,326
+7271,Tømmerup,326
+7272,Årby,326
+7273,Rørby,326
+7274,Sankt Nikolai,316
+7275,Tveje Merløse,316
+7278,Nørre Jernløse,316
+7279,Kvanløse,316
+7280,Sønder Jernløse,316
+7281,Søstrup,316
+7284,Tølløse,316
+7286,Soderup,316
+7287,Kirke Eskilstrup,316
+7288,Store Tåstrup,316
+7289,Ugerløse,316
+7290,Undløse,316
+7291,Søndersted,316
+7294,Hagested,316
+7295,Gislinge,316
+7296,Kundby,316
+7299,Jyderup,316
+7300,Holmstrup,316
+7304,Karrebæk,370
+7305,Fodby,370
+7306,Herlufsholm,370
+7307,Gunderslev,370
+7308,Skælskør,330
+7309,Eggeslevmagle,330
+7310,Høve,330
+7311,Flakkebjerg,330
+7312,Skørpinge,330
+7313,Fårdrup,330
+7314,Sørbymagle,330
+7315,Kirkerup,330
+7316,Gimlinge,330
+7317,Hårslev,370
+7318,Ting Jellinge,370
+7319,Hyllested,330
+7320,Venslev,330
+7321,Holsteinborg,330
+7322,Ørslev,330
+7323,Sønder Bjerge,330
+7324,Tjæreby,330
+7325,Magleby,330
+7326,Agersø,330
+7327,Omø,330
+7328,Tystrup,370
+7329,Haldagerlille,370
+7330,Krummerup,370
+7331,Fuglebjerg,370
+7332,Førslev,370
+7333,Vallensved,370
+7334,Marvede,370
+7335,Hyllinge,370
+7336,Kvislemark,370
+7337,Fyrendal,370
+7338,Munke Bjergby,340
+7339,Bromme,340
+7340,Gyrstinge,329
+7341,Kirke Flinterup,340
+7342,Stenmagle,340
+7343,Bringstrup,329
+7344,Sigersted,329
+7345,Sankt Mikkels,330
+7346,Hejninge,330
+7347,Sankt Peders,330
+7348,Sankt Povls,330
+7349,Tårnborg,330
+7350,Sønderup,330
+7351,Nordrupvester,330
+7352,Gudum,330
+7353,Sorterup,330
+7354,Ottestrup,330
+7355,Slots Bjergby,330
+7356,Sludstrup,330
+7357,Lundforlund,330
+7358,Gerlev,330
+7359,Kirke Stillinge,330
+7360,Vemmelev,330
+7361,Hemmeshøj,330
+7362,Boeslunde,330
+7363,Ringsted,329
+7364,Benløse,329
+7365,Haraldsted,329
+7366,Allindemagle,329
+7367,Jystrup,329
+7368,Valsølille,329
+7369,Vigersted,329
+7370,Kværkeby,329
+7371,Nordrupøster,329
+7372,Farendløse,329
+7373,Vetterslev,329
+7374,Høm,329
+7375,Øde Førslev,320
+7376,Sneslev,329
+7377,Terslev,320
+7378,Ørslev,329
+7379,Haslev,320
+7380,Freerslev,320
+7381,Teestrup,320
+7382,Bråby,320
+7383,Sorø,340
+7384,Pedersborg,340
+7385,Kindertofte,330
+7386,Lynge,340
+7387,Vester Broby,340
+7388,Alsted,340
+7389,Fjenneslev,340
+7390,Slaglille,340
+7391,Bjernede,340
+7392,Blistrup,270
+7393,Vejby,270
+7394,Tibirke,270
+7395,Ramløse,270
+7396,Annisse,270
+7397,Frederiksværk,260
+7399,Kregme,260
+7400,Ølsted,260
+7401,Tjæreby,219
+7402,Alsønderup,219
+7403,Skævinge,219
+7404,Lille Lyngby,219
+7405,Strø,219
+7406,Gørløse,219
+7407,Melby,260
+7408,Torup,260
+7409,Ølstykke,240
+7410,Stenløse,240
+7411,Veksø,240
+7412,Slagslunde,240
+7413,Ganløse,240
+7414,Farum,190
+7415,Hillerød,219
+7416,Nørre Herlev,219
+7417,Præstevang,219
+7418,Frederikssund,250
+7419,Oppe Sundby,250
+7420,Snostrup,250
+7421,Slangerup,250
+7422,Uvelse,219
+7423,Græse,250
+7424,Sigerslevvester,250
+7425,Lynge,201
+7426,Uggeløse,201
+7427,Jørlunde,240
+7428,Esbønderup,270
+7429,Nødebo,219
+7430,Søborg,270
+7431,Gilleleje,270
+7432,Græsted,270
+7433,Mårum,270
+7434,Helsinge,270
+7435,Valby,270
+7436,Frederiksborg Slotssogn,219
+7437,Sankt Olai,217
+7438,Sankt Mariæ,217
+7439,Vestervang,217
+7440,Tikøb,217
+7441,Hornbæk,217
+7442,Hellebæk,217
+7443,Egebæksvang,217
+7444,Asminderød,210
+7445,Grønholt,210
+7446,Humlebæk,210
+7447,Birkerød,230
+7448,Bistrup,230
+7449,Blovstrød,201
+7450,Lillerød,201
+7451,Hørsholm,223
+7452,Karlebo,210
+7453,Gerlev,250
+7454,Draaby,250
+7455,Skibby,250
+7456,Ferslev,250
+7457,Vellerup,250
+7458,Skuldelev,250
+7459,Selsø,250
+7460,Kyndby,250
+7461,Krogstrup,250
+7462,Næsby,370
+7463,Tyvelse,370
+7464,Sandby,370
+7465,Vrangstrup,370
+7466,Præstø,390
+7467,Ullerød,219
+7468,Skibinge,390
+7469,Vordingborg,390
+7470,Kastrup,390
+7471,Jungshoved,390
+7472,Everdrup,370
+7473,Snesere,370
+7474,Bårse,390
+7475,Beldringe,390
+7476,Allerslev,390
+7477,Udby,390
+7478,Ørslev,390
+7479,Øster Egesborg,390
+7480,Mern,390
+7481,Kalvehave,390
+7483,Stege,390
+7485,Nyord,390
+7486,Keldby,390
+7487,Elmelunde,390
+7488,Borre,390
+7489,Magleby,390
+7490,Damsholte,390
+7491,Fanefjord,390
+7492,Lellinge,259
+7493,Lille Heddinge,336
+7494,Havnelev,336
+7495,Magleby Stevns,336
+7496,Holtug,336
+7497,Strøby,336
+7498,Varpelev,336
+7499,Toksværd,370
+7500,Rønnebæk,370
+7501,Holme Olstrup,370
+7502,Næstelsø,370
+7503,Mogenstrup,370
+7504,Vejlø,370
+7505,Vester Egesborg,370
+7506,Hammer,370
+7507,Lundby,390
+7508,Køng,390
+7509,Sværdborg,390
+7510,Sankt Peders,370
+7511,Sankt Mortens,370
+7512,Vester Egede,320
+7513,Aversi,370
+7514,Tybjerg,370
+7515,Herlufmagle,370
+7516,Fensmark,370
+7517,Rislev,370
+7518,Skelby,370
+7519,Glumsø,370
+7520,Bavelse,370
+7521,Bogø,390
+7522,Faxe,320
+7523,Hylleholt,320
+7524,Spjellerup,320
+7525,Smerup,320
+7526,Hellested,336
+7527,Vemmetofte,320
+7528,Karise,320
+7529,Alslev,320
+7530,Sønder Dalby,320
+7531,Tureby,320
+7532,Ulse,320
+7533,Øster Egede,320
+7534,Kongsted,320
+7535,Roholte,320
+7536,Lidemark,259
+7537,Bjæverskov,259
+7538,Vollerslev,259
+7539,Gørslev,259
+7540,Herfølge,259
+7541,Sædder,259
+7542,Valløby,336
+7543,Tårnby,336
+7544,Hårlev,320
+7545,Himlingøje,336
+7546,Endeslev,336
+7547,Vråby,336
+7548,Store Heddinge,336
+7549,Højerup,336
+7550,Lyderslev,336
+7551,Frøslev,336
+7552,Rønne,400
+7553,Knudsker,400
+7554,Vestermarie,400
+7555,Nylarsker,400
+7556,Nyker,400
+7557,Hasle,400
+7558,Rutsker,400
+7559,Olsker,400
+7560,Allinge-Sandvig,400
+7561,Klemensker,400
+7562,Rø,400
+7563,Ibsker,400
+7564,Svaneke,400
+7565,Østerlarsker,400
+7566,Gudhjem,400
+7567,Østermarie,400
+7569,Aaker,400
+7570,Bodilsker,400
+7571,Nexø,400
+7572,Poulsker,400
+7573,Pedersker,400
+7575,Ønslev,376
+7576,Eskilstrup,376
+7577,Tingsted,376
+7578,Nykøbing F,376
+7579,Idestrup,376
+7580,Væggerløse,376
+7581,Skelby,376
+7582,Gedesby,376
+7583,Sønder Kirkeby,376
+7584,Sønder Alslev,376
+7585,Karleby,376
+7586,Horreby,376
+7587,Nørre Ørslev,376
+7588,Systofte,376
+7589,Horbelev,376
+7590,Falkerslev,376
+7591,Aastrup,376
+7592,Tårs,376
+7593,Vigsnæs,376
+7594,Majbølle,376
+7595,Radsted,376
+7596,Toreby,376
+7597,Slemminge,376
+7598,Fjelde,376
+7599,Døllefjelde,376
+7600,Musse,376
+7601,Herritslev,376
+7602,Øster Ulslev,376
+7603,Vester Ulslev,376
+7604,Godsted,376
+7605,Kettinge,376
+7606,Bregninge,376
+7607,Stubbekøbing,376
+7608,Maglebrænde,376
+7609,Torkilstrup,376
+7610,Lillebrænde,376
+7611,Gundslev,376
+7612,Nørre Vedby,376
+7613,Nørre Alslev,376
+7614,Nørre Kirkeby,376
+7615,Vålse,376
+7616,Kippinge,376
+7617,Stadager,376
+7618,Brarup,376
+7619,Købelev,360
+7620,Vindeby,360
+7621,Utterslev,360
+7622,Horslunde,360
+7623,Nordlunde,360
+7624,Herredskirke,360
+7625,Løjtofte,360
+7626,Halsted,360
+7627,Avnede,360
+7628,Vestenskov,360
+7629,Kappel,360
+7630,Dannemare,360
+7631,Tillitse,360
+7632,Gloslunde,360
+7633,Græshave,360
+7634,Landet,360
+7635,Ryde,360
+7636,Søllested,360
+7637,Skovlænge,360
+7638,Gurreby,360
+7639,Stokkemarke,360
+7640,Vesterborg,360
+7641,Birket,360
+7642,Sakskøbing,376
+7643,Nysted,376
+7644,Våbensted,376
+7645,Engestofte,376
+7646,Hunseby,360
+7647,Vantore,376
+7648,Maribo Domsogn,360
+7649,Hillested,360
+7650,Skørringe,360
+7651,Rødby,360
+7652,Ringsebølle,360
+7653,Tågerup,360
+7654,Torslunde,360
+7655,Errindlev,360
+7656,Olstrup,360
+7657,Fuglse,360
+7658,Krønge,360
+7659,Holeby,360
+7660,Bursø,360
+7661,Nebbelunde,360
+7662,Sædinge,360
+7663,Tirsted,360
+7664,Vejleby,360
+7665,Østofte,360
+7666,Bandholm,360
+7667,Fejø,360
+7668,Femø,360
+7669,Askø,360
+7670,Sankt Nikolai,360
+7671,Branderslev,360
+7672,Stormarks,360
+7673,Arninge,360
+7674,Sandby,360
+7675,Vor Frue,479
+7676,Sankt Nikolaj,479
+7677,Sankt Jørgens,479
+7678,Sørup,479
+7679,Skårup,479
+7680,Tved,479
+7681,Egense,479
+7682,Øster Skerninge,479
+7683,Hundstrup,479
+7684,Ollerup,479
+7685,Kirkeby,479
+7686,Stenstrup,479
+7687,Lunde,479
+7688,Kværndrup,430
+7689,Thurø,479
+7690,Bregninge,479
+7691,Landet,479
+7692,Bjerreby,479
+7693,Drejø,479
+7694,Strynø,482
+7695,Fåborg,430
+7696,Diernæs,430
+7697,Vester Åby,430
+7698,Åstrup,430
+7699,Vester Skerninge,479
+7700,Ulbølle,479
+7701,Heden,430
+7702,Bøstrup,482
+7703,Snøde,482
+7704,Stoense,482
+7705,Hou,482
+7706,Longelse,482
+7707,Fuglsbølle,482
+7708,Lindelse,482
+7709,Humble,482
+7710,Tryggelev,482
+7711,Fodslette,482
+7712,Magleby,482
+7713,Ærøskøbing,492
+7714,Marstal,492
+7715,Rise,492
+7716,Tranderup,492
+7717,Bregninge,492
+7718,Søby,492
+7719,Oure,479
+7720,Vejstrup,479
+7721,Gudme,479
+7722,Brudager,479
+7723,Gudbjerg,479
+7724,Nyborg,450
+7725,Aunslev,450
+7726,Bovense,450
+7727,Flødstrup,450
+7728,Ullerslev,450
+7729,Skellerup,450
+7730,Ellinge,450
+7731,Kullerup,450
+7732,Refsvindinge,450
+7733,Vindinge,450
+7734,Frørup,450
+7735,Ørbæk,450
+7736,Herrested,450
+7737,Søllinge,430
+7738,Hellerup,430
+7739,Sønder Højrup,430
+7740,Årslev,430
+7741,Rudkøbing,482
+7742,Simmerbølle,482
+7743,Skrøbelev,482
+7744,Tranekær,482
+7745,Tullebølle,482
+7746,Brahetrolleborg,430
+7747,Krarup,430
+7748,Herringe,430
+7749,Gestelev,430
+7750,Espe,430
+7751,Vantinge,430
+7752,Allested,430
+7753,Vejle,430
+7754,Nørre Broby,430
+7755,Sønder Broby,430
+7756,Hillerslev,430
+7757,Øster Hæsinge,430
+7758,Vester Hæsinge,430
+7759,Sandholts Lyndelse,430
+7760,Jordløse,420
+7761,Håstrup,430
+7762,Svanninge,430
+7763,Horne,430
+7764,Lyø,430
+7765,Avernakø,430
+7766,Ringe,430
+7767,Ryslinge,430
+7768,Gislev,430
+7769,Ellested,450
+7770,Langå,450
+7771,Øksendrup,450
+7772,Hesselager,479
+7773,Svindinge,450
+7774,Sankt Knuds,461
+7775,Ansgars,461
+7776,Bolbro,461
+7777,Thomas Kingos,461
+7778,Munkebjerg,461
+7779,Vor Frue,461
+7780,Korsløkke,461
+7781,Sankt Hans,461
+7782,Fredens,461
+7783,Hans Tausens,461
+7784,Paarup,461
+7785,Korup,461
+7786,Ubberud,461
+7787,Dalum,461
+7788,Sanderum,461
+7789,Brændekilde,461
+7790,Bellinge,461
+7791,Stenløse,461
+7792,Fangel,461
+7793,Verninge,420
+7794,Tommerup,420
+7795,Brylle,420
+7796,Vissenbjerg,420
+7798,Munkebo,440
+7800,Kølstrup,440
+7801,Assens,420
+7802,Bågø,420
+7803,Kærum,420
+7804,Gamtofte,420
+7805,Søby,420
+7806,Turup,420
+7807,Barløse,420
+7808,Sandager,420
+7809,Holevad,420
+7810,Tanderup,410
+7811,Kerte,420
+7812,Skydebjerg,420
+7813,Ørsted,420
+7814,Orte,420
+7815,Søllested,420
+7816,Vedtofte,420
+7817,Glamsbjerg,420
+7818,Flemløse,420
+7819,Hårby,420
+7820,Dreslette,420
+7821,Sønderby,420
+7822,Helnæs,420
+7823,Middelfart,410
+7824,Kauslunde,410
+7825,Vejlby,410
+7826,Strib,410
+7827,Asperup,410
+7828,Roerslev,410
+7829,Brenderup,410
+7830,Fjelsted,410
+7831,Harndrup,410
+7832,Gelsted,410
+7833,Rørup,420
+7834,Balslev,410
+7835,Ejby,410
+7836,Nørre Aaby,410
+7837,Indslev,410
+7838,Gamborg,410
+7839,Udby,410
+7840,Føns,410
+7841,Ørslev,410
+7842,Husby,410
+7843,Lunde,480
+7844,Lumby,461
+7845,Allesø,461
+7846,Næsbyhoved-Broby,461
+7847,Næsby,461
+7848,Krogsbølle,480
+7849,Nørre Næraa,480
+7850,Bederslev,480
+7851,Klinte,480
+7852,Grindløse,480
+7853,Uggerslev,480
+7854,Nørre Højrup,480
+7855,Skamby,480
+7856,Bogense,480
+7857,Skovby,480
+7858,Ore,480
+7859,Guldbjerg,480
+7860,Nørre Sandager,480
+7861,Ejlby,480
+7862,Melby,480
+7863,Særslev,480
+7864,Hårslev,480
+7865,Vigerslev,480
+7866,Veflinge,480
+7867,Søndersø,480
+7868,Agedrup,461
+7869,Marslev,440
+7870,Birkende,440
+7871,Rynkeby,440
+7872,Revninge,440
+7873,Mesinge,440
+7874,Viby,440
+7875,Dalby,440
+7876,Stubberup,440
+7877,Seden,461
+7878,Åsum,461
+7879,Fraugde,461
+7880,Allerup,461
+7881,Davinde,461
+7882,Rønninge,440
+7883,Rolfsted,430
+7884,Sønder Nærå,430
+7885,Nørre Lyndelse,430
+7886,Højby,461
+7887,Nørre Søby,430
+7888,Norup,480
+7889,Østrup,480
+7890,Skeby,480
+7891,Otterup,480
+7892,Hjadstrup,480
+7893,Sankt Nikolaj,630
+7894,Vor Frelsers,630
+7895,Sankt Johannes,630
+7896,Hornstrup,630
+7897,Øster Snede,766
+7898,Grejs,630
+7899,Sindbjerg,630
+7900,Uldum,766
+7901,Langskov,766
+7903,Bredsten,630
+7904,Skibet,630
+7905,Jelling,630
+7906,Hover,630
+7907,Kollerup,630
+7908,Vindelev,630
+7909,Trinitatis,607
+7910,Vejlby,607
+7911,Sankt Michaelis,607
+7912,Christians,607
+7913,Erritsø,607
+7914,Bredstrup,607
+7915,Taulov,607
+7916,Gauerslund,630
+7917,Vinding,630
+7918,Skærup,630
+7919,Mølholm,630
+7920,Smidstrup,630
+7921,Pjedsted,607
+7922,Gårslev,630
+7923,Højen,630
+7924,Jerlev,630
+7925,Egtved,630
+7926,Ødsted,630
+7927,Sankt Nicolai,621
+7928,Kristkirkens,621
+7929,Brændkjær,621
+7930,Eltang,621
+7931,Sønder Vilstrup,621
+7932,Nørre Bjert,621
+7933,Harte,621
+7934,Bramdrup,621
+7935,Herslev,607
+7936,Almind,621
+7937,Viuf,621
+7938,Øster Starup,630
+7939,Vester Nebel,621
+7940,Vonsild,621
+7941,Dalby,621
+7942,Sønder Bjert,621
+7943,Sønder Stenderup,621
+7944,Hejls,621
+7945,Vejstrup,621
+7946,Ødis,621
+7947,Taps,621
+7948,Nebsager,766
+7949,Bjerre,766
+7950,Urlev,766
+7951,Stenderup,766
+7952,Ørum,766
+7953,Daugård,766
+7954,Stouby,766
+7955,Hornum,766
+7956,Barrit,766
+7957,Vrigsted,766
+7958,As,766
+7959,Klakring,766
+7960,Rårup,766
+7961,Skjold,766
+7962,Glud,766
+7963,Hjarnø,766
+7964,Hatting,615
+7965,Ølsted,766
+7966,Torsted,615
+7967,Tyrsted,615
+7968,Uth,615
+7969,Løsning,766
+7970,Korning,766
+7971,Hedensted,766
+7972,Store Dalby,766
+7973,Engum,630
+7974,Brande,756
+7975,Givskud,630
+7976,Øster Nykirke,630
+7977,Thyregod,630
+7978,Vester,630
+7979,Sønder Omme,530
+7980,Blåhøj,756
+7981,Filskov,530
+7982,Ringive,630
+7983,Give,630
+7984,Gadbjerg,630
+7985,Lindeballe,630
+7986,Nørup,630
+7987,Randbøl,630
+7988,Gammel Rye,746
+7989,Sønder Vissing,615
+7990,Voerladegård,615
+7991,Grædstrup,615
+7992,Vinding,740
+7993,Bryrup,740
+7994,Brædstrup,615
+7995,Føvling,615
+7996,Tønning,615
+7997,Træden,615
+7998,Them,740
+7999,Nørre Snede,756
+8000,Ejstrup,756
+8001,Aale,766
+8002,Linnerup,766
+8003,Tørring,766
+8004,Hammer,766
+8005,Klovborg,756
+8006,Tyrsting,615
+8007,Vrads,740
+8010,Stilling,746
+8011,Blegind,746
+8012,Hørning,746
+8013,Adslev,746
+8014,Dover,746
+8015,Veng,746
+8016,Mesing,746
+8017,Silkeborg,740
+8018,Mariehøj,740
+8019,Alderslyst,740
+8020,Linå,740
+8021,Voel,740
+8022,Hammel,710
+8023,Voldby,710
+8024,Søby,710
+8025,Skorup,710
+8026,Tvilum,740
+8027,Gjern,740
+8028,Skannerup,740
+8029,Røgen,710
+8030,Sporup,710
+8031,Dallerup,740
+8032,Låsby,746
+8033,Alling,746
+8034,Tulstrup,746
+8035,Fruering,746
+8036,Vitved,746
+8037,Østbirk,615
+8038,Yding,615
+8039,Ovsted,746
+8040,Tåning,746
+8041,Hylke,746
+8042,Kattrup,615
+8043,Tolstrup,615
+8044,Ørridslev,615
+8045,Vedslet,615
+8046,Lundum,615
+8047,Hansted,615
+8048,Vær,615
+8049,Nebel,615
+8050,Gangsted,615
+8051,Søvind,615
+8052,Klostersogn,615
+8053,Vor Frelsers,615
+8054,Tamdrup,615
+8055,Nim,615
+8056,Underup,615
+8057,Hvirring,766
+8058,Hornborg,766
+8059,Endelave,615
+8060,Lyngå,710
+8061,Vitten,710
+8062,Haldum,710
+8064,Lading,710
+8065,Fårup,751
+8066,Sabro,751
+8067,Grundfør,710
+8068,Spørring,751
+8069,Søften,710
+8070,Foldby,710
+8071,Trige,751
+8072,Ølsted,751
+8073,Elsted,751
+8074,Elev,751
+8075,Sjelle,746
+8076,Skjørring,746
+8077,Skivholme,746
+8078,Skovby,746
+8079,Borum,751
+8080,Lyngby,751
+8081,Harlev,751
+8082,Framlev,751
+8083,Storring,746
+8084,Stjær,746
+8085,Galten,746
+8086,Tunø,727
+8087,Odder,727
+8088,Torrild,727
+8089,Saksild,727
+8090,Nølev,727
+8091,Randlev,727
+8092,Bjerager,727
+8093,Hundslund,727
+8094,Ørting,727
+8095,Falling,727
+8096,Gosmer,727
+8097,Halling,727
+8098,Gylling,727
+8099,Alrø,727
+8100,Viby,751
+8101,Fredens,751
+8102,Holme,751
+8103,Tranbjerg,751
+8104,Skåde,751
+8105,Mårslet,751
+8106,Tiset,751
+8107,Ormslev,751
+8108,Kolt,751
+8109,Beder,751
+8110,Malling,751
+8111,Astrup,727
+8112,Tulstrup,751
+8113,Hvilsted,727
+8114,Aarhus Domsogn,751
+8115,Vor Frue,751
+8116,Sankt Markus,751
+8117,Møllevang,751
+8118,Sankt Pauls,751
+8119,Langenæs,751
+8120,Sankt Johannes,751
+8121,Christians,751
+8122,Åby,751
+8123,Vejlby,751
+8124,Risskov,751
+8125,Hasle,751
+8126,Skejby,751
+8127,Lisbjerg,751
+8128,Brabrand,751
+8129,Sønder Årslev,751
+8130,Tilst,751
+8131,Kasted,751
+8132,Sankt Lukas,751
+8133,Støvring,730
+8134,Mellerup,730
+8135,Haslund,730
+8136,Ølst,730
+8137,Værum,730
+8138,Ørum,730
+8139,Laurbjerg,710
+8140,Lerbjerg,710
+8141,Nørre Galten,710
+8142,Vissing,710
+8143,Voldum,710
+8144,Rud,710
+8145,Årslev,730
+8146,Vorup,730
+8147,Ødum,710
+8148,Hadbjerg,710
+8149,Vester Tørslev,846
+8150,Svenstrup,846
+8151,Asferg,730
+8152,Fårup,730
+8153,Kousted,730
+8154,Råsted,730
+8155,Spentrup,730
+8156,Gassum,730
+8157,Hald,730
+8158,Kærby,730
+8159,Fjellerup,707
+8160,Glesborg,707
+8161,Ørum,707
+8162,Ginnerup,707
+8163,Nimtofte,706
+8164,Tøstrup,706
+8165,Anholt,707
+8166,Ålsø,707
+8167,Hoed,707
+8168,Vejlby,707
+8169,Homå,707
+8170,Lyngby,707
+8171,Albøge,707
+8172,Hyllested,706
+8173,Rosmus,706
+8174,Tirstrup,706
+8175,Fuglslev,706
+8176,Feldballe,706
+8177,Nødager,706
+8178,Kolind,706
+8179,Ebdrup,706
+8180,Skarresø,706
+8181,Sankt Mortens,730
+8182,Sankt Peders,730
+8183,Sankt Clemens,730
+8184,Dronningborg,730
+8185,Glenstrup,846
+8186,Skjellerup,846
+8187,Tvede,730
+8188,Linde,730
+8189,Udbyneder,730
+8190,Kastbjerg,730
+8191,Dalbyneder,730
+8192,Dalbyover,730
+8193,Råby,730
+8194,Sødring,730
+8195,Øster Tørslev,730
+8196,Gjerlev,730
+8197,Enslev,730
+8198,Hobro,846
+8199,Mariager,846
+8202,Hem,846
+8203,Sem,846
+8204,Sønder Onsild,846
+8205,Nørre Onsild,846
+8206,Hvornum,846
+8207,Snæbum,846
+8208,Borup,730
+8209,Gimming,730
+8210,Lem,730
+8211,Harridslev,730
+8212,Albæk,730
+8213,Kristrup,730
+8214,Virring,730
+8215,Essenbæk,730
+8216,Hørning,730
+8217,Fausing,707
+8218,Auning,707
+8219,Marie Magdalene,706
+8220,Koed,706
+8221,Øster Alling,707
+8222,Vester Alling,707
+8223,Hvilsager,706
+8224,Lime,706
+8225,Mygind,706
+8226,Krogsbæk,706
+8227,Skørring,706
+8228,Søby,706
+8229,Skader,706
+8230,Halling,706
+8231,Grenaa,707
+8232,Hammelev,707
+8233,Enslev,707
+8234,Karlby,707
+8235,Voldby,707
+8236,Veggerslev,707
+8237,Villersø,707
+8238,Gjerrild,707
+8239,Hemmed,707
+8240,Rimsø,707
+8241,Kastbjerg,707
+8242,Thorsager,706
+8243,Bregnet,706
+8244,Mørke,706
+8245,Hornslet,706
+8246,Skødstrup,751
+8247,Todbjerg,751
+8248,Mejlby,751
+8249,Hjortshøj,751
+8250,Egå,751
+8253,Tved,706
+8254,Agri,706
+8255,Egens,706
+8256,Knebel,706
+8257,Rolsø,706
+8258,Vistoft,706
+8259,Helgenæs,706
+8260,Holbæk,707
+8261,Udby,707
+8262,Voer,707
+8263,Estruplund,707
+8264,Ørsted,707
+8265,Vivild,707
+8266,Vejlby,707
+8267,Gjesing,707
+8268,Nørager,707
+8269,Aars,820
+8270,Havbro,820
+8271,Vester Hornum,820
+8272,Flejsborg,820
+8273,Ulstrup,820
+8274,Gundersted,820
+8275,Blære,820
+8276,Ejdrup,851
+8277,Skivum,820
+8278,Giver,820
+8279,Brorstrup,840
+8280,Ravnkilde,840
+8281,Strandby,820
+8282,Farsø,820
+8283,Ullits,820
+8284,Fovlum,820
+8285,Louns,820
+8286,Alstrup,820
+8287,Gislum,820
+8288,Vognsild,820
+8289,Kongens Tisted,840
+8290,Binderup,840
+8291,Durup,840
+8292,Rørbæk,840
+8293,Grynderup,840
+8294,Skibsted,840
+8295,Lyngby,840
+8296,Store Brøndum,840
+8297,Siem,840
+8298,Torup,840
+8299,Gerding,840
+8300,Blenstrup,840
+8301,Skørping,840
+8302,Fræer,840
+8303,Als,846
+8304,Skelund,846
+8305,Visborg,846
+8306,Hadsund,846
+8307,Vive,846
+8308,Rostrup,846
+8309,Oue,846
+8310,Valsgaard,846
+8311,Astrup,846
+8313,Rold,846
+8314,Vebbestrup,846
+8315,Øls,846
+8316,Hørby,846
+8317,Døstrup,846
+8318,Gunderup,851
+8319,Nøvling,851
+8323,Lillevorde,851
+8324,Mou,851
+8325,Storvorde,851
+8326,Sejlflod,851
+8327,Nibe,851
+8328,Vokslev,851
+8329,Sønderholm,851
+8330,Frejlev,851
+8331,Nørholm,851
+8332,Ellidshøj,851
+8333,Svenstrup,851
+8334,Øster Hornum,840
+8335,Støvring,840
+8336,Gravlev,840
+8337,Aarestrup,840
+8338,Haverslev,840
+8339,Sønderup,840
+8340,Suldrup,840
+8341,Veggerby,840
+8342,Bislev,851
+8343,Sønder Kongerslev,851
+8344,Nørre Kongerslev,851
+8345,Komdrup,851
+8346,Bælum,840
+8347,Solbjerg,840
+8348,Løgstør,820
+8349,Løgsted,820
+8350,Ranum,820
+8351,Malle,820
+8352,Overlade,820
+8353,Hyllebjerg,820
+8354,Vilsted,820
+8355,Vindblæs,820
+8356,Sebber,851
+8357,Store Ajstrup,851
+8358,Næsborg,820
+8359,Kornum,820
+8360,Salling,820
+8361,Oudrup,820
+8362,Farstrup,851
+8363,Lundby,851
+8364,Budolfi,851
+8365,Ansgars,851
+8366,Vor Frelsers,851
+8367,Vesterkær,851
+8368,Vor Frue,851
+8369,Sankt Markus,851
+8370,Sønder Tranders,851
+8371,Nørre Tranders,851
+8372,Vejgaard,851
+8373,Hans Egedes,851
+8374,Hasseris,851
+8375,Nørresundby,851
+8376,Hvorup,851
+8377,Lindholm,851
+8378,Vadum,851
+8379,Aaby,849
+8380,Biersted,849
+8381,Sulsted,851
+8382,Ajstrup,851
+8383,Horsens,851
+8384,Hammer,851
+8385,Vester Hassing,851
+8386,Ulsted,851
+8387,Hals,851
+8388,Ferslev,851
+8389,Dall,851
+8390,Volsted,851
+8391,Lerup,849
+8392,Tranum,849
+8393,Brovst,849
+8394,Øland,849
+8395,Torslev,849
+8396,Øster Svenstrup,849
+8397,Haverslev,849
+8398,Skræm,849
+8399,Aggersborg,820
+8400,Bejstrup,849
+8401,Vedsted,849
+8402,Brønderslev,810
+8403,Serritslev,810
+8404,Vrejlev,860
+8405,Hæstrup,860
+8406,Børglum,860
+8407,Løkken-Furreby,860
+8408,Vejby,860
+8409,Sejlstrup,860
+8410,Vrensted,860
+8411,Tise,810
+8412,Tolstrup,810
+8413,Stenum,810
+8414,Vrå,860
+8415,Em,860
+8416,Jerslev,810
+8417,Hellum,810
+8418,Øster Brønderslev,810
+8419,Hallund,810
+8420,Ingstrup,849
+8421,Vester Hjermitslev,849
+8422,Saltum,849
+8423,Alstrup,849
+8424,Jetsmark,849
+8425,Hune,849
+8426,Gjøl,849
+8427,Hjallerup,810
+8428,Mosbjerg,860
+8429,Bindslev,860
+8430,Elling,813
+8431,Tolne,860
+8432,Hørmested,860
+8433,Åsted,813
+8434,Skærum,813
+8435,Flade,813
+8436,Gærum,813
+8437,Byrum,825
+8438,Hals,825
+8439,Vesterø,825
+8440,Sæby,813
+8441,Understed,813
+8442,Karup,813
+8443,Volstrup,813
+8444,Hørby,813
+8445,Torslev,813
+8446,Skæve,813
+8447,Albæk-Lyngså,813
+8448,Voer,810
+8449,Hellevad,810
+8450,Ørum,810
+8451,Dronninglund,810
+8452,Aså,810
+8454,Sankt Catharinæ,860
+8455,Sankt Hans,860
+8456,Sankt Olai,860
+8457,Ugilt,860
+8458,Tårs,860
+8459,Sindal,860
+8460,Astrup,860
+8461,Bjergby,860
+8462,Mygdal,860
+8463,Horne,860
+8464,Asdal,860
+8465,Hirtshals,860
+8466,Tornby,860
+8467,Vidstrup,860
+8468,Skallerup,860
+8469,Vennebjerg,860
+8470,Rubjerg,860
+8471,Lyngby,860
+8472,Jelstrup,860
+8473,Mårup,860
+8474,Harritslev,860
+8475,Rakkeby,860
+8476,Frederikshavn,813
+8478,Abildgård,813
+8479,Bangsbostrand,813
+8480,Skagen,813
+8481,Råbjerg,813
+8482,Tversted,860
+8483,Uggerby,860
+8484,Sahl,791
+8485,Gullev,791
+8486,Hvorslev,710
+8487,Gerning,710
+8488,Vellev,710
+8489,Vejerslev,710
+8490,Aidt,710
+8491,Thorsø,710
+8492,Houlbjerg,710
+8493,Granslev,710
+8494,Haurum,710
+8495,Sall,710
+8496,Balle,740
+8497,Tårup,791
+8498,Kvols,791
+8499,Kobberup,779
+8500,Stoholm,791
+8501,Sparkær,791
+8502,Gammelstrup,791
+8503,Daugbjerg,791
+8504,Mønsted,791
+8505,Smollerup,791
+8506,Vridsted,791
+8507,Fly,791
+8508,Vroue,791
+8509,Resen,791
+8510,Nørbæk,730
+8511,Sønderbæk,730
+8512,Læsten,730
+8513,Øster Bjerregrav,730
+8514,Ålum,730
+8515,Tånum,730
+8516,Hornbæk,730
+8517,Vesterbølle,820
+8518,Østerbølle,820
+8519,Gedsted,820
+8520,Fjelsø,820
+8521,Simested,791
+8522,Testrup,820
+8523,Hvam,791
+8524,Hvilsom,791
+8525,Hersom,791
+8526,Vester Bjerregrav,791
+8527,Klejtrup,791
+8528,Vester Tostrup,791
+8529,Roum,791
+8530,Låstrup,791
+8531,Skals,791
+8532,Ulbjerg,791
+8533,Lynderup,791
+8534,Dollerup,791
+8535,Finderup,791
+8536,Ravnstrup,791
+8537,Skjød,710
+8538,Durup,779
+8539,Tøndering,779
+8540,Roslev,779
+8541,Rybjerg,779
+8542,Hjerk,779
+8543,Harre,779
+8544,Nautrup,779
+8545,Vile,779
+8546,Glyngøre,779
+8547,Sæby,779
+8548,Fur,779
+8549,Rødding,779
+8550,Lihme,779
+8551,Balling,779
+8552,Volling,779
+8553,Krejbjerg,779
+8554,Håsum,779
+8555,Ramsing,779
+8556,Lem,779
+8557,Vejby,779
+8558,Højslev,779
+8559,Dommerby,779
+8560,Lundø,779
+8561,Ørslevkloster,779
+8562,Ørum,779
+8563,Vorde,791
+8564,Fiskbæk,791
+8565,Romlund,791
+8566,Rødding,791
+8567,Løvel,791
+8568,Pederstrup,791
+8569,Vammen,791
+8570,Lindum,791
+8571,Bigum,791
+8572,Skive,779
+8573,Resen,779
+8574,Hem,779
+8575,Hindborg,779
+8576,Dølby,779
+8577,Oddense,779
+8578,Otting,779
+8579,Brøndum,779
+8580,Hvidbjerg,779
+8581,Selde,779
+8582,Åsted,779
+8583,Junget,779
+8584,Thorum,779
+8585,Grinderslev,779
+8586,Grønning,779
+8587,Thise,779
+8588,Jebjerg,779
+8589,Lyby,779
+8590,Vium,740
+8591,Lysgård,791
+8592,Sjørslev,740
+8593,Almind,791
+8594,Højbjerg,791
+8595,Elsborg,791
+8596,Grønbæk,740
+8597,Levring,740
+8598,Hørup,740
+8599,Hinge,740
+8600,Vinderslev,740
+8601,Thorning,740
+8602,Frederiks,791
+8603,Karup,791
+8604,Serup,740
+8605,Lemming,740
+8606,Gødvad,740
+8607,Svostrup,740
+8608,Sejling,740
+8609,Sinding,740
+8610,Kragelund,740
+8611,Funder,740
+8612,Engesvang,756
+8613,Viborg Domsogn,791
+8614,Søndre,791
+8615,Asmild,791
+8616,Tapdrup,791
+8617,Vinkel,791
+8618,Sønder Rind,791
+8619,Vindum,791
+8621,Mammen,791
+8622,Bjerringbro,791
+8624,Lee,791
+8625,Hjorthede,791
+8626,Vester Velling,710
+8627,Skjern,791
+8628,Øster Velling,730
+8629,Helstrup,730
+8630,Grensten,730
+8631,Langå,730
+8632,Torup,730
+8633,Sønder Vinge,710
+8634,Tjele,791
+8635,Nørre Vinge,791
+8636,Ørum,791
+8637,Viskum,791
+8638,Vejrum,791
+8639,Vorning,791
+8640,Kvorning,791
+8641,Hammershøj,791
+8642,Hillerslev,787
+8643,Kåstrup,787
+8644,Sennels,787
+8645,Hunstrup,787
+8646,Østerild,787
+8647,Hjardemål,787
+8648,Vestervig,787
+8649,Agger,787
+8650,Hurup,787
+8651,Boddum,787
+8652,Ydby,787
+8653,Helligsø,787
+8654,Gettrup,787
+8655,Hvidbjerg,671
+8656,Lyngs,671
+8657,Søndbjerg,671
+8658,Odby,671
+8659,Jegindø,671
+8660,Snedsted,787
+8661,Nørhå,787
+8662,Sønderhå,787
+8663,Hørsted,787
+8664,Harring,787
+8665,Stagstrup,787
+8666,Skyum,787
+8667,Hørdum,787
+8668,Sejerslev,773
+8669,Ejerslev,773
+8670,Jørsby,773
+8671,Flade,773
+8672,Bjergby,773
+8673,Alsted,773
+8674,Sønder Dråby,773
+8675,Solbjerg,773
+8676,Sundby,773
+8677,Dragstrup,773
+8678,Skallerup,773
+8679,Galtrup,773
+8680,Øster Jølby,773
+8681,Tødsø,773
+8682,Erslev,773
+8683,Hassing,787
+8684,Villerslev,787
+8685,Visby,787
+8686,Heltborg,787
+8687,Bedsted,787
+8688,Grurup,787
+8689,Hvidbjerg Vesten Å,787
+8690,Ørum,787
+8691,Lodbjerg,787
+8692,Nykøbing M,773
+8693,Lødderup,773
+8694,Elsø,773
+8695,Frøslev,773
+8696,Mollerup,773
+8697,Tæbring,773
+8698,Ovtrup,773
+8699,Rakkeby,773
+8700,Karby,773
+8701,Redsted,773
+8702,Hvidbjerg,773
+8703,Vejerslev,773
+8704,Blidstrup,773
+8705,Ljørslev,773
+8706,Ørding,773
+8707,Øster Assels,773
+8708,Vester Assels,773
+8710,Hjortdal,849
+8711,Klim,849
+8712,Vester Torup,849
+8713,Vust,849
+8714,Tømmerby,787
+8715,Lild,787
+8716,Kettrup,849
+8717,Gøttrup,849
+8718,Øsløs,787
+8719,Vesløs,787
+8720,Arup,787
+8721,Thisted,787
+8722,Tilsted,787
+8723,Skinnerup,787
+8724,Sjørring,787
+8725,Thorsted,787
+8726,Skjoldborg,787
+8727,Kallerup,787
+8728,Hundborg,787
+8729,Jannerup,787
+8730,Vang,787
+8731,Ræhr,787
+8732,Hansted,787
+8733,Vigsø,787
+8734,Nors,787
+8735,Tved,787
+8736,Vester Vandet,787
+8737,Øster Vandet,787
+8738,Skovlund,573
+8739,Husby,661
+8740,Sønder Nissum,661
+8741,Staby,661
+8742,Ulfborg,661
+8743,Idom,661
+8744,Råsted,661
+8745,Nørre Felding,661
+8746,Tvis,661
+8747,Vinding,657
+8748,Vind,657
+8749,Ringkøbing,760
+8750,Rindum,760
+8751,Velling,760
+8752,Hee,760
+8753,No,760
+8754,Nørre Omme,657
+8755,Brejning,760
+8756,Torsted,760
+8757,Hover,760
+8758,Stadil,760
+8759,Tim,760
+8760,Madum,661
+8761,Vedersø,760
+8763,Ny,760
+8764,Gammel,760
+8765,Skjern,760
+8766,Vorgod,760
+8767,Nørre Vium,760
+8768,Herborg,760
+8769,Videbæk,760
+8770,Sønder Lem,760
+8771,Ølstrup,760
+8772,Dejbjerg,760
+8773,Hanning,760
+8774,Stauning,760
+8775,Bølling,760
+8776,Sædding,760
+8777,Sønder Borris,760
+8778,Faster,760
+8779,Sønder Bork,760
+8780,Nørre Bork,760
+8781,Hemmet,760
+8782,Sønder Vium,760
+8783,Lønborg,760
+8784,Egvad,760
+8785,Ådum,760
+8786,Hoven,760
+8787,Strellev,573
+8788,Lyne,760
+8789,Herning,657
+8790,Sankt Johannes,657
+8791,Fredens,657
+8792,Aulum,657
+8793,Hodsager,657
+8794,Vildbjerg,657
+8795,Nøvling,657
+8796,Timring,657
+8799,Gjellerup,657
+8800,Sunds,657
+8801,Ilskov,657
+8802,Ikast,756
+8803,Rind,657
+8804,Snejbjerg,657
+8805,Tjørring,657
+8806,Studsgård,657
+8807,Haunstrup,657
+8808,Sønder Felding,657
+8809,Assing,657
+8810,Skarrild,657
+8811,Arnborg,657
+8812,Bording,756
+8813,Holstebro,661
+8814,Måbjerg,661
+8815,Nørrelands,661
+8816,Struer,671
+8817,Gimsing,671
+8818,Vejrum,671
+8819,Mejrup,661
+8820,Hjerm,671
+8821,Borbjerg,661
+8822,Ølby,671
+8823,Asp,671
+8824,Fousing,671
+8825,Naur,661
+8826,Sir,661
+8827,Gørding,661
+8828,Vemb,661
+8829,Bur,661
+8830,Estvad,779
+8831,Rønbjerg,779
+8832,Sahl,661
+8833,Ejsing,661
+8834,Ryde,661
+8835,Handbjerg,661
+8836,Sevel,661
+8837,Haderup,657
+8838,Grove,657
+8839,Simmelkær,657
+8840,Lemvig,665
+8841,Nørlem,665
+8842,Nørre Nissum,665
+8843,Tørring,665
+8844,Heldum,665
+8845,Lomborg,665
+8846,Rom,665
+8847,Bøvling,665
+8848,Flynder,665
+8849,Møborg,665
+8850,Nees,665
+8851,Gudum,665
+8852,Fabjerg,665
+8853,Resen,671
+8854,Humlum,671
+8855,Venø,671
+8856,Harboøre,665
+8857,Engbjerg,665
+8858,Thyborøn,665
+8859,Hygum,665
+8860,Hove,665
+8861,Vandborg,665
+8862,Ferring,665
+8863,Dybe,665
+8864,Ramme,665
+8865,Fjaltring,665
+8866,Trans,665
+8867,Thorstrup,573
+8868,Horne,573
+8869,Hodde,573
+8870,Tistrup,573
+8871,Ølgod,573
+8872,Ansager,573
+8873,Varde,573
+8874,Janderup,573
+8875,Billum,573
+8876,Lunde,573
+8877,Ovtrup,573
+8878,Kvong,573
+8879,Nørre Nebel,573
+8880,Lydum,573
+8881,Henne,573
+8882,Lønne,573
+8884,Ho,573
+8885,Oksby,573
+8886,Ribe Domsogn,561
+8887,Seem,561
+8888,Sankt Katharine,561
+8889,Obbekær,561
+8890,Hjortlund,561
+8891,Kalvslund,561
+8892,Vester Vedsted,561
+8893,Farup,561
+8894,Mandø,561
+8895,Gørding,561
+8896,Vejrup,561
+8897,Åstrup,575
+8898,Vester Starup,573
+8899,Darum,561
+8900,Bramming,561
+8901,Vilslev,561
+8902,Hunderup,561
+8903,Jernved,561
+8904,Aalestrup,820
+8905,Vor Frelsers,561
+8906,Zions,561
+8907,Treenigheds,561
+8908,Jerne,561
+8909,Skads,561
+8910,Øse,573
+8911,Næsbjerg,573
+8912,Grimstrup,561
+8913,Vester Nykirke,561
+8914,Fåborg,573
+8915,Årre,573
+8916,Sneum,561
+8917,Tjæreborg,561
+8918,Bryndum,561
+8919,Vester Nebel,561
+8920,Alslev,573
+8921,Hostrup,561
+8922,Guldager,561
+8923,Nordby,563
+8924,Sønderho,563
+8925,Lindknud,575
+8926,Brørup,575
+8927,Holsted,575
+8928,Føvling,575
+8929,Malt,575
+8930,Folding,575
+8931,Vejen,575
+8932,Læborg,575
+8933,Veerst,575
+8934,Bække,575
+8935,Lejrskov,621
+8936,Jordrup,621
+8937,Andst,575
+8938,Gesten,575
+8939,Skanderup,621
+8940,Seest,621
+8941,Hjarup,621
+8942,Grindsted,530
+8943,Grene,530
+8944,Vorbasse,530
+8945,Hejnsvig,530
+8946,Gram,510
+8947,Lintrup,575
+8948,Hjerting,575
+8949,Rødding,575
+8950,Skrave,575
+8951,Sønder Hygum,575
+8952,Fole,510
+8953,Øster Lindet,575
+8954,Nustrup,510
+8955,Skrydstrup,510
+8956,Agerskov,550
+8957,Bevtoft,510
+8958,Tirslund,550
+8959,Branderup,550
+8960,Toftlund,550
+8961,Haderslev Vor Frue Domsogn,510
+8962,Gammel Haderslev,510
+8963,Åstrup,510
+8964,Halk,510
+8965,Hoptrup,510
+8966,Moltrup,510
+8967,Bjerning,510
+8968,Øsby,510
+8969,Sønder Starup,510
+8970,Grarup,510
+8971,Vilstrup,510
+8972,Vonsbæk,510
+8973,Hammelev,510
+8974,Maugstrup,510
+8975,Vojens,510
+8976,Jegerup,510
+8977,Jels,575
+8978,Oksenvad,510
+8979,Sommersted,510
+8980,Vedsted,510
+8981,Aller,510
+8982,Fjelstrup,510
+8983,Stepping,621
+8984,Frørup,621
+8985,Tyrstrup,621
+8986,Hjerndrup,510
+8987,Skodborg,575
+8988,Sankt Marie,540
+8989,Christians,540
+8990,Augustenborg,540
+8991,Ketting,540
+8992,Ulkebøl,540
+8993,Notmark,540
+8994,Asserballe,540
+8995,Tandslet,540
+8996,Hørup,540
+8997,Lysabild,540
+8998,Kegnæs,540
+8999,Nordborg,540
+9000,Svenstrup,540
+9001,Havnbjerg,540
+9002,Oksbøl,540
+9003,Egen,540
+9004,Broager,540
+9005,Egernsund,540
+9006,Dybbøl,540
+9007,Nybøl,540
+9008,Sottrup,540
+9009,Ullerup,540
+9010,Aabenraa,580
+9011,Hjordkær,580
+9012,Løjt,580
+9013,Bjolderup,580
+9014,Rise,580
+9015,Øster Løgum,580
+9016,Bedsted,550
+9017,Hellevad,580
+9018,Egvad,580
+9019,Gråsten,540
+9021,Varnæs,580
+9022,Ensted,580
+9023,Felsted,540
+9024,Holbøl,580
+9025,Rinkenæs,540
+9026,Uge,580
+9027,Kliplev,580
+9028,Kværs,540
+9029,Bov,580
+9030,Hviding,561
+9031,Rejsby,550
+9032,Brøns,550
+9033,Vodder,550
+9034,Roager,561
+9035,Spandet,561
+9036,Arrild,550
+9037,Højrup,510
+9038,Skærbæk,550
+9040,Ubjerg,550
+9041,Abild,550
+9042,Visby,550
+9043,Daler,550
+9044,Møgeltønder,550
+9045,Løgumkloster,550
+9046,Nørre Løgum,550
+9047,Brede,550
+9048,Døstrup,550
+9049,Mjolden,550
+9050,Randerup,550
+9051,Højer,550
+9052,Emmerlev,550
+9053,Hjerpsted,550
+9054,Ballum,550
+9055,Sønder Skast,550
+9056,Burkal,550
+9057,Bylderup,580
+9058,Højst,550
+9059,Hostrup,550
+9060,Ravsted,580
+9061,Tinglev,580
+9062,Rømø,550
+9063,Lendum,860
+9064,Øster Hassing,851
+9065,Stenild,840
+9066,Nyvangs,326
+9067,Vamdrup,621
+9068,Søborgmagle,159
+9070,Halskov,330
+9071,Haralds,159
+9072,Buddinge,159
+9073,Grundtvigs,561
+9074,Lindehøj,163
+9075,Årup,420
+9076,Skalborg,851
+9077,Sønderbro,615
+9078,Sankt Andreas,730
+9079,Vestervang,791
+9080,Rungsted,223
+9081,Korsvejens,185
+9082,Rødbyhavn,360
+9083,Hedehusene,169
+9084,Brøndby Strand,153
+9085,Egeris,779
+9086,Hadsten,710
+9087,Hannerup,607
+9088,Ellevang,751
+9089,Pederstrup,151
+9090,Helligånds,751
+9091,Hedeager,657
+9092,Nørremarks,630
+9093,Vollsmose,461
+9094,Rønnevang,169
+9095,Svingelbjerg,820
+9096,Ravnsbjerg,751
+9097,Gellerup,751
+9098,Sthens,217
+9099,Kvaglund,561
+9100,Bredballe,630
+9101,Bistrup,860
+9102,Ulstrupbro,710
+9103,Mørdrup,217
+9104,Ry,746
+9105,Karlslunde Strandsogn,253
+9106,Sædden,561
+9107,Godthåb,851
+9108,Mosede,253
+9109,Stensby,390
+9110,Margrethe,851
+9111,Sankt Jørgens,370
+9112,Juelsminde,766
+9113,Islebjerg,250
+9114,Stenderup,530
+9115,Nygårds,153
+9116,Simon Peters,621
+9117,Boholte,259
+9118,Broholm,420
+9119,Kølkær,657
+9120,Kollund,657
+9121,Gjesing,561
+9122,Tarm,760
+9123,Isenvad,756
+9124,Troldhede,760
+9125,Ilderhede,657
+9126,Søndermark,791
+9127,Klitmøller,787
+9129,Vorupør,787
+9130,Mejdal,661
+9131,Hjallese,461
+9132,Virklund,740
+9133,Tingbjerg,101
+9134,Opstandelseskirkens,165
+9135,Skjoldhøj,751
+9136,Vodskov,851
+9137,Askov,575
+9138,Hjerting,561
+9139,Fredens,479
+9140,Skelgårds,185
+9141,Gullestrup,657
+9142,Dyrup,461
+9143,Sejs-Svejbæk,740
+9144,Nørrevang,330
+9145,Kokkedal,223
+9146,Lystrup,751
+9147,Skelager,751
+9148,Tornbjerg,461
+9149,Houlkær,791
+9150,Langeslund,849
+9151,Enghøj,730
+9152,Fonnesbæk,756
+9153,Agerbæk,573
+9154,Grønnevang,219
+9155,Engholm,201
+9156,Agersted,810
+9157,Gistrup,851
+9158,Skæring,751
+9159,Stenvad,707
+9160,Antvorskov,330
+9161,Blågårdens,101
+9162,Holsted,370
+9163,Lyng,607
+9164,Fredens-Nazaret,101
+9165,Sydhavn,101
+9166,Skanderborg,746
+9167,Ørnhøj,657
+9168,Iglsø,791
+9169,Simeon-Sankt Johannes,101
+9170,Ørre-Sinding,657
+9171,Ebeltoft-Dråby-Handrup,706
+9172,Hvide Sande,760
+9173,Falslev-Vindblæs,846
+9174,Vor Frue,101
+9175,Davids,101
+9176,Hjembæk-Svinninge,316
+9177,Butterup-Tuse,316
+9178,Tønder,550
+9179,Skamstrup-Frydendal,316
+9180,Kollerup-Fjerritslev,849
+9181,Frederiksberg,147
+9182,Bellahøj-Utterslev,101
+9183,Samsø,741
+9184,Arden,846
+9185,Vesterbro,101
+9186,Frederiksværk-Vinderød,260
+9187,Romdrup-Klarup,851
+9188,Hvejsel,630
+9189,Stigs Bjergby-Mørkøv,316
+9190,Valby Søndre,101
+9191,Vive-Hadsund,846
+9192,Tuse Næs,316
+9193,Nimtofte-Tøstrup,706
+9194,Utterslev-Herredskirke-Løjtofte,360
+9195,Søllested-Skovlænge-Gurreby,360
+9196,Blåvandshuk,573
+9197,Øster Hassing-Gåser,851
+9201,Feldborg,657
+9202,Vinderup,661
+9203,Trandum,661
+9204,Herrup,661
+9205,Tiphede,657
+9206,Ellebæk,661
+9207,Hogager,661
+9208,Hjerm Østre,671
+9209,Fasterholt,657
+9210,Karstoft,657
+9211,Faurholt,756
+9212,Christianshede,756
+9213,Grathe,740
+9214,Bjerring,791
+9215,Hjermind,791
+9216,Øster Hurup,846
+9217,Terndrup,840
+9220,Mylund,810
+9221,Øster Hjermitslev,810
+9223,Melholt,810
+9224,Dorf,810
+9225,Hou,851
+9226,Østervrå,813
+9227,Gåser,851
+9228,Hulsig,813
+9229,Sørig,860
+9230,Jerup,813
+9231,Kvissel,813
+9232,Gudumholm,851
+9234,Koldmose,849
+9235,Stenbjerg,787
+9236,Agerø,773
+9237,Rørdal,851
+9238,Sørup,840
+9239,Hareskov,190
+9240,Gurre,217
+9241,Gadevang,219
+9242,Skoven,250
+9243,Villingerød,270
+9244,Reersø,326
+9245,Alleshave,326
+9246,Lumsås,306
+9247,Svinø,390
+9248,Langø,360
+9249,Gedser,376
+9250,Nøbbet,360
+9251,Padesø,410
+9252,Stige,461
+9253,Ravnebjerg,461
+9254,Bagenkop,482
+9255,Røjleskov,410
+9256,Tårup,450
+9257,Hjulby,450
+9258,Lundeborg,479
+9259,Adsbøl,540
+9260,Genner,580
+9262,Klejs,766
+9264,Stenderup,575
+9265,Urup,530
+9266,Nollund,530
+9267,Vesterhede,530
+9268,Sankt Peders,575
+9269,Hovborg,575
+9270,Skjoldbjerg,530
+9271,Mosevrå,573
+9273,Rousthøje,573
+9275,Væggerskilde,760
+9276,Finderup,760
+9277,Fjelstervang,760
+9278,Haurvig,760
+9279,Lyngvig,760
+9280,Lem,760
+9281,Skærlund,756
+9282,Uhre,756
+9283,Farre,630
+9284,Vorslunde,630
+9285,Langelund,630
+9286,Vonge,630
+9288,Gludsted,756
+9289,Hampen,756
+9291,Aal,573
+9292,Vipperød,316
+9293,Kerteminde-Drigstrup,440
+9310,Høsterkøb,230
+9311,Birkerød,230
+9312,Viskinge-Avnsø,326
+9313,Fanø,563
+9314,Lomborg-Rom,665
+9315,Bregninge-Bjergsted-Alleshave,326
+9316,Hadsten,710
+9317,Idom-Råsted,661
+9318,Nordvestfalster,376
+9319,Nysted-Vantore,376
+9320,Helligsø-Gettrup,787
+9321,Købelev-Vindeby,360
+9322,Haraldsted-Allindemagle,329
+9323,Føllenslev-Særslev,326
+9324,Fuglebjerg-Tystrup-Haldagerlille,370
+9325,Undløse-Søndersted,316
+9326,Brøndum-Hvidbjerg,779
+9327,Lyngby-Albøge,707
+9328,Øster Assels-Blidstrup,773
+9329,Jebjerg-Lyby,779
+9332,Slemminge-Fjelde,376
+9333,Timring-Tiphede,657
+9334,Asminderød-Grønholt,210
+9360,Skellerup-Ellinge,450
+9361,Fuglse-Krønge-Torslunde,360
+9362,Hjerk-Harre,779
+9363,Holsted-Sankt Peders,575

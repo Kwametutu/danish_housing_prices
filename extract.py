@@ -18,6 +18,7 @@ import pandas as pd
 import context
 import housing
 import market
+import parishes
 import places
 import postcodes
 import weather
@@ -138,6 +139,8 @@ def requests() -> dict[str, tuple[str | None, str]]:
         found[name] = (FINANS_DANMARK, json.dumps(question))
     table, selection = postcodes.RESIDENTS_QUERY
     found[postcodes.RESIDENTS_FILE] = (table, json.dumps([table, "CSV", "en", selection]))
+    for name, (table, selection) in parishes.QUERIES.items():
+        found[name] = (table, json.dumps([table, "CSV", "en", selection], ensure_ascii=False))
     for name, table in places.TABLES.items():
         # Only the list of values, which says which postcode, parish or town lies in which municipality.
         found[name] = (table, json.dumps([table, "VALUES"]))
@@ -310,7 +313,7 @@ class Publishers:
 
     def releases(self) -> dict:
         """When each table was last updated: a few small requests, no full download."""
-        tables = ("EJ56", "EJEN77", postcodes.RESIDENTS_QUERY[0], *places.TABLES.values(), *context.TABLES)
+        tables = ("EJ56", "EJEN77", postcodes.RESIDENTS_QUERY[0], *places.TABLES.values(), *parishes.TABLES, *context.TABLES)
         updated = {table: _updated(table) for table in tables}
         updated["DMI"] = f"{last_full_year()}-12-31"
         try:
@@ -353,6 +356,9 @@ class Publishers:
                 files[name] = _context(table, selection)
         if postcodes.RESIDENTS_FILE in names:
             files[postcodes.RESIDENTS_FILE] = _context(*postcodes.RESIDENTS_QUERY)
+        for name, (table, selection) in parishes.QUERIES.items():
+            if name in names:
+                files[name] = _context(table, selection)
         for name, table in places.TABLES.items():
             if name in names:
                 files[name] = _get(f"{API}/tableinfo/{table}?lang=en&format=JSON")

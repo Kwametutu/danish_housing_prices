@@ -26,11 +26,12 @@ import reloads
 _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
          "checklist", "outlook", "sources", "homes", "distances", "history", "trends", "transport", "sdg",
-         "sdg_progress", "sdg_view", "circular", "waste", "device", "vital", "social", "places")
+         "sdg_progress", "sdg_view", "circular", "waste", "device", "vital", "social", "places", "parishes", "parish_view")
 with reloads.LOCK:
     reloads.drop_if_stale(_OURS)
 
     import area_profile  # noqa: E402
+    import parish_view  # noqa: E402
     import homes  # noqa: E402
     import distances  # noqa: E402
     import trends  # noqa: E402
@@ -66,6 +67,7 @@ DEFAULTS = {"area": "101", "type": "0111", "vs": [], "ref": "national"}
 def _profile(data, pick) -> None:
     """What the area is like, how it has changed, then how far its postcodes are from day care."""
     area_profile.draw(data, pick)
+    parish_view.draw(data, pick)
     trends.draw(data, pick)
     distances.draw(data, pick)
 
@@ -161,7 +163,12 @@ if shown:
             """A postcode, parish or town was picked from the list: show the municipality it lies in."""
             picked = st.session_state.get("area", "")
             if picked in placed:
-                st.session_state["area"] = placed[picked][3]
+                place, kind, _, code = placed[picked]
+                st.session_state["area"] = code
+                # A parish picked here is the one the parish panel opens with.
+                found = data.parishes[(data.parishes["name"] == place) & (data.parishes.area_code == code)]
+                if "parish" in kind and len(found):
+                    st.session_state["parish"] = found.parish.iloc[0]
 
         area = i18n.choose(
             columns["area"].selectbox, i18n.t("Area"), [*data.codes, *placed], key="area",

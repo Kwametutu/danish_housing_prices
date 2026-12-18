@@ -71,7 +71,8 @@ class Fake:
 
     def releases(self):
         first = self.stamp == "2026-11-30T08:00:00"
-        tables = ("EJ56", "EJEN77", "POSTNR2", "SOGN1", "BY1", "DMI", "ENERGINET", *context.TABLES)
+        tables = ("EJ56", "EJEN77", "POSTNR2", "SOGN1", "BY1", "KMGALDER", "KMSTA005", "KMST007A", "KMSTA009", "DMI",
+                  "ENERGINET", *context.TABLES)
         return {"table_updated": {t: self.stamp for t in tables},
                 "finans_danmark_released": "2026-09-18" if first else self.stamp[:10],
                 "finans_danmark_tables": {t: "2026-09-18" if first else self.stamp[:10]
@@ -383,4 +384,5 @@ def test_a_source_that_has_stopped_releasing_is_named():
 
 def test_every_source_has_a_stated_rhythm():
     assert set(checks.RHYTHM) == {"EJ56", "EJEN77", "finans_danmark", *context.TABLES,
-                                  "POSTNR2", "SOGN1", "BY1", "DMI", "ENERGINET"}
+                                  "POSTNR2", "SOGN1", "BY1", "KMGALDER", "KMSTA005",
+                                  "KMST007A", "KMSTA009", "DMI", "ENERGINET"}
