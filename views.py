@@ -126,6 +126,7 @@ class Data:
     ahead: pd.DataFrame
     sdg_dim: pd.DataFrame
     sdg_scores: pd.DataFrame
+    sdg_progress: pd.DataFrame
     waste: pd.DataFrame
     waste_gate: pd.DataFrame
 
@@ -225,6 +226,7 @@ def load(version: str) -> Data:
         ahead=pd.read_csv(housing.GOLD / "fact_climate_outlook.csv", dtype={"area_code": str}),
         sdg_dim=pd.read_csv(housing.GOLD / "dim_sdg_indicator.csv"),
         sdg_scores=pd.read_csv(housing.GOLD / "fact_sdg_scores.csv", dtype={"area_code": str, "key": str}),
+        sdg_progress=pd.read_csv(housing.GOLD / "fact_sdg_progress.csv", dtype={"area_code": str, "key": str}),
         waste=pd.read_csv(housing.GOLD / waste.FACT, dtype={"area_code": str}),
         waste_gate=pd.read_csv(housing.GOLD / waste.GATE),
         m2=m2,

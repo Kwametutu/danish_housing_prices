@@ -1069,5 +1069,20 @@
  "Young people not working or studying": "Unge uden arbejde eller uddannelse",
  "children": "børn",
  "per 100,000 residents aged 30-69 a year": "pr. 100.000 indbyggere på 30-69 år om året",
- "Each point covers five years ending in that year, so neighbouring points share four of them: read the direction, not one step.": "Hvert punkt dækker fem år, der slutter i det pågældende år, så nabopunkter deler fire af dem: læs retningen, ikke ét skridt."
+ "Each point covers five years ending in that year, so neighbouring points share four of them: read the direction, not one step.": "Hvert punkt dækker fem år, der slutter i det pågældende år, så nabopunkter deler fire af dem: læs retningen, ikke ét skridt.",
+ "A goal's arrow is the average of the arrows of its measures that have a yearly history, rounded up at the half, and is shown only when at least two of them do.": "Et verdensmåls pil er gennemsnittet af pilene for de af dets mål, der har en årlig historik, rundet op ved halvdelen, og vises kun, når mindst to af dem har det.",
+ "Arrows compare the gain so far with the gain needed to reach the best level by 2030. A dash: fewer than two measures of the goal have a yearly history.": "Pilene sammenligner fremgangen indtil nu med den fremgang, der skal til for at nå det bedste niveau i 2030. En streg: færre end to af verdensmålets mål har en årlig historik.",
+ "Based on": "Bygger på",
+ "Decreasing": "Faldende",
+ "For each measure we compare its score in the first year of its history with the score in the last year, on the scale of the index. The gain needed to reach 100 by 2030 is the required rate; the gain made so far, per year, is the observed rate.": "For hvert mål sammenligner vi dets score i det første år af historikken med scoren i det sidste år, på indeksets skala. Den fremgang, der skal til for at nå 100 i 2030, er den krævede takt; den fremgang pr. år, der er opnået indtil nu, er den observerede takt.",
+ "Moderately improving": "Moderat fremgang",
+ "On track": "På rette spor",
+ "On track: the observed rate is at least the required one, or the score is already 100. Moderately improving: at least half of the required rate. Stagnating: less than half, or no gain. Decreasing: the score fell.": "På rette spor: den observerede takt er mindst den krævede, eller scoren er allerede 100. Moderat fremgang: mindst halvdelen af den krævede takt. Stilstand: under halvdelen eller ingen fremgang. Faldende: scoren faldt.",
+ "Progress": "Fremgang",
+ "Progress is calculated for each municipality. Pick one under Area.": "Fremgangen beregnes for hver kommune. Vælg en under Område.",
+ "Progress towards 2030": "Fremgang mod 2030",
+ "Stagnating": "Stilstand",
+ "The arrow rests on the first and the last year only, so one unusual year moves it. Counting every year instead changes about one arrow in five, mostly by one step. Measures with no yearly history, such as nature and air quality, have no arrow, and a goal whose measures have none has none.": "Pilen bygger kun på det første og det sidste år, så ét usædvanligt år kan flytte den. Hvis man i stedet tæller alle årene med, ændres omkring hver femte pil, oftest med ét trin. Mål uden årlig historik, fx natur og luftkvalitet, har ingen pil, og et verdensmål, hvis mål ingen har, har heller ingen.",
+ "This follows the Sustainable Development Report 2024 (annex, printed pages 74-75) with three differences: the history starts in 2016, or in 2018 for measures averaged over three years, not in 2015; the best level is the one used for the index, not the report's green threshold; and every year is scored on today's scale, so a change in score is a change in the figure.": "Metoden følger Sustainable Development Report 2024 (bilag, trykte sider 74-75) med tre forskelle: historikken starter i 2016, eller i 2018 for mål, der er gennemsnit over tre år, ikke i 2015; det bedste niveau er det, der bruges til indekset, ikke rapportens grønne tærskel; og alle år får score på dagens skala, så en ændring i scoren er en ændring i selve tallet.",
+ "{measures} of {all} measures": "{measures} af {all} mål"
 }
