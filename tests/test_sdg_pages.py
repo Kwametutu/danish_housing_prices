@@ -1,12 +1,16 @@
 """The SDG and waste pages, and the readme's claims about them, held to the data."""
 
+import math
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 import circular
-import i18n
+import radar
 import sdg
 import sdg_view
 import waste
@@ -91,57 +95,86 @@ def test_the_circularity_page_shows_only_the_groups_while_the_gate_fails():
     assert not circular.waste.passed(pd.read_csv(GOLD / "fact_waste_gate.csv"))
 
 
-def test_the_goal_scores_are_a_radar_with_a_closed_polygon_per_area():
-    import streamlit as st
+def test_the_goal_scores_are_a_radar_with_every_icon_an_area_each_and_the_figures_in_a_table():
+    app = open_app("sdg")
     drawn = []
-    real = st.plotly_chart
-    st.plotly_chart = lambda figure, **kw: (drawn.append(figure), real(figure, **kw))[1]
+    now = sys.modules["radar"]  # the app reloads its modules when a test runs it, so take the one now loaded
+    real = now.markup
+
+    def keep(spokes, series, **kw):
+        drawn.append((spokes, series, kw, real(spokes, series, **kw)))
+        return drawn[-1][3]
+
+    now.markup = keep
     try:
-        app = open_app("sdg")
         app.selectbox(key="area").set_value("183").run()  # Ishøj
         app.multiselect(key="vs").set_value(["461"]).run()  # compared with Odense
     finally:
-        st.plotly_chart = real
+        now.markup = real
     assert not app.exception
-    radar = [f for f in drawn if f.data and f.data[-1].type == "scatterpolar"][-1]
-    assert len(radar.data) == 2 and len({t.line.color for t in radar.data}) == 2
-    for trace in radar.data:
-        assert trace.r[0] == trace.r[-1] and trace.theta[0] == trace.theta[-1], "the polygon is closed"
-        assert len(trace.r) == len(sdg_view.scored_goals(load())) + 1
-        assert all(0 <= v <= 100 for v in trace.r if v is not None)
-    assert "the further out, the higher" in " ".join(c.value for c in app.caption)
+    spokes, series, kw, html = drawn[-1]
+    assert [s.goal for s in spokes] == sdg_view.scored_goals(load())
+    assert len(series) == 2 and len({one.colour for one in series}) == 2
+    assert all(len(one.values) == len(spokes) for one in series)
+    assert all(0 <= v <= 100 for one in series for v in one.values if v is not None)
+    assert html.count("<image ") == len(spokes) and "Ishøj" in html and "Odense" in html
+    assert any("Show as a table" in e.label for e in app.expander)
+    assert any("Chart of Ishøj, Odense" in m.value and "sr-only" in m.value for m in app.markdown)
+    captions = " ".join(c.value for c in app.caption)
+    assert "the further out, the higher" in captions and "has not endorsed" in captions
 
 
-
-def test_no_spoke_label_breaks_a_word_in_either_language():
-    """A long Danish word stays whole: "retfærdighed" must not read "ret" / "færdighed"."""
+def test_every_goal_has_its_official_icon_in_both_languages():
     for language in ("en", "da"):
-        with i18n.using(language):
-            for goal, short in sdg_view.SHORT.items():
-                words = i18n.t(short).split()
-                lines = sdg_view.spoke(goal).split("<br>")[1:]
-                assert [w for line in lines for w in line.split()] == words, (language, goal, lines)
+        for goal in sdg_view.scored_goals(load()):
+            data = (radar.ICONS / language / f"{goal}.svg").read_bytes()
+            assert b"<svg" in data[:2000], (language, goal)
+            assert not re.search(rb"<script|onload=|javascript:|foreignObject|href=.http", data, re.I), (language, goal)
 
 
-def test_the_bottom_spoke_labels_have_room_below_the_circle():
-    """A label of three lines (15 px each and a gap) must fit under the polar area, as drawn at laptop width."""
-    import streamlit as st
-    drawn = []
-    real = st.plotly_chart
-    st.plotly_chart = lambda figure, **kw: (drawn.append(figure), real(figure, **kw))[1]
-    try:
-        app = open_app("sdg")
-        app.selectbox(key="area").set_value("183").run()
-    finally:
-        st.plotly_chart = real
-    radar = [f for f in drawn if f.data and f.data[-1].type == "scatterpolar"][-1]
-    layout = radar.layout
-    plot_height = layout.height - layout.margin.t - layout.margin.b
-    room = layout.margin.b + layout.polar.domain.y[0] * plot_height
-    longest = 0
+@pytest.mark.parametrize("size", [radar.DESKTOP, radar.PHONE], ids=["desktop", "phone"])
+@pytest.mark.parametrize("count", [3, 9, 12, 17])
+def test_no_icon_covers_another_or_the_circle_and_all_are_inside_the_picture(size, count):
+    centres = radar.icon_centres(count, size)
+    left, top, width, height = radar.frame(count, size)
+    half = size.icon / 2
+    for k, (x, y) in enumerate(centres):
+        assert left <= x - half and x + half <= left + width and top <= y - half and y + half <= top + height
+        nearest = math.hypot(max(abs(x) - half, 0), max(abs(y) - half, 0))
+        assert nearest >= size.radius + size.gap - 0.01, (count, k)
+        for other_x, other_y in centres[k + 1:]:
+            assert max(abs(x - other_x), abs(y - other_y)) >= size.icon, (count, k)
+
+
+def test_the_picture_is_cut_close_so_no_empty_band_opens_round_it():
+    for size in (radar.DESKTOP, radar.PHONE):
+        left, top, width, height = radar.frame(9, size)
+        centres = radar.icon_centres(9, size)
+        assert min(y for _, y in centres) - size.icon / 2 - top <= 2
+        assert top + height - max(y for _, y in centres) - size.icon / 2 <= 2
+
+
+@pytest.mark.parametrize("size", [radar.DESKTOP, radar.PHONE], ids=["desktop", "phone"])
+def test_the_figures_on_the_scale_stay_readable_on_the_narrowest_screen(size):
+    _, _, width, _ = radar.frame(9, size)
+    narrowest = 288 if size is radar.PHONE else 560  # a 320 px phone; the smallest computer window
+    assert size.text * min(narrowest, size.widest) / width >= 11.9
+    assert size.icon * min(narrowest, size.widest) / width >= (56 if size is radar.PHONE else 80)
+
+
+def test_a_missing_figure_leaves_a_gap_and_is_never_drawn_as_zero():
+    spokes = [radar.Spoke(g, str(g), str(g)) for g in (1, 3, 4, 5)]
+    one = radar.Series("A", "#257de0", "solid", [50, None, 60, 70])
+    html = radar.markup(spokes, [one], language="en", size=radar.DESKTOP, label="l", paper="#fff",
+                        value_text=lambda spoke, series, value: f"{spoke.name}: {value}")
+    assert html.count("<title>3: ") == 0 and "1: 50" in html
+    assert radar._path(radar._shape(one, 0, radar.DESKTOP), 4).count("M") == 2  # no line through the gap
+
+
+def test_every_icon_is_in_the_repository_and_not_only_on_this_computer():
+    """A global ignore rule for *.svg kept the icons out of git: the live app would not have had them."""
+    tracked = set(subprocess.run(["git", "ls-files", "assets/sdg"], cwd=ROOT, capture_output=True, text=True,
+                                 check=True).stdout.split())
     for language in ("en", "da"):
-        with i18n.using(language):
-            longest = max(longest, *(sdg_view.spoke(g).count("<br>") + 1 for g in sdg_view.scored_goals(load())))
-    assert room >= 15 * longest + 5, f"{room:.0f} px under the circle for a {longest}-line label"
-    # The rule: chart text is 12 px or more, the scale of the radius too.
-    assert layout.polar.radialaxis.tickfont.size >= 12 and layout.polar.angularaxis.tickfont.size >= 12
+        for goal in sdg_view.scored_goals(load()):
+            assert f"assets/sdg/{language}/{goal}.svg" in tracked, (language, goal)
