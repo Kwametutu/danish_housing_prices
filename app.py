@@ -16,6 +16,9 @@ reproduces them. The reader's income, the two valuation figures, the map layers 
 checklist ticks are not: they stay in the visit.
 """
 
+import sys
+from pathlib import Path
+
 import streamlit as st
 
 import reloads
@@ -30,6 +33,10 @@ _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks
          "parishes", "parish_view", "emissions", "emissions_view")
 with reloads.LOCK:
     reloads.drop_if_stale(_OURS)
+    # A push writes its files one after another, so one can change while this run imports it. A module
+    # keeps the time its file had before the imports, and keeps it: a later time would mark old code as
+    # current until the server restarts. (Done here: the server never rereads reloads.py itself.)
+    times = {name: Path(__file__).with_name(f"{name}.py").stat().st_mtime_ns for name in _OURS}
 
     import area_profile  # noqa: E402
     import emissions_view  # noqa: E402
@@ -57,7 +64,8 @@ with reloads.LOCK:
     import theme  # noqa: E402
     import views  # noqa: E402
 
-    reloads.stamp(_OURS)
+    for name in _OURS:
+        sys.modules[name].__dict__.setdefault("_mtime", times[name])
 
 i18n.start()
 st.set_page_config(page_title=i18n.t("A multidimensional data-based outlook on Danish municipalities | SEE"), page_icon=":material/insights:",

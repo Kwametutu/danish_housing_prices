@@ -17,13 +17,6 @@ from pathlib import Path
 LOCK = threading.RLock()
 
 
-def stamp(names) -> None:
-    """Record each module's file time once it is fully imported, so a later change to the file shows."""
-    for name in names:
-        module = sys.modules[name]
-        module._mtime = Path(module.__file__).stat().st_mtime_ns
-
-
 def stale(names) -> bool:
     """Whether any loaded module is unstamped (imported outside the app) or its file has changed."""
     return any(

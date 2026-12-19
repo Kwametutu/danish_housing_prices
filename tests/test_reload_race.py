@@ -106,7 +106,6 @@ def test_modules_are_dropped_together_only_when_one_is_unstamped_or_changed(tmp_
     assert "zz_a" not in sys.modules and "zz_b" not in sys.modules
     monkeypatch.setitem(sys.modules, "zz_b", _fake(tmp_path, "zz_b", stamped=False)[0])
     assert reloads.drop_if_stale(names)               # imported outside the app, never stamped: dropped
-    reloads.stamp(())                                 # nothing to stamp is fine
 
 
 def test_the_import_block_of_the_app_runs_under_the_shared_lock():
@@ -114,7 +113,34 @@ def test_the_import_block_of_the_app_runs_under_the_shared_lock():
     blocks = [n for n in tree.body if isinstance(n, ast.With)
               and ast.unparse(n.items[0].context_expr) == "reloads.LOCK"]
     assert len(blocks) == 1
-    stamped = [n for n in ast.walk(blocks[0]) if isinstance(n, ast.Call) and ast.unparse(n.func) == "reloads.stamp"]
-    assert stamped
+    assert "setdefault('_mtime'" in ast.unparse(blocks[0]), "the modules are not stamped under the lock"
     outside = {a.name for n in tree.body if isinstance(n, ast.Import) for a in n.names}
     assert not set(OURS) & outside, "a module of ours imported outside the lock"
+
+
+def test_a_file_that_changes_while_it_is_imported_is_read_again(monkeypatch):
+    """A push writes its files one after another: theme.py can be replaced after this run imported it."""
+    for name in OURS:
+        sys.modules.pop(name, None)
+    changed = []
+
+    class Push:
+        def find_spec(self, name, path=None, target=None):
+            done = sys.modules.get("theme")
+            if name in OURS and done and not getattr(done.__spec__, "_initializing", False):
+                changed.append(True)
+            return None
+
+    real = Path.stat
+
+    def stat(self, *args, **kwargs):
+        found = real(self, *args, **kwargs)
+        if changed and self.name == "theme.py":
+            return types.SimpleNamespace(st_mtime_ns=found.st_mtime_ns + 10**9, st_mode=found.st_mode)
+        return found
+
+    monkeypatch.setattr(Path, "stat", stat)
+    monkeypatch.setattr(sys, "meta_path", [Push(), *sys.meta_path])
+    app = AppTest.from_file("../app.py", default_timeout=90).run()
+    assert not app.exception and changed, "nothing was imported after theme"
+    assert reloads.stale(OURS), "the old theme.py is marked current and would be kept until a restart"
