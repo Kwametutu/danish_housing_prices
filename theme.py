@@ -561,6 +561,7 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
         Columns that hold addresses, drawn as a link reading "Open".
     fit : bool, optional
         Size every column to its contents instead of the fixed widths, for a table with many columns.
+        A module that calls this must run with the ``theme`` of the same release (see reloads.py).
     """
     if device.phone():
         return phone_table(frame, formats, shade=shade, bars=bars, height=height, links=links)
