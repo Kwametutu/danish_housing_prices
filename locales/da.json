@@ -1170,5 +1170,21 @@
  "The cards and tables show this year. The charts show every year.": "Kortene og tabellerne viser dette år. Diagrammerne viser alle år.",
  "**{lower} of the other {count} municipalities** charged a lower land tax rate than {name} in {year}.": "**{lower} af de øvrige {count} kommuner** havde en lavere grundskyldspromille end {name} i {year}.",
  "The calculator uses the newest rates and rules ({year}), whatever year the page shows.": "Beregneren bruger de nyeste satser og regler ({year}), uanset hvilket år siden viser.",
- "No change in land tax is shown for {year}: it moved to a new basis that year.": "Der vises ingen ændring i grundskylden for {year}: den fik et nyt grundlag det år."
+ "No change in land tax is shown for {year}: it moved to a new basis that year.": "Der vises ingen ændring i grundskylden for {year}: den fik et nyt grundlag det år.",
+ "Showing {year}: the weather of that year. The charts show every year.": "Viser {year}: vejret det år. Graferne viser alle år.",
+ "The cards show this year. The charts show every year, with this one shaded.": "Kortene viser dette år. Graferne viser alle år, og dette år er skraveret.",
+ "Showing {year}: the chart averages the three years ending then. The table of every year and the stability test do not change.": "Viser {year}: grafen er gennemsnittet af de tre år, der slutter det år. Tabellen over alle år og stabilitetstesten ændres ikke.",
+ "The chart shows the average of the three years ending in this year.": "Grafen viser gennemsnittet af de tre år, der slutter med dette år.",
+ "Day and night, all year.": "Dag og nat, hele året.",
+ "More rain puts more strain on roofs, drains and basements.": "Mere regn belaster tage, afløb og kældre mere.",
+ "Hours of bright sunshine.": "Timer med klart solskin.",
+ "Days when it freezes at some point.": "Dage med frost på et tidspunkt af døgnet.",
+ "In {year}, the average temperature was **{mean:.1f} °C** in {name}, about the same as the {first}-{last} average.": "I {year} var middeltemperaturen **{mean:.1f} °C** i {name}, omtrent det samme som gennemsnittet for {first}-{last}.",
+ "In {year}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C warmer** than the {first}-{last} average.": "I {year} var middeltemperaturen **{mean:.1f} °C** i {name}, **{gap:.1f} °C varmere** end gennemsnittet for {first}-{last}.",
+ "In {year}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C colder** than the {first}-{last} average.": "I {year} var middeltemperaturen **{mean:.1f} °C** i {name}, **{gap:.1f} °C koldere** end gennemsnittet for {first}-{last}.",
+ "In {year}, {name} had {mm:,.0f} mm of rain and snow, about the same as the 1992-2020 average.": "I {year} fik {name} {mm:,.0f} mm regn og sne, omtrent det samme som gennemsnittet for 1992-2020.",
+ "In {year}, {name} had {mm:,.0f} mm of rain and snow, **{gap:.0f}% more** than usual.": "I {year} fik {name} {mm:,.0f} mm regn og sne, **{gap:.0f} % mere** end normalt.",
+ "In {year}, {name} had {mm:,.0f} mm of rain and snow, **{gap:.0f}% less** than usual.": "I {year} fik {name} {mm:,.0f} mm regn og sne, **{gap:.0f} % mindre** end normalt.",
+ "Figures for that year alone, not a ten-year average.": "Tal for det ene år, ikke et tiårsgennemsnit.",
+ "DMI's sunshine and frost figures start in {first}.": "DMI's tal for solskin og frost begynder i {first}."
 }

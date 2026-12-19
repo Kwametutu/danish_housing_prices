@@ -28,6 +28,13 @@ WORDS = {
 # The same, when the amount is one: "1 day fewer than Denmark".
 ONE = {"sunshine": (mark("1 hour more than Denmark"), mark("1 hour fewer than Denmark")),
        "frost_days": (mark("1 day more than Denmark"), mark("1 day fewer than Denmark"))}
+# What a card's "?" says when it shows one year rather than the ten-year average.
+YEAR_HELP = {
+    "temperature": mark("Day and night, all year."),
+    "rain": mark("More rain puts more strain on roofs, drains and basements."),
+    "sunshine": mark("Hours of bright sunshine."),
+    "frost_days": mark("Days when it freezes at some point."),
+}
 # The years the yearly bars are measured against.
 USUAL = (1992, 2020)
 SCENARIOS = {"low": mark("Low emissions"), "medium": mark("Medium emissions"), "high": mark("Very high emissions")}
@@ -86,9 +93,7 @@ def _years(data, code: str, measure: str) -> pd.Series:
     return rows.set_index("year").value.sort_index()
 
 
-def _against_denmark(data, code: str, key: str) -> str | None:
-    mine = area_profile.value(data, code, key)
-    country = area_profile.value(data, "000", key)
+def _against_denmark(code: str, key: str, mine: float | None, country: float | None) -> str | None:
     if code == "000" or mine is None or country is None:
         return None
     decimals = context.BY_KEY[key].decimals
@@ -137,6 +142,42 @@ def rain_story(years: pd.Series, name: str) -> str:
              "than usual.", **values)
 
 
+def year_story(years: pd.Series, year: int, name: str) -> str | None:
+    """One year's temperature against the usual."""
+    if year not in years.index:
+        return None
+    gap = years[year] - years[(years.index >= USUAL[0]) & (years.index <= USUAL[1])].mean()
+    values = {"year": year, "mean": years[year], "name": name, "gap": abs(gap), "first": USUAL[0], "last": USUAL[1]}
+    if round(abs(gap), 1) == 0:
+        return t("In {year}, the average temperature was **{mean:.1f} °C** in {name}, about the same as the "
+                 "{first}-{last} average.", **values)
+    return t("In {year}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C warmer** than "
+             "the {first}-{last} average." if gap > 0 else
+             "In {year}, the average temperature was **{mean:.1f} °C** in {name}, **{gap:.1f} °C colder** than "
+             "the {first}-{last} average.", **values)
+
+
+def rain_year_story(years: pd.Series, year: int, name: str) -> str | None:
+    """One year's rain against the usual."""
+    if year not in years.index:
+        return None
+    usual = years[(years.index >= USUAL[0]) & (years.index <= USUAL[1])].mean()
+    gap = (years[year] / usual - 1) * 100
+    values = {"year": year, "name": name, "mm": years[year], "gap": abs(gap)}
+    if abs(gap) < 1:
+        return t("In {year}, {name} had {mm:,.0f} mm of rain and snow, about the same as the 1992-2020 average.",
+                 **values)
+    return t("In {year}, {name} had {mm:,.0f} mm of rain and snow, **{gap:.0f}% more** than usual." if gap > 0 else
+             "In {year}, {name} had {mm:,.0f} mm of rain and snow, **{gap:.0f}% less** than usual.", **values)
+
+
+def shade_year(figure: go.Figure, year: int | None) -> None:
+    """Mark the chosen year behind its bar."""
+    if year is not None:
+        figure.add_vrect(x0=year - 0.5, x1=year + 0.5, fillcolor=theme.colours()["ink"], opacity=0.14,
+                         line_width=0, layer="below")
+
+
 def years_table(temperatures: pd.Series, rain: pd.Series) -> None:
     """The two charts' figures, newest year first; numbers, so a click sorts them."""
     years = sorted(set(temperatures.index) | set(rain.index), reverse=True)
@@ -156,20 +197,32 @@ def draw_weather(data, pick) -> None:
     if temperatures.empty:
         st.info(t("DMI publishes weather for municipalities and for Denmark as a whole. Pick a municipality under Area."))
         return
-    words = story(temperatures, name)
+    year = None if pick.period == "latest" else int(pick.period)
+    words = story(temperatures, name) if year is None else year_story(temperatures, year, name)
     if words:
         st.markdown(words)
     with st.container(key="cards_weather"):
         for key in CARDS:
             indicator = context.BY_KEY[key]
-            mine = area_profile.value(data, code, key)
+            if year is None:
+                mine, country = (area_profile.value(data, where, key) for where in (code, "000"))
+            else:  # a year the measure was not recorded stays a dash
+                held = [_years(data, where, key).get(year) for where in (code, "000")]
+                mine, country = (None if value is None else float(value) for value in held)
             st.metric(
                 t(indicator.label),
                 area_profile.text(mine, indicator.decimals) + (t(UNITS[key]) if mine is not None else ""),
-                _against_denmark(data, code, key), delta_color="off", delta_arrow="off",
-                border=True, help=t(indicator.help),
+                _against_denmark(code, key, mine, country), delta_color="off", delta_arrow="off",
+                border=True, help=t(indicator.help if year is None else YEAR_HELP[key]),
             )
-    st.caption(t("Yearly figures, averaged over {period}.", period=i18n.period(data.periods.get("temperature", ""))))
+    if year is None:
+        st.caption(t("Yearly figures, averaged over {period}.",
+                     period=i18n.period(data.periods.get("temperature", ""))))
+    else:
+        st.caption(t("Figures for that year alone, not a ten-year average."))
+        first = int(data.weather[data.weather.measure == "sunshine"].year.min())
+        if year < first:
+            st.caption(t("DMI's sunshine and frost figures start in {first}.", first=first))
 
     theme.section(t("Yearly temperature compared with the 1992-2020 average"), "climate", "device_thermostat")
     gap = usual_difference(temperatures)
@@ -179,6 +232,7 @@ def draw_weather(data, pick) -> None:
         customdata=temperatures,
         hovertemplate=t("%{x}: %{customdata:.1f} °C, %{y:+.1f} °C from usual<extra></extra>"),
     ))
+    shade_year(figure, year)
     theme.plot(figure, 260, table=False, showlegend=False, bargap=0.18,
                yaxis={"ticksuffix": " °C", "tickformat": "+.1f", "zeroline": True})
     st.caption(t("Red bars are warmer than the {first}-{last} average; blue bars are colder.",
@@ -187,7 +241,9 @@ def draw_weather(data, pick) -> None:
     rain = _years(data, code, "rain")
     if not rain.empty:
         theme.section(t("Rain and snow each year, mm"), "climate", "rainy")
-        st.markdown(rain_story(rain, name))
+        words = rain_story(rain, name) if year is None else rain_year_story(rain, year, name)
+        if words:
+            st.markdown(words)
         colour = theme.colours()
         figure = go.Figure(go.Bar(
             x=rain.index, y=rain, marker={"color": colour["area"], "cornerradius": 3},
@@ -196,6 +252,7 @@ def draw_weather(data, pick) -> None:
         usual = rain[(rain.index >= USUAL[0]) & (rain.index <= USUAL[1])].mean()
         # No label on the chart: on a phone it covered the early years.
         figure.add_hline(y=usual, line={"color": colour["ink"], "width": 2, "dash": "dot"})
+        shade_year(figure, year)
         theme.plot(figure, 230, table=False, showlegend=False, bargap=0.18, yaxis={"tickformat": ",.0f"})
         st.caption(t("Dotted line: the average of {mm:,.0f} mm for {first} to {last}.",
                      mm=usual, first=USUAL[0], last=USUAL[1]))

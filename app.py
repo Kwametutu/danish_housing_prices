@@ -106,7 +106,7 @@ FILTERS = {
     "homes": ("area", "period", "vs"),
     "nature": ("area",),
     "sdg": ("area", "vs"),
-    "circular": (),
+    "circular": ("period",),
     "transport": ("area",),
     "afford": ("area", "type", "period"),
     "tax": ("area", "period", "vs"),
@@ -159,6 +159,8 @@ st.caption(i18n.t(views.QUESTIONS[view]))
 kind, area, others, reference = DEFAULTS["type"], DEFAULTS["area"], [], DEFAULTS["ref"]
 period = views.NEWEST
 shown = FILTERS[view]
+if view == "nature" and nature.shows_weather():  # the one part of that page with a figure for each year
+    shown = ("area", "period")
 # How wide each filter is in its row, against the others.
 WIDTHS = {"area": 6, "type": 6, "period": 3, "vs": 1, "ref": 6}
 
@@ -166,7 +168,10 @@ WIDTHS = {"area": 6, "type": 6, "period": 3, "vs": 1, "ref": 6}
 if shown:
     columns = {}
     for row in views.filter_rows(view, shown):
-        columns |= zip(row, st.columns([WIDTHS[name] for name in row], vertical_alignment="top"))
+        widths = [WIDTHS[name] for name in row]
+        if row == ["period"]:  # alone in its row it keeps its usual width, not the whole page
+            widths = [3, 9]
+        columns |= zip(row, st.columns(widths, vertical_alignment="top"))
     if "area" in shown:
         known = {views.option(data, code) for code in data.codes}
         earlier = {views.earlier_option(data, code): code for code in data.codes}
