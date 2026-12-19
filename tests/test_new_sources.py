@@ -44,6 +44,7 @@ def test_a_faulted_weather_file_is_refused(held, change, match):
 
 
 @pytest.mark.parametrize("change, match", [
+    (lambda t: "<html>busy</html>", "web page"),
     (lambda t: lines(t, lambda r: int(r[1]) < 300), "only"),
     (lambda t: t + t.strip().split("\n")[-1] + "\n", "twice"),
     (lambda t: t + "1999-01-01;999;1;1\n", "more than one month"),
