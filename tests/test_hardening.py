@@ -410,6 +410,14 @@ def test_the_job_logs_its_test_time_and_allows_enough_of_it():
     assert "limit 600 uv run pytest" not in script
 
 
+def test_the_job_runs_the_suite_over_as_many_workers_as_the_push_hook():
+    """19 December 2026: the job ran the suite in one process, took 1528 s of its 1500 s on a busy computer
+    and published nothing."""
+    command = "uv run --group builders --with pytest-xdist pytest -q -n 4"
+    for name in ("scripts/refresh_job.sh", ".githooks/pre-push"):
+        assert command in (REPO / name).read_text(encoding="utf-8"), name
+
+
 def test_the_job_checks_that_origin_holds_what_it_pushed():
     script = (REPO / "scripts/refresh_job.sh").read_text(encoding="utf-8")
     assert "git ls-remote origin refs/heads/main" in script

@@ -63,9 +63,10 @@ reach_github() {
 publish_changes() {
     local message="$1" quiet="${2:-}" tests_began tests_status pushed remote
     tests_began=$SECONDS
-    # The suite takes 200 to 500 s on this Mac; 1500 s leaves room to grow, and its time is logged.
+    # Four workers, as in the push hook: in one process the suite overran the limit on a busy computer
+    # (1528 s, 19 December 2026). Its time is logged.
     TEST_LIMIT=1500
-    limit $TEST_LIMIT uv run --group builders pytest -q >>"$LOG" 2>&1
+    limit $TEST_LIMIT uv run --group builders --with pytest-xdist pytest -q -n 4 >>"$LOG" 2>&1
     tests_status=$?
     log "tests: exit $tests_status after $((SECONDS - tests_began)) s of the $TEST_LIMIT s allowed"
     if [ "$tests_status" -ne 0 ]; then
