@@ -1116,8 +1116,6 @@
  "Measure": "Indikator",
  "The figures for {name} parish are further down this page.": "Tallene for {name} Sogn står længere nede på siden.",
  "See the figures for {name} parish": "Se tallene for {name} Sogn",
- "Quarter": "Kvartal",
- "The cards, the sentence and the comparison show this quarter. The charts show every quarter.": "Kortene, sætningen og sammenligningen viser dette kvartal. Graferne viser alle kvartaler.",
  "No price per square metre is published for {kind} in {name} in {quarter}, because there were fewer than five sales.": "Der er ikke offentliggjort en kvadratmeterpris for {kind} i {name} i {quarter}, fordi der var færre end fem salg.",
  "No price per square metre is published for {kind} in {name} in {quarter}.": "Der er ikke offentliggjort en kvadratmeterpris for {kind} i {name} i {quarter}.",
  ". Over the five years before, the price rose {gap:.0f}%": ". I de fem forudgående år steg prisen {gap:.0f} %",
