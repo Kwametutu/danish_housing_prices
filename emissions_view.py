@@ -23,6 +23,15 @@ SECTORS = {
 }
 # Source -> the chart's heading and what a reader must know before reading it.
 LOOK = {
+    "klimaregnskabet": (
+        mark("The municipality’s greenhouse gas emissions per resident, KL’s climate accounts"),
+        mark("The accounts KL, the association of the municipalities, publishes for each of them (CC BY 4.0, "
+             "retrieved {retrieved}). Emissions from the municipality’s area, with heat and electricity counted "
+             "where they are used. This is not what residents’ households cause by what they buy. The dotted "
+             "upright line marks {changed}, when KL changed how it divides fuel between heat and power: do not "
+             "read a change across it as a change in emissions alone. Residents: Statistics Denmark, 1 October. "
+             "Calculation: this dashboard."),
+    ),
     "climate_trace": (
         mark("Estimated greenhouse gas emissions in the municipality per resident"),
         mark("Estimates by Climate TRACE’s own model, not an official inventory (data version {version}, "
@@ -59,7 +68,7 @@ def _scale(drawn: dict) -> list[float]:
     return [low - room if low < 0 else 0.0, high + room]
 
 
-def _chart(found: list, scale: list[float]) -> None:
+def _chart(found: list, scale: list[float], changed: int | None = None) -> None:
     figure = go.Figure()
     unit = t("tonnes CO₂e")
     for name, values, shade, dash in found:
@@ -69,6 +78,9 @@ def _chart(found: list, scale: list[float]) -> None:
             marker={"size": 7, "color": shade, "line": {"color": theme.colours()["line"], "width": 1.5}},
             hovertemplate=f"{name}<br>%{{x}}: %{{y:,.1f}} {unit}<extra></extra>"))
     years = sorted({int(year) for _, values, _, _ in found for year in values.index})
+    if changed:  # a new method from this year: the line across it is not one series
+        # No label on the line: on a phone it ran into the legend. The note under the chart names it.
+        figure.add_vline(x=changed - 0.5, line={"color": theme.colours()["grey"], "width": 1.5, "dash": "dot"})
     theme.plot(figure, 300, showlegend=True,
                xaxis={"tickmode": "array", "tickvals": years, "title": None},
                yaxis={"title": {"text": unit}, "tickformat": ",", "range": scale})
@@ -83,10 +95,12 @@ def draw(data, pick) -> None:
         return
     theme.section(t("Greenhouse gas emissions"), "climate")
     name, scale = data.names[pick.area], _scale(drawn)
+    st.caption(t("Two sources that measure in different ways, on the same scale. Read each chart on its own; "
+                 "do not join them into one trend."))
     for source in emissions.SOURCES:
         heading, note = LOOK[source.name]
         st.markdown(f"**{t(heading)}**")
-        _chart(drawn[source.name], scale)
+        _chart(drawn[source.name], scale, emissions.KL_METHOD_FROM if source == emissions.KL else None)
         facts = data.emissions[(data.emissions.source == source.name) & (data.emissions.area_code == pick.area)]
         newest = facts.sort_values("year").iloc[-1]
         if pd.notna(newest.top_sector):
@@ -94,4 +108,5 @@ def draw(data, pick) -> None:
                           name=name, year=int(newest.year), sector=t(SECTORS[newest.top_sector]),
                           share=i18n.number(float(newest.top_share), 0)))
         said = data.emission_sources[source.name]
-        st.caption(t(note, version=said.get("data_version", ""), first=source.years[0]))
+        st.caption(t(note, version=said.get("data_version", ""), first=source.years[0],
+                     retrieved=i18n.day(said["retrieved"]), changed=emissions.KL_METHOD_FROM))

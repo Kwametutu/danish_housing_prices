@@ -154,7 +154,10 @@ GREEN = Figures("data/reference/green_shares.csv", ("area_code",), ("forest", "h
 # Net totals by sector: forests and land take up, so that sector's figures are mostly below zero.
 CLIMATE_TRACE = Figures("data/reference/climate_trace.csv", ("area_code", "year", "sector"), ("tonnes",),
                         "sector", "year")
-FIGURES = {spec.name: spec for spec in (ENVIRONMENT, GREEN, CLIMATE_TRACE)}
+# KL's totals are net as well, so a municipality with much forest can be below zero.
+KL_ACCOUNTS = Figures("data/reference/klimaregnskabet.csv", ("area_code", "year"), ("tonnes",),
+                      "sector", "year")
+FIGURES = {spec.name: spec for spec in (ENVIRONMENT, GREEN, CLIMATE_TRACE, KL_ACCOUNTS)}
 
 
 def _years(text: pd.Series) -> list[int]:

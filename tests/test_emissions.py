@@ -75,7 +75,8 @@ def test_a_municipality_without_its_residents_is_refused():
 
 
 def test_a_table_on_another_scale_is_refused():
-    facts = shape()
+    facts = pd.concat([emissions.shape(source, held(years=source.years), residents(years=source.years), TOWNS)
+                       for source in emissions.SOURCES])
     emissions.check(facts, TOWNS)
     for factor in (1000, 0.001):
         with pytest.raises(Bad):
@@ -138,6 +139,25 @@ def profile(area: str) -> AppTest:
 
 def text(app: AppTest) -> str:
     return " ".join(e.value for e in [*app.markdown, *app.caption])
+
+
+def test_the_two_sources_stand_apart_each_with_its_own_credit():
+    page = text(profile("101"))
+    assert "KL’s climate accounts" in page and "Climate TRACE" in page
+    assert page.index("KL’s climate accounts") < page.index("Estimated greenhouse gas emissions")
+    assert "do not join them into one trend" in page
+
+
+def test_the_kl_builder_takes_one_total_and_refuses_a_missing_or_doubled_one():
+    spec = importlib.util.spec_from_file_location("build_kl_emissions", ROOT / "scripts/build_kl_emissions.py")
+    build = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(build)
+    one = {"sektor": "Samlet", "type": "Samlet CO2-udledning", "enhed": "Ton CO2e", "værdi": 1000.04}
+    per_resident = dict(one, enhed="Ton CO2e/indb.", værdi=1.5)
+    assert build.total(json.dumps({"data": [one, per_resident]}), "101", 2021) == 1000.0
+    for data in ([per_resident], [one, one]):
+        with pytest.raises(SystemExit):
+            build.total(json.dumps({"data": data}), "101", 2021)
 
 
 def test_a_municipality_shows_the_estimate_with_its_source_and_what_it_is_not():

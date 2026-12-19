@@ -20,9 +20,12 @@ class Source(NamedTuple):
     years: tuple[int, ...]
 
 
-# Climate TRACE has nothing by municipality before 2021.
+# KL's climate accounts for the municipalities. Its method changed for 2022 (heat and power), so the
+# years before and after are not one series. Climate TRACE has nothing by municipality before 2021.
+KL = Source("klimaregnskabet", (2018, 2019, 2020, 2021, 2022, 2023, 2024))
 TRACE = Source("climate_trace", (2021, 2022, 2023, 2024))
-SOURCES = (TRACE,)
+SOURCES = (KL, TRACE)  # the order of the charts
+KL_METHOD_FROM = 2022
 FACT = "fact_emissions.csv"
 LAND = "forestry-and-land-use"
 ALL = "total"  # the sector of a source that publishes only a total

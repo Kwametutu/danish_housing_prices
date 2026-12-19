@@ -426,11 +426,10 @@ included. It says nothing about rain, rivers or groundwater.
 
 | What | Why |
 |:---|:---|
-| Greenhouse gas emissions by municipality | [Klimaregnskabet](https://klimaregnskabet.dk) publishes them but states no terms for reuse; Statistics Denmark gives them only for groups of municipalities |
 | Household waste and recycling by single municipality (`LABY24`, `LABY25`) | Fails the stability test (see "SDG index and waste" below): in 2023, thirteen of 98 municipalities moved more than 25% in a year, the largest by 204% (run of 17 December 2026). Only the country and the five municipality groups are shown |
 | The national biodiversity map | The catalogue states no licence, but Miljøstyrelsen's MiljøGIS page lists it under CC BY 4.0 (read by the proposal session, 16 December 2026): the licence is to be re-checked before it is shown |
 | Noise maps | The licence is CC BY 4.0 (MiljøGIS page, read 16 December 2026), but the 2022 mapping covers only 17 areas, so there is nothing to compare across municipalities; the page links to the official map |
-| Greenhouse gases and goal 13 from Klimaregnskabet | Not republished until KL has allowed it: the data are held outside this repository and no figure from them is in it |
+| A score for goal 13 in the SDG index | The emissions of each municipality are shown on its profile but not scored: KL changed its method for 2022, and the two sources disagree widely for many municipalities |
 | Water abstraction or discharge per resident, contaminated land, energy labels | Water figures record where wells and plants are, not what residents use; no open register of contaminated land or file of energy labels was found |
 | Drinking water analyses (GEUS) | The terms forbid republishing |
 | Rain-flood depth | Too large for this app, and no licence found for the layer tested |
@@ -496,6 +495,7 @@ waste only and is marked experimental.
 | `data/bronze/dmi_climate.csv` | `extract.py` | [DMI's climate data API](https://opendataapi.dmi.dk/v2/climateData), yearly values |
 | `data/bronze/energinet_capacity.csv` | `extract.py` | Energi Data Service, dataset `CapacityPerMunicipality`, latest month |
 | `data/reference/climate_outlook.csv`, `outlook_source.json` | `scripts/build_outlook.py` | DMI's Klimaatlas v2025a spreadsheet (version and date of retrieval) |
+| `data/reference/klimaregnskabet.csv`, `klimaregnskabet_source.json` | `scripts/build_kl_emissions.py` | saved answers of Klimaregnskabet's API (key figures, 2018-2024), fetched with a personal key that is not kept here |
 | `data/reference/climate_trace.csv`, `climate_trace_source.json` | `scripts/build_climate_trace.py` | [Climate TRACE's API](https://api.climatetrace.org/v7/docs/index.html): monthly estimates by sector for every municipality, 2021-2024, summed by year |
 | `data/gold/fact_emissions.csv` | `emissions.shape` | the file above and residents on 1 October from `fact_area_history.csv`, checked by `emissions.check` |
 | `data/bronze/nuts_v1_2007_dk.csv` | `extract.py` | NUTS classification download |
@@ -541,6 +541,7 @@ waste only and is marked experimental.
 | [Finans Danmark](https://finansdanmark.dk/en/disclaimer/), Boligmarkedsstatistikken | Price per m², sales, days on market | May be quoted with the source named; see below |
 | [DMI](https://www.dmi.dk/friedata/dokumentation/climate-data) | Weather by municipality since 1992 | CC BY 4.0 |
 | [DMI's Klimaatlas](https://doi.org/10.5281/zenodo.17491764) | The climate ahead | CC BY 4.0; name the source, version and date retrieved |
+| [KL, Klimaregnskabet](https://klimaregnskabet.dk) | The municipalities' own climate accounts, 2018-2024 | CC BY 4.0 on [the dataset's catalogue record](https://datavejviser-indtastning.digst.govcloud.dk/dataset/klimaregnskabet-energi-og-co2-regnskabet) |
 | [Climate TRACE](https://climatetrace.org/terms) | Estimated greenhouse gas emissions by municipality | CC BY 4.0, with third-party exceptions listed in its terms; name the source and say what was changed |
 | [Energinet](https://www.energidataservice.dk) | Solar and wind capacity | CC BY 4.0; credit "Source: Energinet (www.energidataservice.dk)" and say what we changed |
 | [Danmarks Miljøportal](https://arealdata.miljoeportal.dk) | Natura 2000, conservation areas, bathing water, protected nature (`bes_naturtyper`) | CC0 on the dataset pages; the [terms of use](https://miljoeportal.dk/dataansvar/vilkaar-for-brug/) allow free use, including commercial, with one credit line and no implied endorsement. Credit: "Indeholder data, som benyttes i henhold til vilkår for brug af danske offentlige data". The terms were read on 16 December 2026 (by the proposal session, in Chrome; the page could not be fetched again by script because of a bot check). Registrations can change from year to year, so the protected-nature figure is shown as guidance |
