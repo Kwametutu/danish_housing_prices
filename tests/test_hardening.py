@@ -303,6 +303,15 @@ def test_a_job_that_stopped_is_named_by_its_last_good_run(repo):
     assert len(found) == 1 and "2026-12-09 08:21" in found[0] and "more than 2 days" in found[0]
 
 
+def test_tests_that_near_their_time_limit_are_reported_before_they_reach_it(repo):
+    line = "[2026-12-12 08:{m}:00] tests: exit 0 after {s} s of the 1500 s allowed\n"
+    (repo / "log.txt").write_text(line.format(m=10, s=1100) + GOOD)
+    found = causes(repo)
+    assert len(found) == 1 and "1100 s" in found[0] and "1500 s" in found[0]
+    (repo / "log.txt").write_text(line.format(m=10, s=1100) + line.format(m=15, s=412) + GOOD)
+    assert causes(repo) == [], "only the latest run of the tests counts"
+
+
 def test_a_log_with_no_good_run_or_no_log_is_a_problem(repo):
     (repo / "log.txt").write_text("[2026-12-12 08:21:00] failed: could not reach GitHub\n")
     assert "no run that ended well" in causes(repo)[0]
@@ -409,6 +418,12 @@ def test_the_job_logs_its_test_time_and_allows_enough_of_it():
     script = (REPO / "scripts/refresh_job.sh").read_text(encoding="utf-8")
     assert "TEST_LIMIT=1500" in script and "tests: exit" in script
     assert "limit 600 uv run pytest" not in script
+
+
+def test_the_warning_about_slow_tests_uses_the_job_s_own_limit():
+    script = (REPO / "scripts/refresh_job.sh").read_text(encoding="utf-8")
+    limit = int(re.search(r"TEST_LIMIT=(\d+)", script)[1])
+    assert checks.TEST_SECONDS_WARN == limit * 3 // 5
 
 
 def test_the_job_checks_that_origin_holds_what_it_pushed():

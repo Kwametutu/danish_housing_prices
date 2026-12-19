@@ -5,11 +5,12 @@
 
 The refresh job reports a failure, but a job that has stopped, or a publisher that has stopped
 releasing, reports nothing. This script is run by its own launchd job (``install_schedule.sh``) and
-looks at five things: the last run that ended well (in the log) is not older than
+looks at six things: the last run that ended well (in the log) is not older than
 ``checks.QUIET_DAYS``; no source in the published ``sources.json`` is overdue by ``checks.overdue``;
 no source refreshed by hand is older than its rhythm in ``checks.MANUAL``; and the tax and fee rules
 in ``rules.py`` still cover the year; and the rebuilds of the hand-built sources (``reference_jobs.py``)
-have not failed, are not waiting for a person, and their publishers can still be asked.
+have not failed, are not waiting for a person, and their publishers can still be asked; and the
+tests of the latest run are not nearing the job's time limit.
 """
 
 import argparse
@@ -40,6 +41,10 @@ def problems(root: Path, log: Path, now: dt.datetime, state: Path | None = None)
     elif now - last > dt.timedelta(days=checks.QUIET_DAYS):
         found.append(f"the last refresh that ended well was on {last:%Y-%m-%d %H:%M}, more than "
                      f"{checks.QUIET_DAYS} days ago: see launchctl print gui/$(id -u)/com.kwametutu.housing-refresh")
+    took = checks.suite_seconds(log.read_text(encoding="utf-8", errors="replace")) if log.exists() else None
+    if took and took[0] > checks.TEST_SECONDS_WARN:
+        found.append(f"the refresh's tests took {took[0]} s of the {took[1]} s allowed: make them faster "
+                     "or raise TEST_LIMIT before a run is lost")
     releases = json.loads((root / "data/gold/sources.json").read_text(encoding="utf-8"))
     for source, days in checks.overdue(releases, now.date()):
         found.append(f"{source} has released nothing for {days} days ({checks.RHYTHM.get(source, 'quarterly')})")
