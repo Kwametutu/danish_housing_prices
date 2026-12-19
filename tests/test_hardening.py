@@ -580,3 +580,8 @@ def test_the_push_is_given_as_long_as_the_tests():
     too close to the 600 s it was allowed."""
     script = (REPO / "scripts/refresh_job.sh").read_text(encoding="utf-8")
     assert re.findall(r"limit (\S+) git push", script) == ["$TEST_LIMIT", "$TEST_LIMIT"]
+
+
+def test_passing_tests_leave_no_copy_of_the_data_behind(pytestconfig):
+    """About 3 GB a run stayed in the temp folder, 18.7 GB by 19 December 2026."""
+    assert pytestconfig.getini("tmp_path_retention_policy") == "failed"
