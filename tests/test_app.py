@@ -212,7 +212,7 @@ def test_filters_narrow_the_list_and_clearing_brings_everyone_back():
     app.slider(key="budget").set_value(2.0).run()
     app.slider(key="green").set_value(15).run()
     data = load()
-    keep, _ = finder.matches(finder.table(data, "0111", 100), "all", 2.0, 40, 150, 15, rank_by="price")
+    keep, _ = finder.matches(finder.table(data, "0111", 100), [], 2.0, 40, 150, 15, rank_by="price")
     assert 0 < keep.sum() < everyone
     assert f"**{keep.sum()} of {everyone} municipalities**" in text(app)
     app.button[[b.label for b in app.button].index("Clear all filters")].click().run()
@@ -221,7 +221,7 @@ def test_filters_narrow_the_list_and_clearing_brings_everyone_back():
 
 def test_every_match_really_passes_every_filter():
     frame = finder.table(load(), "0111", 100)
-    keep, _ = finder.matches(frame, "zealand", 3.0, 30, 90, 10)
+    keep, _ = finder.matches(frame, ["zealand"], 3.0, 30, 90, 10)
     passed = frame[keep]
     assert len(passed)
     assert (passed.group == "zealand").all() and (passed.home <= 3.0).all()
@@ -230,7 +230,7 @@ def test_every_match_really_passes_every_filter():
 
 def test_a_municipality_without_a_figure_is_left_out_and_counted():
     frame = finder.table(load(), "0801", 100)  # many have no holiday-home price
-    keep, unknown = finder.matches(frame, "all", 14.0, 40, 150, 0)
+    keep, unknown = finder.matches(frame, [], 14.0, 40, 150, 0)
     assert unknown == int(frame.home.isna().sum()) > 0
     assert not frame[keep].home.isna().any()
 
@@ -347,7 +347,7 @@ def test_the_sources_view_names_every_table():
 
 def test_funen_can_be_chosen_on_its_own():
     frame = finder.table(load(), "0111", 100)
-    keep, _ = finder.matches(frame, "funen", 15.0, 40, 150, 0)
+    keep, _ = finder.matches(frame, ["funen"], 15.0, 40, 150, 0)
     names = set(frame[keep].name)
     assert len(names) == 10 and {"Odense", "Svendborg", "Ærø"} <= names
 
@@ -494,7 +494,7 @@ def test_the_map_is_framed_around_the_municipality_even_far_to_the_east():
 def test_the_flood_limit_removes_the_most_exposed():
     data = load()
     frame = finder.table(data, "0111", 100)
-    keep, _ = finder.matches(frame, "all", 15.0, 40, 150, 0, 25)
+    keep, _ = finder.matches(frame, [], 15.0, 40, 150, 0, 25)
     assert "155" not in set(frame.index[keep])
     assert (frame.sea_flood[keep] <= 25).all()
 
