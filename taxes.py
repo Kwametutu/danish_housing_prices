@@ -27,18 +27,20 @@ def history(data, area: str, tax: str) -> pd.Series:
     return pd.Series(part.rate.to_numpy(), index=part.year.to_numpy())
 
 
-def every_municipality(data) -> pd.DataFrame:
-    """The newest rates of every municipality, with the change since the year before."""
-    year = int(data.taxes.year.max())
+def every_municipality(data, year: int | None = None) -> pd.DataFrame:
+    """One year's rates of every municipality (the newest by default), with the change in land tax since the
+    year before. No change is worked into the reform year: its rates stand on another basis."""
+    year = year or int(data.taxes.year.max())
     wide = data.taxes[data.taxes.area_code.isin(data.towns)].pivot(
         index="area_code", columns=["tax", "year"], values="rate"
     )
     # The headings are English keys, translated where the table is drawn.
     mark("Municipality"), mark("Land tax, change"), mark("Municipal income tax %"), mark("Church tax %")
+    held = ("land", year - 1) in wide.columns and year != REFORM
     frame = pd.DataFrame({
         "Municipality": [data.names[c] for c in wide.index],
         "Land tax": wide[("land", year)],
-        "Land tax, change": wide[("land", year)] - wide[("land", year - 1)],
+        "Land tax, change": wide[("land", year)] - (wide[("land", year - 1)] if held else float("nan")),
         "Municipal income tax %": wide[("municipal", year)],
         "Church tax %": wide[("church", year)],
     })
@@ -78,7 +80,7 @@ def reset() -> None:
     st.session_state.update(STARTING)
 
 
-def calculator(data, pick, rate, year: int) -> None:
+def calculator(data, pick, rate, year: int, past: bool = False) -> None:
     """The two yearly property taxes on one home, from its public valuation."""
     theme.section(t("Property taxes on one home"), "homes", "calculate")
     st.markdown(t(
@@ -115,6 +117,9 @@ def calculator(data, pick, rate, year: int) -> None:
         threshold=rules.VALUE_TAX_THRESHOLD,
     )
     st.caption(note)
+    if past:
+        st.caption(t("The calculator uses the newest rates and rules ({year}), whatever year the page shows.",
+                     year=year))
     if rules.out_of_date(dt.date.today()):
         st.warning(t("These tax rules have not been checked this year and may have changed."))
 
@@ -122,8 +127,9 @@ def calculator(data, pick, rate, year: int) -> None:
 def draw(data, pick) -> None:
     colour = theme.colours()
     name = data.names[pick.area]
-    year = int(data.taxes.year.max())
-    table = every_municipality(data)
+    newest = int(data.taxes.year.max())
+    year = newest if pick.period == "latest" else int(pick.period)
+    table = every_municipality(data, year)
     st.markdown("#### " + t("What you pay in tax in {name}", name=name))
 
     lines = area_profile.compared_lines(data, pick)
@@ -136,12 +142,12 @@ def draw(data, pick) -> None:
         ))
     else:
         with st.container(horizontal=True, key="cards_tax"):
-            for label, rates, words in (
-                (t("Land tax {year}", year=year), land, mark("{rate:.1f} per 1,000")),
-                (t("Municipal income tax {year}", year=year), income, mark("{rate:.2f}%")),
-                (t("Church tax {year}", year=year), church, mark("{rate:.2f}%")),
+            for label, rates, words, comparable in (
+                (t("Land tax {year}", year=year), land, mark("{rate:.1f} per 1,000"), year != REFORM),
+                (t("Municipal income tax {year}", year=year), income, mark("{rate:.2f}%"), True),
+                (t("Church tax {year}", year=year), church, mark("{rate:.2f}%"), True),
             ):
-                now, before = rates.get(year), rates.get(year - 1)
+                now, before = rates.get(year), rates.get(year - 1) if comparable else None
                 change = None if before is None else now - before
                 st.metric(
                     label, "—" if now is None else t(words, rate=now), border=True,
@@ -153,12 +159,13 @@ def draw(data, pick) -> None:
                 )
         if pick.area in data.towns:
             lower = int((table["Land tax"] < land[year]).sum())
-            st.markdown(t(
-                "**{lower} of the other {count} municipalities** charge a lower land "
-                "tax rate than {name}.", lower=lower, count=len(table) - 1, name=name,
-            ))
+            words = (mark("**{lower} of the other {count} municipalities** charge a lower land "
+                          "tax rate than {name}.") if year == newest else
+                     mark("**{lower} of the other {count} municipalities** charged a lower land "
+                          "tax rate than {name} in {year}."))
+            st.markdown(t(words, lower=lower, count=len(table) - 1, name=name, year=year))
 
-    calculator(data, pick, None if land.empty else land.get(year), year)
+    calculator(data, pick, None if land.empty else land.get(newest), newest, past=year != newest)
 
     theme.section(t("Land tax rate since 2007, per 1,000"), "money", "public")
     _chart(data, lines, "land", t(" per 1,000"), split=True)
@@ -176,7 +183,12 @@ def draw(data, pick) -> None:
     ))
 
     theme.section(t("Every municipality, {year}", year=year), "nature", "table_rows")
-    headings = {name: t(name) for name in table.columns}
+    if table["Land tax, change"].isna().all():  # an empty column says nothing
+        table = table.drop(columns="Land tax, change")
+        if year == REFORM:
+            st.caption(t("No change in land tax is shown for {year}: it moved to a new basis that year.", year=year))
+    headings = {name: t(name) for name in ("Municipality", "Land tax", "Land tax, change",
+                                          "Municipal income tax %", "Church tax %")}
     shown = table.rename(columns=headings)
     if device.phone():
         theme.phone_table(shown, {headings["Land tax"]: "%g", headings["Land tax, change"]: "%+g",

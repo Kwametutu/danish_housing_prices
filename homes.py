@@ -4,6 +4,8 @@ Everything comes from Statistics Denmark's table BOL101, a count of every dwelli
 home in the building register on 1 January (``context.home_stock``).
 """
 
+import dataclasses
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -53,14 +55,21 @@ def _lines(data, pick) -> list[tuple[str, str, str, str]]:
     return area_profile.compared_lines(data, pick)
 
 
-def cards(data, pick) -> None:
+def of_year(data, year: int):
+    """The data with the home shares of one year, counted from that year's register."""
+    facts = data.facts.copy()
+    for key, shares in context.home_shares(data.stock, year).items():
+        facts[key] = shares.reindex(facts.index)
+    return dataclasses.replace(data, facts=facts)
+
+
+def cards(data, pick, year: int) -> None:
     """The headline counts and shares, each beside Denmark's."""
-    latest = int(data.stock.year.max())
-    mine = counts(data, pick.area).loc[latest]
+    mine = counts(data, pick.area).loc[year]
     country = lambda key: area_profile.value(data, "000", key)
     holiday = mine.with_resident + mine.without_resident
     with st.container(key="cards_homes"):
-        st.metric(t("Homes, 1 January {year}", year=latest), i18n.number(mine.homes),
+        st.metric(t("Homes, 1 January {year}", year=year), i18n.number(mine.homes),
                   t("Holiday homes, counted separately: {count:,.0f}", count=holiday), delta_color="off",
                   delta_arrow="off", border=True,
                   help=t("Dwellings in the building register, not holiday homes."))
@@ -94,7 +103,7 @@ def mix(data, pick) -> None:
                  "buildings make up the rest. Holiday homes are counted separately below."))
 
 
-def trend(data, pick) -> None:
+def trend(data, pick, chosen: int) -> None:
     """One measure over the years for the area, the other area and Denmark."""
     key = i18n.choose(
         st.pills, t("Show"), list(TREND), names=lambda k: TREND[k][0], default="detached_homes",
@@ -116,7 +125,10 @@ def trend(data, pick) -> None:
     theme.plot(figure, 300, hovermode="x unified", xaxis={"dtick": 2, "tickformat": "d"},
                yaxis={"ticksuffix": "%", "title": {"text": t(unit)}, "rangemode": "tozero"})
     mine = years[years.area_code == pick.area].set_index("year")[key].dropna()
-    if len(mine) > 1:
+    mine = mine[mine.index <= chosen]  # the sentence is about the period; the chart shows every year
+    if len(mine) <= 1:
+        st.caption(t(GAP))
+    else:
         first, last = int(mine.index.min()), int(mine.index.max())
         change = round(mine[last], 1) - round(mine[first], 1)
         values = {"title": t(title), "name": data.names[pick.area], "now": mine[last], "last": last,
@@ -133,7 +145,7 @@ def trend(data, pick) -> None:
         st.caption(f"{words} {t(GAP)}")
 
 
-def holiday_counts(data, pick) -> None:
+def holiday_counts(data, pick, year: int) -> None:
     """Holiday homes in the area by year, with and without a resident."""
     colour = theme.colours()
     frame = counts(data, pick.area).dropna(subset=["with_resident", "without_resident"])
@@ -149,12 +161,13 @@ def holiday_counts(data, pick) -> None:
         ))
     theme.plot(figure, 280, barmode="stack", bargap=0.2, hovermode="x unified",
                xaxis={"dtick": 2, "tickformat": "d"}, yaxis={"tickformat": ",d"})
-    latest = int(frame.index.max())
-    both = frame.with_resident[latest] + frame.without_resident[latest]
-    st.caption(t("Holiday homes in {name} on 1 January, by whether anyone is "
-                 "registered as living there. In {year}, {share:.1f}% had a resident.",
-                 name=data.names[pick.area], year=latest, share=frame.with_resident[latest] / both * 100)
-               + " " + t(GAP))
+    both = frame.with_resident.get(year, 0) + frame.without_resident.get(year, 0)
+    words = t(GAP)
+    if both:
+        words = t("Holiday homes in {name} on 1 January, by whether anyone is "
+                  "registered as living there. In {year}, {share:.1f}% had a resident.",
+                  name=data.names[pick.area], year=year, share=frame.with_resident[year] / both * 100) + " " + words
+    st.caption(words)
 
 
 def holiday_map(data, pick) -> None:
@@ -185,10 +198,9 @@ def holiday_map(data, pick) -> None:
     st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False})
 
 
-def ranked(data, pick) -> None:
+def ranked(data, pick, year: int) -> None:
     """Every municipality by holiday homes for its size, as a table that sorts; the chosen one is shaded."""
-    latest = int(data.stock.year.max())
-    now = data.stock[(data.stock.year == latest) & data.stock.area_code.isin(data.towns)]
+    now = data.stock[(data.stock.year == year) & data.stock.area_code.isin(data.towns)]
     holiday = now[now.type == "holiday"].groupby("area_code").homes.sum()
     frame = data.facts.reindex(data.towns)[["holiday_homes", "holiday_lived_in"]].dropna(
         subset=["holiday_homes"]).sort_values("holiday_homes", ascending=False)
@@ -210,15 +222,19 @@ def draw(data, pick) -> None:
     if pick.area not in set(data.stock.area_code):
         st.info(t("The building register has no counts for {name}. Pick another area.", name=name))
         return
-    cards(data, pick)
+    newest = int(data.stock.year.max())
+    year = newest if pick.period == views.NEWEST else int(pick.period)
+    if year != newest:
+        data = of_year(data, year)
+    cards(data, pick, year)
     theme.section(t("Types of home"), "homes", "home_work")
     mix(data, pick)
     theme.section(t("How it has changed since 2010"), "homes", "timeline")
-    trend(data, pick)
+    trend(data, pick, year)
     theme.section(t("Holiday homes"), "homes", "cottage")
-    holiday_counts(data, pick)
+    holiday_counts(data, pick, year)
     holiday_map(data, pick)
-    ranked(data, pick)
+    ranked(data, pick, year)
     st.caption(t(
         "A holiday home with a resident registered is one where someone is registered as living. "
         "The count is of buildings, not of how often they are used or let.\n\n"
