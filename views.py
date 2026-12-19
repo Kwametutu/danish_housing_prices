@@ -511,6 +511,22 @@ def period_name(key: str) -> str:
     return t("{year}, whole year", year=key)
 
 
+# Pages whose figures are yearly: the years their own table holds, and what the choice changes there.
+YEARLY = {
+    "homes": (lambda data: data.stock.year,
+              mark("Showing {year}: the count on 1 January {year}. The charts show every year.")),
+    "tax": (lambda data: data.taxes.year,
+            mark("Showing {year}: the rates of that year. The charts show every year.")),
+}
+
+
+def offered_periods(data: Data, view: str) -> list[str]:
+    """What "Period" offers on a page: quarters and whole years of prices, or the years of a yearly table."""
+    if view in YEARLY:
+        return [NEWEST, *(str(year) for year in sorted({int(y) for y in YEARLY[view][0](data)}, reverse=True))]
+    return periods(data, context.HISTORY_FIRST if view == "profile" else int(data.m2.year.min()))
+
+
 def at_period(data: Data, key: str) -> Data:
     """The data as they stood in a year or a quarter; ``now`` keeps the newest.
 
@@ -539,13 +555,20 @@ def at_period(data: Data, key: str) -> Data:
 
 def period_control(data: Data, view: str, where) -> str:
     """The "Period" picker, drawn in the column ``where`` of the filter row."""
-    offered = periods(data, context.HISTORY_FIRST if view == "profile" else int(data.m2.year.min()))
-    if st.session_state.get("period", NEWEST) not in offered:  # a year another page offers
-        del st.session_state["period"]
+    offered = offered_periods(data, view)
+    held = st.session_state.get("period", NEWEST)
+    if held not in offered:  # chosen on another page: a yearly page keeps a quarter's year
+        if view in YEARLY and held[:4] in offered:
+            st.session_state["period"] = held[:4]
+        else:
+            del st.session_state["period"]
+    yearly = view in YEARLY
     return i18n.choose(
         where.selectbox, t("Period"), offered, key="period", persist_state="session",
-        names=lambda key: "Latest" if key == NEWEST else key, shown=period_name,
-        help=t("The cards and tables show this year or quarter. The charts show every period."),
+        names=lambda key: "Latest" if key == NEWEST else key,
+        shown=(lambda key: t("Latest") if key == NEWEST else key) if yearly else period_name,
+        help=t("The cards and tables show this year. The charts show every year.") if yearly
+        else t("The cards and tables show this year or quarter. The charts show every period."),
     )
 
 

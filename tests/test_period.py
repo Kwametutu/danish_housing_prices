@@ -4,10 +4,13 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
+import context
 import housing
+import i18n
 import market
+import taxes
 import views
-from test_app import load, open_app, text
+from test_app import go, load, open_app, text
 
 
 def test_a_year_is_the_quarters_weighted_by_the_homes_sold_and_a_quarter_without_a_price_weighs_nothing():
@@ -93,3 +96,66 @@ def test_an_old_link_with_a_quarter_opens_that_quarter():
     app.query_params["quarter"] = "2019 Q3"
     app.run()
     assert not app.exception and app.selectbox(key="period").value == "2019 Q3"
+
+
+# --- Home types and Taxes: figures by year only -------------------------------------------
+
+def _metric(app, start):
+    return next(m for m in app.metric if m.label.startswith(start))
+
+
+@pytest.mark.parametrize("view", ["homes", "tax"])
+def test_a_yearly_page_offers_years_and_no_quarters(view):
+    offered = open_app(view).selectbox(key="period").options
+    assert not [o for o in offered if " Q" in o]
+    assert ("2021" not in offered) if view == "homes" else ("2007" in offered)  # 2021 was not counted
+
+
+def test_home_types_of_a_past_year_counts_that_year():
+    data = load()
+    app = open_app("homes")
+    app.selectbox(key="period").set_value("2015").run()
+    assert not app.exception
+    then = data.stock[(data.stock.year == 2015) & (data.stock.area_code == "101") & (data.stock.type != "holiday")]
+    homes = _metric(app, "Homes, 1 January 2015")
+    assert homes.value == i18n.number(then.homes.sum())
+    share = context.home_shares(data.stock, 2015)["flats"]["101"]
+    assert _metric(app, "Flats").value.startswith(f"{share:.1f}")
+    assert any("in 2015" in c.value and "in 2010" in c.value for c in app.caption)  # the sentence ends in that year
+
+
+def test_land_tax_of_a_past_year_and_no_change_is_worked_across_the_reform():
+    data = load()
+    app = open_app("tax")
+    calculator = _metric(app, "Land tax a year").value
+    app.selectbox(key="period").set_value("2019").run()
+    assert not app.exception
+    assert _metric(app, "Land tax 2019").value.startswith(f"{taxes.history(data, '101', 'land')[2019]:.1f}")
+    assert "Every municipality, 2019" in text(app)
+    assert _metric(app, "Land tax a year").value == calculator  # today's rules, whatever the period
+    assert any("newest rates" in c.value for c in app.caption)
+    assert taxes.every_municipality(data, taxes.REFORM)["Land tax, change"].isna().all()
+    assert taxes.every_municipality(data, taxes.REFORM)["Municipal income tax %"].notna().all()
+    app.selectbox(key="period").set_value(str(taxes.REFORM)).run()
+    assert not app.exception and not _metric(app, f"Land tax {taxes.REFORM}").delta
+
+
+@pytest.mark.parametrize("view,oldest", [("homes", "2010"), ("tax", "2007")])
+def test_the_oldest_year_of_a_yearly_page_draws(view, oldest):
+    app = open_app(view)
+    app.selectbox(key="period").set_value(oldest).run()
+    assert not app.exception and app.selectbox(key="period").value == oldest
+
+
+def test_a_quarter_carried_to_a_yearly_page_becomes_its_year():
+    app = open_app("price")
+    app.selectbox(key="period").set_value("2019 Q3").run()
+    go(app, "homes")
+    assert app.selectbox(key="period").value == "2019"
+
+
+def test_a_year_a_yearly_page_does_not_hold_falls_back_to_the_newest():
+    app = open_app("price")
+    app.selectbox(key="period").set_value("1992").run()
+    go(app, "tax")  # no tax rates held for 1992
+    assert app.selectbox(key="period").value == views.NEWEST

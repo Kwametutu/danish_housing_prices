@@ -6,6 +6,7 @@ The shared filters, and which views show them:
 |:--------|:---------------------------|:-----------|:-----------------------------------|
 | Area    | What about my area?        | Copenhagen | all but buy, economy and sources   |
 | Type    | Houses, flats or cottages? | Houses     | prices, find, afford, economy      |
+| Period  | Which year or quarter?     | Latest     | prices, find, profile, afford; years on homes, tax |
 | Compare | Against which other areas? | none       | prices, profile, homes, tax        |
 | Country | Denmark, or the typical    | Denmark    | the same views                     |
 |         | municipality, as the rest  |            |                                    |
@@ -102,13 +103,13 @@ FILTERS = {
     "price": ("area", "type", "period", "vs"),
     "find": ("area", "type", "period"),
     "profile": ("area", "period", "vs"),
-    "homes": ("area", "vs"),
+    "homes": ("area", "period", "vs"),
     "nature": ("area",),
     "sdg": ("area", "vs"),
     "circular": (),
     "transport": ("area",),
     "afford": ("area", "type", "period"),
-    "tax": ("area", "vs"),
+    "tax": ("area", "period", "vs"),
     "buy": (),
     "economy": (),  # its one property-type choice sits beside the chart it changes (outlook.py)
     "sources": (),
@@ -232,10 +233,13 @@ if shown:
             key="ref", required=True, persist_state="session",
         )
 
-if period != views.NEWEST:
+yearly = view in views.YEARLY  # those pages read their own year from the period
+if period != views.NEWEST and yearly:
+    st.caption(i18n.t(views.YEARLY[view][1], year=period))
+elif period != views.NEWEST:
     st.caption(i18n.t("Showing {period}. Prices are those of that time; other figures show the newest year up to "
                       "then, or their newest where there is no yearly series.", period=views.period_name(period)))
-DRAW[view](views.at_period(data, period),
+DRAW[view](data if yearly else views.at_period(data, period),
            views.Selection(area=area, kind=kind, others=tuple(others), reference=reference, period=period))
 if shown:
     st.button(i18n.t("Reset all choices"), on_click=reset,
