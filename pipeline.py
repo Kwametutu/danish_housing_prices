@@ -440,7 +440,7 @@ def main(argv=None) -> int:
                             default=[], help=f"accept {what}")
     parser.add_argument("--data", type=Path, default=housing.DATA, help="data folder")
     options = parser.parse_args(argv)
-    signal.signal(signal.SIGALRM, _time_up)
+    handler_before = signal.signal(signal.SIGALRM, _time_up)
     signal.alarm(TIME_LIMIT)
     began = time.monotonic()
     log(f"started (limit {TIME_LIMIT // 60} minutes)")
@@ -454,6 +454,7 @@ def main(argv=None) -> int:
         code, outcome = 1, f"failed: {type(error).__name__}: {error}"
     finally:
         signal.alarm(0)
+        signal.signal(signal.SIGALRM, handler_before)
     # The outcome is the last line of the run: the job and the health check read the cause from it.
     log(f"finished after {time.monotonic() - began:.0f} s")
     log(outcome)
