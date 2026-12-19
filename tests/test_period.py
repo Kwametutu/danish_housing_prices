@@ -159,3 +159,45 @@ def test_a_year_a_yearly_page_does_not_hold_falls_back_to_the_newest():
     app.selectbox(key="period").set_value("1992").run()
     go(app, "tax")  # no tax rates held for 1992
     assert app.selectbox(key="period").value == views.NEWEST
+
+
+# --- Weather and Waste --------------------------------------------------------------------
+
+def _weather(year=None):
+    app = open_app("nature")
+    app.session_state["part"] = "weather"
+    app.run()
+    if year:
+        app.selectbox(key="period").set_value(year).run()
+    assert not app.exception
+    return app
+
+
+def test_the_period_is_offered_on_the_weather_part_only():
+    assert not [s for s in open_app("nature").selectbox if s.key == "period"]
+    offered = _weather().selectbox(key="period").options
+    assert "1992" in offered and not [o for o in offered if " Q" in o]
+
+
+def test_the_weather_of_a_year_is_that_year_and_no_ten_year_average():
+    data = load()
+    mine = data.weather.query("area_code == '101' and measure == 'temperature' and year == 2015").value.iloc[0]
+    app = _weather("2015")
+    assert _metric(app, "Average temperature").value.startswith(i18n.number(mine, 1))
+    assert "In 2015, the average temperature was" in text(app) and "In 2015, Copenhagen had" in text(app)
+    assert any("that year alone" in c.value for c in app.caption)
+    assert not any("averaged over" in c.value for c in app.caption)
+
+
+def test_a_year_before_sunshine_was_recorded_shows_a_dash_not_a_zero():
+    app = _weather("1992")
+    assert _metric(app, "Sunshine").value == "—" and _metric(app, "Average temperature").value != "—"
+
+
+def test_waste_of_a_year_averages_the_three_years_ending_then():
+    app = open_app("circular")
+    offered = app.selectbox(key="period").options
+    assert "2015" in offered and "2014" not in offered  # the figures start in 2013
+    app.selectbox(key="period").set_value("2017").run()
+    assert not app.exception
+    assert any("the average of 2015 to 2017" in c.value for c in app.caption)

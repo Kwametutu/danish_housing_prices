@@ -511,12 +511,21 @@ def period_name(key: str) -> str:
     return t("{year}, whole year", year=key)
 
 
-# Pages whose figures are yearly: the years their own table holds, and what the choice changes there.
+# Pages whose figures are yearly: the years their own table holds, what the choice changes there, and the
+# help on the picker. "nature" offers it on its weather part only (nature.shows_weather).
+_CARDS_HELP = mark("The cards and tables show this year. The charts show every year.")
 YEARLY = {
     "homes": (lambda data: data.stock.year,
-              mark("Showing {year}: the count on 1 January {year}. The charts show every year.")),
+              mark("Showing {year}: the count on 1 January {year}. The charts show every year."), _CARDS_HELP),
     "tax": (lambda data: data.taxes.year,
-            mark("Showing {year}: the rates of that year. The charts show every year.")),
+            mark("Showing {year}: the rates of that year. The charts show every year."), _CARDS_HELP),
+    "nature": (lambda data: data.weather.year,
+               mark("Showing {year}: the weather of that year. The charts show every year."),
+               mark("The cards show this year. The charts show every year, with this one shaded.")),
+    "circular": (lambda data: data.waste.year[data.waste.year >= data.waste.year.min() + waste.YEARS - 1],
+                 mark("Showing {year}: the chart averages the three years ending then. The table of every year and "
+                      "the stability test do not change."),
+                 mark("The chart shows the average of the three years ending in this year.")),
 }
 
 
@@ -567,7 +576,7 @@ def period_control(data: Data, view: str, where) -> str:
         where.selectbox, t("Period"), offered, key="period", persist_state="session",
         names=lambda key: "Latest" if key == NEWEST else key,
         shown=(lambda key: t("Latest") if key == NEWEST else key) if yearly else period_name,
-        help=t("The cards and tables show this year. The charts show every year.") if yearly
+        help=t(YEARLY[view][2]) if yearly
         else t("The cards and tables show this year or quarter. The charts show every period."),
     )
 

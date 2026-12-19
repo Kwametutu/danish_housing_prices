@@ -214,6 +214,12 @@ def ranked(data, chosen: str) -> None:
                 shade={order.index(chosen): "area"} if chosen in order else None, height=38 + 35 * 11)
 
 
+def shows_weather() -> bool:
+    """Whether the weather part is open, before its control is drawn: held by the session, or asked in a link."""
+    held = st.session_state.get("part")
+    return held == "weather" if held else st.query_params.get("part") == PARTS["weather"]
+
+
 def draw(data, pick) -> None:
     part = i18n.choose(
         st.segmented_control, t("Show"), list(PARTS), names=PARTS.get, default="land", required=True,

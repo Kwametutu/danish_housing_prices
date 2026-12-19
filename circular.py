@@ -36,6 +36,13 @@ def latest_years(fact: pd.DataFrame) -> list[int]:
     return waste.pooled_periods(sorted(fact.year.unique()))[-1]
 
 
+def pooled_years(fact: pd.DataFrame, period: str) -> list[int]:
+    """The three years a figure averages: the latest, or those ending in the chosen year."""
+    if period == "latest":
+        return latest_years(fact)
+    return list(range(int(period) - waste.YEARS + 1, int(period) + 1))
+
+
 def result(data) -> None:
     """What the stability test found, in numbers."""
     gate = data.waste_gate
@@ -55,12 +62,12 @@ def result(data) -> None:
                  count=len(data.towns), limit=int(waste.LIMIT * 100), low=waste.BAND[0], high=waste.BAND[1]))
 
 
-def groups_chart(data) -> None:
-    """The five groups on the chosen measure, for the latest three years pooled, beside Denmark."""
+def groups_chart(data, period: str) -> None:
+    """The five groups on the chosen measure, for three years pooled, beside Denmark."""
     measure = i18n.choose(st.pills, t("Measure"), list(waste.MEASURES), names=lambda k: waste.MEASURES[k][0],
                           default="waste_kg", required=True, key="waste_measure", persist_state="session")
     name, unit = waste.MEASURES[measure]
-    years = latest_years(data.waste)
+    years = pooled_years(data.waste, period)
     codes = [*waste.GROUPS, waste.COUNTRY]
     values = pooled(data.waste, measure, years, codes)
     colour = theme.colours()
@@ -82,9 +89,9 @@ def groups_chart(data) -> None:
         theme.table(table, {str(c): "%.1f" for c in wide.columns}, height=38 + 35 * (len(table) + 1))
 
 
-def municipalities(data) -> None:
-    """Shown only when the gate passes: every municipality on each measure, latest three years."""
-    years = latest_years(data.waste)
+def municipalities(data, period: str) -> None:
+    """Shown only when the gate passes: every municipality on each measure, three years pooled."""
+    years = pooled_years(data.waste, period)
     frame = pd.DataFrame({t(waste.MEASURES[m][0]) + ", " + t(waste.MEASURES[m][1]): pooled(data.waste, m, years, data.towns)
                           for m in waste.MEASURES})
     frame.insert(0, t("Municipality"), [data.names[c] for c in frame.index])
@@ -105,8 +112,8 @@ def draw(data, pick) -> None:
           "of municipalities are shown. A single municipality's figure can jump from one year to the next."))
     result(data)
     theme.section(t("Waste by group of municipalities"), "nature", "recycling")
-    groups_chart(data)
+    groups_chart(data, pick.period)
     if ok:
         theme.section(t("Every municipality"), "nature", "list")
-        municipalities(data)
+        municipalities(data, pick.period)
     st.caption(t(LIMITS))
