@@ -273,7 +273,8 @@ def choose(widget: Callable, label: str, options: Sequence, *, key: str,
 
     import streamlit as st
 
-    many = widget.__name__ == "multiselect"  # the address then holds the key once for each choice
+    # the address then holds the key once for each choice
+    many = widget.__name__ == "multiselect" or kwargs.get("selection_mode") == "multi"
     asked = st.query_params.get_all(key)
     if key not in st.session_state and asked:
         by_name = {names(option): option for option in options}

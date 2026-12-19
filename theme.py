@@ -307,6 +307,8 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
     inset: -16px; }
   [data-testid='stRadioOption'], [data-testid='stCheckbox'] label { min-height: 44px; align-items: center;
     padding-right: .5rem; }
+  /* Choices that wrap stand close: the 44 px targets already part them. */
+  [data-testid='stRadio'] [role='radiogroup'] { row-gap: 0 !important; }
   [data-testid='stExpander'] summary { min-height: 44px; align-items: center; }
   [data-testid='stTooltipHoverTarget'] button { box-sizing: content-box; padding: 14px; margin: -14px; }
 }
@@ -537,7 +539,7 @@ def spark(years: list[int], values: list[float], colour: str, label: str) -> str
 
 def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: dict[int, str] | None = None,
           bars: dict[str, tuple[float, float]] | None = None, height: int | None = None,
-          select: tuple[str, object] | None = None, links: tuple[str, ...] = ()):
+          select: tuple[str, object] | None = None, links: tuple[str, ...] = (), fit: bool = False):
     """A table whose headings stay put while it scrolls and sort the rows when clicked.
 
     Parameters
@@ -557,6 +559,8 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
         ``st.session_state[key]["selection"]["rows"]``, as positions in ``frame`` however it is sorted.
     links : tuple, optional
         Columns that hold addresses, drawn as a link reading "Open".
+    fit : bool, optional
+        Size every column to its contents instead of the fixed widths, for a table with many columns.
     """
     if device.phone():
         return phone_table(frame, formats, shade=shade, bars=bars, height=height, links=links)
@@ -579,6 +583,8 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
             longest = frame[column].astype(str).str.len().max() if len(frame) else 0
             config[column] = st.column_config.TextColumn(
                 column, width="large" if longest > 26 else "medium", pinned=pin)
+        if fit:
+            config[column]["width"] = None
     if any(pd.api.types.is_numeric_dtype(frame[c]) and frame[c].isna().any() for c in frame.columns):
         st.caption(t("A blank cell means no figure is published."))
     shown = frame

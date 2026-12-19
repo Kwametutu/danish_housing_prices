@@ -617,3 +617,13 @@ def test_the_slim_header_spells_out_what_the_letters_stand_for():
     header = next(m.value for m in app.markdown if '<div class="hero compact"' in m.value)
     for name in ("Social", "Environmental", "Economic"):
         assert f"{name}</span>" in header, name
+
+
+def test_the_header_says_how_far_back_prices_go_not_only_the_other_trends():
+    """"Trends since 2016" read as if nothing earlier were held; the prices start in 1992."""
+    first = int(load().m2.year.min())
+    assert first < context.HISTORY_FIRST
+    app = open_app()
+    header = next(m.value for m in app.markdown if '<div class="hero' in m.value)
+    assert f"Prices since {first}<" in header
+    assert f"Other trends since {context.HISTORY_FIRST}<" in header

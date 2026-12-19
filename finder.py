@@ -8,6 +8,7 @@ import area_profile
 import context
 import housing
 import i18n
+import market
 import theme
 from i18n import mark, t
 
@@ -61,9 +62,8 @@ SHORT = {"price": mark("DKK/m²"), "change": mark("1 year"), "income": mark("Inc
          "sea_flood": mark("Flood %"), "natura": mark("Natura %"), "bathing": mark("Bathing"),
          "electric_cars": mark("Electric %"), "broadband": mark("Gigabit %"), "solar_power": mark("Solar kW"),
          "wind_power": mark("Wind kW"), "temperature": mark("°C"), "sunshine": mark("Sun hours"), "rain": mark("Rain mm")}
-GROUPS = {"all": mark("Everywhere"), **housing.GROUPS}
 # Filter key -> its "no limit" position. A filter left there removes nothing.
-NO_LIMIT = {"within": "all", "budget": 15.0, "km": 40, "safe": 150, "green": 0, "flood": 75}
+NO_LIMIT = {"within": (), "budget": 15.0, "km": 40, "safe": 150, "green": 0, "flood": 75}
 DEFAULT_SIZE = 100
 
 
@@ -82,15 +82,17 @@ def label_of(shade: str) -> str:
 
 def reset() -> None:
     for key, value in {**NO_LIMIT, "size": DEFAULT_SIZE, "shade": "price"}.items():
-        st.session_state[key] = value
+        st.session_state[key] = list(value) if isinstance(value, tuple) else value
 
 
 def table(data, kind: str, size: int) -> pd.DataFrame:
     """One row per municipality with the latest price and every indicator."""
     frame = data.facts.reindex(data.towns).copy()
-    latest = data.latest[kind]
+    latest = market.latest_of(data.latest, kind)
     frame["price"] = latest.price_per_m2.reindex(data.towns)
     frame["change"] = latest.change_1y.reindex(data.towns)
+    if kind == housing.ALL_TYPES:
+        frame["cheapest"] = latest.kind.reindex(data.towns).where(frame.price.notna())
     frame["home"] = frame.price * size / 1e6
     frame["name"] = [data.names[c] for c in frame.index]
     keys = {group: key for key, group in housing.GROUPS.items()}
@@ -98,7 +100,7 @@ def table(data, kind: str, size: int) -> pd.DataFrame:
     return frame
 
 
-def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int, green: int,
+def matches(frame: pd.DataFrame, within: list[str], budget: float, km: int, safe: int, green: int,
             flood: int = NO_LIMIT["flood"], rank_by: str | None = None):
     """Which municipalities pass, and how many fail only because a figure is missing.
 
@@ -109,8 +111,8 @@ def matches(frame: pd.DataFrame, within: str, budget: float, km: int, safe: int,
     """
     keep = pd.Series(True, index=frame.index)
     unknown = pd.Series(False, index=frame.index)
-    if within != NO_LIMIT["within"]:
-        keep &= frame.group == within
+    if within:  # no region chosen is the whole country
+        keep &= frame.group.isin(within)
     for column, limit, free, is_maximum in (
         ("home", budget, NO_LIMIT["budget"], True),
         ("commute", km, NO_LIMIT["km"], True),
@@ -201,8 +203,8 @@ def draw(data, pick) -> None:
         names=lambda k: MEASURES[k][0], key="shade", persist_state="session",
     )
     with st.expander(t("Filter: budget, commute, safety, nature"), expanded=True):
-        within = i18n.choose(st.radio, t("Where"), list(GROUPS), names=GROUPS.get, horizontal=True,
-                             key="within", persist_state="session")
+        within = i18n.choose(st.pills, t("Where (choose any number; none means everywhere)"), list(housing.GROUPS),
+                             names=housing.GROUPS.get, selection_mode="multi", key="within", persist_state="session")
         first_column, second_column, third_column = st.columns(3, gap="medium")
         size = _slider(first_column, t("Size of home, m² ({kind})", kind=kind.lower()), 40, 220, "size", 5)
         budget = _slider(first_column, t("Highest price, DKK million"), 0.5, 15.0, "budget", 0.25,
@@ -224,7 +226,11 @@ def draw(data, pick) -> None:
         note += " " + t("{count} left out because a figure is missing; some have too few sales of {kind} to give a price.",
                         count=unknown, kind=kind.lower())
     counted.markdown(note)
-    where_map, where_list = st.columns([4, 8], gap="medium")
+    if pick.kind == housing.ALL_TYPES:
+        st.caption(t("Price and change are those of the cheapest type of home in each municipality; "
+                     "holiday homes count too."))
+    # One above the other: the list has too many columns to stand beside the map without cutting figures off.
+    where_map, where_list = st.container(), st.container()
     with where_map:
         if not found:
             st.info(t("Nothing matches. Raise the price limit or clear a filter."))
@@ -263,6 +269,9 @@ def draw(data, pick) -> None:
         first = label_of(shade)
         columns = {t("Municipality"): listed["name"].to_numpy(), t("Region"): [
             i18n.translated(data.groups[c]) for c in listed.index], first: listed[shade].round(decimals).to_numpy()}
+        if pick.kind == housing.ALL_TYPES:
+            columns[t("Cheapest type")] = [housing.kind_name(k) if isinstance(k, str) else "—"
+                                           for k in listed.cheapest]
         formats = {first: "%.{}f".format(decimals)}
         for c in extra:
             columns[heads[c]] = listed[c].round(digits[c]).to_numpy()
@@ -274,5 +283,5 @@ def draw(data, pick) -> None:
                           name=data.names[pick.area], rank=list(listed.index).index(pick.area) + 1, count=len(listed)))
         theme.table(pd.DataFrame(columns), formats, shade=shade_rows, height=38 + 35 * 14,
                     bars={first: (float(listed[shade].min()), float(listed[shade].max()))},
-                    select=("found_table", _chosen_row))
+                    select=("found_table", _chosen_row), fit=True)
 

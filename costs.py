@@ -9,6 +9,7 @@ import streamlit as st
 import finder
 import housing
 import i18n
+import market
 import rules
 import theme
 import views
@@ -100,10 +101,33 @@ def _number(label, key, default, low, high, step, column, fmt=None, help=None):
                          bind="query-params", persist_state="session")
 
 
+def _cost_cards(data, area: str, code: str, size: int, down: int, rate: float, years: int, income: int,
+                example: bool) -> None:
+    """What a home of one type costs here: the four cards, or why there are none."""
+    kind, name = housing.kind_name(code), data.names[area]
+    st.markdown("**" + kind + "**")
+    per_m2 = data.latest[code].price_per_m2.get(area)
+    if per_m2 is None or pd.isna(per_m2):
+        st.caption(t("No price per square metre is published for {kind} in {name} this quarter.",
+                     kind=kind.lower(), name=name))
+        return
+    price = float(per_m2) * size
+    cash = price * down / 100
+    monthly = monthly_payment(price - cash, rate, years)
+    with st.container(horizontal=True, key=f"cards_cost_{code}"):
+        st.metric(t("Price of this home, DKK"), i18n.number(price), border=True)
+        st.metric(t("Loan payment a month, DKK"), i18n.number(monthly), border=True,
+                  help=t("Interest and repayment only: property taxes, insurance and bills come on top."))
+        st.metric(t("Share of example income") if example else t("Share of your income"),
+                  i18n.localise(f"{monthly / income:.0%}"), border=True)
+        st.metric(t("Cash to buy, DKK"), i18n.number(cash + rules.deed_fee(price) + rules.mortgage_fee(price - cash)),
+                  border=True, help=t("Down payment and the two registration fees, broken down below."))
+
+
 def draw(data, pick) -> None:
     kind = housing.kind_name(pick.kind)
     name = data.names[pick.area]
-    latest = data.latest[pick.kind]
+    latest = market.latest_of(data.latest, pick.kind)
     st.markdown("#### " + t("Affordability in {name}", name=name))
     average, month = latest_rate(data.economy, "mortgage_average")
 
@@ -128,7 +152,11 @@ def draw(data, pick) -> None:
                                     rate=average, month=month))
     years = _number(t("Years to repay"), "years", rules.MAX_YEARS, 10, rules.MAX_YEARS, 5, b)
     price_m2 = latest.price_per_m2.get(pick.area)
-    if price_m2 is None or pd.isna(price_m2):
+    if pick.kind == housing.ALL_TYPES:
+        for code in housing.PROPERTY_TYPES:
+            _cost_cards(data, pick.area, code, size, down, rate, years, income, example)
+        st.caption(t("Choose one type for the verdict, the interest-rate table and the cash breakdown."))
+    elif price_m2 is None or pd.isna(price_m2):
         st.warning(t("No price per square metre is published for {kind} in {name} this quarter.",
                      kind=kind.lower(), name=name))
         wider = views.wider_with_price(data, pick.area, pick.kind)
@@ -203,6 +231,8 @@ def draw(data, pick) -> None:
         "home is within reach at the typical price in **{within} of {priced} municipalities** with a price.",
         income=yours, limit=limit / 1e6, budget=budget, size=size, within=within, priced=priced,
     ))
+    if pick.kind == housing.ALL_TYPES:
+        st.caption(t("Counted on the cheapest type of home in each municipality; holiday homes count too."))
     st.button(t("Show these municipalities on the map"), on_click=_show_matches, args=(budget, size))
 
     theme.section(t("If you already own a home here"), "people", "real_estate_agent")
@@ -212,8 +242,10 @@ def draw(data, pick) -> None:
         st.session_state["bought"] = last - 5
     year = st.selectbox(t("Year you bought"), options[::-1], key="bought", bind="query-params",
                         persist_state="session")
-    found = since(data, pick.area, pick.kind, year)
-    if found is None:
+    found = None if pick.kind == housing.ALL_TYPES else since(data, pick.area, pick.kind, year)
+    if pick.kind == housing.ALL_TYPES:
+        st.caption(t("Choose one type to compare with the year you bought."))
+    elif found is None:
         st.caption(t("No price is published for {kind} in {name} for that comparison.",
                      kind=kind.lower(), name=name))
     else:

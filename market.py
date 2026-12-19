@@ -152,6 +152,25 @@ def latest(fact: pd.DataFrame, property_code: str) -> pd.DataFrame:
     return now
 
 
+def latest_of(latest_by_type: dict[str, pd.DataFrame], code: str) -> pd.DataFrame:
+    """Every area's latest figures for a property type; for all types, the type cheapest per m² there.
+
+    Parameters
+    ----------
+    latest_by_type : dict
+        Property code -> its latest figures, indexed by area code.
+    code : str
+        A property code, or ``housing.ALL_TYPES``. All types adds the column ``kind``, the code
+        of the type taken. An average would move with the mix of sales, so none is made.
+    """
+    if code != housing.ALL_TYPES:
+        return latest_by_type[code]
+    rows = pd.concat([frame.assign(kind=kind) for kind, frame in latest_by_type.items()])
+    ordered = rows.sort_values("price_per_m2", kind="stable", na_position="last")
+    first = ordered[~ordered.index.duplicated()]
+    return first.reindex(next(iter(latest_by_type.values())).index)
+
+
 def dim_areas(price_text: str, nuts: str) -> pd.DataFrame:
     """Every area in the price table with its level and group."""
     frame = pd.read_csv(pd.io.common.StringIO(nuts.lstrip("﻿")), sep=";", dtype={"CODE": str})

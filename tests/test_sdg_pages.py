@@ -178,3 +178,15 @@ def test_every_icon_is_in_the_repository_and_not_only_on_this_computer():
     for language in ("en", "da"):
         for goal in sdg_view.scored_goals(load()):
             assert f"assets/sdg/{language}/{goal}.svg" in tracked, (language, goal)
+
+
+def test_every_score_says_what_it_is_out_of():
+    """The cards read "46of 100" beside a bare "91" and "25": a reader could not tell the scale."""
+    app = open_app("sdg")
+    cards = {m.label: m for m in app.metric}
+    for label in ("SDG index", "Highest goal", "Lowest goal"):
+        assert re.fullmatch(r"\d+ of 100", cards[label].value), (label, cards[label].value)
+    assert re.search(r"Typical municipality: \d+ of 100\. Ranked \d+ of \d+", cards["SDG index"].delta)
+    page = text(app)
+    assert "Score for each goal, out of 100" in page
+    assert "Score, out of 100" in page  # the column of the table behind a score

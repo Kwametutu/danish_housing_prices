@@ -333,7 +333,7 @@ def wider_with_price(data: Data, code: str, kind: str) -> str | None:
     province = data.provinces[code]
     region = housing.PROVINCES.get(province, (None, None))[1]
     for wider in (province, region, "000"):
-        if wider and wider != code and pd.notna(data.latest[kind].price_per_m2.get(wider)):
+        if wider and wider != code and pd.notna(market.latest_of(data.latest, kind).price_per_m2.get(wider)):
             return wider
     return None
 
@@ -452,7 +452,8 @@ FEW_SALES = 20  # below this a quarter's price says little
 
 def quarters(data: Data, kind: str) -> list[str]:
     """Every quarter with a price for this property type, newest first, as "2026 Q3"."""
-    priced = data.m2[(data.m2.property_code == kind) & data.m2.price_per_m2.notna()]
+    chosen = data.m2 if kind == housing.ALL_TYPES else data.m2[data.m2.property_code == kind]
+    priced = chosen[chosen.price_per_m2.notna()]
     found = priced[["year", "quarter"]].drop_duplicates().sort_values(["year", "quarter"], ascending=False)
     return [f"{int(r.year)} Q{int(r.quarter)}" for r in found.itertuples()]
 
@@ -489,7 +490,86 @@ def quarter_control(data: Data, kind: str, where) -> str:
     )
 
 
+def price_all(data: Data, pick: Selection) -> None:
+    """The three property types side by side for the chosen area, each with its own published figures."""
+    options = quarters(data, pick.kind)
+    chosen_quarter = pick.quarter if pick.quarter in options else options[0]
+    newest = chosen_quarter == options[0]
+    found = {kind: data.latest[kind] if newest else at_quarter(data, kind, chosen_quarter)
+             for kind in housing.PROPERTY_TYPES}
+    when = next(iter(found.values())).iloc[0]
+    name = data.names[pick.area]
+    st.markdown("#### " + t("{kind} in {name}, {quarter}", kind=housing.kind_name(pick.kind), name=name,
+                            quarter=quarter_of(when)))
+    with st.container(horizontal=True, key="cards"):
+        for kind, latest in found.items():
+            change = _value(latest, pick.area, "change_1y")
+            st.metric(t("{kind}, DKK per m²", kind=housing.kind_name(kind)),
+                      _fmt(_value(latest, pick.area, "price_per_m2"), "{:,.0f}"), border=True, delta_color="off",
+                      delta=None if change is None else t("{change} in a year", change=housing.signed(change, 1)))
+    _types_table(data, pick, found, when)
+
+    theme.section(t("Sale price per m², DKK"), "money", "trending_up")
+    period = _period_control()
+    fact = _period(data.m2[data.m2.area_code == pick.area], period)
+    fact = fact.assign(area_code=fact.property_code)  # one line for each type, not for each area
+    colour = theme.colours()
+    lines = [(kind, housing.kind_name(kind), colour[tint], "solid")
+             for kind, tint in zip(housing.PROPERTY_TYPES, ("area", "other", "third"))]
+    chart(fact, "price_per_m2", lines, ",.0f", 360)
+    st.caption(t("The shaded band marks the latest four quarters, which are preliminary. A gap is a quarter with "
+                 "no published figure."))
+    theme.section(t("Homes sold per quarter"), "people", "key")
+    chart(fact[fact.year >= 2004], "sales", lines, ",.0f", 220)
+    st.caption(t("No publisher gives one price for all three types, and an average of them would move with the mix "
+                 "of sales, so they stand side by side. Choose one type for the postcode map, the official index "
+                 "and the lines of the areas compared."))
+
+
+def _types_table(data: Data, pick: Selection, found: dict[str, pd.DataFrame], when) -> None:
+    """One row for each type, and for each area compared."""
+    codes = [*pick.codes]
+    if pick.national and "000" not in codes:
+        codes.append("000")
+    if pick.typical:
+        codes.append(area_profile.MEDIAN)
+
+    def figure(latest, code, column):
+        if code != area_profile.MEDIAN:
+            return _value(latest, code, column)
+        known = [v for v in (_value(latest, town, column) for town in data.towns) if v is not None]
+        return float(pd.Series(known).median()) if known else None
+
+    def five(kind, latest, code):
+        def of(town):
+            return _percent(_value(latest, town, "price_per_m2"),
+                            _years_back(data, town, kind, 5, "price_per_m2", when))
+
+        if code != area_profile.MEDIAN:
+            return of(code)
+        known = [v for v in map(of, data.towns) if v is not None]
+        return float(pd.Series(known).median()) if known else None
+
+    rows = []
+    for code in codes:
+        place = t("Typical municipality") if code == area_profile.MEDIAN else data.names[code]
+        for kind, latest in found.items():
+            label = housing.kind_name(kind) + (f", {place}" if len(codes) > 1 else "")
+            rows.append([label, figure(latest, code, "price_per_m2"), figure(latest, code, "change_1y"),
+                         five(kind, latest, code), figure(latest, code, "sales"),
+                         figure(latest, code, "days_on_market")])
+    heads = [t("Property type"), t("Price per m², DKK"), t("Change in 1 year"), t("Change in 5 years"),
+             t("Homes sold"), t("Days on market")]
+    frame = pd.DataFrame(rows, columns=heads)
+    frame[heads[1:]] = frame[heads[1:]].astype("float64")
+    formats = dict(zip(heads[1:], ("%.0f", "%+.1f%%", "%+.0f%%", "%.0f", "%.0f")))
+    (theme.phone_table if device.phone() else theme.table)(frame, formats)
+
+
 def price(data: Data, pick: Selection) -> None:
+    if pick.kind == housing.ALL_TYPES:
+        price_all(data, pick)
+        return
     options = quarters(data, pick.kind)
     chosen_quarter = pick.quarter if pick.quarter in options else options[0]
     newest = chosen_quarter == options[0]
@@ -753,7 +833,8 @@ def header(data: Data) -> None:
         t("A multidimensional data-based outlook on Danish municipalities"),
         t("Social, environmental and economic measures for every municipality, with trends where the figures allow."),
         (t("{count} municipalities", count=len(data.towns)), t("{count} measures", count=len(context.INDICATORS)),
-         t("Trends since {year}", year=context.HISTORY_FIRST), t("Data updated {day}", day=_day(data.newest))),
+         t("Prices since {year}", year=int(data.m2.year.min())),
+         t("Other trends since {year}", year=context.HISTORY_FIRST), t("Data updated {day}", day=_day(data.newest))),
         compact=open_page != "price",
     )
 

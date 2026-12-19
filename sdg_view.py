@@ -120,6 +120,11 @@ def points(value: float | None) -> str:
     return "—" if value is None else i18n.number(value, 0)
 
 
+def of_100(value: float | None) -> str:
+    """A score as every card writes it: never a bare number."""
+    return "—" if value is None else t("{score} of 100", score=points(value))
+
+
 def cards(data, pick) -> None:
     name = data.names[pick.area]
     index = data.sdg_scores[data.sdg_scores.level == "index"].set_index("area_code")
@@ -133,8 +138,8 @@ def cards(data, pick) -> None:
     goals = goals[goals.level == "goal"].set_index("key").score
     best, worst = goals.idxmax(), goals.idxmin()
     with st.container(key="cards_sdg"):
-        st.metric(t("SDG index"), points(mine.score) + i18n.percent_gap() + t("of 100"),
-                  t("Typical municipality: {typical}. Number {rank} of {count}", typical=points(typical(data, "index", "index")),
+        st.metric(t("SDG index"), of_100(mine.score),
+                  t("Typical municipality: {typical}. Ranked {rank} of {count}", typical=of_100(typical(data, "index", "index")),
                     rank=rank, count=int(index.index.isin(data.towns).sum())),
                   delta_color="off", delta_arrow="off", border=True,
                   help=t("The average of the goal scores. It rests on the goals shown here, not on all 17."))
@@ -142,9 +147,9 @@ def cards(data, pick) -> None:
                   t("{indicators} measures", indicators=int(mine.indicators)), delta_color="off",
                   delta_arrow="off", border=True,
                   help=t("A municipality with a missing figure may have a goal left out of its index."))
-        st.metric(t("Highest goal"), points(goals[best]),
+        st.metric(t("Highest goal"), of_100(goals[best]),
                   goal_name(int(best)), delta_color="off", delta_arrow="off", border=True)
-        st.metric(t("Lowest goal"), points(goals[worst]),
+        st.metric(t("Lowest goal"), of_100(goals[worst]),
                   goal_name(int(worst)), delta_color="off", delta_arrow="off", border=True)
 
 
@@ -173,7 +178,8 @@ def goal_chart(data, pick) -> None:
         label=t("Radar of the score for each goal"), paper=theme.colours()["line"],
         value_text=lambda spoke, one, value: t("{goal}: {value} of 100 ({name})", goal=spoke.name,
                                                value=points(value), name=one.name)), unsafe_allow_html=True)
-    frame = pd.DataFrame({"Category": [goal_name(g) for g in goals],
+    mark("Goal")  # the first heading, translated under the chart
+    frame = pd.DataFrame({"Goal": [goal_name(g) for g in goals],
                           **{one.name: [points(v) for v in one.values] for one in series}})
     theme.chart_table(frame)
     st.caption(t("Score from 0 to 100 for each goal; the further out, the higher. A gap in a polygon means "
@@ -264,7 +270,7 @@ def behind(data, pick) -> None:
         rows.append({
             t("Measure"): f"{t(i.label)}, {t(i.unit)}",
             t("Value"): area_profile.text(float(mine.value[row.key]), i.decimals) if have else None,
-            t("Score"): float(mine.score[row.key]) if have else None,
+            t("Score, out of 100"): float(mine.score[row.key]) if have else None,
             t("Best"): t("Higher") if row.better == "higher" else t("Lower"),
         })
     frame = pd.DataFrame(rows)
@@ -275,7 +281,7 @@ def behind(data, pick) -> None:
     frame[t("Progress")] = [
         f"{arrow_text(moves.arrow[k])} ({int(moves.start_year[k])}-{int(moves.end_year[k])})" if k in moves.index else None
         for k in data.sdg_dim[(data.sdg_dim.goal == goal) & (data.sdg_dim.status == "used")].key]
-    plain_table(frame, {t("Value"): None, t("Score"): 0, t("Progress"): None}, markup=True)
+    plain_table(frame, {t("Value"): None, t("Score, out of 100"): 0, t("Progress"): None}, markup=True)
     st.caption(t("Score 100: as good as the best level; 0: as low as the worst 2.5% of municipalities. A dash: "
                  "no figure is published."))
 
@@ -287,10 +293,10 @@ def ranked(data, pick) -> None:
     table = pd.DataFrame({
         t("Rank"): range(1, len(order) + 1),
         t("Municipality"): [data.names[c] for c in order],
-        t("Index"): index.score.round(0).to_numpy(),
+        t("Index, out of 100"): index.score.round(0).to_numpy(),
         t("Goals"): index.goals.astype(int).to_numpy(),
     })
-    theme.table(table, {t("Index"): "%.0f", t("Goals"): "%d"}, bars={t("Index"): (0, 100)},
+    theme.table(table, {t("Index, out of 100"): "%.0f", t("Goals"): "%d"}, bars={t("Index, out of 100"): (0, 100)},
                 shade={order.index(pick.area): "area"} if pick.area in order else None, height=38 + 35 * 11)
 
 
@@ -314,7 +320,7 @@ def draw(data, pick) -> None:
                  "for every municipality. It compares municipalities with each other and does not say that "
                  "a goal is met."))
     cards(data, pick)
-    theme.section(t("Score for each goal"), "nature", "flag")
+    theme.section(t("Score for each goal, out of 100"), "nature", "flag")
     if pick.area in set(data.sdg_scores.area_code):
         goal_chart(data, pick)
     else:

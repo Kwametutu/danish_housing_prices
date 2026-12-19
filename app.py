@@ -190,8 +190,8 @@ if shown:
         parish_view.note(data, area, view, columns["area"])
     if "type" in shown:
         kind = i18n.choose(
-            columns["type"].radio, i18n.t("Property type"), list(housing.PROPERTY_TYPES),
-            names=housing.PROPERTY_TYPES.get, shown=housing.kind_name,
+            columns["type"].radio, i18n.t("Property type"), list(housing.TYPE_CHOICES),
+            names=housing.TYPE_CHOICES.get, shown=housing.kind_name,
             horizontal=True, key="type", persist_state="session",
         )
     if "quarter" in columns:

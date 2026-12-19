@@ -54,7 +54,7 @@ def test_the_header_says_how_far_the_figures_reach():
     header = next(m.value for m in open_app().markdown if 'class="hero"' in m.value)
     assert f"{len(data.towns)} municipalities" in header
     assert f"{len(context.INDICATORS)} measures" in header
-    assert f"Trends since {context.HISTORY_FIRST}" in header
+    assert f"Other trends since {context.HISTORY_FIRST}" in header
 
 
 @pytest.mark.parametrize("view", ["price", "buy", "sources"])
