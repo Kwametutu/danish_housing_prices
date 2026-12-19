@@ -83,6 +83,8 @@ def draw(data, pick) -> None:
         "temperature and rain since 1992, sunshine and frost since 2011, and the Climate Atlas of what lies ahead (CC BY 4.0).\n"
         "- **[Energinet](https://www.energidataservice.dk)**: solar and wind capacity. "
         "Source: Energinet (www.energidataservice.dk), CC BY 4.0; we divide it by residents.\n"
+        "- **[Climate TRACE](https://climatetrace.org)**: estimated greenhouse gas emissions by municipality "
+        "(CC BY 4.0); we divide them by residents.\n"
         "- **[Klimadatastyrelsen](https://www.plandata.dk/vejledning-til-kommuneplaner/klimatilpasning)**: "
         "the state's draft sea-flood maps (CC BY 4.0).\n"
         "- **[OpenStreetMap contributors](https://www.openstreetmap.org/copyright)**: municipal "

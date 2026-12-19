@@ -159,7 +159,7 @@ def test_a_parish_picked_on_another_page_offers_its_figures():
     assert app.selectbox(key="parish").value == "7068"
     # There already: the page says where the figures are instead of offering to go.
     assert notes(app) == []
-    assert any("Brønshøj parish are at the end of this page" in c.value for c in app.caption)
+    assert any("Brønshøj parish are further down this page" in c.value for c in app.caption)
 
 
 def test_the_offer_goes_when_the_reader_moves_to_another_area():

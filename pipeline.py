@@ -25,6 +25,7 @@ import pandas as pd
 import checks
 import context
 import distances
+import emissions
 import extract
 import history
 import housing
@@ -49,6 +50,8 @@ WEATHER, OUTLOOK = "fact_weather_years.csv", "fact_climate_outlook.csv"
 OUTLOOK_SOURCE = housing.DATA / "reference" / "climate_outlook.csv"
 # From OpenStreetMap, once a year or less (scripts/build_distances.py).
 DISTANCES_SOURCE = housing.DATA / "reference" / "distances_postcode.csv"
+# Greenhouse gas estimates by municipality, one file per publisher (scripts/build_climate_trace.py).
+EMISSIONS_FOLDER = housing.DATA / "reference"
 TIME_LIMIT = 20 * 60
 PRICES_MAY_WAIT = 10  # days between a quarter's first and last price table
 
@@ -126,6 +129,10 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     gold[distances.FACT] = pd.read_csv(DISTANCES_SOURCE, dtype={"postcode": str, "area_code": str})
     outlook = pd.read_csv(OUTLOOK_SOURCE, dtype={"area_code": str})
     gold[OUTLOOK] = outlook[outlook.area_code.isin(every_area)].reset_index(drop=True)
+    towns_only = set(towns.area_code[towns.level == "municipality"])
+    gold[emissions.FACT] = pd.concat([emissions.shape(
+        source, pd.read_csv(EMISSIONS_FOLDER / f"{source.name}.csv", dtype={"area_code": str}),
+        gold[history.FACT], towns_only) for source in emissions.SOURCES], ignore_index=True)
     areas = {
         "fact_housing_prices.csv": set(housing.AREAS),
         "fact_square_metre_prices.csv": {
@@ -295,6 +302,7 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         places.check(gold[places.DIM], municipalities)
         parishes.check(gold[parishes.DIM], gold[parishes.FACT], municipalities)
         distances.check(gold[distances.FACT], gold[postcodes.DIM])
+        emissions.check(gold[emissions.FACT], municipalities)
         for spec in (reference.DISTANCES, reference.OUTLOOK):
             if (root / "gold" / spec.name).exists():
                 log(reference.hold(spec, _held(root, spec.name), gold[spec.name],

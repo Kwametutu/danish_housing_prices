@@ -26,11 +26,12 @@ import reloads
 _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks", "rules", "see", "theme",
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
          "checklist", "outlook", "sources", "homes", "distances", "history", "trends", "transport", "sdg",
-         "sdg_progress", "sdg_view", "circular", "waste", "device", "vital", "social", "places", "parishes", "parish_view")
+         "sdg_progress", "sdg_view", "circular", "waste", "device", "vital", "social", "places", "parishes", "parish_view", "emissions", "emissions_view")
 with reloads.LOCK:
     reloads.drop_if_stale(_OURS)
 
     import area_profile  # noqa: E402
+    import emissions_view  # noqa: E402
     import parish_view  # noqa: E402
     import homes  # noqa: E402
     import distances  # noqa: E402
@@ -67,6 +68,7 @@ DEFAULTS = {"area": "101", "type": "0111", "vs": [], "ref": "national"}
 def _profile(data, pick) -> None:
     """What the area is like, how it has changed, then how far its postcodes are from day care."""
     area_profile.draw(data, pick)
+    emissions_view.draw(data, pick)
     parish_view.draw(data, pick)
     trends.draw(data, pick)
     distances.draw(data, pick)
