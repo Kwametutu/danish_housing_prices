@@ -112,7 +112,9 @@ class Data:
     provinces: dict
     latest: dict
     released: str
-    updated: str
+    updated: str  # of the house-price table (EJ56)
+    statbank: str  # the newest release of any StatBank table of Statistics Denmark
+    newest: str  # the newest release of any publisher: what the header calls "Data updated"
     revised: int
     towns: list
     facts: pd.DataFrame
@@ -209,6 +211,8 @@ def outlines() -> dict:
 def load(version: str) -> Data:
     m2, towns, released = market.load()
     index, areas, sources = housing.load()
+    # A stamp with a time is a release; a date alone marks the period of the data (DMI, Energinet).
+    releases = {name: stamp for name, stamp in sources["table_updated"].items() if "T" in stamp}
     for fact in (m2, index):
         fact["date"] = pd.to_datetime({"year": fact.year, "month": fact.quarter * 3 - 2, "day": 1})
     index["avg_price_dkk_million"] = index.avg_price_dkk_thousand / 1000
@@ -257,6 +261,8 @@ def load(version: str) -> Data:
         latest={k: market.latest(m2, k).set_index("area_code") for k in housing.PROPERTY_TYPES},
         released=released,
         updated=sources["table_updated"]["EJ56"],
+        statbank=max(v for k, v in releases.items() if not k.startswith("DNR")),  # DNR: the National Bank's
+        newest=max([*releases.values(), released]),
         revised=len(pd.read_csv(revisions)) if revisions.exists() else 0,
     )
 
@@ -747,7 +753,7 @@ def header(data: Data) -> None:
         t("A multidimensional data-based outlook on Danish municipalities"),
         t("Social, environmental and economic measures for every municipality, with trends where the figures allow."),
         (t("{count} municipalities", count=len(data.towns)), t("{count} measures", count=len(context.INDICATORS)),
-         t("Trends since {year}", year=context.HISTORY_FIRST), t("Data updated {day}", day=_day(data.updated))),
+         t("Trends since {year}", year=context.HISTORY_FIRST), t("Data updated {day}", day=_day(data.newest))),
         compact=open_page != "price",
     )
 
@@ -759,6 +765,6 @@ def footer(data: Data) -> None:
         t("Finans Danmark, Boligmarkedsstatistikken (released {released}); Statistics "
           "Denmark (updated {updated}); Danmarks Nationalbank; DMI; Energinet "
           "(www.energidataservice.dk); maps from Danmarks Miljøportal and OpenStreetMap "
-          "contributors.", released=_day(data.released), updated=_day(data.updated)),
+          "contributors.", released=_day(data.released), updated=_day(data.statbank)),
         VIEWS["sources"],
     )

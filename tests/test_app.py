@@ -16,6 +16,7 @@ import context
 import costs
 import finder
 import housing
+import i18n
 import market
 import nature
 import outlook
@@ -599,3 +600,20 @@ def test_the_key_above_the_list_keeps_the_currency_in_capitals():
 def test_the_square_metre_prices_are_credited_the_way_finans_danmark_asks(view):
     """Their FAQ, question 20: naming "Boligmarkedsstatistikken" as the source is sufficient."""
     assert "Finans Danmark, Boligmarkedsstatistikken" in words(open_app(view))
+
+
+def test_the_header_gives_the_newest_release_of_any_publisher_not_one_tables():
+    """"Data updated" showed the date of the house-price table while Finans Danmark had released since."""
+    sources = json.loads((housing.GOLD / "sources.json").read_text(encoding="utf-8"))
+    stamps = [v for v in sources["table_updated"].values() if "T" in v] + [sources["finans_danmark_released"]]
+    newest = i18n.day(max(stamps))
+    app = open_app()
+    header = next(m.value for m in app.markdown if '<div class="hero' in m.value)
+    assert f"Data updated {newest}<" in header
+
+
+def test_the_slim_header_spells_out_what_the_letters_stand_for():
+    app = open_app("sdg")
+    header = next(m.value for m in app.markdown if '<div class="hero compact"' in m.value)
+    for name in ("Social", "Environmental", "Economic"):
+        assert f"{name}</span>" in header, name
