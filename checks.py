@@ -101,6 +101,8 @@ MANUAL = {
     "Climate TRACE emissions": ("climate_trace_source.json", "retrieved", "yearly"),
 }
 QUIET_DAYS = 2  # the most days without a run that ended well, three runs a day
+TEST_SECONDS_WARN = 900  # three fifths of the job's limit: time to act before a run is lost to it
+TEST_TIME = re.compile(r"\] tests: exit \d+ after (\d+) s of the (\d+) s allowed")
 # What the job writes when a run has ended well: after the tests and the push, never earlier (the
 # pipeline's own "published:" line comes before the tests, which can still fail).
 RUN_ENDED_WELL = re.compile(r"^\[(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\] (ok:|published and pushed)")
@@ -121,6 +123,12 @@ def last_success(log_text: str) -> dt.datetime | None:
     """When the last run that ended well finished, from the refresh's log."""
     found = [m.group(1) for line in log_text.splitlines() if (m := RUN_ENDED_WELL.match(line))]
     return dt.datetime.fromisoformat(found[-1]) if found else None
+
+
+def suite_seconds(log_text: str) -> tuple[int, int] | None:
+    """How long the job's latest run of the tests took, and the time it was allowed."""
+    found = TEST_TIME.findall(log_text)
+    return (int(found[-1][0]), int(found[-1][1])) if found else None
 
 
 def released_on(releases: dict, source: str) -> str | None:
