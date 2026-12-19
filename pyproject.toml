@@ -19,5 +19,8 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
+# Many tests copy the data folder (about 3 GB a run). Keep the copies of failed tests only: kept
+# for every run they took 18.7 GB of the Mac on 19 December 2026.
+tmp_path_retention_policy = "failed"
 testpaths = ["tests"]
 pythonpath = ["."]
