@@ -1,5 +1,6 @@
 """The data every view reads, and the price view. Nothing here fetches anything."""
 
+import dataclasses
 import datetime as dt
 import json
 from dataclasses import dataclass
@@ -140,6 +141,7 @@ class Data:
     sdg_progress: pd.DataFrame
     waste: pd.DataFrame
     waste_gate: pd.DataFrame
+    now: "Data | None" = None  # the newest figures, when these are of an earlier period
 
 
 REFERENCES = {"national": mark("Denmark"), "median": mark("Typical municipality"),
@@ -155,7 +157,7 @@ class Selection:
     kind: str
     others: tuple[str, ...] = ()
     reference: str = "national"
-    quarter: str | None = None  # the price cards' quarter, as "2026 Q3"; None is the newest
+    period: str = "latest"  # "latest", a year ("2025") or a quarter ("2025 Q3")
 
     @property
     def other(self) -> str | None:
@@ -339,7 +341,8 @@ def wider_with_price(data: Data, code: str, kind: str) -> str | None:
 
 
 def quarter_of(row) -> str:
-    when = i18n.quarter(int(row.year), int(row.quarter))
+    """When a row's figures are from: its quarter, or its year where it stands for a whole one."""
+    when = i18n.quarter(int(row.year), int(row.quarter)) if int(row.quarter) else str(int(row.year))
     return t("{quarter} (preliminary)", quarter=when) if row.preliminary else when
 
 
@@ -353,6 +356,8 @@ def _value(frame: pd.DataFrame, code: str, column: str):
 def _years_back(data: Data, code: str, kind: str, years: int, column: str, now=None):
     """A figure the same quarter ``years`` earlier than ``now`` (default: the latest), or None."""
     now = data.latest[kind].iloc[0] if now is None else now
+    if not int(now.quarter):  # a whole year against a whole year
+        return _value(market.yearly(data.m2, kind, int(now.year) - years), code, column)
     row = data.m2[
         (data.m2.area_code == code) & (data.m2.property_code == kind)
         & (data.m2.year == now.year - years) & (data.m2.quarter == now.quarter)
@@ -473,7 +478,7 @@ def at_quarter(data: Data, kind: str, key: str) -> pd.DataFrame:
 def filter_rows(view: str, shown: tuple[str, ...]) -> list[list[str]]:
     """The filters of a page in full rows. The chips of the compared areas take a row of their own: in a
     narrow column they stack into a tall box beside empty space."""
-    first = [name for name in ("area", "type") if name in shown] + (["quarter"] if view == "price" else [])
+    first = [name for name in ("area", "type") if name in shown] + (["period"] if "period" in shown else [])
     if "vs" not in shown:
         return [first]
     if "type" in shown:
@@ -481,22 +486,72 @@ def filter_rows(view: str, shown: tuple[str, ...]) -> list[list[str]]:
     return [[*first, "ref"], ["vs"]]
 
 
-def quarter_control(data: Data, kind: str, where) -> str:
-    """The picker of the price cards' quarter, drawn in the column ``where`` of the filter row."""
+NEWEST = "latest"
+
+
+def periods(data: Data, first: int) -> list[str]:
+    """What "Period" offers since ``first``: the newest figures, then each year before its quarters, newest
+    first. A year is offered once all four of its quarters are out."""
+    held = data.m2[data.m2.price_per_m2.notna() & (data.m2.year >= first)]
+    found = sorted({(int(y), int(q)) for y, q in zip(held.year, held.quarter)}, reverse=True)
+    offered = [NEWEST]
+    for year, quarter in found:
+        if quarter == 4:
+            offered.append(str(year))
+        offered.append(f"{year} Q{quarter}")
+    return offered
+
+
+def period_name(key: str) -> str:
+    """A period as the reader reads it."""
+    if key == NEWEST:
+        return t("Latest")
+    if " Q" in key:
+        return i18n.quarter(*_parts(key))
+    return t("{year}, whole year", year=key)
+
+
+def at_period(data: Data, key: str) -> Data:
+    """The data as they stood in a year or a quarter; ``now`` keeps the newest.
+
+    Prices are those of the period. A measure with a yearly history takes its newest year up to then, and
+    says which; one without keeps its newest figure, whose own period every card already gives.
+    """
+    if key == NEWEST:
+        return data
+    year = int(key[:4])
+    if " Q" in key:
+        latest = {kind: at_quarter(data, kind, key) for kind in housing.PROPERTY_TYPES}
+    else:
+        latest = {kind: market.yearly(data.m2, kind, year) for kind in housing.PROPERTY_TYPES}
+    upto = data.history[data.history.year <= year]
+    # One year for each measure, the same for every area, so that a rank compares like with like.
+    newest = upto.groupby("indicator", observed=True).year.transform("max")
+    known = upto[upto.year == newest].pivot(index="area_code", columns="indicator", values="value")
+    years = upto.groupby("indicator", observed=True).year.max()
+    facts, spans = data.facts.copy(), dict(data.periods)
+    for measure in data.history.indicator.unique():
+        if measure in facts:
+            facts[measure] = known[measure].reindex(facts.index) if measure in known else float("nan")
+            spans[measure] = str(int(years[measure])) if measure in years else ""
+    return dataclasses.replace(data, latest=latest, facts=facts, periods=spans, now=data)
+
+
+def period_control(data: Data, view: str, where) -> str:
+    """The "Period" picker, drawn in the column ``where`` of the filter row."""
+    offered = periods(data, context.HISTORY_FIRST if view == "profile" else int(data.m2.year.min()))
+    if st.session_state.get("period", NEWEST) not in offered:  # a year another page offers
+        del st.session_state["period"]
     return i18n.choose(
-        where.selectbox, t("Quarter"), quarters(data, kind), key="quarter", names=str,
-        shown=lambda key: i18n.quarter(*_parts(key)), persist_state="session",
-        help=t("The cards, the sentence and the comparison show this quarter. The charts show every quarter."),
+        where.selectbox, t("Period"), offered, key="period", persist_state="session",
+        names=lambda key: "Latest" if key == NEWEST else key, shown=period_name,
+        help=t("The cards and tables show this year or quarter. The charts show every period."),
     )
 
 
 def price_all(data: Data, pick: Selection) -> None:
     """The three property types side by side for the chosen area, each with its own published figures."""
-    options = quarters(data, pick.kind)
-    chosen_quarter = pick.quarter if pick.quarter in options else options[0]
-    newest = chosen_quarter == options[0]
-    found = {kind: data.latest[kind] if newest else at_quarter(data, kind, chosen_quarter)
-             for kind in housing.PROPERTY_TYPES}
+    found = {kind: data.latest[kind] for kind in housing.PROPERTY_TYPES}
     when = next(iter(found.values())).iloc[0]
     name = data.names[pick.area]
     st.markdown("#### " + t("{kind} in {name}, {quarter}", kind=housing.kind_name(pick.kind), name=name,
@@ -570,10 +625,8 @@ def price(data: Data, pick: Selection) -> None:
     if pick.kind == housing.ALL_TYPES:
         price_all(data, pick)
         return
-    options = quarters(data, pick.kind)
-    chosen_quarter = pick.quarter if pick.quarter in options else options[0]
-    newest = chosen_quarter == options[0]
-    latest = data.latest[pick.kind] if newest else at_quarter(data, pick.kind, chosen_quarter)
+    newest = pick.period == NEWEST
+    latest = data.latest[pick.kind]
     when = latest.iloc[0]
     kind = housing.kind_name(pick.kind)
     name = data.names[pick.area]
@@ -591,7 +644,7 @@ def price(data: Data, pick: Selection) -> None:
             why = (mark("No price per square metre is published for {kind} in {name} in {quarter}, because "
                         "there were fewer than five sales.") if few else
                    mark("No price per square metre is published for {kind} in {name} in {quarter}."))
-        st.warning(t(why, kind=kind.lower(), name=name, quarter=i18n.quarter(*_parts(chosen_quarter))))
+        st.warning(t(why, kind=kind.lower(), name=name, quarter=i18n.quarter(*_parts(pick.period)) if " Q" in pick.period else pick.period))
         wider = wider_with_price(data, pick.area, pick.kind) if newest else None
         if wider:
             st.button(t("Show {name} instead", name=data.names[wider]), on_click=show, args=(wider,))
@@ -649,12 +702,16 @@ def price(data: Data, pick: Selection) -> None:
             words += t(over, gap=abs(five))
         st.markdown(words + ".")
         if sold is not None and sold < FEW_SALES:
-            st.caption(t(
-                mark("Only {sold:.0f} {kind} were sold here this quarter, so a single unusual "
-                     "sale can move the price a lot.") if newest else
-                mark("Only {sold:.0f} {kind} were sold here in that quarter, so a single unusual "
-                     "sale can move the price a lot."), sold=sold, kind=kind.lower(),
-            ))
+            if newest:
+                few = mark("Only {sold:.0f} {kind} were sold here this quarter, so a single unusual "
+                           "sale can move the price a lot.")
+            elif " Q" in pick.period:
+                few = mark("Only {sold:.0f} {kind} were sold here in that quarter, so a single unusual "
+                           "sale can move the price a lot.")
+            else:
+                few = mark("Only {sold:.0f} {kind} were sold here in that year, so a single unusual "
+                           "sale can move the price a lot.")
+            st.caption(t(few, sold=sold, kind=kind.lower()))
 
     if pick.others or pick.typical:
         side_by_side(data, pick, latest)

@@ -91,15 +91,15 @@ DRAW = {
     "sources": sources.draw,
 }
 FILTERS = {
-    "price": ("area", "type", "vs"),
-    "find": ("area", "type"),
-    "profile": ("area", "vs"),
+    "price": ("area", "type", "period", "vs"),
+    "find": ("area", "type", "period"),
+    "profile": ("area", "period", "vs"),
     "homes": ("area", "vs"),
     "nature": ("area",),
     "sdg": ("area", "vs"),
     "circular": (),
     "transport": ("area",),
-    "afford": ("area", "type"),
+    "afford": ("area", "type", "period"),
     "tax": ("area", "vs"),
     "buy": (),
     "economy": (),  # its one property-type choice sits beside the chart it changes (outlook.py)
@@ -110,7 +110,7 @@ FILTERS = {
 def reset() -> None:
     local = {"from": "2004", "measure": "index", "for": "key", "part": "land",
              "scenario": "medium", "ahead": "2041-2070"}
-    local["quarter"] = views.quarters(data, DEFAULTS["type"])[0]
+    local["period"] = views.NEWEST
     for key, value in {**DEFAULTS, **local}.items():
         st.session_state[key] = list(value) if isinstance(value, list) else value
     finder.reset()
@@ -148,10 +148,10 @@ theme.only(views.SECTIONS[section][2], list(views.VIEWS))
 st.caption(i18n.t(views.QUESTIONS[view]))
 
 kind, area, others, reference = DEFAULTS["type"], DEFAULTS["area"], [], DEFAULTS["ref"]
-quarter = None
+period = views.NEWEST
 shown = FILTERS[view]
 # How wide each filter is in its row, against the others.
-WIDTHS = {"area": 6, "type": 6, "quarter": 3, "vs": 1, "ref": 6}
+WIDTHS = {"area": 6, "type": 6, "period": 3, "vs": 1, "ref": 6}
 
 
 if shown:
@@ -194,8 +194,12 @@ if shown:
             names=housing.TYPE_CHOICES.get, shown=housing.kind_name,
             horizontal=True, key="type", persist_state="session",
         )
-    if "quarter" in columns:
-        quarter = views.quarter_control(data, kind, columns["quarter"])
+    if "period" in columns:
+        if "quarter" in st.query_params:  # a link made while the price page had its own quarter box
+            asked = st.query_params.pop("quarter")
+            if "period" not in st.query_params:
+                st.session_state.setdefault("period", asked)
+        period = views.period_control(data, view, columns["period"])
     if "vs" in shown:
         options = [code for code in data.codes if code not in (area, "000")]
         asked = st.query_params.get_all("vs")
@@ -220,7 +224,11 @@ if shown:
             key="ref", required=True, persist_state="session",
         )
 
-DRAW[view](data, views.Selection(area=area, kind=kind, others=tuple(others), reference=reference, quarter=quarter))
+if period != views.NEWEST:
+    st.caption(i18n.t("Showing {period}. Prices are those of that time; other figures show the newest year up to "
+                      "then, or their newest where there is no yearly series.", period=views.period_name(period)))
+DRAW[view](views.at_period(data, period),
+           views.Selection(area=area, kind=kind, others=tuple(others), reference=reference, period=period))
 if shown:
     st.button(i18n.t("Reset all choices"), on_click=reset,
               help=i18n.t("Back to Copenhagen houses, no filters and the starting figures."))

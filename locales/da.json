@@ -1159,5 +1159,12 @@
  "Choose one type to compare with the year you bought.": "Vælg én type for at sammenligne med det år, du købte.",
  "All Denmark, per square metre, in today's money: each past price raised by the rise in consumer prices since then. Our calculation from Finans Danmark and Statistics Denmark.": "Hele Danmark, pr. kvadratmeter, i nutidskroner: hver tidligere pris forhøjet med stigningen i forbrugerpriserne siden. Vores beregning ud fra Finans Danmark og Danmarks Statistik.",
  "Prices since {year}": "Priser siden {year}",
- "Other trends since {year}": "Øvrige udviklingstal siden {year}"
+ "Other trends since {year}": "Øvrige udviklingstal siden {year}",
+ "Latest": "Nyeste",
+ "{year}, whole year": "{year}, hele året",
+ "The cards and tables show this year or quarter. The charts show every period.": "Kortene og tabellerne viser dette år eller kvartal. Figurerne viser alle perioder.",
+ "Showing {period}. Prices are those of that time; other figures show the newest year up to then, or their newest where there is no yearly series.": "Viser {period}. Priserne er fra den tid; øvrige tal viser det nyeste år frem til da, eller det nyeste, hvor der ikke findes en årsserie.",
+ "Only {sold:.0f} {kind} were sold here in that year, so a single unusual sale can move the price a lot.": "Der blev kun solgt {sold:.0f} {kind} her det år, så en enkelt usædvanlig handel kan flytte prisen meget.",
+ "No price per square metre is published for {kind} in {name} for that period.": "Der er ikke offentliggjort nogen kvadratmeterpris for {kind} i {name} for den periode.",
+ "These are the prices of that period at today's interest rate and rules.": "Det er priserne fra den periode med dagens rente og regler."
 }
