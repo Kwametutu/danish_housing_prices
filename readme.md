@@ -209,7 +209,7 @@ next run tries again. Every figure that did change is listed, old and new, in
 | `stale: X has released nothing for N days` | Look at the publisher's page. A yearly table may have been replaced by a new table number |
 | nothing for two days | `launchctl print gui/$(id -u)/com.kwametutu.housing-refresh`. The second job (`com.kwametutu.housing-health`, daily at 10:05, `scripts/health_check.py`) notifies once a day for each cause: the last good run is over two days old, a source is overdue, a manual source is older than its rhythm, or the rules in `rules.py` no longer cover the year |
 | `waiting: ... nothing published yet` | A new quarter has begun but one table is still to come. What was downloaded is kept, so the next run fetches nothing until the publisher releases the rest |
-| The notification says the tests ran out of time | The job allows 1500 s for the suite and logs `tests: exit N after S s`; compare S with the limit before it is reached |
+| The notification says the tests ran out of time | The job allows 1500 s for the suite and logs `tests: exit N after S s`; the health check notifies once S passes 900 s |
 
 ## Reference rebuilds
 
