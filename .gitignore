@@ -16,3 +16,6 @@ data/silver/
 
 # The global ignore skips every .svg; the logo must ship.
 !assets/*.svg
+
+# The goal icons ship with the app; a global rule ignores *.svg.
+!assets/sdg/**/*.svg
