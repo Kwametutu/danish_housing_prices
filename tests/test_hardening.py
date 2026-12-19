@@ -6,6 +6,7 @@ unproven), and the narrow ``--accept-...`` keys are held not to switch off the o
 
 import io
 import shutil
+import signal
 
 import pandas as pd
 import pytest
@@ -459,6 +460,27 @@ def test_a_crash_ends_the_log_with_its_cause_too(tmp_path, capsys, monkeypatch):
     assert pipeline.main(["--offline", "--data", str(tmp_path)]) == 1
     last = capsys.readouterr().out.strip().splitlines()[-1]
     assert last.endswith("failed: ZeroDivisionError: division by zero")
+
+
+@pytest.mark.parametrize("run", [lambda *a, **k: "published", lambda *a, **k: 1 / 0])
+def test_a_run_leaves_no_alarm_handler_behind(tmp_path, monkeypatch, run):
+    """Left installed, it answered the job's own time limit inside whichever test was running, so a
+    suite that was only slow (1,527 s of 1,500 s, 19 December 2026) read as data failing a test."""
+    monkeypatch.setattr(pipeline, "run", run)
+    # A known handler to start from: an earlier test's leftover would otherwise pass as "unchanged".
+    before = signal.signal(signal.SIGALRM, signal.SIG_DFL)
+    try:
+        pipeline.main(["--offline", "--data", str(tmp_path)])
+        assert signal.getsignal(signal.SIGALRM) == signal.SIG_DFL
+    finally:
+        signal.signal(signal.SIGALRM, before)
+
+
+def test_the_job_runs_the_suite_the_way_the_pre_push_hook_does():
+    """In one process it took up to 25 minutes on a busy Mac; on four workers, a few."""
+    hook = (REPO / ".githooks/pre-push").read_text(encoding="utf-8")
+    command = re.search(r"^exec (uv run .*pytest .*)$", hook, re.M).group(1)
+    assert command in (REPO / "scripts/refresh_job.sh").read_text(encoding="utf-8")
 
 
 def test_a_published_line_followed_by_failing_tests_is_not_a_run_that_ended_well():
