@@ -16,6 +16,7 @@ import context
 import costs
 import finder
 import housing
+import i18n
 import market
 import nature
 import outlook
@@ -86,7 +87,7 @@ def test_the_price_cards_can_be_read_for_an_earlier_quarter():
     rows = fact[(fact.property_code == "0111") & (fact.area_code == "101")].set_index(["year", "quarter"])
     then, before = rows.loc[(2019, 3)].price_per_m2, rows.loc[(2018, 3)].price_per_m2
     app = open_app()
-    app.selectbox(key="quarter").set_value("2019 Q3").run()
+    app.selectbox(key="period").set_value("2019 Q3").run()
     assert not app.exception
     assert app.metric[0].value == f"{then:,.0f}"
     assert app.metric[0].delta == f"{(then / before - 1) * 100:+.1f}% in a year"
@@ -97,7 +98,7 @@ def test_the_price_cards_can_be_read_for_an_earlier_quarter():
 
 def test_a_quarter_before_sales_were_published_shows_a_dash():
     app = open_app()
-    app.selectbox(key="quarter").set_value("1992 Q1").run()
+    app.selectbox(key="period").set_value("1992 Q1").run()
     assert not app.exception
     assert app.metric[1].value == "—"
 
@@ -105,7 +106,7 @@ def test_a_quarter_before_sales_were_published_shows_a_dash():
 def test_reset_brings_the_cards_back_to_the_newest_quarter():
     app = open_app()
     newest = app.metric[0].value
-    app.selectbox(key="quarter").set_value("2019 Q3").run()
+    app.selectbox(key="period").set_value("2019 Q3").run()
     next(b for b in app.button if b.label == "Reset all choices").click().run()
     assert app.metric[0].value == newest
 
@@ -211,7 +212,7 @@ def test_filters_narrow_the_list_and_clearing_brings_everyone_back():
     app.slider(key="budget").set_value(2.0).run()
     app.slider(key="green").set_value(15).run()
     data = load()
-    keep, _ = finder.matches(finder.table(data, "0111", 100), "all", 2.0, 40, 150, 15, rank_by="price")
+    keep, _ = finder.matches(finder.table(data, "0111", 100), [], 2.0, 40, 150, 15, rank_by="price")
     assert 0 < keep.sum() < everyone
     assert f"**{keep.sum()} of {everyone} municipalities**" in text(app)
     app.button[[b.label for b in app.button].index("Clear all filters")].click().run()
@@ -220,7 +221,7 @@ def test_filters_narrow_the_list_and_clearing_brings_everyone_back():
 
 def test_every_match_really_passes_every_filter():
     frame = finder.table(load(), "0111", 100)
-    keep, _ = finder.matches(frame, "zealand", 3.0, 30, 90, 10)
+    keep, _ = finder.matches(frame, ["zealand"], 3.0, 30, 90, 10)
     passed = frame[keep]
     assert len(passed)
     assert (passed.group == "zealand").all() and (passed.home <= 3.0).all()
@@ -229,7 +230,7 @@ def test_every_match_really_passes_every_filter():
 
 def test_a_municipality_without_a_figure_is_left_out_and_counted():
     frame = finder.table(load(), "0801", 100)  # many have no holiday-home price
-    keep, unknown = finder.matches(frame, "all", 14.0, 40, 150, 0)
+    keep, unknown = finder.matches(frame, [], 14.0, 40, 150, 0)
     assert unknown == int(frame.home.isna().sum()) > 0
     assert not frame[keep].home.isna().any()
 
@@ -346,7 +347,7 @@ def test_the_sources_view_names_every_table():
 
 def test_funen_can_be_chosen_on_its_own():
     frame = finder.table(load(), "0111", 100)
-    keep, _ = finder.matches(frame, "funen", 15.0, 40, 150, 0)
+    keep, _ = finder.matches(frame, ["funen"], 15.0, 40, 150, 0)
     names = set(frame[keep].name)
     assert len(names) == 10 and {"Odense", "Svendborg", "Ærø"} <= names
 
@@ -493,7 +494,7 @@ def test_the_map_is_framed_around_the_municipality_even_far_to_the_east():
 def test_the_flood_limit_removes_the_most_exposed():
     data = load()
     frame = finder.table(data, "0111", 100)
-    keep, _ = finder.matches(frame, "all", 15.0, 40, 150, 0, 25)
+    keep, _ = finder.matches(frame, [], 15.0, 40, 150, 0, 25)
     assert "155" not in set(frame.index[keep])
     assert (frame.sea_flood[keep] <= 25).all()
 
@@ -599,3 +600,30 @@ def test_the_key_above_the_list_keeps_the_currency_in_capitals():
 def test_the_square_metre_prices_are_credited_the_way_finans_danmark_asks(view):
     """Their FAQ, question 20: naming "Boligmarkedsstatistikken" as the source is sufficient."""
     assert "Finans Danmark, Boligmarkedsstatistikken" in words(open_app(view))
+
+
+def test_the_header_gives_the_newest_release_of_any_publisher_not_one_tables():
+    """"Data updated" showed the date of the house-price table while Finans Danmark had released since."""
+    sources = json.loads((housing.GOLD / "sources.json").read_text(encoding="utf-8"))
+    stamps = [v for v in sources["table_updated"].values() if "T" in v] + [sources["finans_danmark_released"]]
+    newest = i18n.day(max(stamps))
+    app = open_app()
+    header = next(m.value for m in app.markdown if '<div class="hero' in m.value)
+    assert f"Data updated {newest}<" in header
+
+
+def test_the_slim_header_spells_out_what_the_letters_stand_for():
+    app = open_app("sdg")
+    header = next(m.value for m in app.markdown if '<div class="hero compact"' in m.value)
+    for name in ("Social", "Environmental", "Economic"):
+        assert f"{name}</span>" in header, name
+
+
+def test_the_header_says_how_far_back_prices_go_not_only_the_other_trends():
+    """"Trends since 2016" read as if nothing earlier were held; the prices start in 1992."""
+    first = int(load().m2.year.min())
+    assert first < context.HISTORY_FIRST
+    app = open_app()
+    header = next(m.value for m in app.markdown if '<div class="hero' in m.value)
+    assert f"Prices since {first}<" in header
+    assert f"Other trends since {context.HISTORY_FIRST}<" in header

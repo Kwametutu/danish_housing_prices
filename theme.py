@@ -99,7 +99,9 @@ CSS = """<style>
   border-radius: 999px; padding: .12rem .7rem; font-size: .78rem; color: #fff; }
 /* The slim band of every page after the first: letters, name and reach on one line. */
 .hero.compact { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .9rem; padding: .55rem 1rem; }
-.hero.compact .mini { display: flex; gap: .25rem; flex: none; }
+.hero.compact .mini { display: flex; flex-wrap: wrap; gap: .3rem .9rem; flex: 0 1 auto; }
+.hero.compact .mini span { display: inline-flex; align-items: center; gap: .35rem; color: #fff; font-size: .85rem;
+  font-weight: 600; }
 .hero.compact .mini b { position: relative; width: 1.35rem; height: 1.9rem; border-radius: 5px; background: var(--side); }
 .hero.compact .mini b svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
 .hero.compact .mini b svg.fit { display: none; }
@@ -234,14 +236,20 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
   .st-key-section [data-testid='stButtonGroup'] > div > button:nth-child(-n+3) { grid-column: span 2; }
   .st-key-section [data-testid='stButtonGroup'] > div > button:nth-child(n+4) { grid-column: span 3; }
   .st-key-view [data-testid='stButtonGroup'] > div { gap: .35rem; }
-  .st-key-view [data-testid='stButtonGroup'] button { padding: .15rem .6rem; }
-  .st-key-view [data-testid='stButtonGroup'] button * { font-size: .8rem; }
+  /* The pages of a section stand side by side and share the row; a long name wraps inside its pill. */
+  .st-key-view, .st-key-view [data-testid='stButtonGroup'] { width: 100% !important; }
+  .st-key-view [data-testid='stButtonGroup'] > div { width: 100% !important; max-width: none !important; }
+  .st-key-view [data-testid='stButtonGroup'] button { padding: .15rem .6rem; flex: 1 1 8.5rem; }
+  .st-key-view [data-testid='stButtonGroup'] button * { font-size: .8rem; white-space: normal !important; line-height: 1.2; }
   .foot { padding: 1.2rem 1rem 1rem; border-radius: 12px; }
   .foot .columns { grid-template-columns: 1fr; gap: 1.1rem; }
   [data-testid='stMainBlockContainer'] { padding-left: 1rem; padding-right: 1rem; }
   .hero { padding: .85rem 1rem; border-radius: 12px; }
   .hero.compact { padding: .5rem .8rem; gap: .3rem .6rem; }
   .hero.compact .name { font-size: .95rem; }
+  /* On a phone each word sits under its letter, clear of the language switch in the corner. */
+  .hero.compact .mini { flex: 1 1 100%; gap: .5rem; padding-right: 5.2rem; }
+  .hero.compact .mini span { flex-direction: column; gap: .15rem; font-size: .7rem; }
   .hero.compact .chips { flex: 1 1 100%; gap: .3rem; }
   .hero.compact .chips span { font-size: .7rem; padding: .02rem .45rem; }
   .hero h1 { font-size: 1.3rem !important; }
@@ -299,6 +307,8 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
     inset: -16px; }
   [data-testid='stRadioOption'], [data-testid='stCheckbox'] label { min-height: 44px; align-items: center;
     padding-right: .5rem; }
+  /* Choices that wrap stand close: the 44 px targets already part them. */
+  [data-testid='stRadio'] [role='radiogroup'] { row-gap: 0 !important; }
   [data-testid='stExpander'] summary { min-height: 44px; align-items: center; }
   [data-testid='stTooltipHoverTarget'] button { box-sizing: content-box; padding: 14px; margin: -14px; }
 }
@@ -338,8 +348,8 @@ def hero(title: str, subtitle: str, facts: tuple[str, ...], compact: bool = Fals
     """The head of the page: what it is for, its three sides and how far its figures reach.
 
     ``compact`` is the slim band for every page after the first: the three letters as small
-    blocks, the name and how far the figures reach on one line, so the page's own figures
-    start on the first screen.
+    blocks, each with the word it stands for, then the name and how far the figures reach, so
+    the page's own figures start on the first screen.
     """
     # The letters spell SEE in every language: they are the English initials.
     sides = "".join(
@@ -349,7 +359,7 @@ def hero(title: str, subtitle: str, facts: tuple[str, ...], compact: bool = Fals
     )
     chips = "".join(f"<span>{html.escape(fact)}</span>" for fact in facts)
     if compact:
-        blocks = "".join(f'<b style="--side:{colour}">{letter(name[0])}</b>'
+        blocks = "".join(f'<span><b style="--side:{colour}">{letter(name[0])}</b>{t(name)}</span>'
                          for name, colour, _, _ in see.SIDES.values())
         st.markdown(f'<div class="hero compact"><div class="mini">{blocks}</div>'
                     f'<strong class="name">{html.escape(title)}</strong><div class="chips">{chips}</div></div>',
@@ -529,7 +539,7 @@ def spark(years: list[int], values: list[float], colour: str, label: str) -> str
 
 def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: dict[int, str] | None = None,
           bars: dict[str, tuple[float, float]] | None = None, height: int | None = None,
-          select: tuple[str, object] | None = None, links: tuple[str, ...] = ()):
+          select: tuple[str, object] | None = None, links: tuple[str, ...] = (), fit: bool = False):
     """A table whose headings stay put while it scrolls and sort the rows when clicked.
 
     Parameters
@@ -549,6 +559,8 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
         ``st.session_state[key]["selection"]["rows"]``, as positions in ``frame`` however it is sorted.
     links : tuple, optional
         Columns that hold addresses, drawn as a link reading "Open".
+    fit : bool, optional
+        Size every column to its contents instead of the fixed widths, for a table with many columns.
     """
     if device.phone():
         return phone_table(frame, formats, shade=shade, bars=bars, height=height, links=links)
@@ -571,6 +583,8 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
             longest = frame[column].astype(str).str.len().max() if len(frame) else 0
             config[column] = st.column_config.TextColumn(
                 column, width="large" if longest > 26 else "medium", pinned=pin)
+        if fit:
+            config[column]["width"] = None
     if any(pd.api.types.is_numeric_dtype(frame[c]) and frame[c].isna().any() for c in frame.columns):
         st.caption(t("A blank cell means no figure is published."))
     shown = frame

@@ -65,6 +65,10 @@ AREAS = {
 ENGLISH_NAMED = {"101": mark("Copenhagen")}
 PROPERTY_TYPES = {"0111": mark("Houses", "type"), "2103": mark("Flats", "type"),
                   "0801": mark("Holiday homes", "type")}
+# The choice beside the three: not a fourth type, and no publisher gives a figure for it.
+ALL_TYPES = "all"
+# Last, so that houses stay the choice a page starts on and an address without one means houses.
+TYPE_CHOICES = {**PROPERTY_TYPES, ALL_TYPES: mark("All types", "type")}
 KEY = ["area_code", "property_code", "year", "quarter"]
 
 
@@ -174,4 +178,4 @@ def signed(value: float, decimals: int = 0, unit: str = "%") -> str:
 
 def kind_name(code: str) -> str:
     """A property type as the reader reads it ("Houses")."""
-    return t(PROPERTY_TYPES[code], "type")
+    return t(TYPE_CHOICES[code], "type")

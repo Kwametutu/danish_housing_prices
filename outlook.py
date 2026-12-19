@@ -87,10 +87,13 @@ def draw(data, pick) -> None:
     theme.section(t("Prices in today's money"), "nature", "trending_up")
     # The type applies to this chart only, so it is chosen here and not above the whole page.
     code = i18n.choose(
-        st.radio, t("Property type"), list(housing.PROPERTY_TYPES),
-        names=housing.PROPERTY_TYPES.get, shown=housing.kind_name,
+        st.radio, t("Property type"), list(housing.TYPE_CHOICES),
+        names=housing.TYPE_CHOICES.get, shown=housing.kind_name,
         horizontal=True, key="type", persist_state="session",
     )
+    if code == housing.ALL_TYPES:
+        _today_all(data)
+        return
     frame = real_prices(data, code)
     figure = go.Figure()
     _line(figure, frame.set_index("date").paid, t("Price paid"), colour["area"], unit=" DKK")
@@ -110,6 +113,19 @@ def draw(data, pick) -> None:
         "All Denmark, per square metre. Today's money: each past price raised by the rise in "
         "consumer prices since then. Our calculation from Finans Danmark and Statistics Denmark."
     ))
+
+
+def _today_all(data) -> None:
+    """The three types in today's money on one chart."""
+    colour = theme.colours()
+    figure = go.Figure()
+    for kind, tint in zip(housing.PROPERTY_TYPES, ("area", "other", "third")):
+        _line(figure, real_prices(data, kind).set_index("date").today, housing.kind_name(kind), colour[tint],
+              unit=" DKK")
+    figure.update_traces(hovertemplate=t("%{y:,.0f} DKK"))
+    theme.plot(figure, 320, hovermode="x unified", yaxis={"rangemode": "tozero"}, **months())
+    st.caption(t("All Denmark, per square metre, in today's money: each past price raised by the rise in consumer "
+                 "prices since then. Our calculation from Finans Danmark and Statistics Denmark."))
 
 
 def months() -> dict:
