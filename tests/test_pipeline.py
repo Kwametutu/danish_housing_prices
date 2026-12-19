@@ -8,6 +8,7 @@ Check IDs (DP-...) are those of the pipeline checklist the project follows.
 import datetime as dt
 import hashlib
 import io
+import json
 import os
 import re
 import shutil
@@ -22,6 +23,7 @@ import checks
 import context
 import extract
 import pipeline
+import weather
 
 REPO = Path(__file__).resolve().parent.parent
 REAL = {p.name: p.read_text(encoding="utf-8")
@@ -386,3 +388,41 @@ def test_every_source_has_a_stated_rhythm():
     assert set(checks.RHYTHM) == {"EJ56", "EJEN77", "finans_danmark", *context.TABLES,
                                   "POSTNR2", "SOGN1", "BY1", "KMGALDER", "KMSTA005",
                                   "KMST007A", "KMSTA009", "DMI", "ENERGINET"}
+
+
+AFTER = "2027-03-01T08:00:00"
+
+
+class EnerginetWentBack(Fake):
+    """Energinet offers an older month than the one held, as it did on 18 December 2026."""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        header, *rows = self.files[weather.POWER_FILE].strip().split("\n")
+        older = [";".join(["2025-01-01", *row.split(";")[1:]]) for row in rows]
+        self.files[weather.POWER_FILE] = "\n".join([header, *older]) + "\n"
+
+    def releases(self):
+        found = super().releases()
+        found["table_updated"]["ENERGINET"] = "2025-01-01"
+        return found
+
+
+def power_held(root):
+    sources = json.loads((root / "gold/sources.json").read_text(encoding="utf-8"))
+    return (root / "bronze" / weather.POWER_FILE).read_bytes(), sources["table_updated"]["ENERGINET"]
+
+
+@pytest.mark.parametrize("force", [False, True])
+def test_an_older_energinet_month_is_left_alone_and_holds_nothing_back(held, force, capsys):
+    before = power_held(held)
+    pipeline.run(held, EnerginetWentBack(stamp=AFTER), force=force)
+    assert power_held(held) == before
+    assert json.loads((held / "gold/sources.json").read_text(encoding="utf-8"))["table_updated"]["EJ56"] == AFTER
+    assert "Energinet shows an older month" in capsys.readouterr().out
+
+
+def test_accepting_older_releases_still_keeps_the_newer_energinet_month(held):
+    before = power_held(held)
+    pipeline.run(held, EnerginetWentBack(stamp=AFTER), force=True, accept=("older-release",))
+    assert power_held(held) == before

@@ -203,6 +203,7 @@ next run tries again. Every figure that did change is listed, old and new, in
 | `failed: refused, ... missing areas ['084', '085']` | From 2027 Region Hovedstaden and Region Sjælland become Region Østdanmark (086). Add it in `housing.py` and retire the two old codes |
 | `failed: URLError` or `HTTPError` | Usually passes by itself; it was already retried. If it persists, the address changed (`extract.py`) |
 | `warning: Energinet did not answer` | It limits how often it may be asked. The refresh goes on and keeps the solar and wind figures it has |
+| `warning: Energinet shows an older month` | It has taken back its newest month. The refresh goes on and keeps the month it holds |
 | `failed: could not reach GitHub` | The network was down for all three tries; the next run catches up |
 | `failed: ... offered no file` | Finans Danmark's table server has no data API and its form changed (`extract.py`) |
 | `stale: X has released nothing for N days` | Look at the publisher's page. A yearly table may have been replaced by a new table number |
