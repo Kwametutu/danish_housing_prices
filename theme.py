@@ -236,8 +236,11 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
   .st-key-section [data-testid='stButtonGroup'] > div > button:nth-child(-n+3) { grid-column: span 2; }
   .st-key-section [data-testid='stButtonGroup'] > div > button:nth-child(n+4) { grid-column: span 3; }
   .st-key-view [data-testid='stButtonGroup'] > div { gap: .35rem; }
-  .st-key-view [data-testid='stButtonGroup'] button { padding: .15rem .6rem; }
-  .st-key-view [data-testid='stButtonGroup'] button * { font-size: .8rem; }
+  /* The pages of a section stand side by side and share the row; a long name wraps inside its pill. */
+  .st-key-view, .st-key-view [data-testid='stButtonGroup'] { width: 100% !important; }
+  .st-key-view [data-testid='stButtonGroup'] > div { width: 100% !important; max-width: none !important; }
+  .st-key-view [data-testid='stButtonGroup'] button { padding: .15rem .6rem; flex: 1 1 8.5rem; }
+  .st-key-view [data-testid='stButtonGroup'] button * { font-size: .8rem; white-space: normal !important; line-height: 1.2; }
   .foot { padding: 1.2rem 1rem 1rem; border-radius: 12px; }
   .foot .columns { grid-template-columns: 1fr; gap: 1.1rem; }
   [data-testid='stMainBlockContainer'] { padding-left: 1rem; padding-right: 1rem; }
