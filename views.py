@@ -13,6 +13,7 @@ import by_postcode
 import context
 import device
 import distances
+import emissions
 import history
 import housing
 import i18n
@@ -127,6 +128,8 @@ class Data:
     parishes: pd.DataFrame
     parish_facts: pd.DataFrame
     distances: pd.DataFrame
+    emissions: pd.DataFrame
+    emission_sources: dict
     history: pd.DataFrame
     weather: pd.DataFrame
     ahead: pd.DataFrame
@@ -225,6 +228,10 @@ def load(version: str) -> Data:
         history=comparable(pd.read_csv(housing.GOLD / history.FACT, dtype={"area_code": str})),
         distances=pd.read_csv(housing.GOLD / distances.FACT,
                               dtype={"postcode": str, "area_code": str}),
+        emissions=pd.read_csv(housing.GOLD / emissions.FACT, dtype={"area_code": str, "top_sector": str}),
+        emission_sources={source.name: json.loads(
+            (housing.DATA / "reference" / f"{source.name}_source.json").read_text(encoding="utf-8"))
+            for source in emissions.SOURCES},
         postcode_prices=pd.read_csv(
             housing.GOLD / postcodes.FACT, dtype={"postcode": str, "property_code": str}),
         postcode_areas=pd.read_csv(

@@ -97,6 +97,8 @@ MANUAL = {
     "OpenStreetMap forest and beaches": ("green_source.json", "built", "yearly"),
     # The date of the oldest map layer (``environment.update_source``). Rebuilt by hand, once a year.
     "Environment layers": ("environment_source.json", "built", "yearly"),
+    # Greenhouse gas estimates by municipality, fetched by hand: a new year appears once a year.
+    "Climate TRACE emissions": ("climate_trace_source.json", "retrieved", "yearly"),
 }
 QUIET_DAYS = 2  # the most days without a run that ended well, three runs a day
 # What the job writes when a run has ended well: after the tests and the push, never earlier (the

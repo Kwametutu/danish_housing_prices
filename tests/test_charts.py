@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import pytest
 
+import emissions
 import theme
 from test_app import go as open_page
 from test_app import open_app
@@ -48,7 +49,8 @@ def test_a_chart_with_a_table_of_its_own_gets_no_second_one():
     app = open_app()
     open_page(app, "profile")
     labels = [e.label for e in app.expander]
-    assert labels.count("Show as a table") <= 2  # the trends and the distances panels, one each
+    # One each for the trends and distances panels and for every source of greenhouse gas estimates.
+    assert labels.count("Show as a table") <= 2 + len(emissions.SOURCES)
 
 
 def test_orange_means_the_first_compared_area_and_nothing_else():

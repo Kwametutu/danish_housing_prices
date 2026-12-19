@@ -36,7 +36,7 @@ def note(data, area: str, view: str, where) -> None:
         return
     name = held["name"].iloc[0]
     if view == "profile":
-        where.caption(t("The figures for {name} parish are at the end of this page.", name=name))
+        where.caption(t("The figures for {name} parish are further down this page.", name=name))
     else:
         where.button(t("See the figures for {name} parish", name=name), on_click=_open_profile,
                      key="open_parish")
