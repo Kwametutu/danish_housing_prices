@@ -573,3 +573,10 @@ def test_a_held_table_that_stays_silent_is_reported_late_on_its_own():
                             "finans_danmark_tables": {"BM010": "2027-03-01", "BM021": "2026-09-18"}},
                            dt.date(2027, 3, 2))
     assert ("BM021", 165) in found and not any(name == "BM010" for name, _ in found)
+
+
+def test_the_push_is_given_as_long_as_the_tests():
+    """The push runs the whole suite again (the pre-push hook): 361 to 527 s on 19 December 2026,
+    too close to the 600 s it was allowed."""
+    script = (REPO / "scripts/refresh_job.sh").read_text(encoding="utf-8")
+    assert re.findall(r"limit (\S+) git push", script) == ["$TEST_LIMIT", "$TEST_LIMIT"]

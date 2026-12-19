@@ -84,11 +84,12 @@ publish_changes() {
         message="$quiet"
     fi
     git commit -q -m "$message" 2>>"$LOG" || { problem "could not commit the new data"; return 1; }
-    if ! limit 600 git push -q origin HEAD:main >>"$LOG" 2>&1; then
+    # The push runs the suite again (the pre-push hook), so it gets the same time as the tests.
+    if ! limit $TEST_LIMIT git push -q origin HEAD:main >>"$LOG" 2>&1; then
         # Another session pushed while this run built or tested. The data commit goes on top of it, once;
         # without this a rebuild that took an hour waits for the next slot, or the one after.
         limit 120 git fetch -q origin main 2>>"$LOG" && git rebase -q origin/main >>"$LOG" 2>&1 &&
-            limit 600 git push -q origin HEAD:main >>"$LOG" 2>&1 ||
+            limit $TEST_LIMIT git push -q origin HEAD:main >>"$LOG" 2>&1 ||
             { git rebase --abort >/dev/null 2>&1; problem "the new data could not be pushed"; return 1; }
     fi
     # The live page itself cannot be read without a browser (the host runs it in JavaScript), so the
