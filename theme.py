@@ -705,12 +705,6 @@ def figure_table(figure: go.Figure) -> pd.DataFrame | None:
     """
     columns = []
     for trace in figure.data:
-        if trace.type == "scatterpolar" and trace.name and trace.r is not None and trace.theta is not None:
-            # A radar: one row per spoke (its full name when it has one); the closing point repeats the first.
-            names = list(trace.customdata) if trace.customdata is not None else list(trace.theta)
-            part = pd.Series(list(trace.r), index=pd.Index(names), name=trace.name)
-            columns.append(part[~part.index.duplicated()])
-            continue
         if trace.type not in ("scatter", "bar") or not trace.name or trace.x is None or trace.y is None:
             continue
         x, y = list(trace.x), list(trace.y)
@@ -749,6 +743,32 @@ def describe(text: str) -> None:
     st.markdown(f'<span class="sr-only">{html.escape(text)}</span>', unsafe_allow_html=True)
 
 
+def _describe_chart(found: pd.DataFrame, table: bool) -> None:
+    names = ", ".join(found.columns[1:])
+    span = (t(", {first} to {last}", first=found.iloc[-1, 0], last=found.iloc[0, 0])
+            if found.columns[0] in ("Year", "Month", "Date")
+            else t(", by {count} categories", count=found.iloc[:, 0].size))
+    describe(t("Chart of {names}{span}. The figures are in the table below it." if table else
+               "Chart of {names}{span}. The figures are in the table on this page.", names=names, span=span))
+
+
+def _table_under(found: pd.DataFrame) -> None:
+    # The first heading is one of these, named in English by figure_table.
+    mark("Month"), mark("Date"), mark("Year"), mark("Value"), mark("Category")
+    found = found.rename(columns={found.columns[0]: t(found.columns[0])})
+    with st.expander(t("Show as a table")):
+        if device.phone():
+            phone_table(found, height=320)
+        else:
+            st.dataframe(found, hide_index=True, height=min(38 + 35 * len(found), 320))
+
+
+def chart_table(found: pd.DataFrame) -> None:
+    """The description and the table that go with a chart drawn without Plotly."""
+    _describe_chart(found, True)
+    _table_under(found)
+
+
 def plot(figure: go.Figure, height: int, *, table: bool = True, **layout) -> None:
     """Draw a chart with the page's spacing; no toolbar, and no zooming by accident.
 
@@ -766,19 +786,7 @@ def plot(figure: go.Figure, height: int, *, table: bool = True, **layout) -> Non
     figure.update_yaxes(fixedrange=True)
     found = figure_table(figure)
     if found is not None:
-        names = ", ".join(found.columns[1:])
-        span = (t(", {first} to {last}", first=found.iloc[-1, 0], last=found.iloc[0, 0])
-                if found.columns[0] in ("Year", "Month", "Date")
-                else t(", by {count} categories", count=found.iloc[:, 0].size))
-        describe(t("Chart of {names}{span}. The figures are in the table below it." if table else
-                   "Chart of {names}{span}. The figures are in the table on this page.", names=names, span=span))
-        # The first heading is one of these, named in English by figure_table.
-        mark("Month"), mark("Date"), mark("Year"), mark("Value"), mark("Category")
-        found = found.rename(columns={found.columns[0]: t(found.columns[0])})
+        _describe_chart(found, table)
     st.plotly_chart(figure, config={"displayModeBar": False})
     if table and found is not None:
-        with st.expander(t("Show as a table")):
-            if device.phone():
-                phone_table(found, height=320)
-            else:
-                st.dataframe(found, hide_index=True, height=min(38 + 35 * len(found), 320))
+        _table_under(found)

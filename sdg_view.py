@@ -5,16 +5,15 @@ municipalities with each other: it does not say that a goal is met anywhere.
 """
 
 import html
-import textwrap
 
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 
 import area_profile
 import context
+import device
 import i18n
-import nature
+import radar
 import sdg
 import sdg_progress
 import theme
@@ -149,29 +148,9 @@ def cards(data, pick) -> None:
                   goal_name(int(worst)), delta_color="off", delta_arrow="off", border=True)
 
 
-# What each spoke of the radar says, short enough to stand beside the chart on a phone.
-SHORT = {
-    1: mark("No poverty"), 2: mark("Zero hunger"), 3: mark("Health"), 4: mark("Education"),
-    5: mark("Gender"), 6: mark("Clean water"), 7: mark("Clean energy"), 8: mark("Work and growth"),
-    9: mark("Industry"), 10: mark("Equality"), 11: mark("Cities"), 12: mark("Consumption"),
-    13: mark("Climate"), 14: mark("Life below water"), 15: mark("Life on land"), 16: mark("Peace and justice"),
-    17: mark("Partnerships"),
-}
-FILL = 0.16  # how much of the polygon's colour shows inside it
-
-
-def spoke(goal: int) -> str:
-    """A spoke's label: the number, then the short name on as many short lines as it needs.
-
-    Lines of at most 11 characters keep a label inside the margin beside the polygon on a phone;
-    a word longer than that stays whole, because a split word ("ret" / "færdighed") reads wrongly.
-    """
-    return f"<b>{goal}</b><br>" + "<br>".join(textwrap.wrap(t(SHORT[goal]), 11, break_long_words=False))
-
-
-def translucent(colour: str, alpha: float) -> str:
-    red, green, blue = (int(colour[i:i + 2], 16) for i in (1, 3, 5))
-    return f"rgba({red},{green},{blue},{alpha})"
+ICON_CREDIT = mark(
+    "Goal icons: the United Nations Sustainable Development Goals; the Danish versions from verdensmaal.org "
+    "([CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/)). The United Nations has not endorsed this page.")
 
 
 def goal_chart(data, pick) -> None:
@@ -179,32 +158,26 @@ def goal_chart(data, pick) -> None:
 
     A radar suits this because the scored goals share one scale and the shape is the point; the
     goals have no natural order, so the figures are also given in the table under the chart.
+    Each spoke ends in the goal's own icon, which carries its number and name (``radar.py``).
     """
     goals = scored_goals(data)
-    lines = [line for line in area_profile.compared_lines(data, pick, national=False)]
-    symbols = ("circle", "square", "diamond", "triangle-up", "cross")
-    figure = go.Figure()
-    for place, (code, name, shade, dash) in enumerate(lines):
-        values = [score_of(data, code, "goal", str(g)) for g in goals]
-        ring = [*goals, goals[0]]  # a polygon is closed by returning to its first spoke
-        figure.add_trace(go.Scatterpolar(
-            r=[*values, values[0]], theta=[spoke(g) for g in ring], customdata=[goal_name(g) for g in ring],
-            name=name, mode="lines+markers", fill="toself", fillcolor=translucent(shade, FILL),
-            line={"color": shade, "width": 2.8, "dash": dash},
-            marker={"color": shade, "size": 8, "symbol": symbols[place % len(symbols)]},
-            hovertemplate=t("%{{customdata}}: %{{r:.0f}} of 100<extra>{name}</extra>", name=name)))
-    grid = "rgba(128,128,128,0.35)"
-    theme.plot(
-        figure, 420 if nature.map_width() < 400 else 560, showlegend=True,
-        # The bottom row of labels (up to three lines, 15 px each) hangs below the circle.
-        margin={"l": 12, "r": 12, "t": 72, "b": 56},
-        polar={"bgcolor": "rgba(0,0,0,0)", "domain": {"x": [0.2, 0.8], "y": [0.0, 0.86]},
-               "radialaxis": {"range": [0, 100], "tickvals": [25, 50, 75, 100], "angle": 90, "tickangle": 0,
-                              "gridcolor": grid, "linecolor": grid, "tickfont": {"size": 12}, "ticks": ""},
-               "angularaxis": {"direction": "clockwise", "rotation": 90, "gridcolor": grid, "linecolor": grid,
-                               "tickfont": {"size": 12}}})
+    lines = area_profile.compared_lines(data, pick, national=False)
+    series = [radar.Series(name, shade, dash, [score_of(data, code, "goal", str(g)) for g in goals])
+              for code, name, shade, dash in lines]
+    spokes = [radar.Spoke(g, goal_name(g), "\n".join(
+        [goal_name(g), *(f"{one.name}: {points(one.values[k])}" for one in series)]))
+        for k, g in enumerate(goals)]
+    # Markdown, not st.html: the latter strips drawings.
+    st.markdown(radar.markup(
+        spokes, series, language=i18n.lang(), size=radar.PHONE if device.phone() else radar.DESKTOP,
+        label=t("Radar of the score for each goal"), paper=theme.colours()["line"],
+        value_text=lambda spoke, one, value: t("{goal}: {value} of 100 ({name})", goal=spoke.name,
+                                               value=points(value), name=one.name)), unsafe_allow_html=True)
+    frame = pd.DataFrame({"Category": [goal_name(g) for g in goals],
+                          **{one.name: [points(v) for v in one.values] for one in series}})
+    theme.chart_table(frame)
     st.caption(t("Score from 0 to 100 for each goal; the further out, the higher. A gap in a polygon means "
-                 "the municipality has too few figures for that goal."))
+                 "the municipality has too few figures for that goal.") + " " + t(ICON_CREDIT))
 
 
 def coverage(data) -> pd.DataFrame:

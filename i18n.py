@@ -273,16 +273,18 @@ def choose(widget: Callable, label: str, options: Sequence, *, key: str,
 
     import streamlit as st
 
-    asked = st.query_params.get(key)
-    if key not in st.session_state and asked is not None:
-        found = [option for option in options if names(option) == asked]
+    many = widget.__name__ == "multiselect"  # the address then holds the key once for each choice
+    asked = st.query_params.get_all(key)
+    if key not in st.session_state and asked:
+        by_name = {names(option): option for option in options}
+        found = [by_name[name] for name in (asked if many else asked[-1:]) if name in by_name]
         if found:
-            kwargs[start_name] = options.index(found[0]) if start_name == "index" else found[0]
+            kwargs[start_name] = found if many else options.index(found[0]) if start_name == "index" else found[0]
     value = widget(label, options, key=key, format_func=held(shown or (lambda o: t(names(o)))), **kwargs)
-    if value is None or value == start or (isinstance(value, list)):
+    if value is None or value == start or (many and not value):
         st.query_params.pop(key, None)
     else:
-        st.query_params[key] = names(value)
+        st.query_params[key] = [names(v) for v in value] if many else names(value)
     return value
 
 

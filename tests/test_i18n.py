@@ -292,3 +292,16 @@ def test_a_danish_link_holds_the_english_names_and_opens_the_same_page():
     app.run()
     assert app.radio(key="type").value == "2103"
     assert "Odense" in str(app.query_params["area"])
+
+
+def test_a_danish_link_keeps_every_compared_area_in_the_address():
+    """A shared Danish comparison lost its areas: the address was emptied, and only the last one was read."""
+    app = AppTest.from_file("../app.py", default_timeout=90)
+    compared = ["Odense (Funen) · 461", "Århus (East Jutland) · 751"]
+    app.query_params.update({"lang": "da", "view": "Taxes", "vs": compared})
+    app.run()
+    assert not app.exception
+    assert app.multiselect(key="vs").value == ["461", "751"]
+    assert list(app.query_params["vs"]) == compared
+    app.multiselect(key="vs").set_value([]).run()
+    assert "vs" not in app.query_params
