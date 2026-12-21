@@ -186,7 +186,8 @@ def test_every_score_says_what_it_is_out_of():
     cards = {m.label: m for m in app.metric}
     for label in ("SDG index", "Highest goal", "Lowest goal"):
         assert re.fullmatch(r"\d+ of 100", cards[label].value), (label, cards[label].value)
-    assert re.search(r"Typical municipality: \d+ of 100\. Place \d+ to \d+ of \d+, scores within 2 points", cards["SDG index"].delta)
+    assert re.fullmatch(r"Place \d+ to \d+ of \d+", cards["SDG index"].delta)
+    assert re.search(r"Typical municipality: \d+ of 100\. Scores within 2 points", cards["SDG index"].help)
     page = text(app)
     assert "Score for each goal, out of 100" in page
     assert "Score, out of 100" in page  # the column of the table behind a score
@@ -214,3 +215,32 @@ def test_a_rank_band_holds_every_place_the_scores_within_two_points_could_take()
     assert sdg_view.rank_band(scores, 90.0) == (1, 1)
     assert sdg_view.rank_band(scores, 60.0) == (6, 6)
     assert sdg_view.near_middle(scores) == 3  # the median is 78.75: 80, 79 and 78.5 are within 2
+
+
+def test_every_line_style_a_compared_area_can_get_is_drawn_on_the_radar():
+    """The second and third compared areas are "longdash" and "longdashdot"; the radar knew neither and the
+    page stopped with a KeyError as soon as two areas were compared (live, 21 December 2026)."""
+    import theme
+    styles = {"solid", "dot", "dashdot"} | {dash for _, dash, _ in theme.COMPARED}
+    assert styles <= set(radar.DASHES), styles - set(radar.DASHES)
+
+
+def test_the_goals_radar_draws_with_every_compared_area():
+    app = open_app("sdg")
+    app.selectbox(key="area").set_value("101").run()  # Copenhagen
+    app.multiselect(key="vs").set_value(["751", "461", "851"][: theme_max()]).run()
+    assert not app.exception
+    assert any("Chart of Copenhagen" in m.value and "Aalborg" in m.value for m in app.markdown)
+
+
+def theme_max() -> int:
+    import theme
+    return theme.MAX_COMPARED
+
+
+def test_the_index_card_gives_the_band_of_places_in_a_short_line():
+    """The card's line wrapped to four lines inside its rounded label; the detail is in the help and the note."""
+    app = open_app("sdg")
+    card = next(m for m in app.metric if m.label == "SDG index")
+    assert re.fullmatch(r"Place \d+ to \d+ of \d+", card.delta or ""), card.delta
+    assert "counted as equal" in (card.help or "") and "Typical municipality" in (card.help or "")

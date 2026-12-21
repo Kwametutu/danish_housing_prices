@@ -44,7 +44,9 @@ class Spoke(NamedTuple):
     note: str  # what hovering the icon says
 
 
-DASHES = {"solid": "", "dash": "9 6", "dot": "2.5 5", "dashdot": "9 5 2.5 5"}
+# Every style theme.COMPARED and area_profile.compared_lines hand out; a missing one stopped the page.
+DASHES = {"solid": "", "dash": "9 6", "dot": "2.5 5", "dashdot": "9 5 2.5 5", "longdash": "18 6",
+          "longdashdot": "18 5 2.5 5"}
 MARKERS = ("circle", "square", "diamond", "triangle", "cross")
 FILL = 0.16  # how much of a shape's colour shows inside it
 
