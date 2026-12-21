@@ -537,6 +537,50 @@ def spark(years: list[int], values: list[float], colour: str, label: str) -> str
             f'<svg viewBox="0 0 100 24" preserveAspectRatio="none">{lines}</svg>{end}</div>')
 
 
+MISSING = "—"  # what a table writes where a figure is not published (a phone's table writes the same)
+
+# A desktop table is a canvas: it cannot wrap a word, so a column is as wide as its longest cell or it cuts the cell.
+CHAR_PX = 7        # one character of the grid's 14 px type
+CELL_PAD = 16      # the cell's own padding, and room for the sort arrow
+HEAD_CHARS = 12    # a figure column's heading longer than this is cut with an ellipsis rather than widening it
+TEXT_CHARS = 60    # likewise a text cell: a name wider than this ends in an ellipsis
+LABEL_CHARS = 14   # a text column after the first (a section's name) is held to this, so the row's name keeps its room
+GRID_BUDGET = 860  # the width a table has in the page on a 1024 px screen (864 px), in pixels; wider screens leave a margin
+BAR_PX = 90        # a column drawn as a bar needs no more than its heading
+MEASURE_MIN = 200  # a row's name is never squeezed below this, whatever the other columns ask for
+
+
+def content_widths(frame: pd.DataFrame, formats: dict[str, str] | None = None, links: tuple[str, ...] = (),
+                   bars: tuple[str, ...] = ()) -> dict[str, int]:
+    """Pixels each column needs for its longest cell, so a table of many columns shows all of them.
+
+    A figure is never cut: its column takes the width of its longest drawn figure and of its heading (a long
+    heading counts for ``HEAD_CHARS`` and ends in an ellipsis). A text column is capped at ``TEXT_CHARS``;
+    a bar column is ``BAR_PX`` wide. When the sum passes ``GRID_BUDGET`` the widest text columns give way, level with
+    each other, the row's name (the first) down to ``MEASURE_MIN`` and the others down to ``LABEL_CHARS`` characters.
+    """
+    formats = formats or {}
+    texts = list(frame.select_dtypes(exclude="number").columns)
+    widths = {}
+    for column in frame.columns:
+        if column in bars:
+            widths[column] = BAR_PX
+            continue
+        cells = [len(html.unescape(_phone_cell(v, column, formats, links))) for v in frame[column]]
+        chars = min(max(cells, default=0), TEXT_CHARS) if column in texts else max(cells, default=0)
+        head = min(len(str(column)), TEXT_CHARS if column in texts else HEAD_CHARS)
+        widths[column] = max(chars, head) * CHAR_PX + CELL_PAD
+    first = frame.columns[0]
+    floors = {c: MEASURE_MIN if c == first else LABEL_CHARS * CHAR_PX + CELL_PAD for c in texts}
+    # The widest text column gives up a pixel at a time, so that the long ones end up level with each other.
+    while sum(widths.values()) > GRID_BUDGET:
+        room = [c for c in texts if widths[c] > floors[c]]
+        if not room:
+            break
+        widths[max(room, key=widths.get)] -= 1
+    return widths
+
+
 def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: dict[int, str] | None = None,
           bars: dict[str, tuple[float, float]] | None = None, height: int | None = None,
           select: tuple[str, object] | None = None, links: tuple[str, ...] = (), fit: bool = False):
@@ -566,6 +610,8 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
     if device.phone():
         return phone_table(frame, formats, shade=shade, bars=bars, height=height, links=links)
     config = {}
+    # Five columns or more: each takes the width of its longest cell, so none is cut off at the edge.
+    sized = content_widths(frame, formats, links, tuple(bars or ())) if len(frame.columns) >= 5 and not fit else {}
     for place, column in enumerate(frame.columns):
         pin = place == 0  # the row's name stays in view when the table scrolls sideways
         width = "small" if len(str(column)) <= 12 else "medium"
@@ -586,8 +632,10 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
                 column, width="large" if longest > 26 else "medium", pinned=pin)
         if fit:
             config[column]["width"] = None
+        elif column in sized:
+            config[column]["width"] = sized[column]
     if any(pd.api.types.is_numeric_dtype(frame[c]) and frame[c].isna().any() for c in frame.columns):
-        st.caption(t("A blank cell means no figure is published."))
+        st.caption(t("A dash means no figure is published."))
     shown = frame
     if shade:
         tint = {"area": "rgba(37,125,224,.16)", "other": "rgba(244,114,48,.16)"}
@@ -595,8 +643,9 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
         shown = frame.style.apply(
             lambda row: [f"background-color: {tint[positions[row.name]]}" if row.name in positions else ""] * len(row),
             axis=1)
+    # The grid writes a missing figure as a grey "None" unless it is told what to write.
     return st.dataframe(
-        shown, hide_index=True, column_config=config, width="stretch",
+        shown, hide_index=True, column_config=config, width="stretch", placeholder=MISSING,
         height=height or min(38 + 35 * len(frame), 38 + 35 * 18),
         **({"key": select[0], "on_select": select[1], "selection_mode": "single-row"} if select else {}))
 
@@ -616,11 +665,11 @@ def phone_units(longest_word: int) -> int:
 def _phone_cell(value, column: str, formats: dict[str, str], links: tuple[str, ...]) -> str:
     """One cell of a phone table: a figure in the reader's separators, a link read "Open", or text."""
     if value is None or (not isinstance(value, str) and pd.isna(value)):
-        return "—"
+        return MISSING
     if column in links:
         link = str(value)
         return (f'<a href="{html.escape(link)}" target="_blank" rel="noopener">{html.escape(t("Open"))}</a>'
-                if link.startswith(("http://", "https://")) else "—")
+                if link.startswith(("http://", "https://")) else MISSING)
     if isinstance(value, (pd.Timestamp, dt.date)):
         return html.escape(i18n.day(value.date() if isinstance(value, pd.Timestamp) else value))
     if isinstance(value, (int, float, np.integer, np.floating)) and not isinstance(value, bool):
@@ -679,7 +728,7 @@ def phone_table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, s
                     f'<tbody>{"".join(rows)}</tbody></table></div>', unsafe_allow_html=True)
 
     if any(pd.api.types.is_numeric_dtype(frame[c]) and frame[c].isna().any() for c in frame.columns):
-        st.caption(t("A blank cell means no figure is published."))
+        st.caption(t("A dash means no figure is published."))
     draw(sets[0])
     if len(sets) > 1:
         with st.popover(t("More columns"), width="stretch"):
@@ -709,7 +758,7 @@ def _number(value) -> str:
     """A figure for a table: whole numbers whole, otherwise at most two decimals."""
     if isinstance(value, (int, float, np.integer, np.floating)) and not pd.isna(value):
         return i18n.localise(f"{value:,.2f}".rstrip("0").rstrip("."))
-    return "—" if value is None or (not isinstance(value, str) and pd.isna(value)) else str(value)
+    return MISSING if value is None or (not isinstance(value, str) and pd.isna(value)) else str(value)
 
 
 def figure_table(figure: go.Figure) -> pd.DataFrame | None:
@@ -775,7 +824,7 @@ def _table_under(found: pd.DataFrame) -> None:
         if device.phone():
             phone_table(found, height=320)
         else:
-            st.dataframe(found, hide_index=True, height=min(38 + 35 * len(found), 320))
+            st.dataframe(found, hide_index=True, height=min(38 + 35 * len(found), 320), placeholder=MISSING)
 
 
 def chart_table(found: pd.DataFrame) -> None:

@@ -196,7 +196,7 @@ def draw(data, pick) -> None:
                           height=420)
     else:
         st.dataframe(
-            shown, hide_index=True, height=420,
+            shown, hide_index=True, height=420, placeholder=theme.MISSING,
             column_config={
                 headings["Land tax"]: st.column_config.NumberColumn(format="%g", help=t("Per 1,000")),
                 headings["Land tax, change"]: st.column_config.NumberColumn(
