@@ -545,19 +545,45 @@ CELL_PAD = 16      # the cell's own padding, and room for the sort arrow
 HEAD_CHARS = 12    # a figure column's heading longer than this is cut with an ellipsis rather than widening it
 TEXT_CHARS = 60    # likewise a text cell: a name wider than this ends in an ellipsis
 LABEL_CHARS = 14   # a text column after the first (a section's name) is held to this, so the row's name keeps its room
-GRID_BUDGET = 860  # the width a table has in the page on a 1024 px screen (864 px), in pixels; wider screens leave a margin
+GRID_BUDGET = 850  # the width a table has in the page on a 1024 px screen (864 px), less the grid's own scrollbar when it scrolls; wider screens leave a margin
 BAR_PX = 90        # a column drawn as a bar needs no more than its heading
 MEASURE_MIN = 200  # a row's name is never squeezed below this, whatever the other columns ask for
+# The grid cannot wrap a cell in a row of the usual height, so a long name was cut at the column's edge
+# ("Population change in five years, 9"). A row taller than 4rem lets the grid wrap: three lines of 14 px type.
+WRAP_ROW = 66
+WRAP_LINES = 3
+WRAP_LABEL_CHARS = 10  # while the rows wrap, a section's name may go down to this and wrap too
+
+
+def wrapped_lines(text: str, width: int) -> int:
+    """Lines a cell of ``width`` pixels needs for ``text`` when the grid wraps it at spaces."""
+    per = max(1, (width - CELL_PAD) // CHAR_PX)
+    lines, used = 1, 0
+    for word in str(text).split():
+        if used and used + 1 + len(word) > per:
+            lines, used = lines + 1, len(word)
+        else:
+            used += (1 if used else 0) + len(word)
+    return lines
+
+
+def needs_wrap(frame: pd.DataFrame, widths: dict[str, int]) -> bool:
+    """Whether a text cell is wider than its column, so that one line would cut it."""
+    texts = frame.select_dtypes(exclude="number").columns
+    return any(column in widths and wrapped_lines(value, widths[column]) > 1
+               for column in texts for value in frame[column].dropna())
 
 
 def content_widths(frame: pd.DataFrame, formats: dict[str, str] | None = None, links: tuple[str, ...] = (),
-                   bars: tuple[str, ...] = ()) -> dict[str, int]:
+                   bars: tuple[str, ...] = (), wrap: bool = False) -> dict[str, int]:
     """Pixels each column needs for its longest cell, so a table of many columns shows all of them.
 
     A figure is never cut: its column takes the width of its longest drawn figure and of its heading (a long
     heading counts for ``HEAD_CHARS`` and ends in an ellipsis). A text column is capped at ``TEXT_CHARS``;
     a bar column is ``BAR_PX`` wide. When the sum passes ``GRID_BUDGET`` the widest text columns give way, level with
     each other, the row's name (the first) down to ``MEASURE_MIN`` and the others down to ``LABEL_CHARS`` characters.
+    With ``wrap`` the rows are tall enough for ``WRAP_LINES`` lines: the other text columns give way first, down to
+    ``WRAP_LABEL_CHARS``, so that the row's name keeps the most room.
     """
     formats = formats or {}
     texts = list(frame.select_dtypes(exclude="number").columns)
@@ -571,10 +597,14 @@ def content_widths(frame: pd.DataFrame, formats: dict[str, str] | None = None, l
         head = min(len(str(column)), TEXT_CHARS if column in texts else HEAD_CHARS)
         widths[column] = max(chars, head) * CHAR_PX + CELL_PAD
     first = frame.columns[0]
-    floors = {c: MEASURE_MIN if c == first else LABEL_CHARS * CHAR_PX + CELL_PAD for c in texts}
-    # The widest text column gives up a pixel at a time, so that the long ones end up level with each other.
+    label = (WRAP_LABEL_CHARS if wrap else LABEL_CHARS) * CHAR_PX + CELL_PAD
+    floors = {c: MEASURE_MIN if c == first else label for c in texts}
+    # The widest text column gives up a pixel at a time, so that the long ones end up level with each other;
+    # while the rows wrap, the row's name gives way only once the others are at their floor.
     while sum(widths.values()) > GRID_BUDGET:
         room = [c for c in texts if widths[c] > floors[c]]
+        if wrap and any(c != first for c in room):
+            room = [c for c in room if c != first]
         if not room:
             break
         widths[max(room, key=widths.get)] -= 1
@@ -612,6 +642,12 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
     config = {}
     # Five columns or more: each takes the width of its longest cell, so none is cut off at the edge.
     sized = content_widths(frame, formats, links, tuple(bars or ())) if len(frame.columns) >= 5 and not fit else {}
+    wrap = bool(sized) and needs_wrap(frame, sized)
+    if wrap:
+        sized = content_widths(frame, formats, links, tuple(bars or ()), wrap=True)
+    row = WRAP_ROW if wrap else 35
+    if wrap and height:  # callers give a height for rows of 35 px; keep the same number of rows in view
+        height = 38 + row * max(1, round((height - 38) / 35))
     for place, column in enumerate(frame.columns):
         pin = place == 0  # the row's name stays in view when the table scrolls sideways
         width = "small" if len(str(column)) <= 12 else "medium"
@@ -646,7 +682,7 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
     # The grid writes a missing figure as a grey "None" unless it is told what to write.
     return st.dataframe(
         shown, hide_index=True, column_config=config, width="stretch", placeholder=MISSING,
-        height=height or min(38 + 35 * len(frame), 38 + 35 * 18),
+        height=height or min(38 + row * len(frame), 38 + row * 18), **({"row_height": WRAP_ROW} if wrap else {}),
         **({"key": select[0], "on_select": select[1], "selection_mode": "single-row"} if select else {}))
 
 
