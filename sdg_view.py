@@ -28,13 +28,14 @@ RULES = (
     mark("Each measure is rescaled to 0 (the worst 2.5% of municipalities) to 100 (the best level), and a "
          "municipality beyond either end scores 0 or 100."),
     mark("The best level is a science-based limit where one is set (the WHO's yearly guideline for fine "
-         "particles and nitrogen dioxide) and otherwise the average of the five best municipalities."),
+         "particles) and otherwise the average of the five best municipalities, as for nitrogen dioxide, "
+         "where every municipality is already below the WHO guideline."),
     mark("A goal's score is the plain average of its measures, and the index is the plain average of the "
          "goals, so every goal weighs the same. Nothing is estimated for a missing figure."),
     mark("A measure is used only if at least four fifths of the municipalities have a figure. "
-         "A goal is scored only if three measures remain (our rule, not the UN's). A municipality needs "
-         "four fifths of a goal's measures to get a score for that goal, and four fifths of the scored "
-         "goals to get an index."),
+         "A goal is scored only if three measures remain (our rule, not the UN's). A municipality is "
+         "scored on a goal with the measures it has, from three up (a measure withheld for a small island "
+         "does not remove the goal), and needs four fifths of the scored goals to get an index."),
 )
 ARROWS = {
     "on_track": mark("On track"), "improving": mark("Moderately improving"),
@@ -125,6 +126,71 @@ def of_100(value: float | None) -> str:
     return "—" if value is None else t("{score} of 100", score=points(value))
 
 
+BAND = 2.0  # index points: municipalities this close to each other are not told apart
+
+
+def rank_band(scores: pd.Series, mine: float, band: float = BAND) -> tuple[int, int]:
+    """The best and the worst rank a municipality could hold if every score within ``band`` points tied.
+
+    ``scores`` are the indexes of all municipalities, ``mine`` the one in question (it is among them).
+    """
+    return int((scores > mine + band).sum()) + 1, int((scores >= mine - band).sum())
+
+
+def near_middle(scores: pd.Series, band: float = BAND) -> int:
+    """How many municipalities lie within ``band`` points of the middle one."""
+    middle = float(scores.median())
+    return int(((scores - middle).abs() <= band).sum())
+
+
+def withheld(data) -> tuple[list[str], str | None]:
+    """The municipalities that lack a measure of a scored goal that the others have, and the measure."""
+    used = data.sdg_dim[data.sdg_dim.status == "used"]
+    rows = data.sdg_scores[(data.sdg_scores.level == "indicator") & data.sdg_scores.area_code.isin(data.towns)]
+    have = rows.groupby("key").area_code.apply(set)
+    full = max(len(a) for a in have) if len(have) else 0
+    short = [k for k in used.key if k in have.index and len(have[k]) < full]
+    if not short:
+        return [], None
+    key = min(short, key=lambda k: len(have[k]))
+    missing = sorted(set(data.towns) - have[key])
+    return [data.names[c] for c in missing], key
+
+
+def limits_note(data) -> str:
+    """The plain limits of the index, with every number read from the scores."""
+    used = data.sdg_dim[data.sdg_dim.status == "used"]
+    goals = scored_goals(data)
+    per_goal = used.groupby("goal").key.count()
+    index = data.sdg_scores[(data.sdg_scores.level == "index") & data.sdg_scores.area_code.isin(data.towns)].score
+    text = t("This index covers {goals} of the {possible} goals, with {low} to {high} measures each. The other "
+             "{rest} goals have too few measures that exist for every municipality and are not scored. It "
+             "compares municipalities with each other: a score of 100 means as good as the average of the five "
+             "best municipalities, not that a goal is met. Every goal weighs the same, and a goal needs at "
+             "least {minimum} measures (our rule, not the UN's).",
+             goals=len(goals), possible=len(sdg.GOALS), low=int(per_goal.min()), high=int(per_goal.max()),
+             rest=len(sdg.GOALS) - len(goals), minimum=sdg.MIN_INDICATORS)
+    text += " " + t("{near} municipalities lie within {points} index points of the middle municipality, so "
+                    "differences of a few places are not meaningful, and the page shows a band of ranks, not "
+                    "one rank. The Sustainable Development Report gives the same warning for gaps of two or "
+                    "three places.", near=near_middle(index), points=i18n.number(BAND, 0))
+    text += " " + t("Several measures are counted per resident or per area and favour municipalities with few "
+                    "residents or much open land (solar and wind capacity per resident, green land per "
+                    "resident), and offences include those committed by visitors. Goal 7 leaves out district "
+                    "heating. Wind and solar capacity count where it stands, not where it is used.")
+    names, key = withheld(data)
+    if names:
+        label = t(context.BY_KEY[key].label).lower()
+        goal = int(used.set_index("key").goal[key])
+        scores = data.sdg_scores
+        first = {n: c for c, n in data.names.items()}[names[0]]
+        health = int(((scores.area_code == first) & (scores.level == "indicator") & (scores.goal == goal)).sum())
+        text += " " + t("{names} have no published figure for {measure}, so that goal rests on {count} measures "
+                        "for them.", names=", ".join(names[:-1]) + (" " + t("and") + " " if len(names) > 1 else "") + names[-1],
+                        measure=label, count=health)
+    return text
+
+
 def cards(data, pick) -> None:
     name = data.names[pick.area]
     index = data.sdg_scores[data.sdg_scores.level == "index"].set_index("area_code")
@@ -133,16 +199,18 @@ def cards(data, pick) -> None:
                   "Pick a municipality under Area.", name=name))
         return
     mine = index.loc[pick.area]
-    rank = int((index.loc[index.index.isin(data.towns)].score > mine.score).sum()) + 1
+    low, high = rank_band(index.loc[index.index.isin(data.towns)].score, float(mine.score))
     goals = of_area(data, pick.area)
     goals = goals[goals.level == "goal"].set_index("key").score
     best, worst = goals.idxmax(), goals.idxmin()
     with st.container(key="cards_sdg"):
         st.metric(t("SDG index"), of_100(mine.score),
-                  t("Typical municipality: {typical}. Ranked {rank} of {count}", typical=of_100(typical(data, "index", "index")),
-                    rank=rank, count=int(index.index.isin(data.towns).sum())),
+                  t("Typical municipality: {typical}. Place {low} to {high} of {count}, scores within {points} points counted as equal",
+                    typical=of_100(typical(data, "index", "index")), points=i18n.number(BAND, 0),
+                    low=low, high=high, count=int(index.index.isin(data.towns).sum())),
                   delta_color="off", delta_arrow="off", border=True,
-                  help=t("The average of the goal scores. It rests on the goals shown here, not on all 17."))
+                  help=t("The average of the goal scores. It rests on the goals shown here, not on all {possible}.",
+                         possible=len(sdg.GOALS)))
         st.metric(t("Goals it rests on"), t("{goals} of {possible}", goals=int(mine.goals), possible=len(scored_goals(data))),
                   t("{indicators} measures", indicators=int(mine.indicators)), delta_color="off",
                   delta_arrow="off", border=True,
@@ -290,8 +358,10 @@ def ranked(data, pick) -> None:
     index = data.sdg_scores[(data.sdg_scores.level == "index") & data.sdg_scores.area_code.isin(data.towns)]
     index = index.sort_values("score", ascending=False)
     order = list(index.area_code)
+    scores = index.set_index("area_code").score
+    bands = [rank_band(scores, float(scores[c])) for c in order]
     table = pd.DataFrame({
-        t("Rank"): range(1, len(order) + 1),
+        t("Possible places"): [f"{a}-{b}" for a, b in bands],
         t("Municipality"): [data.names[c] for c in order],
         t("Index, out of 100"): index.score.round(0).to_numpy(),
         t("Goals"): index.goals.astype(int).to_numpy(),
@@ -320,6 +390,7 @@ def draw(data, pick) -> None:
                  "for every municipality. It compares municipalities with each other and does not say that "
                  "a goal is met."))
     cards(data, pick)
+    st.caption(limits_note(data))
     theme.section(t("Score for each goal, out of 100"), "nature", "flag")
     if pick.area in set(data.sdg_scores.area_code):
         goal_chart(data, pick)

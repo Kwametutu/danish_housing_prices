@@ -186,7 +186,31 @@ def test_every_score_says_what_it_is_out_of():
     cards = {m.label: m for m in app.metric}
     for label in ("SDG index", "Highest goal", "Lowest goal"):
         assert re.fullmatch(r"\d+ of 100", cards[label].value), (label, cards[label].value)
-    assert re.search(r"Typical municipality: \d+ of 100\. Ranked \d+ of \d+", cards["SDG index"].delta)
+    assert re.search(r"Typical municipality: \d+ of 100\. Place \d+ to \d+ of \d+, scores within 2 points", cards["SDG index"].delta)
     page = text(app)
     assert "Score for each goal, out of 100" in page
     assert "Score, out of 100" in page  # the column of the table behind a score
+
+
+def test_the_page_shows_a_band_of_places_and_never_one_rank():
+    """One exact rank ("Ranked 51 of 98") hid that 17 municipalities lie within 2 points of the middle."""
+    app = open_app("sdg")
+    shown = text(app) + "\n" + "\n".join(c.value for c in app.caption) + "\n" + "\n".join(
+        m.value + (m.delta or "") for m in app.metric)
+    assert not re.search(r"Ranked\s+\d+\s+of\s+\d+", shown)
+    assert not re.search(r"Ranked\s+\d+\s+of\s+\d+", Path(sdg_view.__file__).read_text(encoding="utf-8"))
+    assert "show a band of ranks" in shown or "shows a band of ranks" in shown
+    data = load()
+    note = sdg_view.limits_note(data)
+    dim = pd.read_csv(GOLD / "dim_sdg_indicator.csv")
+    goals = sorted(set(dim[dim.status == "used"].goal.astype(int)))
+    assert f"covers {len(goals)} of the 17 goals" in note and note in shown
+    assert "Samsø" in note and "Læsø" in note and "district heating" in note
+
+
+def test_a_rank_band_holds_every_place_the_scores_within_two_points_could_take():
+    scores = pd.Series([90.0, 80.0, 79.0, 78.5, 70.0, 60.0])
+    assert sdg_view.rank_band(scores, 79.0) == (2, 4)  # 80, 79 and 78.5 tie; 90 is clear above
+    assert sdg_view.rank_band(scores, 90.0) == (1, 1)
+    assert sdg_view.rank_band(scores, 60.0) == (6, 6)
+    assert sdg_view.near_middle(scores) == 3  # the median is 78.75: 80, 79 and 78.5 are within 2
