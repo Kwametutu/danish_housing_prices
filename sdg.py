@@ -15,7 +15,9 @@ it out for countries and for the US states:
 
 Two rules are ours, not SDSN's, and the page says so: a goal is scored only with at least three
 indicators (the owner's decision of 16 December 2026), and the index needs at least 80% of the scored
-goals. A municipality needs at least 80% of a goal's indicators, otherwise that goal is missing.
+goals. A municipality's goal is scored on the indicators that exist for it, as long as it has at least three
+of them (the same minimum as for the goal); below that the goal is missing for it. A measure that
+Statistics Denmark withholds for a small island (life expectancy) therefore does not remove the goal.
 
 Only 9 of the 17 goals have three indicators that exist for every municipality, so this is a
 partial index, shown with the goals it leaves out. ``build`` is pure; ``check`` holds its output.
@@ -32,7 +34,7 @@ from weather import Bad
 
 MIN_INDICATORS = 3  # our rule: a goal with fewer indicators is not scored
 TOLERANCE = 0.0015  # scores are rounded to 0.001, so a mean of rounded parts may differ by up to 0.001
-SHARE = (4, 5)      # 80%: of the units for an indicator, of a goal's indicators, of the scored goals
+SHARE = (4, 5)      # 80%: of the units for an indicator, of the scored goals
 LOWER_PERCENTILE = 2.5
 TOP = 5             # the average of this many best performers sets an upper bound by rule 4
 GOALS = {
@@ -69,6 +71,9 @@ class Candidate(NamedTuple):
 
 WHO = "WHO global air quality guidelines 2021, Table 0.1 (annual guideline level)"
 WHO_PAGE = "p. xvii"
+# NO2 has no fixed bound: the WHO annual guideline (10 µg per m³) lies above every municipality's modelled value
+# (2.98 to 8.35), so used as the best value it sat on the wrong side of the worst value (7.95) and scored 95 of
+# 98 municipalities 0, Copenhagen best (corrected 21 December 2026). Rule 4 (the five best) sets the bound.
 # The goal of each measure: the proposal's coverage table of 16 December 2026, with premature deaths
 # (goal 3) and young people not working or studying (goal 8) added on 18 December 2026, when the owner
 # asked for health and other missing measures to be added. The 2.5th percentile
@@ -85,7 +90,7 @@ CANDIDATES = [
     Candidate("neet", 8, "lower"),
     Candidate("nature", 11, "higher"), Candidate("pm25", 11, "lower", Bound(5, WHO, WHO_PAGE)),
     Candidate("electric_cars", 11, "higher"), Candidate("commute", 11, "lower"),
-    Candidate("no2", 11, "lower", Bound(10, WHO, WHO_PAGE)), Candidate("sealed_land", 11, "lower"),
+    Candidate("no2", 11, "lower"), Candidate("sealed_land", 11, "lower"),
     Candidate("green_per_resident", 11, "higher"),
     Candidate("forest", 15, "higher"), Candidate("natura", 15, "higher"),
     Candidate("preserved", 15, "higher"), Candidate("protected_nature", 15, "higher"),
@@ -196,6 +201,9 @@ def build(areas: pd.DataFrame, municipalities: set[str],
         values = wide[key]
         upper = upper_bound(values, c.better, c.fixed.value if c.fixed else None)
         lower = lower_bound(values, c.better)
+        if (upper > lower) != (c.better == "higher"):
+            raise Bad(f"sdg: {key}: the best bound {upper} is on the wrong side of the worst bound {lower} "
+                      f"for a measure where {c.better} is better")
         scored[key] = rescale(values, upper, lower)
         dim.loc[position, ["upper_bound", "upper_rule", "upper_source", "lower_bound", "lower_rule"]] = [
             upper, 3 if c.fixed else 4,
@@ -215,7 +223,7 @@ def build(areas: pd.DataFrame, municipalities: set[str],
         members = dim[(dim.status == "used") & (dim.goal == goal)].key.tolist()
         have = scores[members].notna().sum(axis=1)
         mean = scores[members].mean(axis=1)
-        ok = have >= needed(len(members))
+        ok = have >= MIN_INDICATORS
         goal_scores[goal] = mean.where(ok)
         counts[goal] = have.where(ok)
         found = mean[ok]
@@ -254,6 +262,9 @@ def check(dim: pd.DataFrame, fact: pd.DataFrame, municipalities: set[str]) -> No
     """Raise ``Bad`` unless the scores obey the rules they were made by."""
     wanted = needed(len(municipalities))
     used = dim[dim.status == "used"]
+    wrong = used[(used.upper_bound > used.lower_bound) != (used.better == "higher")]
+    if len(wrong):
+        raise Bad(f"sdg: {wrong.key.iloc[0]} has its best bound on the wrong side of its worst bound")
     few = used[used["n_values"] < wanted]
     if len(few):
         raise Bad(f"sdg: {few.key.iloc[0]} has {few['n_values'].iloc[0]} values; at least {wanted} are needed")
@@ -265,8 +276,6 @@ def check(dim: pd.DataFrame, fact: pd.DataFrame, municipalities: set[str]) -> No
                      | (goal_rows.goal.map(in_goal).fillna(0) < MIN_INDICATORS)]
     if len(thin):
         raise Bad(f"sdg: goal {thin.key.iloc[0]} is scored with fewer than three indicators")
-    if (goal_rows.coverage < SHARE[0] / SHARE[1] - 1e-9).any():
-        raise Bad("sdg: a goal is scored for a municipality that has under 80% of its indicators")
     pieces = fact[fact.level == "indicator"].groupby(["area_code", "goal"]).score.agg(["mean", "count"])
     both = goal_rows.set_index(["area_code", "goal"]).join(pieces)
     if (both.indicators != both["count"]).any() or ((both.score - both["mean"]).abs() > TOLERANCE).any():

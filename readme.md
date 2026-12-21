@@ -458,15 +458,18 @@ to the states of one country.
 
 - Each measure is rescaled between a lower and an upper bound to 0-100, and a value beyond a bound
   scores 0 or 100.
-- The upper bound is a science-based limit where one is set (the WHO's yearly guideline levels for
-  PM2.5 and nitrogen dioxide, *WHO global air quality guidelines 2021*, table of annual guideline
-  levels, printed page xvii) and otherwise the average of the five best municipalities (SDSN's
-  rule 4). The lower bound is the 2.5th percentile at the worse end.
+- The upper bound is a science-based limit where one is set (the WHO's yearly guideline level for
+  PM2.5, *WHO global air quality guidelines 2021*, table of annual guideline levels, printed page
+  xvii) and otherwise the average of the five best municipalities (SDSN's rule 4). Nitrogen dioxide
+  uses rule 4 as well: every municipality's modelled value (2.98-8.35 µg per m³) is below the WHO
+  guideline of 10, which as the best level would lie on the wrong side of the worst level (corrected
+  21 December 2026; `sdg.build` now refuses bounds in the wrong order). The lower bound is the 2.5th percentile at the worse end.
 - A goal's score is the plain average of its measures, and the index the plain average of the scored
   goals: every goal weighs the same. Nothing is estimated for a missing figure.
 - Ours, not SDSN's: a measure needs a figure for at least four fifths of the municipalities, a goal
-  is scored only with at least three measures, a municipality needs four fifths of a goal's measures
-  for that goal and four fifths of the scored goals for an index, and a measure counts under one goal.
+  is scored only with at least three measures, a municipality is scored on a goal with the measures it has,
+  from three up (so a measure withheld for a small island, such as life expectancy, does not remove the
+  goal), it needs four fifths of the scored goals for an index, and a measure counts under one goal.
 - Goals scored: 1, 3, 4, 5, 7, 8, 11, 15 and 16. Goals 9, 13 and 14 each have one measure that exists for
   every municipality (gigabit broadband, the 2150 sea-flood share and bathing water), so they are not
   scored. Goals 2, 6, 10, 12 and 17 have none. Goal 13 would rest on

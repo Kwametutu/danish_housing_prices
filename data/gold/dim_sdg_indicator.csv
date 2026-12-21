@@ -20,7 +20,7 @@ nature,11,higher,used,,98,57.4208,4.0,the average of the five best municipalitie
 pm25,11,lower,used,,98,5.0,3.0,"WHO global air quality guidelines 2021, Table 0.1 (annual guideline level), p. xvii",7.3906,"2.5th percentile of the municipalities, at the worse end"
 electric_cars,11,higher,used,,98,21.5534,4.0,the average of the five best municipalities (SDSN rule 4),8.159,"2.5th percentile of the municipalities, at the worse end"
 commute,11,lower,used,,98,12.88,4.0,the average of the five best municipalities (SDSN rule 4),32.79,"2.5th percentile of the municipalities, at the worse end"
-no2,11,lower,used,,98,10.0,3.0,"WHO global air quality guidelines 2021, Table 0.1 (annual guideline level), p. xvii",7.9519,"2.5th percentile of the municipalities, at the worse end"
+no2,11,lower,used,,98,3.0672,4.0,the average of the five best municipalities (SDSN rule 4),7.9519,"2.5th percentile of the municipalities, at the worse end"
 sealed_land,11,lower,used,,98,9.3016,4.0,the average of the five best municipalities (SDSN rule 4),82.9372,"2.5th percentile of the municipalities, at the worse end"
 green_per_resident,11,higher,used,,98,16822.04,4.0,the average of the five best municipalities (SDSN rule 4),32.625,"2.5th percentile of the municipalities, at the worse end"
 forest,15,higher,used,,98,25.859,4.0,the average of the five best municipalities (SDSN rule 4),2.8115,"2.5th percentile of the municipalities, at the worse end"
