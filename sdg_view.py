@@ -205,12 +205,12 @@ def cards(data, pick) -> None:
     best, worst = goals.idxmax(), goals.idxmin()
     with st.container(key="cards_sdg"):
         st.metric(t("SDG index"), of_100(mine.score),
-                  t("Typical municipality: {typical}. Place {low} to {high} of {count}, scores within {points} points counted as equal",
-                    typical=of_100(typical(data, "index", "index")), points=i18n.number(BAND, 0),
-                    low=low, high=high, count=int(index.index.isin(data.towns).sum())),
+                  t("Place {low} to {high} of {count}", low=low, high=high, count=int(index.index.isin(data.towns).sum())),
                   delta_color="off", delta_arrow="off", border=True,
                   help=t("The average of the goal scores. It rests on the goals shown here, not on all {possible}.",
-                         possible=len(sdg.GOALS)))
+                         possible=len(sdg.GOALS)) + " " + t(
+                      "Typical municipality: {typical}. Scores within {points} points are counted as equal, so the "
+                      "place is a band.", typical=of_100(typical(data, "index", "index")), points=i18n.number(BAND, 0)))
         st.metric(t("Goals it rests on"), t("{goals} of {possible}", goals=int(mine.goals), possible=len(scored_goals(data))),
                   t("{indicators} measures", indicators=int(mine.indicators)), delta_color="off",
                   delta_arrow="off", border=True,
