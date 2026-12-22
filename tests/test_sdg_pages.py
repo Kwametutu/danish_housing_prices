@@ -244,3 +244,10 @@ def test_the_index_card_gives_the_band_of_places_in_a_short_line():
     card = next(m for m in app.metric if m.label == "SDG index")
     assert re.fullmatch(r"Place \d+ to \d+ of \d+", card.delta or ""), card.delta
     assert "counted as equal" in (card.help or "") and "Typical municipality" in (card.help or "")
+
+
+def test_the_radar_picture_stays_inside_its_block():
+    """Streamlit pulls every markdown block up by 1rem to swallow a paragraph's trailing space; the radar ends in a
+    picture, so its bottom icons (goals 7 and 8) overhung the block by 16 px until the picture took the 1rem back."""
+    source = (Path(__file__).resolve().parents[1] / "radar.py").read_text()
+    assert "margin:0 auto 1rem" in source
