@@ -450,7 +450,7 @@
  "Know your limit before you bid. Lenders normally want {share}% of the price from you.": "Kend din grænse, før du byder. Långivere vil normalt have {share} % af prisen fra dig selv.",
  "Lakes": "Søer",
  "Lakes, %": "Søer, %",
- "Land covered by roads and buildings": "Areal med veje og bebyggelse",
+ "Built-up land and roads": "Bebygget areal og veje",
  "Land in Natura 2000 areas": "Areal i Natura 2000-områder",
  "Land in Natura 2000 areas, %": "Areal i Natura 2000-områder, %",
  "Land in the 2150 flood zone": "Areal i oversvømmelseszone 2150",
@@ -669,7 +669,7 @@
  "Retiring": "Pensionister",
  "Road injuries and deaths": "Dræbte og tilskadekomne i trafikken",
  "Road injuries and deaths per 1,000 residents": "Dræbte og tilskadekomne i trafikken pr. 1.000 indbyggere",
- "Roads, railways, airports, built-up land and commercial land as a share of the municipality's area, from the land-cover map. Less sealed land means more soil that can take rain and carry plants.": "Veje, jernbaner, lufthavne, bebygget areal og erhvervsareal som andel af kommunens areal, fra arealanvendelseskortet. Mindre befæstet areal betyder mere jord, der kan optage regn og bære planter.",
+ "Roads, railways, airports and built-up land (homes with their gardens, and commercial land) as a share of the municipality's area, from the land-cover map. Gardens count as built-up, so not all of it is sealed; less of it means more soil that can take rain.": "Veje, jernbaner, lufthavne og bebygget areal (boliger med deres haver og erhvervsarealer) som andel af kommunens areal, fra arealdækkekortet. Haver regnes som bebygget, så ikke alt er befæstet; jo mindre, jo mere jord der kan tage regnvand.",
  "Row houses, linked and semi-detached houses as a share of all homes.": "Række-, kæde- og dobbelthuse som andel af alle boliger.",
  "Rural municipalities": "Landkommuner",
  "S-tog and local": "S-tog og lokalbaner",
@@ -740,6 +740,7 @@
  "Stations in {name}": "Stationer i {name}",
  "Stations per 100,000 residents": "Stationer pr. 100.000 indbyggere",
  "Stations per 100,000 residents, darkest = this or more": "Stationer pr. 100.000 indbyggere, mørkest = dette tal eller flere",
+ "Stations per 100,000 residents, palest = this or more": "Stationer pr. 100.000 indbyggere, lysest = dette tal eller flere",
  "Statistics Denmark": "Danmarks Statistik",
  "Statistics Denmark publishes no figures for individual municipalities, so this is {area}, which includes {name}.": "Danmarks Statistik offentliggør ikke tal for de enkelte kommuner, så dette er {area}, som omfatter {name}.",
  "Statistics Denmark publishes no figures for {kind} in {name}.": "Danmarks Statistik offentliggør ikke tal for {kind} i {name}.",
@@ -965,7 +966,7 @@
  "{kind} in {name} sold for DKK {now:,.0f} per m², {change:.1f}% more than a year earlier": "{kind} i {name} blev solgt for {now:,.0f} kr. pr. m², {change:.1f} % mere end et år før",
  "{kind} in {name}, {quarter}": "{kind} i {name}, {quarter}",
  "{more} of {count} have more": "{more} af {count} har mere",
- "{name} has **{count}** stations, number {rank} of the {total} municipalities, and **{change}** where one can change between kinds of train.": "{name} har **{count}** stationer (nummer {rank} af {total} kommuner) og **{change}** steder, hvor man kan skifte mellem togtyper.",
+ "{more} of {count} have more, on the state's draft map": "{more} af {count} har mere på statens udkast til kort",
  "{name} has no index: it is calculated for municipalities with enough figures. Pick a municipality under Area.": "{name} har intet indeks: det beregnes for kommuner med nok tal. Vælg en kommune under Område.",
  "{name} has no railway, metro or light-rail station in the map data. Buses are not included, and a station in the next municipality may be close.": "{name} har ingen jernbane-, metro- eller letbanestation i kortdataene. Busser er ikke med, og en station i nabokommunen kan ligge tæt på.",
  "{name} is in the same area, so there is nothing to compare here. The figures above compare the two.": "{name} ligger i samme område, så der er intet at sammenligne her. Tallene ovenfor sammenligner de to.",
@@ -1199,5 +1200,6 @@
  "Kind of municipality (Statistics Denmark)": "Kommunegruppe (Danmarks Statistik)",
  "Kind": "Gruppe",
  "The matches, from capital to rural municipalities": "De kommuner, der passer, fra hovedstadskommuner til landkommuner",
- "**{name}** is one of Statistics Denmark's {kind}.": "**{name}** er en af Danmarks Statistiks {kind}."
+ "**{name}** is one of Statistics Denmark's {kind}.": "**{name}** er en af Danmarks Statistiks {kind}.",
+ "{name} has **{count}** stations, number {rank} of the {total} municipalities. **{change}** of them serve more than one kind of train, so one can change there.": "{name} har **{count}** stationer, nummer {rank} af {total} kommuner. **{change}** af dem betjenes af mere end én togtype, så man kan skifte der."
 }

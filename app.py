@@ -179,9 +179,18 @@ if shown:
         earlier = {views.earlier_option(data, code): code for code in data.codes}
         earlier |= {views.bare_option(data, code): code for code in data.codes}
         asked = st.query_params.get("area")
+
+        def _linked(label: str) -> str | None:
+            """The area a link names: by a label of any era, else by the number after its last "·", so a
+            renamed municipality (Århus became Aarhus, 22 Dec 2026) keeps the links shared before."""
+            if label in earlier:
+                return earlier[label]
+            code = str(label).rsplit("·", 1)[-1].strip()
+            return code if code in data.codes else None
+
         if "area" not in st.session_state and asked not in known:
             st.query_params.pop("area", None)  # an old link keeps its area; a mistyped one does not
-            st.session_state["area"] = earlier.get(asked, DEFAULTS["area"])
+            st.session_state["area"] = _linked(asked) or DEFAULTS["area"]
         placed = views.place_entries(data)
 
         def _open_place() -> None:
@@ -222,7 +231,7 @@ if shown:
         if "vs" not in st.session_state and any(a not in known for a in asked):
             # An old link names the area its own way, or holds one area where there are now up to three.
             st.query_params.pop("vs", None)
-            st.session_state["vs"] = [earlier[a] for a in asked if a in earlier][: theme.MAX_COMPARED]
+            st.session_state["vs"] = [c for c in map(_linked, asked) if c][: theme.MAX_COMPARED]
         held = st.session_state.get("vs")
         held = [] if held is None else [held] if isinstance(held, str) else list(held)
         if "vs" in st.session_state:

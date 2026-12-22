@@ -19,7 +19,8 @@ PROPERTY_TYPES = housing.PROPERTY_TYPES
 PROVINCE_GROUPS = {code: group for code, (group, _) in housing.PROVINCES.items()}
 KEY = ["area_code", "property_code", "year", "quarter"]
 # The English price tables translate two place names that nobody translates.
-OWN_NAMES = {"430": "Faaborg-Midtfyn", "480": "Nordfyns"}
+OWN_NAMES = {"430": "Faaborg-Midtfyn", "480": "Nordfyns",
+             "751": "Aarhus"}  # the official name since 2011, as Statistics Denmark writes it; the price file still says Århus
 _STATEMENT = re.compile(r'((?:"[^"]*"|[^;"])+);')
 _ITEM = re.compile(r'"([^"]*)"|(,)')
 

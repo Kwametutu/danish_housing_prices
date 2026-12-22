@@ -73,11 +73,18 @@ def outlines(version: int) -> dict:
 
 
 def counts(stations: pd.DataFrame, towns: list[str]) -> pd.DataFrame:
-    """Stations of each kind in each municipality; a municipality without any has zeros."""
+    """Stations served by each kind of train in each municipality, the stations themselves and the places to
+    change; a municipality without any has zeros.
+
+    The map data hold one row for each kind of train at a station, so København H is three rows (railway,
+    S-tog, metro). A station is counted once, by its name within the municipality, and so is a place to change
+    (22 Dec 2026: the film showed Copenhagen with 66 stations and 22 places to change; it has 53 and 9).
+    """
     table = stations.groupby(["area", "mode"]).size().unstack(fill_value=0).reindex(columns=list(MODES), fill_value=0)
     table = table.reindex(towns, fill_value=0)
-    table["stations"] = table.sum(axis=1)
-    table["change"] = stations[stations.change].groupby("area").size().reindex(towns, fill_value=0)
+    table["stations"] = stations.drop_duplicates(["area", "name"]).groupby("area").size().reindex(towns, fill_value=0)
+    table["change"] = (stations[stations.change].drop_duplicates(["area", "name"]).groupby("area").size()
+                       .reindex(towns, fill_value=0))
     return table
 
 
@@ -130,7 +137,9 @@ def _map(data, held: dict, counted: pd.DataFrame, pick, zoomed: bool, shade: str
             marker={"opacity": 0.55, "line": {"width": 0.4, "color": palette["line"]}},
             text=[data.names[c] for c in known.index], customdata=known,
             hovertemplate=t("%{{text}}<br>%{{customdata:.1f}} stations per 100,000 residents<extra></extra>"),
-            colorbar=theme.legend_bar(t("Stations per 100,000 residents, darkest = this or more"), values=shown),
+            # the ramp runs to its palest step in dark mode, so the top end is named by what it looks like
+            colorbar=theme.legend_bar(t("Stations per 100,000 residents, palest = this or more") if dark else
+                                      t("Stations per 100,000 residents, darkest = this or more"), values=shown),
             **theme.scale_range(shown)))
 
     # 2. Lines: a casing in the background colour first, then the line, widest for the metro.
@@ -245,8 +254,8 @@ def draw(data, pick) -> None:
                 (t("Light rail and tram"), mine["light"]))):
             slot.metric(label, int(value))
         if mine.stations:
-            st.markdown(t("{name} has **{count}** stations, number {rank} of the {total} municipalities, and "
-                          "**{change}** where one can change between kinds of train.",
+            st.markdown(t("{name} has **{count}** stations, number {rank} of the {total} municipalities. "
+                          "**{change}** of them serve more than one kind of train, so one can change there.",
                           name=name, count=int(mine.stations), rank=rank, total=len(counted),
                           change=int(mine.change)))
         else:

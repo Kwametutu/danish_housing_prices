@@ -36,8 +36,9 @@ def test_the_counts_add_up_and_a_municipality_without_a_station_is_a_zero():
     data = load()
     counted = transport.counts(held()["stations"], data.towns)
     assert list(counted.index) == data.towns
-    assert (counted[list(transport.MODES)].sum(axis=1) == counted.stations).all()
-    assert counted.stations.sum() == len(held()["stations"])
+    # a station served by several kinds of train is one station, counted once under each kind (22 Dec 2026)
+    assert (counted[list(transport.MODES)].sum(axis=1) >= counted.stations).all()
+    assert counted.stations.sum() == len(held()["stations"].drop_duplicates(["area", "name"]))
     assert (counted.change <= counted.stations).all() and counted.loc["400", "stations"] == 0
 
 
@@ -46,10 +47,10 @@ def test_the_page_draws_a_map_a_sortable_table_and_the_chosen_municipality_in_wo
     app.selectbox(key="area").set_value("751").run()
     go(app, "transport")
     assert not app.exception
-    assert any("Århus" in m.value and "stations" in m.value for m in app.markdown)
+    assert any("Aarhus" in m.value and "stations" in m.value for m in app.markdown)
     frame = max(app.dataframe, key=lambda d: len(d.value)).value
-    # Århus's part of the country first; numbers stay numbers, so a click sorts them
-    assert "Århus" in set(frame["Municipality"]) and 5 < len(frame) < 30
+    # Aarhus's part of the country first; numbers stay numbers, so a click sorts them
+    assert "Aarhus" in set(frame["Municipality"]) and 5 < len(frame) < 30
     assert frame.select_dtypes("number").shape[1] >= 5
     app.session_state["listed_held"] = []
     app.run()
