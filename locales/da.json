@@ -209,7 +209,7 @@
  "Click a column heading to sort. The areas you chose are shaded.": "Klik på en kolonneoverskrift for at sortere. De valgte områder er farvet.",
  "Click a column heading to sort. The chosen area is shaded. Gold rings on the map mark stations within about 400 m of a station of another kind.": "Klik på en kolonneoverskrift for at sortere. Det valgte område er farvet. Gyldne ringe på kortet viser stationer inden for cirka 400 m fra en station af en anden slags.",
  "Click a heading to sort, for example by where {name} stands. Rank: 1 = highest, among the municipalities with a figure. Higher than: the share of municipalities that are lower, shown as a bar.": "Klik på en overskrift for at sortere, for eksempel efter hvor {name} ligger. Placering: 1 = højest blandt de kommuner, der har et tal. Højere end: andelen af kommuner, der ligger lavere, vist som en bjælke.",
- "Click a municipality to choose it; it then has a dark outline. Grey: left out by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies.": "Klik på en kommune for at vælge den; den får så en mørk kant. Grå: sorteret fra af et filter eller uden tal. Bornholm er tegnet tættere på resten af landet, end den ligger.",
+ "Click a municipality to choose it; it then has an orange outline. Grey: left out by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies.": "Klik på en kommune for at vælge den; den får så en orange kant. Grå: sorteret fra af et filter eller uden tal. Bornholm er tegnet tættere på resten af landet, end den ligger.",
  "Climate action": "Klimaindsats",
  "Climate ahead": "Fremtidens klima",
  "Climate and nature": "Klima og natur",
@@ -1201,5 +1201,6 @@
  "Kind": "Gruppe",
  "The matches, from capital to rural municipalities": "De kommuner, der passer, fra hovedstadskommuner til landkommuner",
  "**{name}** is one of Statistics Denmark's {kind}.": "**{name}** er en af Danmarks Statistiks {kind}.",
- "{name} has **{count}** stations, number {rank} of the {total} municipalities. **{change}** of them serve more than one kind of train, so one can change there.": "{name} har **{count}** stationer, nummer {rank} af {total} kommuner. **{change}** af dem betjenes af mere end én togtype, så man kan skifte der."
+ "{name} has **{count}** stations, number {rank} of the {total} municipalities. **{change}** of them serve more than one kind of train, so one can change there.": "{name} har **{count}** stationer, nummer {rank} af {total} kommuner. **{change}** af dem betjenes af mere end én togtype, så man kan skifte der.",
+ "Not compared with a year earlier: a preliminary quarter still lacks sales registered late.": "Ikke sammenlignet med året før: et foreløbigt kvartal mangler endnu salg, der registreres sent."
 }

@@ -189,7 +189,9 @@ def holiday_map(data, pick) -> None:
         figure.add_choropleth(
             geojson=data.geo, locations=[pick.area], z=[0], showscale=False, hoverinfo="skip",
             colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-            marker={"line": {"color": colour["ink"], "width": 3}},
+            # Orange is on neither blue scale, so the outline cannot be read as a value (a thick ink-white one
+            # filled Copenhagen on the dark map and read as the top price; audit, 22 Dec 2026).
+            marker={"line": {"color": colour["other"], "width": 2}},
         )
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")

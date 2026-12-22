@@ -96,6 +96,34 @@ def test_the_price_cards_can_be_read_for_an_earlier_quarter():
     assert "2019 Q3" in said and "the price rose" in said and "has risen" not in said
 
 
+def test_a_preliminary_count_of_homes_sold_is_not_set_against_a_final_one():
+    """The newest quarters still miss late-registered sales, so "907, -34% in a year" for flats in Copenhagen
+    (2026 Q3 against a final 1,364) read as a collapse that was only late paperwork (audit, 22 Dec 2026)."""
+    fact, _, _ = market.load()
+    newest = market.latest(fact, "0111").set_index("area_code").loc["101"]
+    assert newest.preliminary
+    app = open_app()
+    assert app.metric[1].value == f"{newest.sales:,.0f}"
+    assert app.metric[1].delta is None or "%" not in app.metric[1].delta
+    app.selectbox(key="period").set_value("2019 Q3").run()
+    assert "% in a year" in app.metric[1].delta   # final against final still shows the change
+
+
+@pytest.mark.parametrize("view", ["find", "homes"])
+def test_the_chosen_area_is_outlined_in_a_colour_no_value_can_have(view):
+    """A thick outline in the ink colour filled Copenhagen and Frederiksberg on the dark map, where ink is near white,
+    the top of the scale: it read as a price of 100,000 (audit, 22 Dec 2026)."""
+    import theme
+    app = open_app(view)
+    outlines = [trace["marker"]["line"] for chart in app.get("plotly_chart")
+                for trace in json.loads(chart.proto.spec)["data"] if trace.get("hoverinfo") == "skip"
+                and trace.get("type") == "choropleth"]
+    assert outlines, "the chosen area has an outline"
+    scale = {c.lower() for p in (theme.LIGHT, theme.DARK) for c in p["ramp"] + [p["ink"], p["line"], p["land"]]}
+    for line in outlines:
+        assert line["color"].lower() not in scale and line["width"] <= 2
+
+
 def test_a_quarter_before_sales_were_published_shows_a_dash():
     app = open_app()
     app.selectbox(key="period").set_value("1992 Q1").run()
