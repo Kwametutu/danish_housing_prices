@@ -206,7 +206,7 @@ def _older_month(power: str, kept: str) -> str | None:
     Anything else (an error page, two months, the same month) goes on to the checks.
     """
     months = {line.split(";")[0] for line in power.strip().split("\n")[1:]}
-    if len(months) != 1:
+    if len(months) != 1 or not extract.month_ended(kept):   # a held month still in progress was provisional
         return None
     month = months.pop()
     return month if re.fullmatch(r"\d{4}-\d{2}-\d{2}", month) and month < kept else None
@@ -219,7 +219,9 @@ def gone_back(published: dict, releases: dict) -> list[str]:
     new = {**releases.get("table_updated", {}), **releases.get("finans_danmark_tables", {}),
            "finans_danmark": releases.get("finans_danmark_released", "")}
     # A date that is missing on either side says nothing about which release is older.
-    return sorted(name for name, stamp in old.items() if stamp and new.get(name) and new[name] < stamp)
+    # An Energinet month published before it had ended was provisional, so a finished earlier month replaces it.
+    return sorted(name for name, stamp in old.items() if stamp and new.get(name) and new[name] < stamp
+                  and not (name == "ENERGINET" and not extract.month_ended(stamp)))
 
 
 def _held(root: Path, name: str) -> pd.DataFrame | None:
@@ -283,7 +285,8 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         # takes the older month: a measure may never move back in time (context.compare).
         power_held = (published or {}).get("table_updated", {}).get("ENERGINET")
         power_now = releases.get("table_updated", {}).get("ENERGINET")
-        if power_held and power_now and power_now < power_held:
+        # Unless the month held had not ended: then it was provisional and the finished month replaces it.
+        if power_held and power_now and power_now < power_held and extract.month_ended(power_held):
             releases["table_updated"]["ENERGINET"] = power_held
             log(f"warning: Energinet shows an older month ({power_now}) than the one held ({power_held}), "
                 f"which is kept")

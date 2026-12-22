@@ -8,6 +8,7 @@ is asked of Statistics Denmark, ``check`` what an answer must look like,
 
 import io
 import math
+import datetime as dt
 import re
 from pathlib import Path
 from typing import NamedTuple
@@ -1032,7 +1033,9 @@ def compare(held_areas: pd.DataFrame, areas: pd.DataFrame,
     old_periods = held_areas.groupby("indicator").period.max()
     new_periods = areas.groupby("indicator").period.max()
     for key, period in old_periods.items():
-        if key in new_periods and new_periods[key] < period:
+        # A month published before it had ended was provisional (Energinet, 18 December 2026); a finished month replaces it.
+        provisional = bool(re.fullmatch(r"\d{4}-\d{2}", str(period))) and str(period) >= dt.date.today().strftime("%Y-%m")
+        if key in new_periods and new_periods[key] < period and not provisional:
             raise Bad(f"{key} now ends on {new_periods[key]}, older than the published {period}")
 
     here = both.dropna(subset=["value"])
@@ -1042,8 +1045,12 @@ def compare(held_areas: pd.DataFrame, areas: pd.DataFrame,
         if not low <= ratio <= high and not accept:
             raise Bad(f"{key}: the typical figure is {ratio:.2f} times what is published")
     restated = here[(here.period == here.period_old) & ((here.value - here.value_old).abs() > 0.005)]
+    # A provisional month replaced by a finished one is a correction too, listed under the finished month.
+    old_text = here.period_old.astype(str)
+    replaced = here[old_text.str.fullmatch(r"\d{4}-\d{2}") & (old_text >= dt.date.today().strftime("%Y-%m"))
+                    & (here.period.astype(str) < old_text) & ((here.value - here.value_old).abs() > 0.005)]
     # A figure that is gone (also a small municipality's now and then) has an empty new value.
-    listed = pd.concat([restated, gone.assign(period=gone.period_old)])
+    listed = pd.concat([restated, replaced, gone.assign(period=gone.period_old)])
     found = [_revisions("fact_area_indicators.csv", zip(
         listed.area_code, listed.period, listed.indicator, listed.value_old, listed.value))]
 

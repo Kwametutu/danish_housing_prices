@@ -280,10 +280,20 @@ def _weather() -> str:
     return _semicolons(["municipalityId", "parameterId", "year", "value"], sorted(set(rows)))
 
 
+def month_ended(month: str, today: dt.date | None = None) -> bool:
+    """Whether the month that starts on ``month`` (YYYY-MM-DD) is over.
+
+    Energinet shows the month in progress and may withdraw it: on 18 December 2026 it showed a December with
+    8.254 MW of wind in Copenhagen, gone by 22 December, when November (10.654 MW) was again the latest.
+    """
+    return month[:7] < (today or dt.date.today()).strftime("%Y-%m")
+
+
 def _power() -> str:
-    """Energinet's capacity by municipality in the latest month, only the fields used."""
-    records = json.loads(_get(f"{ENERGINET}?limit=200&sort=Month%20DESC"))["records"]
-    month = records[0]["Month"][:10]
+    """Energinet's capacity by municipality in the latest month that has ended, only the fields used."""
+    records = [r for r in json.loads(_get(f"{ENERGINET}?limit=400&sort=Month%20DESC"))["records"]
+               if month_ended(r["Month"][:10])]
+    month = max(r["Month"][:10] for r in records)
     rows = sorted(
         (int(r["MunicipalityNo"]), *(r[column] for column in weather.POWER_COLUMNS))
         for r in records if r["Month"][:10] == month

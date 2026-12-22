@@ -35,9 +35,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 101,indicator,road_injuries,3,0.466,56.527,,,
 101,indicator,school_distance,4,0.37,100.0,,,
 101,indicator,sealed_land,11,77.533,7.339,,,
-101,indicator,solar_power,7,54.103,0.0,,,
+101,indicator,solar_power,7,53.753,0.0,,,
 101,indicator,unemployment,8,3.792,20.759,,,
-101,indicator,wind_power,7,12.239,0.164,,,
+101,indicator,wind_power,7,15.798,0.212,,,
 101,indicator,women_elected,5,50.9,92.718,,,
 101,goal,1,1,,37.441,3,,1.0
 101,goal,11,11,,26.041,7,,1.0
@@ -46,9 +46,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 101,goal,3,3,,56.003,4,,1.0
 101,goal,4,4,,48.438,5,,1.0
 101,goal,5,5,,90.599,3,,1.0
-101,goal,7,7,,25.015,4,,1.0
+101,goal,7,7,,25.027,4,,1.0
 101,goal,8,8,,47.79,5,,1.0
-101,index,index,,,45.872,40,9,1.0
+101,index,index,,,45.873,40,9,1.0
 147,indicator,burglary,16,1.324,84.31,,,
 147,indicator,cash_benefit_share,1,16.25,77.88,,,
 147,indicator,class_size,4,22.0,10.151,,,
@@ -85,7 +85,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 147,indicator,road_injuries,3,0.476,54.949,,,
 147,indicator,school_distance,4,0.239,100.0,,,
 147,indicator,sealed_land,11,89.655,0.0,,,
-147,indicator,solar_power,7,31.748,0.0,,,
+147,indicator,solar_power,7,31.419,0.0,,,
 147,indicator,unemployment,8,3.467,33.069,,,
 147,indicator,wind_power,7,0.0,0.0,,,
 147,indicator,women_elected,5,54.8,100.0,,,
@@ -135,7 +135,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 151,indicator,road_injuries,3,0.21,96.938,,,
 151,indicator,school_distance,4,0.574,93.598,,,
 151,indicator,sealed_land,11,66.077,22.897,,,
-151,indicator,solar_power,7,248.222,2.405,,,
+151,indicator,solar_power,7,245.15,2.369,,,
 151,indicator,unemployment,8,2.883,55.19,,,
 151,indicator,wind_power,7,0.0,0.0,,,
 151,indicator,women_elected,5,40.0,58.799,,,
@@ -146,9 +146,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 151,goal,3,3,,63.8,4,,1.0
 151,goal,4,4,,53.19,5,,1.0
 151,goal,5,5,,63.222,3,,1.0
-151,goal,7,7,,14.928,4,,1.0
+151,goal,7,7,,14.919,4,,1.0
 151,goal,8,8,,57.253,5,,1.0
-151,index,index,,,43.582,40,9,1.0
+151,index,index,,,43.581,40,9,1.0
 153,indicator,burglary,16,1.862,75.562,,,
 153,indicator,cash_benefit_share,1,30.472,24.694,,,
 153,indicator,class_size,4,20.9,27.132,,,
@@ -185,7 +185,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 153,indicator,road_injuries,3,0.269,87.624,,,
 153,indicator,school_distance,4,0.582,93.281,,,
 153,indicator,sealed_land,11,70.335,17.114,,,
-153,indicator,solar_power,7,177.324,1.291,,,
+153,indicator,solar_power,7,175.702,1.277,,,
 153,indicator,unemployment,8,4.567,0.0,,,
 153,indicator,wind_power,7,0.0,0.0,,,
 153,indicator,women_elected,5,31.6,32.659,,,
@@ -196,9 +196,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 153,goal,3,3,,56.331,4,,1.0
 153,goal,4,4,,54.937,5,,1.0
 153,goal,5,5,,48.12,3,,1.0
-153,goal,7,7,,22.421,4,,1.0
+153,goal,7,7,,22.417,4,,1.0
 153,goal,8,8,,27.694,5,,1.0
-153,index,index,,,36.082,40,9,1.0
+153,index,index,,,36.081,40,9,1.0
 155,indicator,burglary,16,2.823,59.937,,,
 155,indicator,cash_benefit_share,1,10.396,99.772,,,
 155,indicator,class_size,4,22.2,7.063,,,
@@ -235,7 +235,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 155,indicator,road_injuries,3,0.367,72.155,,,
 155,indicator,school_distance,4,1.105,72.563,,,
 155,indicator,sealed_land,11,45.455,50.902,,,
-155,indicator,solar_power,7,176.947,1.285,,,
+155,indicator,solar_power,7,173.987,1.25,,,
 155,indicator,unemployment,8,2.333,76.023,,,
 155,indicator,wind_power,7,0.0,0.0,,,
 155,indicator,women_elected,5,20.0,0.0,,,
@@ -246,9 +246,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 155,goal,3,3,,83.418,4,,1.0
 155,goal,4,4,,33.368,5,,1.0
 155,goal,5,5,,44.362,3,,1.0
-155,goal,7,7,,8.098,4,,1.0
+155,goal,7,7,,8.09,4,,1.0
 155,goal,8,8,,67.724,5,,1.0
-155,index,index,,,56.393,40,9,1.0
+155,index,index,,,56.392,40,9,1.0
 157,indicator,burglary,16,6.323,3.029,,,
 157,indicator,cash_benefit_share,1,12.281,92.723,,,
 157,indicator,class_size,4,22.5,2.431,,,
@@ -285,7 +285,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 157,indicator,road_injuries,3,0.364,72.628,,,
 157,indicator,school_distance,4,0.591,92.925,,,
 157,indicator,sealed_land,11,84.375,0.0,,,
-157,indicator,solar_power,7,89.013,0.0,,,
+157,indicator,solar_power,7,88.32,0.0,,,
 157,indicator,unemployment,8,2.75,60.228,,,
 157,indicator,wind_power,7,0.0,0.0,,,
 157,indicator,women_elected,5,42.1,65.334,,,
@@ -335,7 +335,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 159,indicator,road_injuries,3,0.244,91.571,,,
 159,indicator,school_distance,4,0.502,96.451,,,
 159,indicator,sealed_land,11,80.321,3.553,,,
-159,indicator,solar_power,7,131.471,0.57,,,
+159,indicator,solar_power,7,129.102,0.544,,,
 159,indicator,unemployment,8,2.825,57.387,,,
 159,indicator,wind_power,7,0.0,0.0,,,
 159,indicator,women_elected,5,44.0,71.246,,,
@@ -346,9 +346,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 159,goal,3,3,,72.98,4,,1.0
 159,goal,4,4,,50.435,5,,1.0
 159,goal,5,5,,82.681,3,,1.0
-159,goal,7,7,,14.587,4,,1.0
+159,goal,7,7,,14.58,4,,1.0
 159,goal,8,8,,61.785,5,,1.0
-159,index,index,,,49.093,40,9,1.0
+159,index,index,,,49.092,40,9,1.0
 161,indicator,burglary,16,2.551,64.359,,,
 161,indicator,cash_benefit_share,1,20.807,60.838,,,
 161,indicator,class_size,4,20.2,37.939,,,
@@ -385,7 +385,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 161,indicator,road_injuries,3,0.406,65.998,,,
 161,indicator,school_distance,4,0.577,93.479,,,
 161,indicator,sealed_land,11,75.188,10.524,,,
-161,indicator,solar_power,7,216.114,1.901,,,
+161,indicator,solar_power,7,214.743,1.891,,,
 161,indicator,unemployment,8,3.267,40.645,,,
 161,indicator,wind_power,7,34.27,0.459,,,
 161,indicator,women_elected,5,36.8,48.841,,,
@@ -396,9 +396,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 161,goal,3,3,,52.497,4,,1.0
 161,goal,4,4,,46.125,5,,1.0
 161,goal,5,5,,73.92,3,,1.0
-161,goal,7,7,,14.399,4,,1.0
+161,goal,7,7,,14.397,4,,1.0
 161,goal,8,8,,56.376,5,,1.0
-161,index,index,,,41.487,40,9,1.0
+161,index,index,,,41.486,40,9,1.0
 163,indicator,burglary,16,3.676,46.068,,,
 163,indicator,cash_benefit_share,1,18.947,67.794,,,
 163,indicator,class_size,4,20.0,41.027,,,
@@ -435,7 +435,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 163,indicator,road_injuries,3,0.228,94.096,,,
 163,indicator,school_distance,4,0.508,96.213,,,
 163,indicator,sealed_land,11,80.992,2.642,,,
-163,indicator,solar_power,7,227.429,2.079,,,
+163,indicator,solar_power,7,225.716,2.063,,,
 163,indicator,unemployment,8,2.85,56.44,,,
 163,indicator,wind_power,7,0.0,0.0,,,
 163,indicator,women_elected,5,47.4,81.827,,,
@@ -446,9 +446,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 163,goal,3,3,,52.945,4,,1.0
 163,goal,4,4,,53.207,5,,1.0
 163,goal,5,5,,72.533,3,,1.0
-163,goal,7,7,,16.432,4,,1.0
+163,goal,7,7,,16.428,4,,1.0
 163,goal,8,8,,58.745,5,,1.0
-163,index,index,,,44.299,40,9,1.0
+163,index,index,,,44.298,40,9,1.0
 165,indicator,burglary,16,3.019,56.75,,,
 165,indicator,cash_benefit_share,1,23.651,50.202,,,
 165,indicator,class_size,4,21.3,20.957,,,
@@ -485,7 +485,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 165,indicator,road_injuries,3,0.28,85.888,,,
 165,indicator,school_distance,4,0.472,97.639,,,
 165,indicator,sealed_land,11,49.145,45.891,,,
-165,indicator,solar_power,7,222.93,2.008,,,
+165,indicator,solar_power,7,222.594,2.014,,,
 165,indicator,unemployment,8,4.025,11.933,,,
 165,indicator,wind_power,7,0.0,0.0,,,
 165,indicator,women_elected,5,38.1,52.886,,,
@@ -496,7 +496,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 165,goal,3,3,,66.165,4,,1.0
 165,goal,4,4,,44.179,5,,1.0
 165,goal,5,5,,69.981,3,,1.0
-165,goal,7,7,,25.502,4,,1.0
+165,goal,7,7,,25.504,4,,1.0
 165,goal,8,8,,38.262,5,,1.0
 165,index,index,,,42.071,40,9,1.0
 167,indicator,burglary,16,2.985,57.303,,,
@@ -535,7 +535,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 167,indicator,road_injuries,3,0.19,100.0,,,
 167,indicator,school_distance,4,0.573,93.638,,,
 167,indicator,sealed_land,11,79.825,4.227,,,
-167,indicator,solar_power,7,193.357,1.543,,,
+167,indicator,solar_power,7,192.172,1.536,,,
 167,indicator,unemployment,8,2.892,54.849,,,
 167,indicator,wind_power,7,36.947,0.495,,,
 167,indicator,women_elected,5,42.9,67.823,,,
@@ -546,7 +546,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 167,goal,3,3,,67.994,4,,1.0
 167,goal,4,4,,49.352,5,,1.0
 167,goal,5,5,,79.398,3,,1.0
-167,goal,7,7,,17.96,4,,1.0
+167,goal,7,7,,17.958,4,,1.0
 167,goal,8,8,,53.321,5,,1.0
 167,index,index,,,46.786,40,9,1.0
 169,indicator,burglary,16,1.968,73.839,,,
@@ -585,7 +585,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 169,indicator,road_injuries,3,0.279,86.046,,,
 169,indicator,school_distance,4,0.64,90.984,,,
 169,indicator,sealed_land,11,36.189,63.486,,,
-169,indicator,solar_power,7,258.263,2.563,,,
+169,indicator,solar_power,7,255.617,2.533,,,
 169,indicator,unemployment,8,3.942,15.077,,,
 169,indicator,wind_power,7,13.943,0.187,,,
 169,indicator,women_elected,5,19.0,0.0,,,
@@ -596,9 +596,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 169,goal,3,3,,67.418,4,,1.0
 169,goal,4,4,,52.102,5,,1.0
 169,goal,5,5,,33.167,3,,1.0
-169,goal,7,7,,24.918,4,,1.0
+169,goal,7,7,,24.911,4,,1.0
 169,goal,8,8,,41.297,5,,1.0
-169,index,index,,,38.92,40,9,1.0
+169,index,index,,,38.919,40,9,1.0
 173,indicator,burglary,16,4.913,25.955,,,
 173,indicator,cash_benefit_share,1,13.984,86.354,,,
 173,indicator,class_size,4,21.8,13.238,,,
@@ -635,7 +635,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 173,indicator,road_injuries,3,0.249,90.781,,,
 173,indicator,school_distance,4,0.538,95.024,,,
 173,indicator,sealed_land,11,50.515,44.031,,,
-173,indicator,solar_power,7,103.656,0.132,,,
+173,indicator,solar_power,7,102.886,0.132,,,
 173,indicator,unemployment,8,2.8,58.334,,,
 173,indicator,wind_power,7,0.0,0.0,,,
 173,indicator,women_elected,5,33.3,37.949,,,
@@ -685,7 +685,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 175,indicator,road_injuries,3,0.199,98.674,,,
 175,indicator,school_distance,4,0.489,96.965,,,
 175,indicator,sealed_land,11,87.705,0.0,,,
-175,indicator,solar_power,7,113.051,0.28,,,
+175,indicator,solar_power,7,110.841,0.257,,,
 175,indicator,unemployment,8,3.367,36.857,,,
 175,indicator,wind_power,7,0.0,0.0,,,
 175,indicator,women_elected,5,31.6,32.659,,,
@@ -696,7 +696,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 175,goal,3,3,,66.676,4,,1.0
 175,goal,4,4,,47.742,5,,1.0
 175,goal,5,5,,63.313,3,,1.0
-175,goal,7,7,,15.949,4,,1.0
+175,goal,7,7,,15.943,4,,1.0
 175,goal,8,8,,40.337,5,,1.0
 175,index,index,,,39.739,40,9,1.0
 183,indicator,burglary,16,2.582,63.855,,,
@@ -735,7 +735,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 183,indicator,road_injuries,3,0.265,88.256,,,
 183,indicator,school_distance,4,0.609,92.212,,,
 183,indicator,sealed_land,11,35.496,64.427,,,
-183,indicator,solar_power,7,208.133,1.775,,,
+183,indicator,solar_power,7,184.858,1.421,,,
 183,indicator,unemployment,8,4.75,0.0,,,
 183,indicator,wind_power,7,0.437,0.006,,,
 183,indicator,women_elected,5,31.6,32.659,,,
@@ -746,9 +746,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 183,goal,3,3,,50.29,4,,1.0
 183,goal,4,4,,37.537,5,,1.0
 183,goal,5,5,,53.692,3,,1.0
-183,goal,7,7,,19.686,4,,1.0
+183,goal,7,7,,19.597,4,,1.0
 183,goal,8,8,,16.916,5,,1.0
-183,index,index,,,31.88,40,9,1.0
+183,index,index,,,31.87,40,9,1.0
 185,indicator,burglary,16,2.06,72.343,,,
 185,indicator,cash_benefit_share,1,18.803,68.332,,,
 185,indicator,class_size,4,21.1,24.045,,,
@@ -785,7 +785,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 185,indicator,road_injuries,3,0.528,46.74,,,
 185,indicator,school_distance,4,0.566,93.915,,,
 185,indicator,sealed_land,11,41.297,56.549,,,
-185,indicator,solar_power,7,324.138,3.599,,,
+185,indicator,solar_power,7,320.561,3.555,,,
 185,indicator,unemployment,8,2.6,65.91,,,
 185,indicator,wind_power,7,0.0,0.0,,,
 185,indicator,women_elected,5,31.6,32.659,,,
@@ -796,9 +796,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 185,goal,3,3,,53.802,4,,1.0
 185,goal,4,4,,43.011,5,,1.0
 185,goal,5,5,,68.64,3,,1.0
-185,goal,7,7,,12.595,4,,1.0
+185,goal,7,7,,12.584,4,,1.0
 185,goal,8,8,,58.276,5,,1.0
-185,index,index,,,51.362,40,9,1.0
+185,index,index,,,51.361,40,9,1.0
 187,indicator,burglary,16,5.342,18.98,,,
 187,indicator,cash_benefit_share,1,11.218,96.698,,,
 187,indicator,class_size,4,22.4,3.975,,,
@@ -835,7 +835,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 187,indicator,road_injuries,3,0.32,79.574,,,
 187,indicator,school_distance,4,0.492,96.847,,,
 187,indicator,sealed_land,11,61.957,28.492,,,
-187,indicator,solar_power,7,125.851,0.481,,,
+187,indicator,solar_power,7,123.65,0.458,,,
 187,indicator,unemployment,8,3.017,50.115,,,
 187,indicator,wind_power,7,0.0,0.0,,,
 187,indicator,women_elected,5,26.7,17.411,,,
@@ -846,9 +846,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 187,goal,3,3,,87.961,4,,1.0
 187,goal,4,4,,48.479,5,,1.0
 187,goal,5,5,,49.89,3,,1.0
-187,goal,7,7,,15.828,4,,1.0
+187,goal,7,7,,15.822,4,,1.0
 187,goal,8,8,,47.332,5,,1.0
-187,index,index,,,45.011,40,9,1.0
+187,index,index,,,45.01,40,9,1.0
 190,indicator,burglary,16,5.242,20.605,,,
 190,indicator,cash_benefit_share,1,14.614,83.998,,,
 190,indicator,class_size,4,22.5,2.431,,,
@@ -885,7 +885,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 190,indicator,road_injuries,3,0.271,87.309,,,
 190,indicator,school_distance,4,0.531,95.302,,,
 190,indicator,sealed_land,11,36.972,62.423,,,
-190,indicator,solar_power,7,192.291,1.526,,,
+190,indicator,solar_power,7,189.213,1.489,,,
 190,indicator,unemployment,8,2.742,60.531,,,
 190,indicator,wind_power,7,0.0,0.0,,,
 190,indicator,women_elected,5,23.8,8.386,,,
@@ -896,9 +896,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 190,goal,3,3,,83.829,4,,1.0
 190,goal,4,4,,44.471,5,,1.0
 190,goal,5,5,,48.723,3,,1.0
-190,goal,7,7,,18.467,4,,1.0
+190,goal,7,7,,18.458,4,,1.0
 190,goal,8,8,,57.121,5,,1.0
-190,index,index,,,55.933,40,9,1.0
+190,index,index,,,55.932,40,9,1.0
 201,indicator,burglary,16,3.093,55.547,,,
 201,indicator,cash_benefit_share,1,12.295,92.67,,,
 201,indicator,class_size,4,21.3,20.957,,,
@@ -935,7 +935,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 201,indicator,road_injuries,3,0.302,82.415,,,
 201,indicator,school_distance,4,0.696,88.765,,,
 201,indicator,sealed_land,11,28.148,74.406,,,
-201,indicator,solar_power,7,317.879,3.501,,,
+201,indicator,solar_power,7,312.522,3.428,,,
 201,indicator,unemployment,8,1.842,94.621,,,
 201,indicator,wind_power,7,103.848,1.391,,,
 201,indicator,women_elected,5,42.9,67.823,,,
@@ -946,9 +946,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 201,goal,3,3,,89.519,4,,1.0
 201,goal,4,4,,55.809,5,,1.0
 201,goal,5,5,,68.692,3,,1.0
-201,goal,7,7,,14.992,4,,1.0
+201,goal,7,7,,14.974,4,,1.0
 201,goal,8,8,,78.109,5,,1.0
-201,index,index,,,64.334,40,9,1.0
+201,index,index,,,64.332,40,9,1.0
 210,indicator,burglary,16,4.445,33.564,,,
 210,indicator,cash_benefit_share,1,15.596,80.325,,,
 210,indicator,class_size,4,21.9,11.694,,,
@@ -985,7 +985,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 210,indicator,road_injuries,3,0.196,99.148,,,
 210,indicator,school_distance,4,0.676,89.558,,,
 210,indicator,sealed_land,11,23.996,80.044,,,
-210,indicator,solar_power,7,202.513,1.687,,,
+210,indicator,solar_power,7,199.256,1.647,,,
 210,indicator,unemployment,8,2.558,67.501,,,
 210,indicator,wind_power,7,0.0,0.0,,,
 210,indicator,women_elected,5,51.9,95.83,,,
@@ -996,9 +996,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 210,goal,3,3,,76.227,4,,1.0
 210,goal,4,4,,41.641,5,,1.0
 210,goal,5,5,,74.909,3,,1.0
-210,goal,7,7,,16.084,4,,1.0
+210,goal,7,7,,16.074,4,,1.0
 210,goal,8,8,,49.593,5,,1.0
-210,index,index,,,52.76,40,9,1.0
+210,index,index,,,52.759,40,9,1.0
 217,indicator,burglary,16,6.647,0.0,,,
 217,indicator,cash_benefit_share,1,21.03,60.004,,,
 217,indicator,class_size,4,21.4,19.413,,,
@@ -1035,7 +1035,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 217,indicator,road_injuries,3,0.305,81.942,,,
 217,indicator,school_distance,4,0.654,90.429,,,
 217,indicator,sealed_land,11,30.581,71.102,,,
-217,indicator,solar_power,7,188.57,1.468,,,
+217,indicator,solar_power,7,186.024,1.439,,,
 217,indicator,unemployment,8,2.808,58.031,,,
 217,indicator,wind_power,7,0.713,0.01,,,
 217,indicator,women_elected,5,44.0,71.246,,,
@@ -1046,9 +1046,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 217,goal,3,3,,62.801,4,,1.0
 217,goal,4,4,,42.139,5,,1.0
 217,goal,5,5,,71.537,3,,1.0
-217,goal,7,7,,15.907,4,,1.0
+217,goal,7,7,,15.9,4,,1.0
 217,goal,8,8,,43.71,5,,1.0
-217,index,index,,,47.037,40,9,1.0
+217,index,index,,,47.036,40,9,1.0
 219,indicator,burglary,16,2.455,65.92,,,
 219,indicator,cash_benefit_share,1,19.52,65.651,,,
 219,indicator,class_size,4,20.3,36.395,,,
@@ -1085,7 +1085,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 219,indicator,road_injuries,3,0.53,46.425,,,
 219,indicator,school_distance,4,0.82,83.853,,,
 219,indicator,sealed_land,11,18.829,87.061,,,
-219,indicator,solar_power,7,264.795,2.666,,,
+219,indicator,solar_power,7,262.194,2.637,,,
 219,indicator,unemployment,8,2.525,68.751,,,
 219,indicator,wind_power,7,73.974,0.991,,,
 219,indicator,women_elected,5,44.4,72.491,,,
@@ -1096,9 +1096,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 219,goal,3,3,,60.741,4,,1.0
 219,goal,4,4,,53.209,5,,1.0
 219,goal,5,5,,71.033,3,,1.0
-219,goal,7,7,,26.902,4,,1.0
+219,goal,7,7,,26.895,4,,1.0
 219,goal,8,8,,65.57,5,,1.0
-219,index,index,,,55.618,40,9,1.0
+219,index,index,,,55.617,40,9,1.0
 223,indicator,burglary,16,7.362,0.0,,,
 223,indicator,cash_benefit_share,1,12.173,93.126,,,
 223,indicator,class_size,4,21.6,16.326,,,
@@ -1135,7 +1135,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 223,indicator,road_injuries,3,0.289,84.467,,,
 223,indicator,school_distance,4,0.743,86.903,,,
 223,indicator,sealed_land,11,42.492,54.926,,,
-223,indicator,solar_power,7,168.415,1.151,,,
+223,indicator,solar_power,7,165.659,1.119,,,
 223,indicator,unemployment,8,2.717,61.478,,,
 223,indicator,wind_power,7,0.0,0.0,,,
 223,indicator,women_elected,5,52.6,98.008,,,
@@ -1146,7 +1146,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 223,goal,3,3,,89.748,4,,1.0
 223,goal,4,4,,51.622,5,,1.0
 223,goal,5,5,,61.175,3,,1.0
-223,goal,7,7,,12.449,4,,1.0
+223,goal,7,7,,12.441,4,,1.0
 223,goal,8,8,,62.564,5,,1.0
 223,index,index,,,57.075,40,9,1.0
 230,indicator,burglary,16,7.275,0.0,,,
@@ -1185,7 +1185,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 230,indicator,road_injuries,3,0.251,90.466,,,
 230,indicator,school_distance,4,0.725,87.616,,,
 230,indicator,sealed_land,11,44.065,52.79,,,
-230,indicator,solar_power,7,183.053,1.381,,,
+230,indicator,solar_power,7,179.904,1.343,,,
 230,indicator,unemployment,8,2.567,67.16,,,
 230,indicator,wind_power,7,0.0,0.0,,,
 230,indicator,women_elected,5,43.5,69.69,,,
@@ -1196,9 +1196,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 230,goal,3,3,,89.132,4,,1.0
 230,goal,4,4,,50.314,5,,1.0
 230,goal,5,5,,56.563,3,,1.0
-230,goal,7,7,,11.15,4,,1.0
+230,goal,7,7,,11.14,4,,1.0
 230,goal,8,8,,67.586,5,,1.0
-230,index,index,,,59.905,40,9,1.0
+230,index,index,,,59.904,40,9,1.0
 240,indicator,burglary,16,3.434,50.002,,,
 240,indicator,cash_benefit_share,1,12.888,90.453,,,
 240,indicator,class_size,4,22.8,0.0,,,
@@ -1235,7 +1235,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 240,indicator,road_injuries,3,0.279,86.046,,,
 240,indicator,school_distance,4,0.871,81.833,,,
 240,indicator,sealed_land,11,23.768,80.354,,,
-240,indicator,solar_power,7,288.249,3.035,,,
+240,indicator,solar_power,7,285.033,2.996,,,
 240,indicator,unemployment,8,2.45,71.591,,,
 240,indicator,wind_power,7,2.919,0.039,,,
 240,indicator,women_elected,5,38.1,52.886,,,
@@ -1246,9 +1246,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 240,goal,3,3,,84.466,4,,1.0
 240,goal,4,4,,38.106,5,,1.0
 240,goal,5,5,,66.312,3,,1.0
-240,goal,7,7,,19.226,4,,1.0
+240,goal,7,7,,19.216,4,,1.0
 240,goal,8,8,,60.02,5,,1.0
-240,index,index,,,57.566,40,9,1.0
+240,index,index,,,57.565,40,9,1.0
 250,indicator,burglary,16,3.287,52.393,,,
 250,indicator,cash_benefit_share,1,21.852,56.93,,,
 250,indicator,class_size,4,19.4,50.289,,,
@@ -1285,7 +1285,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 250,indicator,road_injuries,3,0.388,68.84,,,
 250,indicator,school_distance,4,1.443,59.173,,,
 250,indicator,sealed_land,11,19.903,85.603,,,
-250,indicator,solar_power,7,462.598,5.776,,,
+250,indicator,solar_power,7,447.099,5.544,,,
 250,indicator,unemployment,8,2.508,69.395,,,
 250,indicator,wind_power,7,62.748,0.841,,,
 250,indicator,women_elected,5,47.8,83.071,,,
@@ -1296,9 +1296,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 250,goal,3,3,,53.246,4,,1.0
 250,goal,4,4,,41.585,5,,1.0
 250,goal,5,5,,75.922,3,,1.0
-250,goal,7,7,,23.425,4,,1.0
+250,goal,7,7,,23.367,4,,1.0
 250,goal,8,8,,45.712,5,,1.0
-250,index,index,,,49.474,40,9,1.0
+250,index,index,,,49.468,40,9,1.0
 253,indicator,burglary,16,3.643,46.604,,,
 253,indicator,cash_benefit_share,1,14.66,83.826,,,
 253,indicator,class_size,4,22.0,10.151,,,
@@ -1335,7 +1335,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 253,indicator,road_injuries,3,0.209,97.096,,,
 253,indicator,school_distance,4,0.642,90.904,,,
 253,indicator,sealed_land,11,44.925,51.622,,,
-253,indicator,solar_power,7,330.118,3.693,,,
+253,indicator,solar_power,7,323.824,3.606,,,
 253,indicator,unemployment,8,2.658,63.713,,,
 253,indicator,wind_power,7,6.827,0.091,,,
 253,indicator,women_elected,5,38.1,52.886,,,
@@ -1346,9 +1346,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 253,goal,3,3,,77.526,4,,1.0
 253,goal,4,4,,40.064,5,,1.0
 253,goal,5,5,,59.846,3,,1.0
-253,goal,7,7,,14.15,4,,1.0
+253,goal,7,7,,14.128,4,,1.0
 253,goal,8,8,,51.537,5,,1.0
-253,index,index,,,46.589,40,9,1.0
+253,index,index,,,46.587,40,9,1.0
 259,indicator,burglary,16,1.521,81.107,,,
 259,indicator,cash_benefit_share,1,17.529,73.097,,,
 259,indicator,class_size,4,21.4,19.413,,,
@@ -1385,7 +1385,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 259,indicator,road_injuries,3,0.331,77.837,,,
 259,indicator,school_distance,4,0.887,81.199,,,
 259,indicator,sealed_land,11,19.379,86.315,,,
-259,indicator,solar_power,7,414.069,5.013,,,
+259,indicator,solar_power,7,409.707,4.956,,,
 259,indicator,unemployment,8,2.517,69.054,,,
 259,indicator,wind_power,7,61.796,0.828,,,
 259,indicator,women_elected,5,44.4,72.491,,,
@@ -1396,9 +1396,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 259,goal,3,3,,51.536,4,,1.0
 259,goal,4,4,,41.889,5,,1.0
 259,goal,5,5,,72.309,3,,1.0
-259,goal,7,7,,13.847,4,,1.0
+259,goal,7,7,,13.833,4,,1.0
 259,goal,8,8,,48.452,5,,1.0
-259,index,index,,,46.437,40,9,1.0
+259,index,index,,,46.435,40,9,1.0
 260,indicator,burglary,16,1.446,82.326,,,
 260,indicator,cash_benefit_share,1,19.887,64.278,,,
 260,indicator,class_size,4,19.9,42.57,,,
@@ -1435,7 +1435,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 260,indicator,road_injuries,3,0.493,52.265,,,
 260,indicator,school_distance,4,1.707,48.714,,,
 260,indicator,sealed_land,11,31.086,70.416,,,
-260,indicator,solar_power,7,322.508,3.574,,,
+260,indicator,solar_power,7,316.653,3.493,,,
 260,indicator,unemployment,8,2.858,56.137,,,
 260,indicator,wind_power,7,131.468,1.761,,,
 260,indicator,women_elected,5,28.6,23.323,,,
@@ -1446,9 +1446,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 260,goal,3,3,,35.9,4,,1.0
 260,goal,4,4,,38.657,5,,1.0
 260,goal,5,5,,52.264,3,,1.0
-260,goal,7,7,,33.496,4,,1.0
+260,goal,7,7,,33.476,4,,1.0
 260,goal,8,8,,28.709,5,,1.0
-260,index,index,,,45.194,40,9,1.0
+260,index,index,,,45.192,40,9,1.0
 265,indicator,burglary,16,1.868,75.465,,,
 265,indicator,cash_benefit_share,1,16.341,77.539,,,
 265,indicator,class_size,4,20.6,31.764,,,
@@ -1485,7 +1485,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 265,indicator,road_injuries,3,0.304,82.099,,,
 265,indicator,school_distance,4,0.888,81.159,,,
 265,indicator,sealed_land,11,26.453,76.708,,,
-265,indicator,solar_power,7,311.741,3.404,,,
+265,indicator,solar_power,7,305.56,3.319,,,
 265,indicator,unemployment,8,2.575,66.857,,,
 265,indicator,wind_power,7,75.599,1.013,,,
 265,indicator,women_elected,5,41.9,64.711,,,
@@ -1496,9 +1496,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 265,goal,3,3,,69.051,4,,1.0
 265,goal,4,4,,50.273,5,,1.0
 265,goal,5,5,,66.924,3,,1.0
-265,goal,7,7,,25.011,4,,1.0
+265,goal,7,7,,24.99,4,,1.0
 265,goal,8,8,,60.238,5,,1.0
-265,index,index,,,53.038,40,9,1.0
+265,index,index,,,53.036,40,9,1.0
 269,indicator,burglary,16,2.825,59.904,,,
 269,indicator,cash_benefit_share,1,11.985,93.829,,,
 269,indicator,class_size,4,23.1,0.0,,,
@@ -1535,7 +1535,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 269,indicator,road_injuries,3,0.159,100.0,,,
 269,indicator,school_distance,4,0.785,85.239,,,
 269,indicator,sealed_land,11,31.421,69.961,,,
-269,indicator,solar_power,7,248.824,2.415,,,
+269,indicator,solar_power,7,244.28,2.355,,,
 269,indicator,unemployment,8,2.467,70.948,,,
 269,indicator,wind_power,7,12.134,0.163,,,
 269,indicator,women_elected,5,26.3,16.166,,,
@@ -1546,9 +1546,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 269,goal,3,3,,90.599,4,,1.0
 269,goal,4,4,,34.376,5,,1.0
 269,goal,5,5,,43.343,3,,1.0
-269,goal,7,7,,18.735,4,,1.0
+269,goal,7,7,,18.72,4,,1.0
 269,goal,8,8,,63.101,5,,1.0
-269,index,index,,,51.819,40,9,1.0
+269,index,index,,,51.817,40,9,1.0
 270,indicator,burglary,16,2.213,69.855,,,
 270,indicator,cash_benefit_share,1,17.87,71.821,,,
 270,indicator,class_size,4,19.8,44.114,,,
@@ -1585,7 +1585,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 270,indicator,road_injuries,3,0.46,57.474,,,
 270,indicator,school_distance,4,1.65,50.973,,,
 270,indicator,sealed_land,11,23.532,80.675,,,
-270,indicator,solar_power,7,383.321,4.53,,,
+270,indicator,solar_power,7,377.428,4.449,,,
 270,indicator,unemployment,8,2.225,80.114,,,
 270,indicator,wind_power,7,16.97,0.227,,,
 270,indicator,women_elected,5,47.8,83.071,,,
@@ -1596,9 +1596,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 270,goal,3,3,,53.733,4,,1.0
 270,goal,4,4,,41.457,5,,1.0
 270,goal,5,5,,71.63,3,,1.0
-270,goal,7,7,,39.176,4,,1.0
+270,goal,7,7,,39.156,4,,1.0
 270,goal,8,8,,45.484,5,,1.0
-270,index,index,,,52.502,40,9,1.0
+270,index,index,,,52.499,40,9,1.0
 306,indicator,burglary,16,3.603,47.255,,,
 306,indicator,cash_benefit_share,1,29.155,29.619,,,
 306,indicator,class_size,4,17.0,87.341,,,
@@ -1635,7 +1635,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 306,indicator,road_injuries,3,0.48,54.317,,,
 306,indicator,school_distance,4,2.238,27.679,,,
 306,indicator,sealed_land,11,23.748,80.381,,,
-306,indicator,solar_power,7,428.52,5.24,,,
+306,indicator,solar_power,7,420.683,5.129,,,
 306,indicator,unemployment,8,2.617,65.266,,,
 306,indicator,wind_power,7,152.239,2.039,,,
 306,indicator,women_elected,5,40.0,58.799,,,
@@ -1646,9 +1646,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 306,goal,3,3,,23.06,4,,1.0
 306,goal,4,4,,43.651,5,,1.0
 306,goal,5,5,,57.824,3,,1.0
-306,goal,7,7,,31.814,4,,1.0
+306,goal,7,7,,31.786,4,,1.0
 306,goal,8,8,,17.453,5,,1.0
-306,index,index,,,35.699,40,9,1.0
+306,index,index,,,35.696,40,9,1.0
 316,indicator,burglary,16,2.619,63.254,,,
 316,indicator,cash_benefit_share,1,24.558,46.81,,,
 316,indicator,class_size,4,19.2,53.377,,,
@@ -1685,7 +1685,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 316,indicator,road_injuries,3,0.485,53.528,,,
 316,indicator,school_distance,4,1.386,61.431,,,
 316,indicator,sealed_land,11,13.947,93.691,,,
-316,indicator,solar_power,7,716.637,9.771,,,
+316,indicator,solar_power,7,710.596,9.688,,,
 316,indicator,unemployment,8,2.2,81.061,,,
 316,indicator,wind_power,7,782.255,10.479,,,
 316,indicator,women_elected,5,38.7,54.753,,,
@@ -1696,9 +1696,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 316,goal,3,3,,39.505,4,,1.0
 316,goal,4,4,,37.687,5,,1.0
 316,goal,5,5,,50.912,3,,1.0
-316,goal,7,7,,21.293,4,,1.0
+316,goal,7,7,,21.273,4,,1.0
 316,goal,8,8,,44.305,5,,1.0
-316,index,index,,,40.429,40,9,1.0
+316,index,index,,,40.427,40,9,1.0
 320,indicator,burglary,16,1.829,76.099,,,
 320,indicator,cash_benefit_share,1,21.558,58.029,,,
 320,indicator,class_size,4,19.1,54.921,,,
@@ -1735,7 +1735,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 320,indicator,road_injuries,3,0.601,35.217,,,
 320,indicator,school_distance,4,1.327,63.768,,,
 320,indicator,sealed_land,11,12.228,96.026,,,
-320,indicator,solar_power,7,3737.795,57.274,,,
+320,indicator,solar_power,7,3731.224,57.187,,,
 320,indicator,unemployment,8,2.933,53.296,,,
 320,indicator,wind_power,7,919.897,12.323,,,
 320,indicator,women_elected,5,44.0,71.246,,,
@@ -1746,9 +1746,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 320,goal,3,3,,39.608,4,,1.0
 320,goal,4,4,,31.823,5,,1.0
 320,goal,5,5,,61.849,3,,1.0
-320,goal,7,7,,42.603,4,,1.0
+320,goal,7,7,,42.581,4,,1.0
 320,goal,8,8,,31.062,5,,1.0
-320,index,index,,,41.789,40,9,1.0
+320,index,index,,,41.787,40,9,1.0
 326,indicator,burglary,16,2.301,68.424,,,
 326,indicator,cash_benefit_share,1,27.756,34.851,,,
 326,indicator,class_size,4,16.3,98.147,,,
@@ -1785,7 +1785,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 326,indicator,road_injuries,3,0.676,23.378,,,
 326,indicator,school_distance,4,1.69,49.388,,,
 326,indicator,sealed_land,11,14.608,92.794,,,
-326,indicator,solar_power,7,1320.341,19.263,,,
+326,indicator,solar_power,7,1314.697,19.187,,,
 326,indicator,unemployment,8,2.175,82.008,,,
 326,indicator,wind_power,7,1687.716,22.608,,,
 326,indicator,women_elected,5,37.0,49.463,,,
@@ -1796,9 +1796,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 326,goal,3,3,,16.471,4,,1.0
 326,goal,4,4,,36.461,5,,1.0
 326,goal,5,5,,36.572,3,,1.0
-326,goal,7,7,,43.961,4,,1.0
+326,goal,7,7,,43.942,4,,1.0
 326,goal,8,8,,38.083,5,,1.0
-326,index,index,,,37.411,40,9,1.0
+326,index,index,,,37.409,40,9,1.0
 329,indicator,burglary,16,1.574,80.245,,,
 329,indicator,cash_benefit_share,1,22.4,54.88,,,
 329,indicator,class_size,4,19.4,50.289,,,
@@ -1835,7 +1835,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 329,indicator,road_injuries,3,0.331,77.837,,,
 329,indicator,school_distance,4,1.364,62.302,,,
 329,indicator,sealed_land,11,12.996,94.983,,,
-329,indicator,solar_power,7,367.545,4.282,,,
+329,indicator,solar_power,7,364.524,4.246,,,
 329,indicator,unemployment,8,2.892,54.849,,,
 329,indicator,wind_power,7,249.89,3.347,,,
 329,indicator,women_elected,5,38.1,52.886,,,
@@ -1846,7 +1846,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 329,goal,3,3,,51.269,4,,1.0
 329,goal,4,4,,30.863,5,,1.0
 329,goal,5,5,,54.894,3,,1.0
-329,goal,7,7,,26.915,4,,1.0
+329,goal,7,7,,26.906,4,,1.0
 329,goal,8,8,,43.352,5,,1.0
 329,index,index,,,41.519,40,9,1.0
 330,indicator,burglary,16,2.112,71.497,,,
@@ -1885,7 +1885,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 330,indicator,road_injuries,3,0.556,42.32,,,
 330,indicator,school_distance,4,1.312,64.362,,,
 330,indicator,sealed_land,11,15.041,92.206,,,
-330,indicator,solar_power,7,915.497,12.898,,,
+330,indicator,solar_power,7,912.157,12.857,,,
 330,indicator,unemployment,8,3.133,45.721,,,
 330,indicator,wind_power,7,526.144,7.048,,,
 330,indicator,women_elected,5,48.4,84.939,,,
@@ -1896,9 +1896,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 330,goal,3,3,,28.617,4,,1.0
 330,goal,4,4,,37.224,5,,1.0
 330,goal,5,5,,66.21,3,,1.0
-330,goal,7,7,,26.9,4,,1.0
+330,goal,7,7,,26.89,4,,1.0
 330,goal,8,8,,29.56,5,,1.0
-330,index,index,,,32.166,40,9,1.0
+330,index,index,,,32.165,40,9,1.0
 336,indicator,burglary,16,1.832,76.05,,,
 336,indicator,cash_benefit_share,1,21.575,57.966,,,
 336,indicator,class_size,4,20.4,34.851,,,
@@ -1935,7 +1935,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 336,indicator,road_injuries,3,0.361,73.102,,,
 336,indicator,school_distance,4,1.538,55.409,,,
 336,indicator,sealed_land,11,12.455,95.718,,,
-336,indicator,solar_power,7,392.554,4.675,,,
+336,indicator,solar_power,7,387.838,4.613,,,
 336,indicator,unemployment,8,3.108,46.668,,,
 336,indicator,wind_power,7,412.272,5.523,,,
 336,indicator,women_elected,5,47.4,81.827,,,
@@ -1946,9 +1946,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 336,goal,3,3,,50.569,4,,1.0
 336,goal,4,4,,43.494,5,,1.0
 336,goal,5,5,,58.818,3,,1.0
-336,goal,7,7,,30.887,4,,1.0
+336,goal,7,7,,30.871,4,,1.0
 336,goal,8,8,,31.716,5,,1.0
-336,index,index,,,44.335,40,9,1.0
+336,index,index,,,44.333,40,9,1.0
 340,indicator,burglary,16,2.833,59.774,,,
 340,indicator,cash_benefit_share,1,21.529,58.138,,,
 340,indicator,class_size,4,19.2,53.377,,,
@@ -1985,7 +1985,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 340,indicator,road_injuries,3,0.708,18.327,,,
 340,indicator,school_distance,4,1.606,52.716,,,
 340,indicator,sealed_land,11,12.998,94.98,,,
-340,indicator,solar_power,7,3251.863,49.634,,,
+340,indicator,solar_power,7,3245.305,49.546,,,
 340,indicator,unemployment,8,2.683,62.766,,,
 340,indicator,wind_power,7,219.751,2.944,,,
 340,indicator,women_elected,5,56.0,100.0,,,
@@ -1996,9 +1996,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 340,goal,3,3,,24.236,4,,1.0
 340,goal,4,4,,36.327,5,,1.0
 340,goal,5,5,,62.932,3,,1.0
-340,goal,7,7,,35.849,4,,1.0
+340,goal,7,7,,35.827,4,,1.0
 340,goal,8,8,,35.653,5,,1.0
-340,index,index,,,41.563,40,9,1.0
+340,index,index,,,41.56,40,9,1.0
 350,indicator,burglary,16,1.891,75.091,,,
 350,indicator,cash_benefit_share,1,12.313,92.603,,,
 350,indicator,class_size,4,20.6,31.764,,,
@@ -2035,7 +2035,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 350,indicator,road_injuries,3,0.354,74.207,,,
 350,indicator,school_distance,4,1.053,74.623,,,
 350,indicator,sealed_land,11,14.399,93.078,,,
-350,indicator,solar_power,7,391.898,4.665,,,
+350,indicator,solar_power,7,386.232,4.587,,,
 350,indicator,unemployment,8,2.225,80.114,,,
 350,indicator,wind_power,7,180.732,2.421,,,
 350,indicator,women_elected,5,44.0,71.246,,,
@@ -2046,9 +2046,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 350,goal,3,3,,70.883,4,,1.0
 350,goal,4,4,,44.385,5,,1.0
 350,goal,5,5,,56.798,3,,1.0
-350,goal,7,7,,35.341,4,,1.0
+350,goal,7,7,,35.322,4,,1.0
 350,goal,8,8,,51.295,5,,1.0
-350,index,index,,,56.856,40,9,1.0
+350,index,index,,,56.854,40,9,1.0
 360,indicator,burglary,16,3.496,48.994,,,
 360,indicator,cash_benefit_share,1,43.048,0.0,,,
 360,indicator,class_size,4,18.6,62.64,,,
@@ -2085,7 +2085,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 360,indicator,road_injuries,3,0.631,30.481,,,
 360,indicator,school_distance,4,2.952,0.0,,,
 360,indicator,sealed_land,11,9.625,99.561,,,
-360,indicator,solar_power,7,7949.332,100.0,,,
+360,indicator,solar_power,7,7946.258,100.0,,,
 360,indicator,unemployment,8,2.358,75.076,,,
 360,indicator,wind_power,7,7014.219,93.961,,,
 360,indicator,women_elected,5,32.0,33.904,,,
@@ -2135,7 +2135,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 370,indicator,road_injuries,3,0.524,47.372,,,
 370,indicator,school_distance,4,1.06,74.345,,,
 370,indicator,sealed_land,11,13.324,94.537,,,
-370,indicator,solar_power,7,781.843,10.796,,,
+370,indicator,solar_power,7,777.015,10.732,,,
 370,indicator,unemployment,8,2.825,57.387,,,
 370,indicator,wind_power,7,805.587,10.792,,,
 370,indicator,women_elected,5,38.7,54.753,,,
@@ -2146,9 +2146,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 370,goal,3,3,,35.195,4,,1.0
 370,goal,4,4,,43.333,5,,1.0
 370,goal,5,5,,59.166,3,,1.0
-370,goal,7,7,,25.934,4,,1.0
+370,goal,7,7,,25.918,4,,1.0
 370,goal,8,8,,34.703,5,,1.0
-370,index,index,,,38.113,40,9,1.0
+370,index,index,,,38.111,40,9,1.0
 376,indicator,burglary,16,2.121,71.351,,,
 376,indicator,cash_benefit_share,1,40.046,0.0,,,
 376,indicator,class_size,4,19.3,51.833,,,
@@ -2185,7 +2185,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 376,indicator,road_injuries,3,0.588,37.269,,,
 376,indicator,school_distance,4,1.91,40.673,,,
 376,indicator,sealed_land,11,11.656,96.803,,,
-376,indicator,solar_power,7,1002.821,14.271,,,
+376,indicator,solar_power,7,998.563,14.216,,,
 376,indicator,unemployment,8,2.9,54.546,,,
 376,indicator,wind_power,7,990.992,13.275,,,
 376,indicator,women_elected,5,44.8,73.736,,,
@@ -2196,9 +2196,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 376,goal,3,3,,15.491,4,,1.0
 376,goal,4,4,,25.942,5,,1.0
 376,goal,5,5,,72.667,3,,1.0
-376,goal,7,7,,36.155,4,,1.0
+376,goal,7,7,,36.142,4,,1.0
 376,goal,8,8,,21.043,5,,1.0
-376,index,index,,,30.788,40,9,1.0
+376,index,index,,,30.787,40,9,1.0
 390,indicator,burglary,16,2.833,59.774,,,
 390,indicator,cash_benefit_share,1,33.956,11.664,,,
 390,indicator,class_size,4,19.8,44.114,,,
@@ -2235,7 +2235,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 390,indicator,road_injuries,3,0.55,43.268,,,
 390,indicator,school_distance,4,1.905,40.871,,,
 390,indicator,sealed_land,11,12.488,95.673,,,
-390,indicator,solar_power,7,2249.901,33.879,,,
+390,indicator,solar_power,7,2244.913,33.815,,,
 390,indicator,unemployment,8,3.017,50.115,,,
 390,indicator,wind_power,7,398.057,5.332,,,
 390,indicator,women_elected,5,33.3,37.949,,,
@@ -2246,9 +2246,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 390,goal,3,3,,21.125,4,,1.0
 390,goal,4,4,,27.496,5,,1.0
 390,goal,5,5,,51.152,3,,1.0
-390,goal,7,7,,39.22,4,,1.0
+390,goal,7,7,,39.204,4,,1.0
 390,goal,8,8,,16.167,5,,1.0
-390,index,index,,,33.036,40,9,1.0
+390,index,index,,,33.034,40,9,1.0
 400,indicator,burglary,16,0.572,96.537,,,
 400,indicator,cash_benefit_share,1,17.591,72.865,,,
 400,indicator,class_size,4,18.7,61.096,,,
@@ -2285,7 +2285,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 400,indicator,road_injuries,3,0.702,19.274,,,
 400,indicator,school_distance,4,1.785,45.625,,,
 400,indicator,sealed_land,11,12.381,95.818,,,
-400,indicator,solar_power,7,823.598,11.453,,,
+400,indicator,solar_power,7,816.408,11.352,,,
 400,indicator,unemployment,8,2.133,83.599,,,
 400,indicator,wind_power,7,711.802,9.535,,,
 400,indicator,women_elected,5,43.5,69.69,,,
@@ -2296,9 +2296,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 400,goal,3,3,,28.659,4,,1.0
 400,goal,4,4,,38.392,5,,1.0
 400,goal,5,5,,64.341,3,,1.0
-400,goal,7,7,,36.742,4,,1.0
+400,goal,7,7,,36.717,4,,1.0
 400,goal,8,8,,29.397,5,,1.0
-400,index,index,,,47.641,40,9,1.0
+400,index,index,,,47.638,40,9,1.0
 410,indicator,burglary,16,3.431,50.051,,,
 410,indicator,cash_benefit_share,1,19.858,64.387,,,
 410,indicator,class_size,4,20.7,30.22,,,
@@ -2335,7 +2335,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 410,indicator,road_injuries,3,0.376,70.734,,,
 410,indicator,school_distance,4,1.322,63.966,,,
 410,indicator,sealed_land,11,17.497,88.87,,,
-410,indicator,solar_power,7,783.202,10.817,,,
+410,indicator,solar_power,7,778.582,10.757,,,
 410,indicator,unemployment,8,2.508,69.395,,,
 410,indicator,wind_power,7,333.709,4.47,,,
 410,indicator,women_elected,5,44.0,71.246,,,
@@ -2346,9 +2346,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 410,goal,3,3,,56.624,4,,1.0
 410,goal,4,4,,42.956,5,,1.0
 410,goal,5,5,,54.766,3,,1.0
-410,goal,7,7,,28.279,4,,1.0
+410,goal,7,7,,28.264,4,,1.0
 410,goal,8,8,,48.671,5,,1.0
-410,index,index,,,45.799,40,9,1.0
+410,index,index,,,45.798,40,9,1.0
 420,indicator,burglary,16,3.262,52.799,,,
 420,indicator,cash_benefit_share,1,23.184,51.949,,,
 420,indicator,class_size,4,19.0,56.465,,,
@@ -2385,7 +2385,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 420,indicator,road_injuries,3,0.423,63.315,,,
 420,indicator,school_distance,4,1.732,47.724,,,
 420,indicator,sealed_land,11,13.097,94.846,,,
-420,indicator,solar_power,7,1614.586,23.89,,,
+420,indicator,solar_power,7,1612.931,23.877,,,
 420,indicator,unemployment,8,3.158,44.774,,,
 420,indicator,wind_power,7,770.261,10.318,,,
 420,indicator,women_elected,5,27.6,20.212,,,
@@ -2396,7 +2396,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 420,goal,3,3,,37.723,4,,1.0
 420,goal,4,4,,30.775,5,,1.0
 420,goal,5,5,,46.892,3,,1.0
-420,goal,7,7,,33.989,4,,1.0
+420,goal,7,7,,33.986,4,,1.0
 420,goal,8,8,,21.923,5,,1.0
 420,index,index,,,36.968,40,9,1.0
 430,indicator,burglary,16,2.654,62.685,,,
@@ -2435,7 +2435,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 430,indicator,road_injuries,3,0.382,69.787,,,
 430,indicator,school_distance,4,1.671,50.141,,,
 430,indicator,sealed_land,11,13.01,94.964,,,
-430,indicator,solar_power,7,365.974,4.257,,,
+430,indicator,solar_power,7,364.791,4.25,,,
 430,indicator,unemployment,8,2.75,60.228,,,
 430,indicator,wind_power,7,300.703,4.028,,,
 430,indicator,women_elected,5,28.0,21.456,,,
@@ -2446,9 +2446,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 430,goal,3,3,,46.562,4,,1.0
 430,goal,4,4,,36.899,5,,1.0
 430,goal,5,5,,36.868,3,,1.0
-430,goal,7,7,,25.862,4,,1.0
+430,goal,7,7,,25.86,4,,1.0
 430,goal,8,8,,28.512,5,,1.0
-430,index,index,,,39.311,40,9,1.0
+430,index,index,,,39.31,40,9,1.0
 440,indicator,burglary,16,3.659,46.344,,,
 440,indicator,cash_benefit_share,1,23.667,50.142,,,
 440,indicator,class_size,4,20.1,39.483,,,
@@ -2485,7 +2485,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 440,indicator,road_injuries,3,0.301,82.573,,,
 440,indicator,school_distance,4,1.285,65.432,,,
 440,indicator,sealed_land,11,15.751,91.241,,,
-440,indicator,solar_power,7,266.957,2.7,,,
+440,indicator,solar_power,7,266.587,2.706,,,
 440,indicator,unemployment,8,3.433,34.357,,,
 440,indicator,wind_power,7,1025.652,13.739,,,
 440,indicator,women_elected,5,24.0,9.009,,,
@@ -2496,7 +2496,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 440,goal,3,3,,63.325,4,,1.0
 440,goal,4,4,,38.027,5,,1.0
 440,goal,5,5,,9.299,3,,1.0
-440,goal,7,7,,26.639,4,,1.0
+440,goal,7,7,,26.64,4,,1.0
 440,goal,8,8,,37.169,5,,1.0
 440,index,index,,,38.38,40,9,1.0
 450,indicator,burglary,16,2.674,62.36,,,
@@ -2535,7 +2535,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 450,indicator,road_injuries,3,0.594,36.322,,,
 450,indicator,school_distance,4,1.173,69.869,,,
 450,indicator,sealed_land,11,14.001,93.618,,,
-450,indicator,solar_power,7,1004.212,14.292,,,
+450,indicator,solar_power,7,1002.048,14.271,,,
 450,indicator,unemployment,8,3.442,34.016,,,
 450,indicator,wind_power,7,891.239,11.939,,,
 450,indicator,women_elected,5,44.0,71.246,,,
@@ -2546,7 +2546,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 450,goal,3,3,,37.342,4,,1.0
 450,goal,4,4,,31.949,5,,1.0
 450,goal,5,5,,61.396,3,,1.0
-450,goal,7,7,,30.846,4,,1.0
+450,goal,7,7,,30.84,4,,1.0
 450,goal,8,8,,22.212,5,,1.0
 450,index,index,,,37.183,40,9,1.0
 461,indicator,burglary,16,4.667,29.955,,,
@@ -2585,7 +2585,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 461,indicator,road_injuries,3,0.299,82.889,,,
 461,indicator,school_distance,4,0.675,89.597,,,
 461,indicator,sealed_land,11,35.424,64.525,,,
-461,indicator,solar_power,7,579.11,7.608,,,
+461,indicator,solar_power,7,578.576,7.612,,,
 461,indicator,unemployment,8,4.033,11.63,,,
 461,indicator,wind_power,7,52.022,0.697,,,
 461,indicator,women_elected,5,41.4,63.155,,,
@@ -2596,7 +2596,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 461,goal,3,3,,58.929,4,,1.0
 461,goal,4,4,,44.181,5,,1.0
 461,goal,5,5,,72.808,3,,1.0
-461,goal,7,7,,27.269,4,,1.0
+461,goal,7,7,,27.27,4,,1.0
 461,goal,8,8,,29.754,5,,1.0
 461,index,index,,,37.173,40,9,1.0
 479,indicator,burglary,16,1.945,74.213,,,
@@ -2635,7 +2635,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 479,indicator,road_injuries,3,0.488,53.054,,,
 479,indicator,school_distance,4,1.035,75.336,,,
 479,indicator,sealed_land,11,14.954,92.324,,,
-479,indicator,solar_power,7,898.623,12.632,,,
+479,indicator,solar_power,7,895.244,12.591,,,
 479,indicator,unemployment,8,2.942,52.955,,,
 479,indicator,wind_power,7,575.47,7.709,,,
 479,indicator,women_elected,5,31.0,30.792,,,
@@ -2646,9 +2646,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 479,goal,3,3,,39.916,4,,1.0
 479,goal,4,4,,32.774,5,,1.0
 479,goal,5,5,,51.349,3,,1.0
-479,goal,7,7,,26.236,4,,1.0
+479,goal,7,7,,26.225,4,,1.0
 479,goal,8,8,,23.503,5,,1.0
-479,index,index,,,36.549,40,9,1.0
+479,index,index,,,36.548,40,9,1.0
 480,indicator,burglary,16,2.99,57.222,,,
 480,indicator,cash_benefit_share,1,25.356,43.826,,,
 480,indicator,class_size,4,19.6,47.202,,,
@@ -2685,7 +2685,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 480,indicator,road_injuries,3,0.378,70.418,,,
 480,indicator,school_distance,4,2.413,20.746,,,
 480,indicator,sealed_land,11,11.953,96.399,,,
-480,indicator,solar_power,7,445.104,5.501,,,
+480,indicator,solar_power,7,442.749,5.476,,,
 480,indicator,unemployment,8,3.525,30.873,,,
 480,indicator,wind_power,7,908.385,12.169,,,
 480,indicator,women_elected,5,32.0,33.904,,,
@@ -2696,9 +2696,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 480,goal,3,3,,49.99,4,,1.0
 480,goal,4,4,,35.048,5,,1.0
 480,goal,5,5,,40.845,3,,1.0
-480,goal,7,7,,30.15,4,,1.0
+480,goal,7,7,,30.144,4,,1.0
 480,goal,8,8,,16.364,5,,1.0
-480,index,index,,,37.147,40,9,1.0
+480,index,index,,,37.146,40,9,1.0
 482,indicator,burglary,16,1.783,76.847,,,
 482,indicator,cash_benefit_share,1,32.74,16.212,,,
 482,indicator,class_size,4,18.8,59.552,,,
@@ -2735,7 +2735,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 482,indicator,road_injuries,3,0.368,71.997,,,
 482,indicator,school_distance,4,2.916,0.82,,,
 482,indicator,sealed_land,11,11.061,97.611,,,
-482,indicator,solar_power,7,405.575,4.88,,,
+482,indicator,solar_power,7,393.518,4.702,,,
 482,indicator,unemployment,8,3.667,25.494,,,
 482,indicator,wind_power,7,3719.623,49.827,,,
 482,indicator,women_elected,5,33.3,37.949,,,
@@ -2746,9 +2746,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 482,goal,3,3,,27.657,4,,1.0
 482,goal,4,4,,52.074,5,,1.0
 482,goal,5,5,,70.195,3,,1.0
-482,goal,7,7,,44.995,4,,1.0
+482,goal,7,7,,44.951,4,,1.0
 482,goal,8,8,,7.893,5,,1.0
-482,index,index,,,40.295,40,9,1.0
+482,index,index,,,40.29,40,9,1.0
 492,indicator,burglary,16,0.349,100.0,,,
 492,indicator,cash_benefit_share,1,12.152,93.205,,,
 492,indicator,class_size,4,18.1,70.359,,,
@@ -2784,7 +2784,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 492,indicator,road_injuries,3,0.641,28.903,,,
 492,indicator,school_distance,4,1.174,69.829,,,
 492,indicator,sealed_land,11,12.332,95.885,,,
-492,indicator,solar_power,7,431.579,5.289,,,
+492,indicator,solar_power,7,431.579,5.3,,,
 492,indicator,unemployment,8,1.925,91.477,,,
 492,indicator,wind_power,7,2100.978,28.144,,,
 492,indicator,women_elected,5,26.7,17.411,,,
@@ -2795,7 +2795,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 492,goal,3,3,,22.958,3,,0.75
 492,goal,4,4,,60.908,5,,1.0
 492,goal,5,5,,60.992,3,,1.0
-492,goal,7,7,,40.527,4,,1.0
+492,goal,7,7,,40.53,4,,1.0
 492,goal,8,8,,32.907,5,,1.0
 492,index,index,,,50.709,39,9,1.0
 510,indicator,burglary,16,2.161,70.701,,,
@@ -2834,7 +2834,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 510,indicator,road_injuries,3,0.466,56.527,,,
 510,indicator,school_distance,4,1.468,58.182,,,
 510,indicator,sealed_land,11,10.914,97.81,,,
-510,indicator,solar_power,7,358.677,4.142,,,
+510,indicator,solar_power,7,358.087,4.145,,,
 510,indicator,unemployment,8,2.392,73.788,,,
 510,indicator,wind_power,7,739.22,9.902,,,
 510,indicator,women_elected,5,38.7,54.753,,,
@@ -2845,7 +2845,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 510,goal,3,3,,42.615,4,,1.0
 510,goal,4,4,,44.711,5,,1.0
 510,goal,5,5,,48.474,3,,1.0
-510,goal,7,7,,26.28,4,,1.0
+510,goal,7,7,,26.281,4,,1.0
 510,goal,8,8,,34.767,5,,1.0
 510,index,index,,,36.163,40,9,1.0
 530,indicator,burglary,16,4.614,30.816,,,
@@ -2884,7 +2884,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 530,indicator,road_injuries,3,0.561,41.531,,,
 530,indicator,school_distance,4,1.417,60.203,,,
 530,indicator,sealed_land,11,10.57,98.277,,,
-530,indicator,solar_power,7,2451.923,37.056,,,
+530,indicator,solar_power,7,2444.6,36.955,,,
 530,indicator,unemployment,8,1.533,100.0,,,
 530,indicator,wind_power,7,3386.964,45.371,,,
 530,indicator,women_elected,5,32.0,33.904,,,
@@ -2895,9 +2895,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 530,goal,3,3,,52.473,4,,1.0
 530,goal,4,4,,32.027,5,,1.0
 530,goal,5,5,,23.139,3,,1.0
-530,goal,7,7,,48.89,4,,1.0
+530,goal,7,7,,48.865,4,,1.0
 530,goal,8,8,,68.608,5,,1.0
-530,index,index,,,45.536,40,9,1.0
+530,index,index,,,45.533,40,9,1.0
 540,indicator,burglary,16,0.973,90.017,,,
 540,indicator,cash_benefit_share,1,29.216,29.391,,,
 540,indicator,class_size,4,19.7,45.658,,,
@@ -2934,7 +2934,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 540,indicator,road_injuries,3,0.505,50.371,,,
 540,indicator,school_distance,4,1.335,63.451,,,
 540,indicator,sealed_land,11,16.37,90.401,,,
-540,indicator,solar_power,7,1386.968,20.311,,,
+540,indicator,solar_power,7,1386.968,20.324,,,
 540,indicator,unemployment,8,2.642,64.319,,,
 540,indicator,wind_power,7,189.279,2.536,,,
 540,indicator,women_elected,5,19.4,0.0,,,
@@ -2945,7 +2945,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 540,goal,3,3,,51.59,4,,1.0
 540,goal,4,4,,55.709,5,,1.0
 540,goal,5,5,,46.283,3,,1.0
-540,goal,7,7,,29.003,4,,1.0
+540,goal,7,7,,29.006,4,,1.0
 540,goal,8,8,,30.066,5,,1.0
 540,index,index,,,41.377,40,9,1.0
 550,indicator,burglary,16,2.022,72.961,,,
@@ -2984,7 +2984,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 550,indicator,road_injuries,3,0.785,6.172,,,
 550,indicator,school_distance,4,1.588,53.429,,,
 550,indicator,sealed_land,11,8.07,100.0,,,
-550,indicator,solar_power,7,590.006,7.78,,,
+550,indicator,solar_power,7,589.776,7.788,,,
 550,indicator,unemployment,8,1.817,95.568,,,
 550,indicator,wind_power,7,4844.899,64.902,,,
 550,indicator,women_elected,5,29.0,24.568,,,
@@ -2995,9 +2995,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 550,goal,3,3,,20.85,4,,1.0
 550,goal,4,4,,49.889,5,,1.0
 550,goal,5,5,,25.122,3,,1.0
-550,goal,7,7,,44.963,4,,1.0
+550,goal,7,7,,44.966,4,,1.0
 550,goal,8,8,,38.1,5,,1.0
-550,index,index,,,36.62,40,9,1.0
+550,index,index,,,36.621,40,9,1.0
 561,indicator,burglary,16,1.952,74.099,,,
 561,indicator,cash_benefit_share,1,27.017,37.614,,,
 561,indicator,class_size,4,20.8,28.676,,,
@@ -3034,7 +3034,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 561,indicator,road_injuries,3,0.349,74.996,,,
 561,indicator,school_distance,4,0.923,79.773,,,
 561,indicator,sealed_land,11,14.898,92.4,,,
-561,indicator,solar_power,7,275.025,2.827,,,
+561,indicator,solar_power,7,274.412,2.829,,,
 561,indicator,unemployment,8,2.475,70.644,,,
 561,indicator,wind_power,7,711.613,9.533,,,
 561,indicator,women_elected,5,35.5,44.795,,,
@@ -3045,7 +3045,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 561,goal,3,3,,45.437,4,,1.0
 561,goal,4,4,,39.154,5,,1.0
 561,goal,5,5,,50.96,3,,1.0
-561,goal,7,7,,29.098,4,,1.0
+561,goal,7,7,,29.099,4,,1.0
 561,goal,8,8,,49.219,5,,1.0
 561,index,index,,,40.505,40,9,1.0
 563,indicator,burglary,16,0.0,100.0,,,
@@ -3083,7 +3083,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 563,indicator,road_injuries,3,0.699,19.747,,,
 563,indicator,school_distance,4,3.584,0.0,,,
 563,indicator,sealed_land,11,11.424,97.118,,,
-563,indicator,solar_power,7,421.141,5.124,,,
+563,indicator,solar_power,7,420.003,5.118,,,
 563,indicator,unemployment,8,2.117,84.205,,,
 563,indicator,wind_power,7,592.814,7.941,,,
 563,indicator,women_elected,5,27.3,19.278,,,
@@ -3094,7 +3094,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 563,goal,3,3,,47.739,3,,0.75
 563,goal,4,4,,39.479,5,,1.0
 563,goal,5,5,,46.704,3,,1.0
-563,goal,7,7,,40.033,4,,1.0
+563,goal,7,7,,40.032,4,,1.0
 563,goal,8,8,,52.357,5,,1.0
 563,index,index,,,60.837,39,9,1.0
 573,indicator,burglary,16,2.997,57.108,,,
@@ -3133,7 +3133,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 573,indicator,road_injuries,3,0.587,37.427,,,
 573,indicator,school_distance,4,1.643,51.25,,,
 573,indicator,sealed_land,11,10.118,98.891,,,
-573,indicator,solar_power,7,1455.008,21.381,,,
+573,indicator,solar_power,7,1472.624,21.671,,,
 573,indicator,unemployment,8,1.958,90.227,,,
 573,indicator,wind_power,7,2015.024,26.993,,,
 573,indicator,women_elected,5,44.0,71.246,,,
@@ -3144,9 +3144,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 573,goal,3,3,,43.165,4,,1.0
 573,goal,4,4,,30.983,5,,1.0
 573,goal,5,5,,45.057,3,,1.0
-573,goal,7,7,,40.428,4,,1.0
+573,goal,7,7,,40.5,4,,1.0
 573,goal,8,8,,51.804,5,,1.0
-573,index,index,,,46.064,40,9,1.0
+573,index,index,,,46.072,40,9,1.0
 575,indicator,burglary,16,2.421,66.473,,,
 575,indicator,cash_benefit_share,1,22.125,55.909,,,
 575,indicator,class_size,4,19.4,50.289,,,
@@ -3183,7 +3183,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 575,indicator,road_injuries,3,0.541,44.688,,,
 575,indicator,school_distance,4,1.893,41.346,,,
 575,indicator,sealed_land,11,10.68,98.128,,,
-575,indicator,solar_power,7,6230.122,96.463,,,
+575,indicator,solar_power,7,6229.797,96.476,,,
 575,indicator,unemployment,8,1.858,94.015,,,
 575,indicator,wind_power,7,1436.088,19.238,,,
 575,indicator,women_elected,5,37.0,49.463,,,
@@ -3194,9 +3194,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 575,goal,3,3,,45.425,4,,1.0
 575,goal,4,4,,42.244,5,,1.0
 575,goal,5,5,,16.488,3,,1.0
-575,goal,7,7,,53.001,4,,1.0
+575,goal,7,7,,53.004,4,,1.0
 575,goal,8,8,,59.268,5,,1.0
-575,index,index,,,43.154,40,9,1.0
+575,index,index,,,43.155,40,9,1.0
 580,indicator,burglary,16,1.463,82.05,,,
 580,indicator,cash_benefit_share,1,18.679,68.796,,,
 580,indicator,class_size,4,18.9,58.008,,,
@@ -3233,7 +3233,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 580,indicator,road_injuries,3,0.539,45.004,,,
 580,indicator,school_distance,4,1.429,59.727,,,
 580,indicator,sealed_land,11,11.177,97.453,,,
-580,indicator,solar_power,7,6161.523,95.384,,,
+580,indicator,solar_power,7,6160.766,95.391,,,
 580,indicator,unemployment,8,2.467,70.948,,,
 580,indicator,wind_power,7,1440.073,19.291,,,
 580,indicator,women_elected,5,22.6,4.652,,,
@@ -3244,7 +3244,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 580,goal,3,3,,42.344,4,,1.0
 580,goal,4,4,,43.477,5,,1.0
 580,goal,5,5,,29.587,3,,1.0
-580,goal,7,7,,51.745,4,,1.0
+580,goal,7,7,,51.747,4,,1.0
 580,goal,8,8,,36.415,5,,1.0
 580,index,index,,,39.845,40,9,1.0
 607,indicator,burglary,16,2.161,70.701,,,
@@ -3283,7 +3283,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 607,indicator,road_injuries,3,0.407,65.841,,,
 607,indicator,school_distance,4,0.894,80.921,,,
 607,indicator,sealed_land,11,31.757,69.505,,,
-607,indicator,solar_power,7,254.201,2.5,,,
+607,indicator,solar_power,7,253.336,2.498,,,
 607,indicator,unemployment,8,3.108,46.668,,,
 607,indicator,wind_power,7,42.804,0.573,,,
 607,indicator,women_elected,5,28.6,23.323,,,
@@ -3333,7 +3333,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 615,indicator,road_injuries,3,0.34,76.417,,,
 615,indicator,school_distance,4,1.001,76.683,,,
 615,indicator,sealed_land,11,16.853,89.745,,,
-615,indicator,solar_power,7,573.385,7.518,,,
+615,indicator,solar_power,7,574.427,7.547,,,
 615,indicator,unemployment,8,2.65,64.016,,,
 615,indicator,wind_power,7,36.204,0.485,,,
 615,indicator,women_elected,5,33.3,37.949,,,
@@ -3344,9 +3344,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 615,goal,3,3,,50.706,4,,1.0
 615,goal,4,4,,33.627,5,,1.0
 615,goal,5,5,,42.435,3,,1.0
-615,goal,7,7,,28.562,4,,1.0
+615,goal,7,7,,28.569,4,,1.0
 615,goal,8,8,,41.955,5,,1.0
-615,index,index,,,40.301,40,9,1.0
+615,index,index,,,40.302,40,9,1.0
 621,indicator,burglary,16,2.477,65.563,,,
 621,indicator,cash_benefit_share,1,22.798,53.392,,,
 621,indicator,class_size,4,20.6,31.764,,,
@@ -3383,7 +3383,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 621,indicator,road_injuries,3,0.43,62.21,,,
 621,indicator,school_distance,4,0.99,77.118,,,
 621,indicator,sealed_land,11,15.922,91.009,,,
-621,indicator,solar_power,7,2562.881,38.8,,,
+621,indicator,solar_power,7,2561.367,38.791,,,
 621,indicator,unemployment,8,2.517,69.054,,,
 621,indicator,wind_power,7,353.93,4.741,,,
 621,indicator,women_elected,5,32.0,33.904,,,
@@ -3394,7 +3394,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 621,goal,3,3,,57.333,4,,1.0
 621,goal,4,4,,40.408,5,,1.0
 621,goal,5,5,,40.194,3,,1.0
-621,goal,7,7,,35.734,4,,1.0
+621,goal,7,7,,35.731,4,,1.0
 621,goal,8,8,,51.676,5,,1.0
 621,index,index,,,41.535,40,9,1.0
 630,indicator,burglary,16,3.879,42.767,,,
@@ -3433,7 +3433,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 630,indicator,road_injuries,3,0.376,70.734,,,
 630,indicator,school_distance,4,1.062,74.266,,,
 630,indicator,sealed_land,11,13.623,94.131,,,
-630,indicator,solar_power,7,1840.475,27.442,,,
+630,indicator,solar_power,7,1838.53,27.424,,,
 630,indicator,unemployment,8,2.275,78.22,,,
 630,indicator,wind_power,7,431.108,5.775,,,
 630,indicator,women_elected,5,32.3,34.837,,,
@@ -3444,9 +3444,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 630,goal,3,3,,56.113,4,,1.0
 630,goal,4,4,,51.433,5,,1.0
 630,goal,5,5,,39.14,3,,1.0
-630,goal,7,7,,35.832,4,,1.0
+630,goal,7,7,,35.828,4,,1.0
 630,goal,8,8,,52.102,5,,1.0
-630,index,index,,,44.396,40,9,1.0
+630,index,index,,,44.395,40,9,1.0
 657,indicator,burglary,16,3.326,51.758,,,
 657,indicator,cash_benefit_share,1,27.827,34.585,,,
 657,indicator,class_size,4,18.9,58.008,,,
@@ -3483,7 +3483,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 657,indicator,road_injuries,3,0.421,63.631,,,
 657,indicator,school_distance,4,1.252,66.739,,,
 657,indicator,sealed_land,11,10.929,97.79,,,
-657,indicator,solar_power,7,1502.474,22.127,,,
+657,indicator,solar_power,7,1500.955,22.116,,,
 657,indicator,unemployment,8,2.275,78.22,,,
 657,indicator,wind_power,7,1500.945,20.106,,,
 657,indicator,women_elected,5,35.5,44.795,,,
@@ -3494,7 +3494,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 657,goal,3,3,,49.455,4,,1.0
 657,goal,4,4,,36.913,5,,1.0
 657,goal,5,5,,31.913,3,,1.0
-657,goal,7,7,,38.389,4,,1.0
+657,goal,7,7,,38.386,4,,1.0
 657,goal,8,8,,54.135,5,,1.0
 657,index,index,,,43.026,40,9,1.0
 661,indicator,burglary,16,1.94,74.294,,,
@@ -3533,7 +3533,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 661,indicator,road_injuries,3,0.619,32.376,,,
 661,indicator,school_distance,4,1.578,53.825,,,
 661,indicator,sealed_land,11,12.698,95.388,,,
-661,indicator,solar_power,7,3010.869,45.844,,,
+661,indicator,solar_power,7,3009.445,45.837,,,
 661,indicator,unemployment,8,1.767,97.462,,,
 661,indicator,wind_power,7,3890.112,52.111,,,
 661,indicator,women_elected,5,33.3,37.949,,,
@@ -3544,7 +3544,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 661,goal,3,3,,36.379,4,,1.0
 661,goal,4,4,,25.452,5,,1.0
 661,goal,5,5,,29.786,3,,1.0
-661,goal,7,7,,51.289,4,,1.0
+661,goal,7,7,,51.287,4,,1.0
 661,goal,8,8,,57.819,5,,1.0
 661,index,index,,,44.274,40,9,1.0
 665,indicator,burglary,16,1.358,83.757,,,
@@ -3583,7 +3583,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 665,indicator,road_injuries,3,0.869,0.0,,,
 665,indicator,school_distance,4,2.033,35.8,,,
 665,indicator,sealed_land,11,10.089,98.931,,,
-665,indicator,solar_power,7,7270.158,100.0,,,
+665,indicator,solar_power,7,7268.311,100.0,,,
 665,indicator,unemployment,8,1.733,98.75,,,
 665,indicator,wind_power,7,9975.996,100.0,,,
 665,indicator,women_elected,5,31.6,32.659,,,
@@ -3633,7 +3633,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 671,indicator,road_injuries,3,0.365,72.47,,,
 671,indicator,school_distance,4,1.668,50.259,,,
 671,indicator,sealed_land,11,13.783,93.914,,,
-671,indicator,solar_power,7,323.666,3.592,,,
+671,indicator,solar_power,7,322.315,3.582,,,
 671,indicator,unemployment,8,2.517,69.054,,,
 671,indicator,wind_power,7,3107.785,41.631,,,
 671,indicator,women_elected,5,33.3,37.949,,,
@@ -3644,7 +3644,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 671,goal,3,3,,49.882,4,,1.0
 671,goal,4,4,,32.841,5,,1.0
 671,goal,5,5,,32.36,3,,1.0
-671,goal,7,7,,37.692,4,,1.0
+671,goal,7,7,,37.69,4,,1.0
 671,goal,8,8,,33.768,5,,1.0
 671,index,index,,,40.886,40,9,1.0
 706,indicator,burglary,16,2.326,68.018,,,
@@ -3683,7 +3683,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 706,indicator,road_injuries,3,0.477,54.791,,,
 706,indicator,school_distance,4,2.283,25.896,,,
 706,indicator,sealed_land,11,13.178,94.736,,,
-706,indicator,solar_power,7,4661.295,71.795,,,
+706,indicator,solar_power,7,4659.521,71.784,,,
 706,indicator,unemployment,8,2.742,60.531,,,
 706,indicator,wind_power,7,421.143,5.642,,,
 706,indicator,women_elected,5,44.4,72.491,,,
@@ -3694,7 +3694,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 706,goal,3,3,,53.052,4,,1.0
 706,goal,4,4,,32.456,5,,1.0
 706,goal,5,5,,60.775,3,,1.0
-706,goal,7,7,,55.25,4,,1.0
+706,goal,7,7,,55.247,4,,1.0
 706,goal,8,8,,27.354,5,,1.0
 706,index,index,,,50.105,40,9,1.0
 707,indicator,burglary,16,3.295,52.262,,,
@@ -3733,7 +3733,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 707,indicator,road_injuries,3,0.604,34.743,,,
 707,indicator,school_distance,4,2.616,12.705,,,
 707,indicator,sealed_land,11,10.901,97.828,,,
-707,indicator,solar_power,7,3960.396,60.775,,,
+707,indicator,solar_power,7,3959.058,60.769,,,
 707,indicator,unemployment,8,2.733,60.872,,,
 707,indicator,wind_power,7,1446.013,19.371,,,
 707,indicator,women_elected,5,29.6,26.435,,,
@@ -3744,7 +3744,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 707,goal,3,3,,27.93,4,,1.0
 707,goal,4,4,,40.792,5,,1.0
 707,goal,5,5,,40.572,3,,1.0
-707,goal,7,7,,49.677,4,,1.0
+707,goal,7,7,,49.675,4,,1.0
 707,goal,8,8,,26.792,5,,1.0
 707,index,index,,,38.975,40,9,1.0
 710,indicator,burglary,16,2.874,59.108,,,
@@ -3783,7 +3783,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 710,indicator,road_injuries,3,0.499,51.318,,,
 710,indicator,school_distance,4,1.308,64.521,,,
 710,indicator,sealed_land,11,12.641,95.465,,,
-710,indicator,solar_power,7,1209.776,17.525,,,
+710,indicator,solar_power,7,1208.937,17.524,,,
 710,indicator,unemployment,8,2.225,80.114,,,
 710,indicator,wind_power,7,626.357,8.391,,,
 710,indicator,women_elected,5,44.0,71.246,,,
@@ -3833,7 +3833,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 727,indicator,road_injuries,3,0.312,80.837,,,
 727,indicator,school_distance,4,1.266,66.185,,,
 727,indicator,sealed_land,11,13.378,94.464,,,
-727,indicator,solar_power,7,284.817,2.981,,,
+727,indicator,solar_power,7,284.036,2.98,,,
 727,indicator,unemployment,8,2.725,61.175,,,
 727,indicator,wind_power,7,640.005,8.573,,,
 727,indicator,women_elected,5,36.8,48.841,,,
@@ -3883,7 +3883,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 730,indicator,road_injuries,3,0.475,55.107,,,
 730,indicator,school_distance,4,1.477,57.826,,,
 730,indicator,sealed_land,11,13.302,94.567,,,
-730,indicator,solar_power,7,1365.485,19.973,,,
+730,indicator,solar_power,7,1366.415,20.001,,,
 730,indicator,unemployment,8,3.233,41.933,,,
 730,indicator,wind_power,7,2722.431,36.469,,,
 730,indicator,women_elected,5,25.8,14.61,,,
@@ -3894,9 +3894,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 730,goal,3,3,,37.789,4,,1.0
 730,goal,4,4,,34.704,5,,1.0
 730,goal,5,5,,39.247,3,,1.0
-730,goal,7,7,,38.563,4,,1.0
+730,goal,7,7,,38.57,4,,1.0
 730,goal,8,8,,25.877,5,,1.0
-730,index,index,,,34.042,40,9,1.0
+730,index,index,,,34.043,40,9,1.0
 740,indicator,burglary,16,4.525,32.263,,,
 740,indicator,cash_benefit_share,1,18.725,68.624,,,
 740,indicator,class_size,4,21.0,25.589,,,
@@ -3933,7 +3933,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 740,indicator,road_injuries,3,0.38,70.103,,,
 740,indicator,school_distance,4,1.116,72.127,,,
 740,indicator,sealed_land,11,13.958,93.676,,,
-740,indicator,solar_power,7,471.94,5.923,,,
+740,indicator,solar_power,7,470.919,5.919,,,
 740,indicator,unemployment,8,2.325,76.326,,,
 740,indicator,wind_power,7,301.063,4.033,,,
 740,indicator,women_elected,5,32.3,34.837,,,
@@ -3944,7 +3944,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 740,goal,3,3,,64.043,4,,1.0
 740,goal,4,4,,35.557,5,,1.0
 740,goal,5,5,,44.469,3,,1.0
-740,goal,7,7,,28.278,4,,1.0
+740,goal,7,7,,28.277,4,,1.0
 740,goal,8,8,,50.853,5,,1.0
 740,index,index,,,49.106,40,9,1.0
 741,indicator,burglary,16,1.382,83.367,,,
@@ -3981,7 +3981,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 741,indicator,road_injuries,3,1.014,0.0,,,
 741,indicator,school_distance,4,2.289,25.659,,,
 741,indicator,sealed_land,11,11.317,97.263,,,
-741,indicator,solar_power,7,784.816,10.843,,,
+741,indicator,solar_power,7,784.296,10.847,,,
 741,indicator,unemployment,8,1.942,90.834,,,
 741,indicator,wind_power,7,3073.542,41.173,,,
 741,indicator,women_elected,5,36.4,47.596,,,
@@ -3992,7 +3992,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 741,goal,3,3,,18.275,3,,0.75
 741,goal,4,4,,54.803,4,,0.8
 741,goal,5,5,,58.722,3,,1.0
-741,goal,7,7,,58.536,4,,1.0
+741,goal,7,7,,58.537,4,,1.0
 741,goal,8,8,,42.614,5,,1.0
 741,index,index,,,53.361,38,9,1.0
 746,indicator,burglary,16,3.28,52.506,,,
@@ -4031,7 +4031,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 746,indicator,road_injuries,3,0.28,85.888,,,
 746,indicator,school_distance,4,1.131,71.533,,,
 746,indicator,sealed_land,11,16.143,90.709,,,
-746,indicator,solar_power,7,322.307,3.57,,,
+746,indicator,solar_power,7,320.191,3.549,,,
 746,indicator,unemployment,8,2.225,80.114,,,
 746,indicator,wind_power,7,255.459,3.422,,,
 746,indicator,women_elected,5,24.1,9.32,,,
@@ -4042,7 +4042,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 746,goal,3,3,,75.404,4,,1.0
 746,goal,4,4,,44.922,5,,1.0
 746,goal,5,5,,38.763,3,,1.0
-746,goal,7,7,,30.874,4,,1.0
+746,goal,7,7,,30.869,4,,1.0
 746,goal,8,8,,59.079,5,,1.0
 746,index,index,,,56.518,40,9,1.0
 751,indicator,burglary,16,4.015,40.556,,,
@@ -4081,7 +4081,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 751,indicator,road_injuries,3,0.495,51.949,,,
 751,indicator,school_distance,4,0.667,89.914,,,
 751,indicator,sealed_land,11,32.856,68.012,,,
-751,indicator,solar_power,7,207.201,1.76,,,
+751,indicator,solar_power,7,181.535,1.368,,,
 751,indicator,unemployment,8,3.575,28.979,,,
 751,indicator,wind_power,7,30.021,0.402,,,
 751,indicator,women_elected,5,41.9,64.711,,,
@@ -4092,9 +4092,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 751,goal,3,3,,66.813,4,,1.0
 751,goal,4,4,,46.33,5,,1.0
 751,goal,5,5,,68.65,3,,1.0
-751,goal,7,7,,26.307,4,,1.0
+751,goal,7,7,,26.209,4,,1.0
 751,goal,8,8,,42.296,5,,1.0
-751,index,index,,,43.89,40,9,1.0
+751,index,index,,,43.879,40,9,1.0
 756,indicator,burglary,16,3.843,43.352,,,
 756,indicator,cash_benefit_share,1,21.703,57.487,,,
 756,indicator,class_size,4,20.5,33.308,,,
@@ -4131,7 +4131,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 756,indicator,road_injuries,3,0.368,71.997,,,
 756,indicator,school_distance,4,1.242,67.135,,,
 756,indicator,sealed_land,11,11.329,97.247,,,
-756,indicator,solar_power,7,565.391,7.393,,,
+756,indicator,solar_power,7,563.443,7.374,,,
 756,indicator,unemployment,8,2.242,79.47,,,
 756,indicator,wind_power,7,1530.407,20.501,,,
 756,indicator,women_elected,5,26.1,15.544,,,
@@ -4142,9 +4142,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 756,goal,3,3,,55.312,4,,1.0
 756,goal,4,4,,23.758,5,,1.0
 756,goal,5,5,,30.422,3,,1.0
-756,goal,7,7,,36.366,4,,1.0
+756,goal,7,7,,36.361,4,,1.0
 756,goal,8,8,,39.453,5,,1.0
-756,index,index,,,39.011,40,9,1.0
+756,index,index,,,39.01,40,9,1.0
 760,indicator,burglary,16,1.869,75.448,,,
 760,indicator,cash_benefit_share,1,16.949,75.266,,,
 760,indicator,class_size,4,17.9,73.447,,,
@@ -4181,7 +4181,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 760,indicator,road_injuries,3,0.72,16.433,,,
 760,indicator,school_distance,4,2.12,32.354,,,
 760,indicator,sealed_land,11,9.752,99.388,,,
-760,indicator,solar_power,7,3020.747,46.0,,,
+760,indicator,solar_power,7,3020.116,46.005,,,
 760,indicator,unemployment,8,1.775,97.159,,,
 760,indicator,wind_power,7,9286.039,100.0,,,
 760,indicator,women_elected,5,34.5,41.684,,,
@@ -4192,7 +4192,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 760,goal,3,3,,38.422,4,,1.0
 760,goal,4,4,,28.837,5,,1.0
 760,goal,5,5,,31.749,3,,1.0
-760,goal,7,7,,64.828,4,,1.0
+760,goal,7,7,,64.829,4,,1.0
 760,goal,8,8,,58.789,5,,1.0
 760,index,index,,,50.352,40,9,1.0
 766,indicator,burglary,16,2.308,68.31,,,
@@ -4231,7 +4231,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 766,indicator,road_injuries,3,0.47,55.896,,,
 766,indicator,school_distance,4,1.214,68.245,,,
 766,indicator,sealed_land,11,14.003,93.615,,,
-766,indicator,solar_power,7,1493.859,21.991,,,
+766,indicator,solar_power,7,1490.448,21.951,,,
 766,indicator,unemployment,8,2.058,86.44,,,
 766,indicator,wind_power,7,571.779,7.659,,,
 766,indicator,women_elected,5,25.9,14.921,,,
@@ -4242,9 +4242,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 766,goal,3,3,,49.903,4,,1.0
 766,goal,4,4,,47.344,5,,1.0
 766,goal,5,5,,23.921,3,,1.0
-766,goal,7,7,,34.308,4,,1.0
+766,goal,7,7,,34.298,4,,1.0
 766,goal,8,8,,51.47,5,,1.0
-766,index,index,,,45.151,40,9,1.0
+766,index,index,,,45.15,40,9,1.0
 773,indicator,burglary,16,2.387,67.026,,,
 773,indicator,cash_benefit_share,1,27.497,35.819,,,
 773,indicator,class_size,4,20.9,27.132,,,
@@ -4281,7 +4281,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 773,indicator,road_injuries,3,0.726,15.485,,,
 773,indicator,school_distance,4,1.874,42.099,,,
 773,indicator,sealed_land,11,11.39,97.164,,,
-773,indicator,solar_power,7,1789.541,26.641,,,
+773,indicator,solar_power,7,1786.043,26.599,,,
 773,indicator,unemployment,8,2.225,80.114,,,
 773,indicator,wind_power,7,4018.029,53.825,,,
 773,indicator,women_elected,5,28.6,23.323,,,
@@ -4292,9 +4292,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 773,goal,3,3,,10.088,4,,1.0
 773,goal,4,4,,43.525,5,,1.0
 773,goal,5,5,,34.761,3,,1.0
-773,goal,7,7,,39.919,4,,1.0
+773,goal,7,7,,39.908,4,,1.0
 773,goal,8,8,,38.03,5,,1.0
-773,index,index,,,39.378,40,9,1.0
+773,index,index,,,39.377,40,9,1.0
 779,indicator,burglary,16,2.533,64.652,,,
 779,indicator,cash_benefit_share,1,26.976,37.768,,,
 779,indicator,class_size,4,17.5,79.622,,,
@@ -4331,7 +4331,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 779,indicator,road_injuries,3,0.624,31.586,,,
 779,indicator,school_distance,4,2.01,36.711,,,
 779,indicator,sealed_land,11,12.811,95.234,,,
-779,indicator,solar_power,7,2130.219,31.997,,,
+779,indicator,solar_power,7,2128.704,31.987,,,
 779,indicator,unemployment,8,1.692,100.0,,,
 779,indicator,wind_power,7,3758.364,50.346,,,
 779,indicator,women_elected,5,37.0,49.463,,,
@@ -4342,7 +4342,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 779,goal,3,3,,35.62,4,,1.0
 779,goal,4,4,,44.67,5,,1.0
 779,goal,5,5,,36.39,3,,1.0
-779,goal,7,7,,42.735,4,,1.0
+779,goal,7,7,,42.733,4,,1.0
 779,goal,8,8,,46.841,5,,1.0
 779,index,index,,,43.016,40,9,1.0
 787,indicator,burglary,16,1.155,87.058,,,
@@ -4381,7 +4381,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 787,indicator,road_injuries,3,0.566,40.742,,,
 787,indicator,school_distance,4,2.069,34.374,,,
 787,indicator,sealed_land,11,9.614,99.576,,,
-787,indicator,solar_power,7,1485.329,21.857,,,
+787,indicator,solar_power,7,1482.648,21.828,,,
 787,indicator,unemployment,8,2.192,81.364,,,
 787,indicator,wind_power,7,5265.147,70.531,,,
 787,indicator,women_elected,5,29.6,26.435,,,
@@ -4392,9 +4392,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 787,goal,3,3,,21.22,4,,1.0
 787,goal,4,4,,21.782,5,,1.0
 787,goal,5,5,,36.872,3,,1.0
-787,goal,7,7,,51.343,4,,1.0
+787,goal,7,7,,51.335,4,,1.0
 787,goal,8,8,,44.294,5,,1.0
-787,index,index,,,46.817,40,9,1.0
+787,index,index,,,46.816,40,9,1.0
 791,indicator,burglary,16,4.141,38.507,,,
 791,indicator,cash_benefit_share,1,24.996,45.172,,,
 791,indicator,class_size,4,20.5,33.308,,,
@@ -4431,7 +4431,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 791,indicator,road_injuries,3,0.695,20.379,,,
 791,indicator,school_distance,4,1.432,59.609,,,
 791,indicator,sealed_land,11,11.272,97.324,,,
-791,indicator,solar_power,7,1739.026,25.846,,,
+791,indicator,solar_power,7,1737.2,25.831,,,
 791,indicator,unemployment,8,2.517,69.054,,,
 791,indicator,wind_power,7,755.917,10.126,,,
 791,indicator,women_elected,5,48.4,84.939,,,
@@ -4442,7 +4442,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 791,goal,3,3,,40.355,4,,1.0
 791,goal,4,4,,32.603,5,,1.0
 791,goal,5,5,,53.892,3,,1.0
-791,goal,7,7,,33.145,4,,1.0
+791,goal,7,7,,33.141,4,,1.0
 791,goal,8,8,,44.31,5,,1.0
 791,index,index,,,43.499,40,9,1.0
 810,indicator,burglary,16,0.874,91.626,,,
@@ -4481,7 +4481,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 810,indicator,road_injuries,3,0.391,68.366,,,
 810,indicator,school_distance,4,1.217,68.126,,,
 810,indicator,sealed_land,11,10.82,97.938,,,
-810,indicator,solar_power,7,1101.169,15.817,,,
+810,indicator,solar_power,7,1100.896,15.825,,,
 810,indicator,unemployment,8,2.95,52.652,,,
 810,indicator,wind_power,7,2524.748,33.821,,,
 810,indicator,women_elected,5,29.6,26.435,,,
@@ -4492,7 +4492,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 810,goal,3,3,,40.271,4,,1.0
 810,goal,4,4,,33.715,5,,1.0
 810,goal,5,5,,38.968,3,,1.0
-810,goal,7,7,,39.663,4,,1.0
+810,goal,7,7,,39.665,4,,1.0
 810,goal,8,8,,32.126,5,,1.0
 810,index,index,,,40.284,40,9,1.0
 813,indicator,burglary,16,1.013,89.366,,,
@@ -4531,7 +4531,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 813,indicator,road_injuries,3,0.623,31.744,,,
 813,indicator,school_distance,4,1.4,60.876,,,
 813,indicator,sealed_land,11,13.93,93.714,,,
-813,indicator,solar_power,7,1623.545,24.031,,,
+813,indicator,solar_power,7,1621.107,24.005,,,
 813,indicator,unemployment,8,3.175,44.13,,,
 813,indicator,wind_power,7,854.092,11.441,,,
 813,indicator,women_elected,5,34.5,41.684,,,
@@ -4542,7 +4542,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 813,goal,3,3,,27.43,4,,1.0
 813,goal,4,4,,34.219,5,,1.0
 813,goal,5,5,,48.162,3,,1.0
-813,goal,7,7,,36.607,4,,1.0
+813,goal,7,7,,36.6,4,,1.0
 813,goal,8,8,,25.479,5,,1.0
 813,index,index,,,40.973,40,9,1.0
 820,indicator,burglary,16,2.588,63.758,,,
@@ -4581,7 +4581,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 820,indicator,road_injuries,3,0.713,17.537,,,
 820,indicator,school_distance,4,1.951,39.048,,,
 820,indicator,sealed_land,11,10.608,98.226,,,
-820,indicator,solar_power,7,1319.308,19.247,,,
+820,indicator,solar_power,7,1318.943,19.254,,,
 820,indicator,unemployment,8,2.4,73.485,,,
 820,indicator,wind_power,7,4617.395,61.854,,,
 820,indicator,women_elected,5,29.6,26.435,,,
@@ -4592,7 +4592,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 820,goal,3,3,,21.009,4,,1.0
 820,goal,4,4,,37.835,5,,1.0
 820,goal,5,5,,26.083,3,,1.0
-820,goal,7,7,,49.352,4,,1.0
+820,goal,7,7,,49.353,4,,1.0
 820,goal,8,8,,34.819,5,,1.0
 820,index,index,,,38.478,40,9,1.0
 825,indicator,burglary,16,0.0,100.0,,,
@@ -4630,7 +4630,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 825,indicator,road_injuries,3,0.596,36.006,,,
 825,indicator,school_distance,4,6.089,0.0,,,
 825,indicator,sealed_land,11,9.447,99.803,,,
-825,indicator,solar_power,7,4664.228,71.841,,,
+825,indicator,solar_power,7,4664.228,71.858,,,
 825,indicator,unemployment,8,4.875,0.0,,,
 825,indicator,wind_power,7,0.0,0.0,,,
 825,indicator,women_elected,5,33.3,37.949,,,
@@ -4641,7 +4641,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 825,goal,3,3,,14.215,3,,0.75
 825,goal,4,4,,60.0,5,,1.0
 825,goal,5,5,,70.411,3,,1.0
-825,goal,7,7,,56.966,4,,1.0
+825,goal,7,7,,56.97,4,,1.0
 825,goal,8,8,,16.382,5,,1.0
 825,index,index,,,59.408,39,9,1.0
 840,indicator,burglary,16,2.255,69.172,,,
@@ -4680,7 +4680,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 840,indicator,road_injuries,3,0.667,24.799,,,
 840,indicator,school_distance,4,1.642,51.289,,,
 840,indicator,sealed_land,11,9.834,99.277,,,
-840,indicator,solar_power,7,497.403,6.324,,,
+840,indicator,solar_power,7,493.834,6.279,,,
 840,indicator,unemployment,8,2.317,76.629,,,
 840,indicator,wind_power,7,1547.044,20.724,,,
 840,indicator,women_elected,5,47.8,83.071,,,
@@ -4691,9 +4691,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 840,goal,3,3,,47.915,4,,1.0
 840,goal,4,4,,24.127,5,,1.0
 840,goal,5,5,,52.423,3,,1.0
-840,goal,7,7,,37.369,4,,1.0
+840,goal,7,7,,37.358,4,,1.0
 840,goal,8,8,,60.005,5,,1.0
-840,index,index,,,50.507,40,9,1.0
+840,index,index,,,50.506,40,9,1.0
 846,indicator,burglary,16,2.385,67.059,,,
 846,indicator,cash_benefit_share,1,35.069,7.502,,,
 846,indicator,class_size,4,20.4,34.851,,,
@@ -4730,7 +4730,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 846,indicator,road_injuries,3,0.562,41.373,,,
 846,indicator,school_distance,4,2.591,13.695,,,
 846,indicator,sealed_land,11,11.142,97.501,,,
-846,indicator,solar_power,7,765.807,10.544,,,
+846,indicator,solar_power,7,764.472,10.535,,,
 846,indicator,unemployment,8,2.492,70.001,,,
 846,indicator,wind_power,7,2515.288,33.694,,,
 846,indicator,women_elected,5,34.5,41.684,,,
@@ -4741,9 +4741,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 846,goal,3,3,,36.556,4,,1.0
 846,goal,4,4,,22.646,5,,1.0
 846,goal,5,5,,44.719,3,,1.0
-846,goal,7,7,,33.788,4,,1.0
+846,goal,7,7,,33.786,4,,1.0
 846,goal,8,8,,35.4,5,,1.0
-846,index,index,,,38.369,40,9,1.0
+846,index,index,,,38.368,40,9,1.0
 849,indicator,burglary,16,0.949,90.407,,,
 849,indicator,cash_benefit_share,1,26.464,39.682,,,
 849,indicator,class_size,4,18.1,70.359,,,
@@ -4780,7 +4780,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 849,indicator,road_injuries,3,0.853,0.0,,,
 849,indicator,school_distance,4,2.34,23.638,,,
 849,indicator,sealed_land,11,10.928,97.791,,,
-849,indicator,solar_power,7,1050.209,15.016,,,
+849,indicator,solar_power,7,1049.613,15.019,,,
 849,indicator,unemployment,8,2.85,56.44,,,
 849,indicator,wind_power,7,5783.61,77.476,,,
 849,indicator,women_elected,5,48.1,84.005,,,
@@ -4791,7 +4791,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 849,goal,3,3,,25.804,4,,1.0
 849,goal,4,4,,41.726,5,,1.0
 849,goal,5,5,,64.597,3,,1.0
-849,goal,7,7,,51.612,4,,1.0
+849,goal,7,7,,51.613,4,,1.0
 849,goal,8,8,,25.18,5,,1.0
 849,index,index,,,46.236,40,9,1.0
 851,indicator,burglary,16,2.117,71.416,,,
@@ -4830,7 +4830,7 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 851,indicator,road_injuries,3,0.506,50.213,,,
 851,indicator,school_distance,4,0.992,77.039,,,
 851,indicator,sealed_land,11,15.668,91.354,,,
-851,indicator,solar_power,7,177.986,1.301,,,
+851,indicator,solar_power,7,174.753,1.262,,,
 851,indicator,unemployment,8,3.583,28.676,,,
 851,indicator,wind_power,7,699.203,9.366,,,
 851,indicator,women_elected,5,41.9,64.711,,,
@@ -4841,9 +4841,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 851,goal,3,3,,46.689,4,,1.0
 851,goal,4,4,,43.27,5,,1.0
 851,goal,5,5,,65.718,3,,1.0
-851,goal,7,7,,28.426,4,,1.0
+851,goal,7,7,,28.416,4,,1.0
 851,goal,8,8,,40.686,5,,1.0
-851,index,index,,,41.417,40,9,1.0
+851,index,index,,,41.416,40,9,1.0
 860,indicator,burglary,16,0.907,91.09,,,
 860,indicator,cash_benefit_share,1,23.075,52.356,,,
 860,indicator,class_size,4,19.9,42.57,,,
@@ -4880,9 +4880,9 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 860,indicator,road_injuries,3,0.753,11.223,,,
 860,indicator,school_distance,4,1.844,43.287,,,
 860,indicator,sealed_land,11,12.636,95.472,,,
-860,indicator,solar_power,7,589.453,7.771,,,
+860,indicator,solar_power,7,584.543,7.706,,,
 860,indicator,unemployment,8,2.758,59.925,,,
-860,indicator,wind_power,7,1941.346,26.006,,,
+860,indicator,wind_power,7,1941.187,26.004,,,
 860,indicator,women_elected,5,35.5,44.795,,,
 860,goal,1,1,,42.594,3,,1.0
 860,goal,11,11,,52.156,7,,1.0
@@ -4891,6 +4891,6 @@ area_code,level,key,goal,value,score,indicators,goals,coverage
 860,goal,3,3,,27.851,4,,1.0
 860,goal,4,4,,34.665,5,,1.0
 860,goal,5,5,,55.651,3,,1.0
-860,goal,7,7,,36.425,4,,1.0
+860,goal,7,7,,36.408,4,,1.0
 860,goal,8,8,,35.142,5,,1.0
-860,index,index,,,41.773,40,9,1.0
+860,index,index,,,41.771,40,9,1.0
