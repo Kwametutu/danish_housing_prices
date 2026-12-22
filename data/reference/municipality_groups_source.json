@@ -1,0 +1,8 @@
+{
+  "publisher": "Statistics Denmark",
+  "classification": "Kommunegrupper, v1:2018-",
+  "url": "https://www.dst.dk/klassifikationsbilag/edaa83b4-6045-4708-9493-bff4d71282d8csv_da",
+  "retrieved": "2026-12-22",
+  "licence": "CC BY 4.0",
+  "script": "scripts/fetch_municipality_groups.py"
+}

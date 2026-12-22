@@ -51,6 +51,7 @@ WEATHER, OUTLOOK = "fact_weather_years.csv", "fact_climate_outlook.csv"
 OUTLOOK_SOURCE = housing.DATA / "reference" / "climate_outlook.csv"
 # From OpenStreetMap, once a year or less (scripts/build_distances.py).
 DISTANCES_SOURCE = housing.DATA / "reference" / "distances_postcode.csv"
+KINDS_SOURCE = housing.DATA / "reference" / "municipality_groups.csv"  # scripts/fetch_municipality_groups.py
 # Greenhouse gas estimates by municipality, one file per publisher (scripts/build_climate_trace.py).
 EMISSIONS_FOLDER = housing.DATA / "reference"
 TIME_LIMIT = 20 * 60
@@ -86,7 +87,8 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     }
     nuts = raw["nuts_v1_2007_dk.csv"]
     members = housing.municipalities(nuts)
-    towns = market.dim_areas(raw["bm010_1.px"], nuts)
+    towns = market.with_kinds(market.dim_areas(raw["bm010_1.px"], nuts),
+                              pd.read_csv(KINDS_SOURCE, dtype=str))
     gold = {
         "fact_housing_prices.csv": housing.shape(raw["ej56.csv"], raw["ejen77.csv"]),
         "fact_square_metre_prices.csv": market.shape(of("bm010"), of("bm020"), of("bm030")),

@@ -224,6 +224,27 @@ def dim_areas(price_text: str, nuts: str) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=columns)
 
 
+KINDS = ("1", "2", "3", "4", "5")  # Statistics Denmark's municipality groups: capital, metropolitan, provincial, commuter, rural
+
+
+def with_kinds(towns: pd.DataFrame, groups: pd.DataFrame) -> pd.DataFrame:
+    """Each municipality with its Statistics Denmark group (``dst_group``); empty for regions and the country.
+
+    Refused unless every municipality has exactly one of the five groups and no group names an unknown area: a
+    classification that has drifted from the municipalities would colour the map wrongly without any sign.
+    """
+    import checks
+    municipalities = set(towns.area_code[towns.level == "municipality"])
+    if groups.area_code.duplicated().any():
+        raise checks.Refused("municipality_groups.csv names a municipality twice")
+    found = dict(zip(groups.area_code, groups.dst_group))
+    if set(found) != municipalities:
+        raise checks.Refused(f"municipality groups and municipalities differ: {sorted(set(found) ^ municipalities)}")
+    if set(found.values()) != set(KINDS):
+        raise checks.Refused(f"municipality groups are not the five of Statistics Denmark: {sorted(set(found.values()))}")
+    return towns.assign(dst_group=[found.get(code, "") for code in towns.area_code])
+
+
 def load_areas() -> pd.DataFrame:
     return pd.read_csv(housing.GOLD / "dim_municipality.csv", dtype=str)
 

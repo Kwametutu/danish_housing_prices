@@ -109,6 +109,7 @@ class Data:
     codes: list
     names: dict
     groups: dict
+    kinds: dict          # municipality -> Statistics Denmark's group, "1" capital to "5" rural
     levels: dict
     provinces: dict
     latest: dict
@@ -258,6 +259,7 @@ def load(version: str) -> Data:
         codes=[*municipalities.area_code, *wider.area_code],
         names=i18n.Names(zip(towns.area_code, towns.area_name)),
         groups=dict(zip(towns.area_code, towns.area_group)),
+        kinds=dict(zip(towns.area_code, towns.dst_group.fillna(""))),
         levels=dict(zip(towns.area_code, towns.level)),
         provinces=dict(zip(towns.area_code, towns.province_code.fillna(""))),
         latest={k: market.latest(m2, k).set_index("area_code") for k in housing.PROPERTY_TYPES},
