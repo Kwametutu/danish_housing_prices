@@ -66,15 +66,28 @@ def test_no_text_is_under_11_px_at_phone_width():
 def test_the_typeface_is_served_by_the_app_with_its_licence():
     """Inter is served from static/fonts (no request to another server); a missing file would fall back silently."""
     import tomllib
-    from pathlib import Path
-    config = tomllib.loads(Path(".streamlit/config.toml").read_text())
+    config = tomllib.loads((ROOT / ".streamlit/config.toml").read_text())
     assert config["server"]["enableStaticServing"] is True
     faces = config["theme"]["fontFaces"]
     assert {f["style"] for f in faces} == {"normal", "italic"}
     for face in faces:
-        assert face["url"].startswith("app/static/") and Path(face["url"].removeprefix("app/")).stat().st_size > 100_000
-    assert "SIL Open Font License" in Path("static/fonts/inter_license.txt").read_text()
+        assert face["url"].startswith("app/static/") and (ROOT / face["url"].removeprefix("app/")).stat().st_size > 100_000
+    assert "SIL Open Font License" in (ROOT / "static/fonts/inter_license.txt").read_text()
     assert config["theme"]["font"].startswith(faces[0]["family"])
     figure = go.Figure()
     theme.figures(figure)
     assert figure.layout.font.family == theme.FONT
+
+
+def test_the_area_box_keeps_room_for_the_longest_name():
+    """At 768 and 960 px the area name was cut ("Copenhagen (Greater Copenhagen) ·", the number lost); the column
+    now has a minimum width that holds the longest name (scripts/device_audit.py measures it: "value-cut")."""
+    css = (ROOT / "theme.py").read_text()
+    assert "[data-testid='stColumn']:has(.st-key-area) { min-width: min(100%, 23.5rem); }" in css
+    assert "[data-testid='stSelectbox'] input { text-overflow: ellipsis; }" in css
+
+
+def test_the_header_chips_wrap_instead_of_widening_the_page():
+    """With ``flex: none`` the chips kept their one-line width and pushed the page 7 px sideways in Danish at 768 px."""
+    css = (ROOT / "theme.py").read_text()
+    assert ".hero.compact .chips { margin-top: 0; flex: 0 1 auto; max-width: 100%; }" in css

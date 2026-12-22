@@ -118,7 +118,7 @@ body, .stApp { font-optical-sizing: auto; font-feature-settings: 'cv05' 1; }
 .hero.compact .mini b svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
 .hero.compact .mini b svg.fit { display: none; }
 .hero.compact .name { font-size: 1.05rem; color: #fff; flex: 1 1 auto; }
-.hero.compact .chips { margin-top: 0; flex: none; }
+.hero.compact .chips { margin-top: 0; flex: 0 1 auto; max-width: 100%; }  /* wraps rather than widen the page (Danish at 768 px) */
 .hero.compact .chips span { font-size: .72rem; padding: .05rem .55rem; }
 /* The menu, top row: four sections as tabs on one line, the open one underlined. */
 .st-key-section, .st-key-section [data-testid='stButtonGroup'] { width: 100% !important; }
@@ -313,6 +313,11 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
 }
 /* A finger needs 44 px: every control is at least that high, and the small help marks reach it with padding that
    takes no room. */
+/* The area box is wide enough for the longest name, "Lyngby-Taarbæk (Greater Copenhagen) · 173"; on a narrower
+   screen the filters beside it wrap below it instead of cutting the name. A value that is still too long ends in an
+   ellipsis, never a silent cut. */
+[data-testid='stColumn']:has(.st-key-area) { min-width: min(100%, 23.5rem); }
+[data-testid='stSelectbox'] input { text-overflow: ellipsis; }
 @media (pointer: coarse), (max-width: 1024px) {
   [data-testid='stButtonGroup'] button, [data-testid^='stBaseButton'], [data-testid='stPopover'] button,
   [data-testid='stNumberInputStepDown'], [data-testid='stNumberInputStepUp'] { min-height: 44px; min-width: 44px; }

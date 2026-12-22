@@ -7,7 +7,7 @@ Run the app (``uv run streamlit run app.py --server.port 8541``), then::
 
 Arguments: base address, output file, widths, colour schemes (light,dark), languages (en,da) and optionally the
 pages to cover. Each page is opened, every expander and tab is opened too, and after each step the page is
-measured for: sideways scrolling (page, inner scrollers, anything beyond the screen), tap targets under 44 px
+measured for: sideways scrolling (page, inner scrollers, anything beyond the screen), a box whose value is cut off, tap targets under 44 px
 (widths up to 1024), text under 12 px, chart labels outside their figure or on top of each other, and a Streamlit
 exception. It needs Chrome (``channel="chrome"``) and takes about 20 s a page; it is not part of the test suite
 because it needs a browser and a running app, so ``tests/test_devices.py`` holds the same rules as CSS checks.
@@ -30,7 +30,7 @@ VIEWS = ['Home prices', 'Rates and economy', 'Find an area', 'Area profile', 'Ho
          'Taxes', 'Before you buy', 'Sources']
 if ONLY:
     VIEWS = [v for v in VIEWS if v in ONLY]
-HEIGHT = {320: 640, 360: 740, 390: 844, 430: 932, 768: 1024, 820: 1180, 1024: 768, 1180: 820, 1280: 800}
+HEIGHT = {320: 640, 360: 740, 390: 844, 430: 932, 768: 1024, 820: 1180, 960: 850, 1024: 768, 1180: 820, 1280: 800}
 UA_PHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
 UA_IPAD = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 
@@ -57,6 +57,9 @@ JS = r"""(w) => {
       add('inner-scroll', e, `scrollWidth ${e.scrollWidth} > clientWidth ${e.clientWidth}`);
     if (s.overflowX === 'hidden' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 20 && txt(e))
       add('clipped', e, `scrollWidth ${e.scrollWidth} > clientWidth ${e.clientWidth}`);
+    // a box's chosen value cut off (an input clips its text without any sign of it)
+    if (e.tagName === 'INPUT' && e.value && e !== document.activeElement && e.scrollWidth > e.clientWidth + 1)
+      add('value-cut', e, `"${e.value}" needs ${e.scrollWidth} px, has ${e.clientWidth}`);
     if (r.right > innerWidth + 1 && !e.closest('[data-testid="stSidebar"]')) {
       if (!all.some(a => a !== e && a.contains(e) && ['hidden','auto','scroll'].includes(getComputedStyle(a).overflowX) && a.getBoundingClientRect().right <= innerWidth + 1))
         add('beyond-right', e, `right ${Math.round(r.right)} > ${innerWidth}`);
