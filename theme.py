@@ -336,7 +336,9 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
   /* Choices that wrap stand close: the 44 px targets already part them. */
   [data-testid='stRadio'] [role='radiogroup'] { row-gap: 0 !important; }
   [data-testid='stExpander'] summary { min-height: 44px; align-items: center; }
-  [data-testid='stTooltipHoverTarget'] button { box-sizing: content-box; padding: 14px; margin: -14px; }
+  /* The help icon's own target grows; a real button with help text keeps its size (Reset all choices stood 74 px tall in a
+     46 px slot). */
+  [data-testid='stTooltipHoverTarget'] button:not([data-testid^='stBaseButton']) { box-sizing: content-box; padding: 14px; margin: -14px; }
 }
 /* A table on a phone: wrapped headings and rows, a bar behind the figure, the chosen area shaded. */
 .ptable { --bar: rgba(37,125,224,.22); margin: .3rem 0 .6rem; overflow-y: auto; overflow-x: hidden; }

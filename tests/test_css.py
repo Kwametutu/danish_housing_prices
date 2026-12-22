@@ -91,3 +91,11 @@ def test_the_header_chips_wrap_instead_of_widening_the_page():
     """With ``flex: none`` the chips kept their one-line width and pushed the page 7 px sideways in Danish at 768 px."""
     css = (ROOT / "theme.py").read_text()
     assert ".hero.compact .chips { margin-top: 0; flex: 0 1 auto; max-width: 100%; }" in css
+
+
+def test_a_button_with_help_text_keeps_its_size_on_a_tablet():
+    """Only the help icon grows to a 44 px target: the rule once padded every button inside a tooltip target, and Reset all
+    choices stood 74 px tall in its 46 px slot at 1024 px and narrower."""
+    css = (ROOT / "theme.py").read_text()
+    assert "[data-testid='stTooltipHoverTarget'] button:not([data-testid^='stBaseButton'])" in css
+    assert "[data-testid='stTooltipHoverTarget'] button { box-sizing" not in css
