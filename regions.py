@@ -31,6 +31,12 @@ def _picked() -> None:
     st.session_state[HELD] = list(st.session_state.get(KEY) or [])
 
 
+def reset() -> None:
+    """Back to the chosen area's part of the country, with the other choices "Reset all choices" restores."""
+    for key in (KEY, HELD):
+        st.session_state.pop(key, None)
+
+
 def rows(data, order: list[str], area: str) -> list[int]:
     """Draw the choice above a list of municipalities in ``order``; return the positions to show."""
     options = parts(data, order)
@@ -44,7 +50,7 @@ def rows(data, order: list[str], area: str) -> list[int]:
         return list(range(len(order)))
     names = {housing.GROUPS[key] for key in chosen}
     shown = [i for i, code in enumerate(order) if data.groups.get(code) in names]
-    st.caption(t("Showing {shown} of the {total} municipalities. Places are among all {total}.",
+    st.caption(t("Showing {shown} of the {total} municipalities. Places are among all {total}. Clear the choice to list them all.",
                  shown=len(shown), total=len(order)))
     return shown
 

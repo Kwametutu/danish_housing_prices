@@ -92,3 +92,17 @@ def test_the_modules_that_are_dropped_after_a_push_are_the_modules_the_app_impor
             imported |= {n for n in names if n in local}
     needed = {m for m in imported if m not in ("app",)}
     assert needed <= set(ours), sorted(needed - set(ours))
+
+
+def test_a_line_drawn_in_pieces_is_one_column_of_the_table():
+    """The land tax line breaks at the 2024 reform; its table read "Copenhagen (1), Copenhagen (2)" (audit, 22 Dec 2026)."""
+    figure = go.Figure()
+    figure.add_scatter(x=[2021, 2022, 2023], y=[3.4, 3.4, 3.4], name="Copenhagen")
+    figure.add_scatter(x=[2024, 2025], y=[5.1, 5.1], name="Copenhagen")
+    figure.add_scatter(x=[2021, 2024], y=[2.0, 2.5], name="Denmark")
+    table = theme.figure_table(figure)
+    assert list(table.columns) == ["Year", "Copenhagen", "Denmark"] and len(table) == 5
+    twice = go.Figure()
+    twice.add_scatter(x=[1, 2], y=[1, 2], name="A")
+    twice.add_scatter(x=[1, 2], y=[3, 4], name="A")
+    assert list(theme.figure_table(twice).columns)[1:] == ["A (1)", "A (2)"]

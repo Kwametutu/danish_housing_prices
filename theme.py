@@ -836,10 +836,20 @@ def figure_table(figure: go.Figure) -> pd.DataFrame | None:
         columns.append(part[~part.index.duplicated()])
     if not columns:
         return None
-    names = [c.name for c in columns]
-    for k, c in enumerate(columns):
-        if names.count(c.name) > 1:
-            c.name = f"{c.name} ({k + 1})"
+    # One line drawn in pieces (broken at the 2024 tax reform) is one series: pieces of a name that share no
+    # period are joined; only names whose pieces overlap are numbered.
+    # One line drawn in pieces (broken at the 2024 tax reform) is one series: the pieces of a name that share no
+    # period are joined; only a name whose pieces overlap is numbered.
+    named: dict[str, list[pd.Series]] = {}
+    for c in columns:
+        named.setdefault(c.name, []).append(c)
+    columns = []
+    for name, pieces in named.items():
+        index = pd.Index([]).append([p.index for p in pieces])
+        if not index.duplicated().any():
+            columns.append(pd.concat(pieces).sort_index().rename(name))
+        else:
+            columns += [p.rename(f"{name} ({k + 1})") for k, p in enumerate(pieces)] if len(pieces) > 1 else pieces
     frame = pd.concat(columns, axis=1)
     index = frame.index
     if pd.api.types.is_datetime64_any_dtype(index):

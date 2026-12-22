@@ -34,3 +34,17 @@ def test_a_pick_is_kept_from_page_to_page_and_places_stay_national():
 
 def test_bornholm_is_a_part_of_the_country_one_can_pick():
     assert "Bornholm" in housing.GROUPS.values()
+
+
+def test_reset_takes_the_list_back_to_the_areas_own_part_of_the_country():
+    """Reset left a reader's pick in place: Funen stayed listed after "Reset all choices" (audit, 22 December 2026)."""
+    app = open_app()
+    app.selectbox(key="area").set_value("461").run()  # Odense, on Funen
+    go(app, "nature")
+    app.session_state[regions.HELD] = ["north-jutland"]
+    app.run()
+    assert "Aalborg" in set(listed(app, "Flood, %")["Municipality"])
+    next(b for b in app.button if b.label == "Reset all choices").click().run()
+    go(app, "nature")
+    names = set(listed(app, "Flood, %")["Municipality"])
+    assert "Aalborg" not in names

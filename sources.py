@@ -82,7 +82,7 @@ def draw(data, pick) -> None:
         "- **[DMI](https://www.dmi.dk/frie-data)**, the Danish Meteorological Institute: the "
         "temperature and rain since 1992, sunshine and frost since 2011, and the Climate Atlas of what lies ahead (CC BY 4.0).\n"
         "- **[Energinet](https://www.energidataservice.dk)**: solar and wind capacity. "
-        "Source: Energinet (www.energidataservice.dk), CC BY 4.0; we divide it by residents.\n"
+        "Source: Energinet ([www.energidataservice.dk](https://www.energidataservice.dk)), CC BY 4.0; we divide it by residents.\n"
         "- **[KL, Klimaregnskabet](https://klimaregnskabet.dk)**: the municipalities' climate accounts "
         "(CC BY 4.0); we divide their totals by residents.\n"
         "- **[Climate TRACE](https://climatetrace.org)**: estimated greenhouse gas emissions by municipality "

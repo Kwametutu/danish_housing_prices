@@ -236,7 +236,8 @@ def draw(data, pick) -> None:
     theme.section(t("What your income can buy"), "money", "map")
     st.markdown(t(
         "To keep the loan payment within 30% of {income}, a home can cost up to about "
-        "**DKK {limit:.2f} million**. With a budget of DKK {budget:g} million, a {size} m² "
+        "**DKK {limit:.2f} million**. Rounded down to the map's steps of a quarter million, to DKK {budget:g} million, "
+        "a {size} m² "
         "home is within reach at the typical price in **{within} of {priced} municipalities** with a price.",
         income=yours, limit=limit / 1e6, budget=budget, size=size, within=within, priced=priced,
     ))

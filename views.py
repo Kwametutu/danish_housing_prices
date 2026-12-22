@@ -417,9 +417,12 @@ def chart(frame, column, lines, value_format, height) -> None:
     if column == "price_per_m2":
         gaps = [name for code, name, _, _ in lines
                 if (series := frame[frame.area_code == code][column]).notna().any() and series.isna().any()]
-        if gaps:  # the source withholds a price below five sales; the chart says so instead of leaving a hole
+        # The source withholds a price below five sales, and leaves out a few more (74 area-quarters with five sales
+        # or more, most of them preliminary, in December 2026); the chart says so instead of leaving a hole.
+        if gaps:
             st.caption(t("A line breaks, or a lone dot stands, in a quarter with no published price: the source "
-                         "gives none where there were fewer than five sales. Affected here: {names}.",
+                         "gives none where there were fewer than five sales, and leaves out a few others. "
+                         "Affected here: {names}.",
                          names=", ".join(gaps)))
 
 
@@ -934,7 +937,7 @@ def footer(data: Data) -> None:
     theme.footer(
         t("Finans Danmark, Boligmarkedsstatistikken (released {released}); Statistics "
           "Denmark (updated {updated}); Danmarks Nationalbank; DMI; Energinet "
-          "(www.energidataservice.dk); maps from Danmarks Miljøportal and OpenStreetMap "
+          "([www.energidataservice.dk](https://www.energidataservice.dk)); maps from Danmarks Miljøportal and OpenStreetMap "
           "contributors.", released=_day(data.released), updated=_day(data.statbank)),
         VIEWS["sources"],
     )

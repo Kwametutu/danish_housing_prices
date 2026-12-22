@@ -42,6 +42,7 @@ with reloads.LOCK:
     import area_profile  # noqa: E402
     import emissions_view  # noqa: E402
     import parish_view  # noqa: E402
+    import regions  # noqa: E402
     import homes  # noqa: E402
     import distances  # noqa: E402
     import trends  # noqa: E402
@@ -125,6 +126,7 @@ def reset() -> None:
     finder.reset()
     costs.reset(data)
     taxes.reset()
+    regions.reset()
     st.session_state["layers"] = list(nature.SHOWN_FIRST)
     # Pickers that live in one panel: by prefix, so a new one is not forgotten.
     for key in [k for k in st.session_state if str(k).startswith((trends.SUBJECT, trends.MEASURE, distances.KIND_KEY))]:

@@ -159,6 +159,7 @@ def panel(data, pick) -> None:
 
 def draw(data, pick) -> None:
     theme.section(t("How it has changed, year by year"), "money", "show_chart")
-    st.caption(t("Compare how {name} and Denmark have changed. Pick a subject and a measure.",
+    st.caption(t("See how Denmark has changed. Pick a subject and a measure.") if pick.area == "000" else
+               t("Compare how {name} and Denmark have changed. Pick a subject and a measure.",
                  name=data.names[pick.area]))
     panel(data, pick)

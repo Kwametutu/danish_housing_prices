@@ -91,3 +91,17 @@ def test_all_denmark_says_why_there_are_no_land_figures():
     go(app, "nature")
     assert not app.metric
     assert any("not for All Denmark" in i.value for i in app.info)
+
+
+def test_a_figure_that_only_rounds_to_a_whole_number_keeps_its_decimals():
+    """Denmark's 2.958 was written "3" beside municipalities' 3.8 and 1.5; a whole count stays whole."""
+    assert area_profile.text(2.958, 1) == "3.0"
+    assert area_profile.text(1.968, 1) == "2.0"
+    assert area_profile.text(30, 1) == "30" and area_profile.text(30.0, 2) == "30"
+    assert area_profile.text(13.24, 1) == "13.2"
+
+
+
+def test_a_missing_figure_is_a_dash_without_a_unit():
+    assert area_profile.with_unit(area_profile.text(None, 1), "km") == "—"
+    assert area_profile.with_unit("4.2", "km") == "4.2 km"
