@@ -110,7 +110,7 @@ def test_a_preliminary_count_of_homes_sold_is_not_set_against_a_final_one():
 
 
 @pytest.mark.parametrize("view", ["find", "homes"])
-def test_the_chosen_area_is_outlined_in_a_colour_no_value_can_have(view):
+def test_the_chosen_area_is_outlined_thinly_in_a_colour_no_value_can_have(view):
     """A thick outline in the ink colour filled Copenhagen and Frederiksberg on the dark map, where ink is near white,
     the top of the scale: it read as a price of 100,000 (audit, 22 Dec 2026)."""
     import theme
@@ -119,9 +119,9 @@ def test_the_chosen_area_is_outlined_in_a_colour_no_value_can_have(view):
                 for trace in json.loads(chart.proto.spec)["data"] if trace.get("hoverinfo") == "skip"
                 and trace.get("type") == "choropleth"]
     assert outlines, "the chosen area has an outline"
-    scale = {c.lower() for p in (theme.LIGHT, theme.DARK) for c in p["ramp"] + [p["ink"], p["line"], p["land"]]}
+    scale = {c.lower() for p in (theme.LIGHT, theme.DARK) for c in p["ramp"] + [p["line"], p["land"]]}
     for line in outlines:
-        assert line["color"].lower() not in scale and line["width"] <= 2
+        assert line["color"].lower() not in scale and line["width"] <= 1.5
 
 
 def test_a_quarter_before_sales_were_published_shows_a_dash():

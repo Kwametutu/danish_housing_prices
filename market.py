@@ -181,6 +181,20 @@ def yearly(fact: pd.DataFrame, property_code: str, year: int) -> pd.DataFrame:
     return now.assign(year=year, quarter=0, property_code=property_code)
 
 
+def recent(fact: pd.DataFrame, property_code: str, year: int, quarter: int, quarters: int = 4) -> pd.DataFrame:
+    """Each area's latest published price per m² within the ``quarters`` up to and including ``year`` Q``quarter``.
+
+    Finans Danmark withholds a quarter's price where fewer than five homes sold, so a small market has gaps; the
+    latest price it did publish in the past year stands in, with the quarter it is from (columns ``price_per_m2``,
+    ``year``, ``quarter``; indexed by area code). Nothing older is taken: prices move too much over two years.
+    """
+    rows = fact[(fact.property_code == property_code) & fact.price_per_m2.notna()]
+    order = rows.year * 4 + rows.quarter
+    rows = rows[(order <= year * 4 + quarter) & (order > year * 4 + quarter - quarters)]
+    newest = rows.assign(order=order).sort_values("order").groupby("area_code").tail(1)
+    return newest.set_index("area_code")[["price_per_m2", "year", "quarter"]]
+
+
 def latest_of(latest_by_type: dict[str, pd.DataFrame], code: str) -> pd.DataFrame:
     """Every area's latest figures for a property type; for all types, the type cheapest per m² there.
 
