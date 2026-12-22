@@ -70,10 +70,12 @@ CSS = """<style>
 /* Figures line up in columns: every digit is as wide as the others. */
 [data-testid='stMetricValue'], [data-testid='stMetricDelta'], .tile .value, .ptable td, .ends,
 [data-testid='stMarkdownContainer'] td, .hero .chips span { font-variant-numeric: tabular-nums lining-nums; }
-/* Headings, the page's own and the sections', in the serif that Streamlit ships. */
+/* Headings in Inter at its display optical size: tighter and crisper as it grows. The tailed l keeps l, I and 1
+   apart in names and figures. */
+body, .stApp { font-optical-sizing: auto; font-feature-settings: 'cv05' 1; }
 .hero h1, .section, .side span, [data-testid='stMarkdownContainer'] h4 {
-  font-family: 'Source Serif 4', 'Source Serif Pro', 'Source Serif', Georgia, serif !important; }
-[data-testid='stMarkdownContainer'] h4 { font-weight: 600; letter-spacing: -.01em; }
+  font-family: 'Inter', sans-serif !important; letter-spacing: -.018em; }
+[data-testid='stMarkdownContainer'] h4 { font-weight: 650; }
 /* Captions and notes in a quieter grey that still reads at 4.5:1. */
 [data-testid='stCaptionContainer'], [data-testid='stCaptionContainer'] p { color: light-dark(#5b6676, #9aa6b8) !important; }
 /* The page's own header band is the head of the page: Streamlit's empty strip above it only costs height. */
@@ -796,8 +798,12 @@ def hint(desktop: str, phone: str, **values) -> str:
     return t(phone, **values) if device.phone() else t(desktop, **values)
 
 
+FONT = "Inter, sans-serif"  # the page's typeface (.streamlit/config.toml), served by the app
+
+
 def figures(figure: go.Figure) -> None:
-    """Write a chart's numbers in the reader's language: 1.234,5 and 30 % in Danish."""
+    """Write a chart in the page's typeface, and its numbers in the reader's language: 1.234,5 and 30 % in Danish."""
+    figure.update_layout(font_family=FONT)
     if i18n.lang() == i18n.DEFAULT:
         return
     figure.update_layout(separators=",.")

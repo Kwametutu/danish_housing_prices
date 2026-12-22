@@ -3,6 +3,8 @@
 import re
 from pathlib import Path
 
+import plotly.graph_objects as go
+
 import theme
 
 ROOT = Path(theme.__file__).parent
@@ -59,3 +61,20 @@ def test_no_text_is_under_11_px_at_phone_width():
     phone = theme.CSS[theme.CSS.index("@media (max-width: 640px)"):theme.CSS.index("@media (max-width: 360px)")]
     sizes = [float(n) * 16 for n in re.findall(r"font-size:\s*(\d*\.?\d+)rem", phone)]
     assert sizes and min(sizes) >= 11, sorted(sizes)[:3]
+
+
+def test_the_typeface_is_served_by_the_app_with_its_licence():
+    """Inter is served from static/fonts (no request to another server); a missing file would fall back silently."""
+    import tomllib
+    from pathlib import Path
+    config = tomllib.loads(Path(".streamlit/config.toml").read_text())
+    assert config["server"]["enableStaticServing"] is True
+    faces = config["theme"]["fontFaces"]
+    assert {f["style"] for f in faces} == {"normal", "italic"}
+    for face in faces:
+        assert face["url"].startswith("app/static/") and Path(face["url"].removeprefix("app/")).stat().st_size > 100_000
+    assert "SIL Open Font License" in Path("static/fonts/inter_license.txt").read_text()
+    assert config["theme"]["font"].startswith(faces[0]["family"])
+    figure = go.Figure()
+    theme.figures(figure)
+    assert figure.layout.font.family == theme.FONT

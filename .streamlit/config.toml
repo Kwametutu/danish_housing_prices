@@ -11,7 +11,24 @@ primaryColor = "#1c64b4"
 primaryColor = "#3574cc"
 linkColor = "#7ab6ff"
 
+[server]
+# The typeface is served by the app itself (static/fonts), so a page fetches nothing from another server.
+enableStaticServing = true
+
 [theme]
-# Headings in Source Serif, the figures and text in Source Sans: both ship with Streamlit, so no font is fetched
-# from another server.
-headingFont = "serif"
+# Inter (SIL Open Font License 1.1, static/fonts/inter_license.txt), the open typeface nearest the clean sans of
+# Tableau and Power BI: even-width figures for tables, and an optical size that tightens it for headings.
+font = "Inter, sans-serif"
+headingFont = "Inter, sans-serif"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/InterVariable.woff2"
+weight = "100 900"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/InterVariable-Italic.woff2"
+weight = "100 900"
+style = "italic"
