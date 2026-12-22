@@ -122,6 +122,12 @@ def test_the_chosen_area_is_outlined_thinly_in_a_colour_no_value_can_have(view):
     scale = {c.lower() for p in (theme.LIGHT, theme.DARK) for c in p["ramp"] + [p["line"], p["land"]]}
     for line in outlines:
         assert line["color"].lower() not in scale and line["width"] <= 1.5
+    # On the dark map pale means the top of the scale, so the dark mode outline is the chosen-area blue, darker
+    # than the palest step (a thin white line still made Copenhagen and its islets a pale patch).
+    light = lambda c: sum(int(c[i:i + 2], 16) for i in (1, 3, 5))
+    assert light(theme.DARK["area"]) < light(theme.DARK["ramp"][-1]) < light(theme.DARK["ink"])
+    for name in ("finder.py", "homes.py"):
+        assert 'colour["area"] if colour is theme.DARK else colour["ink"]' in (Path(theme.__file__).parent / name).read_text()
 
 
 def test_a_quarter_before_sales_were_published_shows_a_dash():

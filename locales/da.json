@@ -1205,5 +1205,5 @@
  "Not compared with a year earlier: a preliminary quarter still lacks sales registered late.": "Ikke sammenlignet med året før: et foreløbigt kvartal mangler endnu salg, der registreres sent.",
  "<br>from {quarter}": "<br>fra {quarter}",
  "{count} of these prices are from an earlier quarter of the past year, because fewer than five {kind} sold there in the latest one; pointing at a municipality shows the quarter.": "{count} af disse priser er fra et tidligere kvartal i det seneste år, fordi der blev solgt færre end fem {kind} i det seneste kvartal; peg på en kommune for at se kvartalet.",
- "Click a municipality to choose it; it then has a light outline. Grey: left out by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies.": "Klik på en kommune for at vælge den; den får så en lys kant. Grå: sorteret fra af et filter eller uden tal. Bornholm er tegnet tættere på resten af landet, end den ligger."
+ "Click a municipality to choose it; it then has a blue outline. Grey: left out by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies.": "Klik på en kommune for at vælge den; den får så en blå kant. Grå: sorteret fra af et filter eller uden tal. Bornholm er tegnet tættere på resten af landet, end den ligger."
 }

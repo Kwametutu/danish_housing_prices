@@ -203,9 +203,10 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
         figure.add_choropleth(
             geojson=data.geo, locations=[area], z=[0], showscale=False, hoverinfo="skip",
             colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-            # Thin, so it cannot fill a small municipality: 3 px of near-white ink filled Copenhagen on the dark map
-            # and read as the top price (audit, 22 Dec 2026). Orange is kept for the first compared area.
-            marker={"line": {"color": colour["ink"], "width": 1.5}},
+            # Thin, and never pale on the dark map, where pale means the top of the scale: 3 px of near-white ink
+            # filled Copenhagen and its islets and read as the top price (audit, 22 Dec 2026). Blue is the chosen
+            # area's colour; orange is kept for the first compared area.
+            marker={"line": {"color": colour["area"] if colour is theme.DARK else colour["ink"], "width": 1.5}},
         )
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
@@ -283,7 +284,7 @@ def draw(data, pick) -> None:
             st.info(t("Nothing matches. Raise the price limit or clear a filter."))
         _map(data, frame, keep, shade, pick.area)
         st.caption(t(
-            "Click a municipality to choose it; it then has a light outline. Grey: left out "
+            "Click a municipality to choose it; it then has a blue outline. Grey: left out "
             "by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies."
         ) if theme.colours() is theme.DARK else t(
             "Click a municipality to choose it; it then has a dark outline. Grey: left out "
