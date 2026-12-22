@@ -90,3 +90,37 @@ def test_the_waste_stability_table_shows_all_six_columns_at_a_laptop_width(monke
     table = next(d.value for d in app.dataframe if "Municipalities that pass" in d.value.columns)
     widths = theme.content_widths(table, {})
     assert len(table.columns) == 6 and sum(widths.values()) <= theme.GRID_BUDGET, widths
+
+
+def every_measure() -> pd.DataFrame:
+    """The profile table at its widest: every measure, four places and Denmark, rank and bar."""
+    import context
+    labels = [f"{i.label}, {i.unit}" if i.unit else i.label for i in context.INDICATORS]
+    figures = {name: [309506.0] * len(labels) for name in ("Copenhagen", "Århus", "Odense", "Aalborg", "Denmark")}
+    return pd.DataFrame({"Measure": labels, "Section": [context.DOMAINS[i.domain] for i in context.INDICATORS],
+                         **figures, "Rank of 98": [22] * len(labels), "Higher than, %": [78] * len(labels)})
+
+
+def test_a_name_too_long_for_its_column_wraps_and_is_never_cut(monkeypatch):
+    """At 1280 px the Measure column read "Population change in five years, 9": the grid cut every long name."""
+    data = every_measure()
+    seen = drawn(monkeypatch, data, formats={c: "localized" for c in data.columns[2:7]}, bars={"Higher than, %": (0, 100)})
+    assert seen.get("row_height", 0) > 64  # the grid wraps only rows taller than 4rem
+    widths = {c: seen["column_config"][c]["width"] for c in data.columns}
+    assert sum(widths.values()) <= theme.GRID_BUDGET
+    for column in ("Measure", "Section"):
+        worst = max(data[column], key=lambda v: theme.wrapped_lines(v, widths[column]))
+        assert theme.wrapped_lines(worst, widths[column]) <= theme.WRAP_LINES, (column, worst, widths[column])
+
+
+def test_a_table_of_short_names_keeps_rows_of_one_line(monkeypatch):
+    seen = drawn(monkeypatch, frame())
+    assert "row_height" not in seen
+
+
+def test_wrapped_rows_keep_in_view_as_many_rows_as_the_page_asked_for(monkeypatch):
+    """The profile asks for 12 rows of 35 px; with rows of 66 px that height showed six and scrolled."""
+    data = every_measure().head(12)
+    seen = drawn(monkeypatch, data, formats={c: "localized" for c in data.columns[2:7]},
+                 bars={"Higher than, %": (0, 100)}, height=38 + 35 * 12)
+    assert seen["row_height"] == theme.WRAP_ROW and seen["height"] == 38 + theme.WRAP_ROW * 12
