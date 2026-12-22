@@ -264,13 +264,15 @@ def scorecard(data, pick, shown: list, ordered_domains: list[str]) -> None:
                 row[t("Denmark")] = number_of(value(data, "000", i.key), i.decimals)
             if pick.typical:
                 row[t("Typical municipality")] = number_of(value(data, MEDIAN, i.key), i.decimals)
-            row[t("Rank of {count}", count=len(data.towns))] = rank
+            # One heading serves every measure, and some are published for fewer municipalities (84 for day care),
+            # so the heading names no count; the caption says the rank is among those with a figure.
+            row[t("Rank")] = rank
             row[t("Higher than, %")] = higher
             rows.append(row)
     frame = pd.DataFrame(rows)
     rank_column, share_column = frame.columns[-2], frame.columns[-1]
     st.caption(theme.hint(
-        mark("Click a heading to sort, for example by where {name} stands. Rank: 1 = highest. Higher than: the share of "
+        mark("Click a heading to sort, for example by where {name} stands. Rank: 1 = highest, among the municipalities with a figure. Higher than: the share of "
         "municipalities that are lower, shown as a bar."),
         mark("Higher than: the share of municipalities that are lower, shown as a bar."), name=data.names[pick.area]))
     formats = {c: "localized" for c in frame.columns[2:-2]}

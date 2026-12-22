@@ -14,7 +14,7 @@ oil_gas_heating,7,lower,used,,98,0.3946,4.0,the average of the five best municip
 heat_pumps,7,higher,used,,98,31.0192,4.0,the average of the five best municipalities (SDSN rule 4),0.5621,"2.5th percentile of the municipalities, at the worse end"
 unemployment,8,lower,used,,98,1.7,4.0,the average of the five best municipalities (SDSN rule 4),4.3401,"2.5th percentile of the municipalities, at the worse end"
 income,8,higher,used,,98,478212.2,4.0,the average of the five best municipalities (SDSN rule 4),248125.8,"2.5th percentile of the municipalities, at the worse end"
-jobs,8,higher,used,,98,89.5606,4.0,the average of the five best municipalities (SDSN rule 4),30.3902,"2.5th percentile of the municipalities, at the worse end"
+jobs,8,higher,used,,98,93.1452,4.0,the average of the five best municipalities (SDSN rule 4),31.04,"2.5th percentile of the municipalities, at the worse end"
 neet,8,lower,used,,98,8.576,4.0,the average of the five best municipalities (SDSN rule 4),16.3747,"2.5th percentile of the municipalities, at the worse end"
 nature,11,higher,used,,98,57.4208,4.0,the average of the five best municipalities (SDSN rule 4),8.1915,"2.5th percentile of the municipalities, at the worse end"
 pm25,11,lower,used,,98,5.0,3.0,"WHO global air quality guidelines 2021, Table 0.1 (annual guideline level), p. xvii",7.3906,"2.5th percentile of the municipalities, at the worse end"
