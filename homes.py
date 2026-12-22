@@ -12,7 +12,9 @@ import streamlit as st
 
 import area_profile
 import context
+import device
 import i18n
+import regions
 import theme
 import views
 from i18n import mark, t
@@ -191,11 +193,11 @@ def holiday_map(data, pick) -> None:
         )
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
-    figure.update_layout(height=460, margin=theme.MAP_MARGIN,
+    figure.update_layout(height=device.map_height(*device.COUNTRY_MAP), margin=theme.MAP_MARGIN,
                          paper_bgcolor="rgba(0,0,0,0)", dragmode=False)
     theme.figures(figure)
     theme.describe(t("Map of the municipalities shaded by share of homes of this kind. They are ranked below it."))
-    st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False})
+    st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": False})
 
 
 def ranked(data, pick, year: int) -> None:
@@ -212,8 +214,10 @@ def ranked(data, pick, year: int) -> None:
         t("% of dwellings"): frame.holiday_homes.round(1).to_numpy(),
         t("% with a resident"): frame.holiday_lived_in.round(1).to_numpy(),
     })
-    theme.table(table, {t("Holiday homes"): "localized", t("% of dwellings"): "%.1f", t("% with a resident"): "%.1f"},
-                shade={order.index(pick.area): "area"} if pick.area in order else None, height=38 + 35 * 11)
+    shown = regions.rows(data, order, pick.area)
+    theme.table(table.iloc[shown].reset_index(drop=True),
+                {t("Holiday homes"): "localized", t("% of dwellings"): "%.1f", t("% with a resident"): "%.1f"},
+                shade=regions.shade(order, shown, pick.area), height=regions.height(shown))
 
 
 def draw(data, pick) -> None:

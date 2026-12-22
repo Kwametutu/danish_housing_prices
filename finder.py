@@ -7,15 +7,18 @@ import streamlit as st
 import area_profile
 import context
 import housing
+import device
 import i18n
 import market
 import theme
+import waste
 from i18n import mark, t
 
 # key -> (label, decimals, True when the list starts with the highest)
 MEASURES = {
     "price": (mark("Price per m², DKK"), 0, False),
     "change": (mark("Price change in a year, %"), 1, True),
+    "kind": (mark("Kind of municipality (Statistics Denmark)"), 0, False),
     "income": (mark("Average disposable income, DKK"), 0, True),
     "higher_education": (mark("With higher education, %"), 1, True),
     "unemployment": (mark("Unemployment, %"), 1, False),
@@ -51,7 +54,7 @@ MEASURES = {
     "rain": (mark("Rain and snow a year, mm"), 0, False),
 }
 # The chosen measure's column heading, short enough for a phone.
-SHORT = {"price": mark("DKK/m²"), "change": mark("1 year"), "income": mark("Income"), "higher_education": mark("Education"),
+SHORT = {"price": mark("DKK/m²"), "change": mark("1 year"), "kind": mark("Kind"), "income": mark("Income"), "higher_education": mark("Education"),
          "unemployment": mark("Unemployed"), "commute": mark("km"), "crime": mark("Offences"), "burglary": mark("Burglaries"),
          "nature": mark("Nature"), "land_tax": mark("Land tax"), "municipal_tax": mark("Tax"), "population_growth": mark("Growth"),
          "under_18": mark("Children"), "kindergarten_ratio": mark("Per adult"), "class_size": mark("Class"),
@@ -65,6 +68,10 @@ SHORT = {"price": mark("DKK/m²"), "change": mark("1 year"), "income": mark("Inc
 # Filter key -> its "no limit" position. A filter left there removes nothing.
 NO_LIMIT = {"within": (), "budget": 15.0, "km": 40, "safe": 150, "green": 0, "flood": 75}
 DEFAULT_SIZE = 100
+# Statistics Denmark's five groups (market.KINDS), from capital to rural: a kind, not an amount, so the map gives each
+# its own step of the blue ramp with a legend, and the list names the group instead of drawing a bar.
+CATEGORICAL = {"kind"}
+KIND_NAMES = waste.GROUP_NAMES
 
 
 def credit(shade: str) -> str:
@@ -93,6 +100,8 @@ def table(data, kind: str, size: int) -> pd.DataFrame:
     frame["change"] = latest.change_1y.reindex(data.towns)
     if kind == housing.ALL_TYPES:
         frame["cheapest"] = latest.kind.reindex(data.towns).where(frame.price.notna())
+    frame["kind"] = pd.to_numeric(pd.Series([data.kinds.get(c, "") for c in frame.index], index=frame.index),
+                                  errors="coerce")
     frame["home"] = frame.price * size / 1e6
     frame["name"] = [data.names[c] for c in frame.index]
     keys = {group: key for key, group in housing.GROUPS.items()}
@@ -145,7 +154,20 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
             marker={"line": {"color": colour["line"], "width": 0.8}},
             text=rest["name"], hovertemplate=t("%{text}<br>filtered out or no figure<extra></extra>"),
         )
-    if len(shown):
+    if len(shown) and shade in CATEGORICAL:
+        for code in market.KINDS:
+            part = shown[shown[shade] == int(code)]
+            if not len(part):
+                continue
+            step = colour["ramp"][6 - int(code)]  # capital the strongest step, rural the lightest of the five
+            figure.add_choropleth(
+                geojson=data.geo, locations=part.index, z=[0] * len(part), showscale=False, showlegend=True,
+                name=t(KIND_NAMES[code]), colorscale=[[0, step], [1, step]],
+                marker={"line": {"color": colour["line"], "width": 0.8}}, text=part["name"],
+                hovertemplate="%{text}<br>" + t(KIND_NAMES[code]) + "<extra></extra>",
+            )
+        figure.update_layout(legend={"orientation": "h", "yanchor": "top", "y": 0, "x": 0, "title": {"text": ""}})
+    elif len(shown):
         ramp = [[i / 5, c] for i, c in enumerate(colour["ramp"])]
         figure.add_choropleth(
             geojson=data.geo, locations=shown.index, z=shown[shade], colorscale=ramp,
@@ -163,11 +185,11 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
     figure.update_layout(
-        height=460, margin=theme.MAP_MARGIN, paper_bgcolor="rgba(0,0,0,0)", dragmode=False,
+        height=device.map_height(*device.COUNTRY_MAP), margin=theme.MAP_MARGIN, paper_bgcolor="rgba(0,0,0,0)", dragmode=False,
     )
     theme.figures(figure)
     theme.describe(t("Map of the municipalities that match the filters. The same municipalities are listed below it."))
-    st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False},
+    st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": False},
                     key="map", on_select=_picked, selection_mode="points")
 
 
@@ -258,7 +280,9 @@ def draw(data, pick) -> None:
             "nature": t("**Nature, %**: share of land that is forest, open nature or water"),
         }
         label = t(label)
-        st.markdown("**" + t("The matches, highest first" if highest_first else "The matches, lowest first") + "**")
+        heading = (mark("The matches, from capital to rural municipalities") if shade in CATEGORICAL
+                   else mark("The matches, highest first") if highest_first else mark("The matches, lowest first"))
+        st.markdown("**" + t(heading) + "**")
         st.caption(
             f"**{label_of(shade)}**: {label[0].lower()}{label[1:]}. " + ". ".join(explained[c] for c in extra)
             + ". " + credit(shade)
@@ -268,20 +292,25 @@ def draw(data, pick) -> None:
             mark("The list is in the order set above; choose a municipality in the Area box.")))
         first = label_of(shade)
         columns = {t("Municipality"): listed["name"].to_numpy(), t("Region"): [
-            i18n.translated(data.groups[c]) for c in listed.index], first: listed[shade].round(decimals).to_numpy()}
+            i18n.translated(data.groups[c]) for c in listed.index], first: (
+            [t(KIND_NAMES[str(int(k))]) for k in listed[shade]] if shade in CATEGORICAL
+            else listed[shade].round(decimals).to_numpy())}
         if pick.kind == housing.ALL_TYPES:
             columns[t("Cheapest type")] = [housing.kind_name(k) if isinstance(k, str) else "—"
                                            for k in listed.cheapest]
-        formats = {first: "%.{}f".format(decimals)}
+        formats = {} if shade in CATEGORICAL else {first: "%.{}f".format(decimals)}
         for c in extra:
             columns[heads[c]] = listed[c].round(digits[c]).to_numpy()
             formats[heads[c]] = "%.{}f".format(digits[c])
         st.session_state["found_codes"] = list(listed.index)
         shade_rows = {list(listed.index).index(pick.area): "area"} if pick.area in listed.index else None
-        if pick.area in listed.index:
+        if pick.area in listed.index and shade in CATEGORICAL:
+            st.markdown(t("**{name}** is one of Statistics Denmark's {kind}.", name=data.names[pick.area],
+                          kind=t(KIND_NAMES[data.kinds[pick.area]]).lower()))
+        elif pick.area in listed.index:
             st.markdown(t("**{name}** is number {rank} of the {count} municipalities in this list.",
                           name=data.names[pick.area], rank=list(listed.index).index(pick.area) + 1, count=len(listed)))
         theme.table(pd.DataFrame(columns), formats, shade=shade_rows, height=38 + 35 * 14,
-                    bars={first: (float(listed[shade].min()), float(listed[shade].max()))},
+                    bars=None if shade in CATEGORICAL else {first: (float(listed[shade].min()), float(listed[shade].max()))},
                     select=("found_table", _chosen_row), fit=True)
 

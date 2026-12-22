@@ -17,8 +17,10 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import housing
+import device
 import i18n
 import nature
+import regions
 import theme
 from i18n import mark, t
 
@@ -88,8 +90,8 @@ def _frame(geo: dict, code: str | None) -> tuple[dict, float]:
     """Centre and zoom: the chosen municipality, or the whole country with Skagen and Bornholm inside."""
     if code:
         shape = next(f for f in geo["features"] if f["id"] == code)["geometry"]
-        return nature.frame_of(shape, height=640)
-    return nature.fit_view(*COUNTRY, nature.map_width(), 760, margin=0.03)
+        return nature.frame_of(shape, height=device.map_height(*device.RAIL_AREA_MAP))
+    return nature.fit_view(*COUNTRY, nature.map_width(), device.map_height(*device.RAIL_MAP), margin=0.03)
 
 
 def places_to_change(stations: pd.DataFrame) -> pd.DataFrame:
@@ -193,7 +195,7 @@ def _map(data, held: dict, counted: pd.DataFrame, pick, zoomed: bool, shade: str
     view = {"center": centre, "zoom": zoom}
     figure.update_layout(
         map={"style": nature.base_style(base, dark), **view, "layers": layers},
-        height=760 if not one else 640,
+        height=device.map_height(*(device.RAIL_AREA_MAP if one else device.RAIL_MAP)),
         margin=theme.MAP_MARGIN if shaded else {"l": 0, "r": 0, "t": 0, "b": 0}, paper_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
     )
@@ -219,8 +221,9 @@ def _table(data, counted: pd.DataFrame, rate: pd.Series, pick) -> None:
     })
     formats = {c: "%d" for c in table.columns[1:]}
     formats[t("Per 100,000 residents")] = "%.1f"
-    theme.table(table, formats, shade={order.index(pick.area): "area"} if pick.area in order else None,
-                bars={t("Stations"): (0, float(frame.stations.max()))}, height=38 + 35 * 11)
+    shown = regions.rows(data, order, pick.area)
+    theme.table(table.iloc[shown].reset_index(drop=True), formats, shade=regions.shade(order, shown, pick.area),
+                bars={t("Stations"): (0, float(frame.stations.max()))}, height=regions.height(shown))
 
 
 def draw(data, pick) -> None:

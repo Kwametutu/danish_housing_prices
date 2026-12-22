@@ -31,7 +31,7 @@ _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
          "checklist", "outlook", "sources", "homes", "distances", "history", "trends", "transport", "sdg",
          "sdg_progress", "sdg_view", "radar", "circular", "waste", "device", "vital", "social", "places",
-         "parishes", "parish_view", "emissions", "emissions_view")
+         "parishes", "parish_view", "emissions", "emissions_view", "regions")
 with reloads.LOCK:
     reloads.drop_if_stale(_OURS)
     # A push writes its files one after another, so one can change while this run imports it. A module
@@ -42,6 +42,7 @@ with reloads.LOCK:
     import area_profile  # noqa: E402
     import emissions_view  # noqa: E402
     import parish_view  # noqa: E402
+    import regions  # noqa: E402
     import homes  # noqa: E402
     import distances  # noqa: E402
     import trends  # noqa: E402
@@ -125,6 +126,7 @@ def reset() -> None:
     finder.reset()
     costs.reset(data)
     taxes.reset()
+    regions.reset()
     st.session_state["layers"] = list(nature.SHOWN_FIRST)
     # Pickers that live in one panel: by prefix, so a new one is not forgotten.
     for key in [k for k in st.session_state if str(k).startswith((trends.SUBJECT, trends.MEASURE, distances.KIND_KEY))]:

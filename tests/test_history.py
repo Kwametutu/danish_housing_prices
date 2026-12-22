@@ -272,3 +272,34 @@ def test_every_file_the_job_asks_for_is_in_the_committed_manifest():
     assert set(extract.requests()) <= set(held["requests"])
     assert all(held["requests"][name] == pipeline._checksum(question.encode("utf-8"))
                for name, (_, question) in extract.requests().items())
+
+
+@pytest.mark.parametrize("key", ["jobs", "net_moves", "forced_sales"])
+def test_a_yearly_count_per_resident_on_the_card_is_the_last_point_of_its_trend(published, key):
+    """The card divided a year's count by the newest quarter's residents (2024's jobs by the end of 2026), the trend by
+    that year's: the two disagreed by up to 7% for jobs (Hedensted, audit of 22 December 2026)."""
+    found = table(published)
+    page = pd.read_csv(published / "gold/fact_area_indicators.csv", dtype={"area_code": str, "period": str})
+    rows = page[page.indicator == key].set_index("area_code")
+    year = int(str(rows.period.iloc[0])[:4])
+    for area in [a for a in ("101", "161", "492", "000") if a in rows.index]:  # moves within Denmark net to nothing
+        assert rows.value[area] == pytest.approx(one(found, area, key, year), abs=0.002), area
+
+
+def test_denmark_counts_only_offences_placed_in_a_municipality(published):
+    """StatBank's national total holds about one offence in ten booked to no municipality ("998"), which made Denmark's
+    rate 68 per 1,000 beside municipalities that together have 61 (audit of 22 December 2026)."""
+    page = pd.read_csv(published / "gold/fact_area_indicators.csv", dtype={"area_code": str, "period": str})
+    towns = pd.read_csv(published / "gold/dim_municipality.csv", dtype=str)
+    places = sorted(towns.area_code[towns.level == "municipality"])
+    people = page[page.indicator == "population"].set_index("area_code").value
+    found = table(published)
+    latest = found[found.indicator == "crime"].year.max()
+    for key in ("crime", "burglary"):
+        rate = page[page.indicator == key].set_index("area_code").value
+        pooled = (rate[places] * people[places]).sum() / people[places].sum()
+        assert rate["000"] == pytest.approx(pooled, rel=0.002), key
+        yearly = found[(found.indicator == key) & (found.year == latest)].set_index("area_code").value
+        population = found[(found.indicator == "population") & (found.year == latest)].set_index("area_code").value
+        assert yearly["000"] == pytest.approx(
+            (yearly[places] * population[places]).sum() / population[places].sum(), rel=0.002), key

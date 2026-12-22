@@ -64,8 +64,14 @@ def test_the_nature_ranking_is_a_table_that_sorts_and_holds_the_chosen_town():
     frame = next(d.value for d in app.dataframe if "Flood, %" in d.value.columns)
     assert list(frame.columns) == ["Rank", "Municipality", "Flood, %", "Natura, %", "Bathing spots",
                                    "Forest, %", "Heath, %", "Lakes, %", "Beach, km"]
-    assert "Odense" in set(frame["Municipality"]) and len(frame) == 98
+    # Odense's part of the country first: a short list, its places still those among all 98
+    assert "Odense" in set(frame["Municipality"]) and 5 < len(frame) < 30
+    assert frame["Rank"].is_monotonic_increasing and frame["Rank"].max() > len(frame)
     assert frame.select_dtypes("number").shape[1] == 8  # numbers stay numbers, so a click sorts them
+    app.session_state["listed_held"] = []  # no part picked: every municipality
+    app.run()
+    frame = next(d.value for d in app.dataframe if "Flood, %" in d.value.columns)
+    assert len(frame) == 98 and list(frame["Rank"]) == list(range(1, 99))
 
 
 @pytest.mark.parametrize("old, view", [
@@ -85,3 +91,17 @@ def test_all_denmark_says_why_there_are_no_land_figures():
     go(app, "nature")
     assert not app.metric
     assert any("not for All Denmark" in i.value for i in app.info)
+
+
+def test_a_figure_that_only_rounds_to_a_whole_number_keeps_its_decimals():
+    """Denmark's 2.958 was written "3" beside municipalities' 3.8 and 1.5; a whole count stays whole."""
+    assert area_profile.text(2.958, 1) == "3.0"
+    assert area_profile.text(1.968, 1) == "2.0"
+    assert area_profile.text(30, 1) == "30" and area_profile.text(30.0, 2) == "30"
+    assert area_profile.text(13.24, 1) == "13.2"
+
+
+
+def test_a_missing_figure_is_a_dash_without_a_unit():
+    assert area_profile.with_unit(area_profile.text(None, 1), "km") == "—"
+    assert area_profile.with_unit("4.2", "km") == "4.2 km"

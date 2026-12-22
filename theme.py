@@ -66,7 +66,18 @@ def colours() -> dict:
 
 
 CSS = """<style>
-[data-testid='stMainBlockContainer'] { max-width: 1120px; padding-top: .75rem; }
+[data-testid='stMainBlockContainer'] { max-width: 1200px; padding-top: .75rem; }
+/* Figures line up in columns: every digit is as wide as the others. */
+[data-testid='stMetricValue'], [data-testid='stMetricDelta'], .tile .value, .ptable td, .ends,
+[data-testid='stMarkdownContainer'] td, .hero .chips span { font-variant-numeric: tabular-nums lining-nums; }
+/* Headings in Inter at its display optical size: tighter and crisper as it grows. The tailed l keeps l, I and 1
+   apart in names and figures. */
+body, .stApp { font-optical-sizing: auto; font-feature-settings: 'cv05' 1; }
+.hero h1, .section, .side span, [data-testid='stMarkdownContainer'] h4 {
+  font-family: 'Inter', sans-serif !important; letter-spacing: -.018em; }
+[data-testid='stMarkdownContainer'] h4 { font-weight: 650; }
+/* Captions and notes in a quieter grey that still reads at 4.5:1. */
+[data-testid='stCaptionContainer'], [data-testid='stCaptionContainer'] p { color: light-dark(#5b6676, #9aa6b8) !important; }
 /* The page's own header band is the head of the page: Streamlit's empty strip above it only costs height. */
 [data-testid='stHeader'] { display: none; }
 .hero { background-color: #0f1b2a;
@@ -74,7 +85,8 @@ CSS = """<style>
   color: #fff; border-radius: 16px; padding: 1.25rem 1.5rem 1.2rem; }
 .hero .kicker { color: #8fd9b0; font-size: .78rem; font-weight: 700; letter-spacing: .09em;
   text-transform: uppercase; margin-bottom: .3rem; }
-.hero h1 { color: #fff !important; font-size: 1.9rem !important; line-height: 1.2; margin: 0; padding: 0; }
+.hero h1 { color: #fff !important; font-size: 2.15rem !important; font-weight: 600 !important; line-height: 1.15;
+  letter-spacing: -.015em; margin: 0; padding: 0; }
 .hero p { color: #e4f0fa; margin: .35rem 0 0; font-size: .98rem; }
 /* The three sides, S, E and E. */
 .hero .sides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem;
@@ -106,7 +118,7 @@ CSS = """<style>
 .hero.compact .mini b svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #fff; }
 .hero.compact .mini b svg.fit { display: none; }
 .hero.compact .name { font-size: 1.05rem; color: #fff; flex: 1 1 auto; }
-.hero.compact .chips { margin-top: 0; flex: none; }
+.hero.compact .chips { margin-top: 0; flex: 0 1 auto; max-width: 100%; }  /* wraps rather than widen the page (Danish at 768 px) */
 .hero.compact .chips span { font-size: .72rem; padding: .05rem .55rem; }
 /* The menu, top row: four sections as tabs on one line, the open one underlined. */
 .st-key-section, .st-key-section [data-testid='stButtonGroup'] { width: 100% !important; }
@@ -123,12 +135,12 @@ CSS = """<style>
 /* Second row: the open section's pages, as small pills. */
 .st-key-view [data-testid='stButtonGroup'] > div { display: flex !important; flex-wrap: wrap;
   gap: .45rem; }
-.st-key-view [data-testid='stButtonGroup'] button { margin: 0 !important; min-height: 2.1rem;
-  border-radius: 999px !important; border: 1px solid rgba(128,128,128,.4) !important;
-  padding: .2rem .95rem; }
-.st-key-view [data-testid='stButtonGroup'] button * { font-size: .86rem; }
+.st-key-view [data-testid='stButtonGroup'] button { margin: 0 !important; min-height: 2.15rem;
+  border-radius: 8px !important; border: 1px solid light-dark(#d5dbe4, #364156) !important;
+  padding: .2rem .95rem; background: light-dark(#ffffff, #151c28) !important; }
+.st-key-view [data-testid='stButtonGroup'] button * { font-size: .88rem; font-weight: 500; }
 .st-key-view button[aria-checked='true'] { background: #1d5ea8 !important;
-  border-color: #1d5ea8 !important; }
+  border-color: #1d5ea8 !important; box-shadow: 0 2px 6px -2px rgba(29,94,168,.55); }
 .st-key-view button[aria-checked='true'] * { color: #fff !important; font-weight: 600; }
 /* The foot of every page. */
 .foot { background: #0f1b2a; color: #c9d3de; border-radius: 16px; padding: 1.5rem 1.6rem 1.2rem;
@@ -142,27 +154,35 @@ CSS = """<style>
 .foot .motto { display: grid; grid-template-columns: repeat(3, max-content); gap: .15rem 1rem; }
 .foot .motto b { color: #4fb37e; }
 .foot a { color: #8fd9b0 !important; text-decoration: underline; }
-.section { display: flex; align-items: center; gap: .55rem; margin: 1.1rem 0 .1rem;
-  font-size: 1.15rem; font-weight: 650; border-left: 5px solid var(--accent); padding-left: .6rem; }
+.section { display: flex; align-items: center; gap: .6rem; margin: 2rem 0 .25rem;
+  font-size: 1.32rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.25;
+  border-left: 4px solid var(--accent); padding-left: .7rem; }
 .section .icon { font-family: 'Material Symbols Rounded'; font-weight: 400; font-size: 1.35rem;
   line-height: 1; color: var(--accent); white-space: nowrap; flex: none; }
 /* A row of cards shares one height; two by two on a phone. */
 [class*='st-key-cards'] { display: grid !important; gap: .75rem;
   grid-template-columns: repeat(4, minmax(0, 1fr)); }
 [class*='st-key-cards'] > div { width: 100% !important; height: 100%; }
-[class*='st-key-cards'] [data-testid='stMetric'] { height: 100%; border-top: 4px solid #8d99ae;
-  background: linear-gradient(180deg, rgba(141,153,174,.12), rgba(141,153,174,0) 70%); }
+[class*='st-key-cards'] [data-testid='stMetric'] { height: 100%; border-top: 3px solid #8d99ae !important; }
+/* A card: white on the page, a hairline border and a soft shadow, the label quiet and the figure large. */
+[data-testid='stMetric'] { background: light-dark(#ffffff, #151c28) !important;
+  border: 1px solid light-dark(#e3e7ee, #2a3446) !important; border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 6px 16px -8px rgba(15,23,42,.10); padding: 0 !important; }
+[data-testid='stMetric'] > div { padding: .85rem 1rem .8rem !important; }
+[data-testid='stMetricLabel'] p { font-size: .84rem !important; font-weight: 600; letter-spacing: .005em;
+  color: light-dark(#4a5568, #aab4c3) !important; }
 /* A card's words wrap; nothing is cut off with an ellipsis. */
 [data-testid='stMetricLabel'], [data-testid='stMetricLabel'] *,
 [data-testid='stMetricValue'], [data-testid='stMetricValue'] *,
 [data-testid='stMetricDelta'], [data-testid='stMetricDelta'] * {
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
-[data-testid='stMetricValue'] { font-size: 1.75rem; line-height: 1.3; }
+[data-testid='stMetricValue'] { font-size: 1.9rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: .5rem 0; }
-.tile { border: 1px solid rgba(128,128,128,.28); border-radius: 12px; padding: .7rem .85rem .6rem;
-  border-top: 4px solid var(--accent); }
-.tile .name { font-size: .86rem; opacity: .82; }
-.tile .value { font-size: 1.55rem; font-weight: 700; line-height: 1.25; }
+.tile { border: 1px solid light-dark(#e3e7ee, #2a3446); border-radius: 12px; padding: .8rem .95rem .7rem;
+  border-top: 3px solid var(--accent); background: light-dark(#ffffff, #151c28);
+  box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 6px 16px -8px rgba(15,23,42,.10); }
+.tile .name { font-size: .86rem; font-weight: 600; color: light-dark(#4a5568, #aab4c3); }
+.tile .value { font-size: 1.7rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
 .tile .unit { font-size: .8rem; font-weight: 400; opacity: .75; margin-left: .3rem; }
 .tile .note { font-size: .78rem; opacity: .75; margin-top: .15rem; }
 .spark { position: relative; height: 26px; margin: .45rem 5px .1rem 0; }
@@ -202,7 +222,8 @@ CSS = """<style>
 /* Four cards in a row need a wide screen; a tablet gets two. */
 /* The chosen segment or pill (the language, a choice of reference, a topic) and a slider's value are text in the primary colour, 3.89:1 on the dark page;
    the primary colour stays as it is because white text on the chip needs it to be darker. */
-button[data-variant][aria-checked='true'] p, [data-testid='stSliderThumbValue'] p {
+button[data-variant][aria-checked='true'] p, button[data-variant='pills'][aria-pressed='true'] p,
+[data-testid='stSliderThumbValue'] p {
   color: light-dark(#1c64b4, #7ab6ff) !important; }
 /* ...but a chosen page pill is a white label on its blue pill, which the rule above would turn blue on blue. */
 .st-key-view button[data-variant='segmented_control'][aria-checked='true'] p { color: #fff !important; }
@@ -292,6 +313,11 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
 }
 /* A finger needs 44 px: every control is at least that high, and the small help marks reach it with padding that
    takes no room. */
+/* The area box is wide enough for the longest name, "Lyngby-Taarbæk (Greater Copenhagen) · 173"; on a narrower
+   screen the filters beside it wrap below it instead of cutting the name. A value that is still too long ends in an
+   ellipsis, never a silent cut. */
+[data-testid='stColumn']:has(.st-key-area) { min-width: min(100%, 23.5rem); }
+[data-testid='stSelectbox'] input { text-overflow: ellipsis; }
 @media (pointer: coarse), (max-width: 1024px) {
   [data-testid='stButtonGroup'] button, [data-testid^='stBaseButton'], [data-testid='stPopover'] button,
   [data-testid='stNumberInputStepDown'], [data-testid='stNumberInputStepUp'] { min-height: 44px; min-width: 44px; }
@@ -310,7 +336,9 @@ div:has(> .st-key-language) { margin-bottom: -1rem; }
   /* Choices that wrap stand close: the 44 px targets already part them. */
   [data-testid='stRadio'] [role='radiogroup'] { row-gap: 0 !important; }
   [data-testid='stExpander'] summary { min-height: 44px; align-items: center; }
-  [data-testid='stTooltipHoverTarget'] button { box-sizing: content-box; padding: 14px; margin: -14px; }
+  /* The help icon's own target grows; a real button with help text keeps its size (Reset all choices stood 74 px tall in a
+     46 px slot). */
+  [data-testid='stTooltipHoverTarget'] button:not([data-testid^='stBaseButton']) { box-sizing: content-box; padding: 14px; margin: -14px; }
 }
 /* A table on a phone: wrapped headings and rows, a bar behind the figure, the chosen area shaded. */
 .ptable { --bar: rgba(37,125,224,.22); margin: .3rem 0 .6rem; overflow-y: auto; overflow-x: hidden; }
@@ -777,8 +805,12 @@ def hint(desktop: str, phone: str, **values) -> str:
     return t(phone, **values) if device.phone() else t(desktop, **values)
 
 
+FONT = "Inter, sans-serif"  # the page's typeface (.streamlit/config.toml), served by the app
+
+
 def figures(figure: go.Figure) -> None:
-    """Write a chart's numbers in the reader's language: 1.234,5 and 30 % in Danish."""
+    """Write a chart in the page's typeface, and its numbers in the reader's language: 1.234,5 and 30 % in Danish."""
+    figure.update_layout(font_family=FONT)
     if i18n.lang() == i18n.DEFAULT:
         return
     figure.update_layout(separators=",.")
@@ -817,10 +849,20 @@ def figure_table(figure: go.Figure) -> pd.DataFrame | None:
         columns.append(part[~part.index.duplicated()])
     if not columns:
         return None
-    names = [c.name for c in columns]
-    for k, c in enumerate(columns):
-        if names.count(c.name) > 1:
-            c.name = f"{c.name} ({k + 1})"
+    # One line drawn in pieces (broken at the 2024 tax reform) is one series: pieces of a name that share no
+    # period are joined; only names whose pieces overlap are numbered.
+    # One line drawn in pieces (broken at the 2024 tax reform) is one series: the pieces of a name that share no
+    # period are joined; only a name whose pieces overlap is numbered.
+    named: dict[str, list[pd.Series]] = {}
+    for c in columns:
+        named.setdefault(c.name, []).append(c)
+    columns = []
+    for name, pieces in named.items():
+        index = pd.Index([]).append([p.index for p in pieces])
+        if not index.duplicated().any():
+            columns.append(pd.concat(pieces).sort_index().rename(name))
+        else:
+            columns += [p.rename(f"{name} ({k + 1})") for k, p in enumerate(pieces)] if len(pieces) > 1 else pieces
     frame = pd.concat(columns, axis=1)
     index = frame.index
     if pd.api.types.is_datetime64_any_dtype(index):

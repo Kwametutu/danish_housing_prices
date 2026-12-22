@@ -11,6 +11,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import i18n
+import regions
 import theme
 import waste
 from i18n import mark, t
@@ -89,13 +90,16 @@ def groups_chart(data, period: str) -> None:
         theme.table(table, {str(c): "%.1f" for c in wide.columns}, height=38 + 35 * (len(table) + 1))
 
 
-def municipalities(data, period: str) -> None:
+def municipalities(data, period: str, area: str) -> None:
     """Shown only when the gate passes: every municipality on each measure, three years pooled."""
     years = pooled_years(data.waste, period)
     frame = pd.DataFrame({t(waste.MEASURES[m][0]) + ", " + t(waste.MEASURES[m][1]): pooled(data.waste, m, years, data.towns)
                           for m in waste.MEASURES})
     frame.insert(0, t("Municipality"), [data.names[c] for c in frame.index])
-    theme.table(frame, {c: "%.1f" for c in frame.columns[1:]}, height=38 + 35 * 11)
+    order = list(frame.index)
+    shown = regions.rows(data, order, area)
+    theme.table(frame.iloc[shown].reset_index(drop=True), {c: "%.1f" for c in frame.columns[1:]},
+                shade=regions.shade(order, shown, area), height=regions.height(shown))
 
 
 def draw(data, pick) -> None:
@@ -115,5 +119,5 @@ def draw(data, pick) -> None:
     groups_chart(data, pick.period)
     if ok:
         theme.section(t("Every municipality"), "nature", "list")
-        municipalities(data, pick.period)
+        municipalities(data, pick.period, pick.area)
     st.caption(t(LIMITS))

@@ -51,6 +51,7 @@ WEATHER, OUTLOOK = "fact_weather_years.csv", "fact_climate_outlook.csv"
 OUTLOOK_SOURCE = housing.DATA / "reference" / "climate_outlook.csv"
 # From OpenStreetMap, once a year or less (scripts/build_distances.py).
 DISTANCES_SOURCE = housing.DATA / "reference" / "distances_postcode.csv"
+KINDS_SOURCE = housing.DATA / "reference" / "municipality_groups.csv"  # scripts/fetch_municipality_groups.py
 # Greenhouse gas estimates by municipality, one file per publisher (scripts/build_climate_trace.py).
 EMISSIONS_FOLDER = housing.DATA / "reference"
 TIME_LIMIT = 20 * 60
@@ -86,7 +87,8 @@ def build(raw: dict[str, str]) -> tuple[dict, dict, dict]:
     }
     nuts = raw["nuts_v1_2007_dk.csv"]
     members = housing.municipalities(nuts)
-    towns = market.dim_areas(raw["bm010_1.px"], nuts)
+    towns = market.with_kinds(market.dim_areas(raw["bm010_1.px"], nuts),
+                              pd.read_csv(KINDS_SOURCE, dtype=str))
     gold = {
         "fact_housing_prices.csv": housing.shape(raw["ej56.csv"], raw["ejen77.csv"]),
         "fact_square_metre_prices.csv": market.shape(of("bm010"), of("bm020"), of("bm030")),
@@ -204,7 +206,7 @@ def _older_month(power: str, kept: str) -> str | None:
     Anything else (an error page, two months, the same month) goes on to the checks.
     """
     months = {line.split(";")[0] for line in power.strip().split("\n")[1:]}
-    if len(months) != 1:
+    if len(months) != 1 or not extract.month_ended(kept):   # a held month still in progress was provisional
         return None
     month = months.pop()
     return month if re.fullmatch(r"\d{4}-\d{2}-\d{2}", month) and month < kept else None
@@ -217,7 +219,9 @@ def gone_back(published: dict, releases: dict) -> list[str]:
     new = {**releases.get("table_updated", {}), **releases.get("finans_danmark_tables", {}),
            "finans_danmark": releases.get("finans_danmark_released", "")}
     # A date that is missing on either side says nothing about which release is older.
-    return sorted(name for name, stamp in old.items() if stamp and new.get(name) and new[name] < stamp)
+    # An Energinet month published before it had ended was provisional, so a finished earlier month replaces it.
+    return sorted(name for name, stamp in old.items() if stamp and new.get(name) and new[name] < stamp
+                  and not (name == "ENERGINET" and not extract.month_ended(stamp)))
 
 
 def _held(root: Path, name: str) -> pd.DataFrame | None:
@@ -281,7 +285,8 @@ def run(root: Path, source, force=False, offline=False, accept_revisions=False,
         # takes the older month: a measure may never move back in time (context.compare).
         power_held = (published or {}).get("table_updated", {}).get("ENERGINET")
         power_now = releases.get("table_updated", {}).get("ENERGINET")
-        if power_held and power_now and power_now < power_held:
+        # Unless the month held had not ended: then it was provisional and the finished month replaces it.
+        if power_held and power_now and power_now < power_held and extract.month_ended(power_held):
             releases["table_updated"]["ENERGINET"] = power_held
             log(f"warning: Energinet shows an older month ({power_now}) than the one held ({power_held}), "
                 f"which is kept")

@@ -8,6 +8,7 @@ is asked of Statistics Denmark, ``check`` what an answer must look like,
 
 import io
 import math
+import datetime as dt
 import re
 from pathlib import Path
 from typing import NamedTuple
@@ -745,6 +746,18 @@ def compare_home_stock(held: pd.DataFrame, stock: pd.DataFrame, accept: bool = F
         listed.homes_old, listed.homes))
 
 
+REGION_CODES = ["081", "082", "083", "084", "085"]
+
+
+def placed(count: pd.Series) -> pd.Series:
+    """Denmark as the sum of its five regions, for a count the police also book to no municipality ("998" in
+    STRAF11, about one offence in ten): a rate set beside the municipalities' rates counts what they count."""
+    regions = count.reindex(REGION_CODES)
+    count = count.copy()
+    count["000"] = regions.sum() if regions.notna().all() else float("nan")
+    return count
+
+
 def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     """One row per area and indicator that has a figure: area_code, indicator, period, value."""
     t = {name.removesuffix(".csv"): _read(raw, name) for name in QUERIES
@@ -754,13 +767,18 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     years = pd.to_numeric(ages.ALDER, errors="coerce")
     share = lambda rows: _by_area(ages[rows], ALDER=ages.ALDER[rows].unique().tolist()) / people * 100
     per_1000 = lambda count: count / people * 1000
+    # A year's count is divided by the residents at the end of that year, as in its trend; the newest quarter's
+    # residents would set 2024's jobs against the end of 2026.
+    yearly_people = {tid[:4]: _by_area(part, ALDER="IALT")
+                     for tid, part in _read(raw, HISTORY_PREFIX + "folk1a_ages.csv").groupby("TID")}
+    of_its_year = lambda frame: yearly_people[str(frame.TID.max())[:4]]
 
     land = t["arealdk2"]
     in_km2 = land[land.ENHED == "8120"]
     area_of = {code: _by_area(in_km2, ARE1=code) for code in ("TOT", *LAND_COVER)}
     # The table has no figure for the whole country; its five regions add up to it.
     for code, series in area_of.items():
-        regions = series.reindex(["081", "082", "083", "084", "085"])
+        regions = series.reindex(REGION_CODES)
         if "000" not in series.index and regions.notna().all():
             area_of[code] = pd.concat([series, pd.Series({"000": regions.sum()})])
     nature = sum(area_of[code] for code in NATURE) / area_of["TOT"] * 100
@@ -794,10 +812,10 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
             _by_area(education, HFUDD=HIGHER) / _by_area(education, HFUDD="TOT") * 100,
             education,
         ),
-        "net_moves": (per_1000(_by_area(t["bev107"])), t["bev107"]),
+        "net_moves": (_by_area(t["bev107"]) / of_its_year(t["bev107"]) * 1000, t["bev107"]),
         "commute": (_by_area(t["afstb4"]), t["afstb4"]),
-        "crime": (per_1000(_by_area(t["straf11"], OVERTRÆD="TOT")), t["straf11"]),
-        "burglary": (per_1000(_by_area(t["straf11"], OVERTRÆD="1320")), t["straf11"]),
+        "crime": (per_1000(placed(_by_area(t["straf11"], OVERTRÆD="TOT"))), t["straf11"]),
+        "burglary": (per_1000(placed(_by_area(t["straf11"], OVERTRÆD="1320"))), t["straf11"]),
         "nursery_ratio": (_by_area(t["boern8"], PASKAT="2"), t["boern8"]),
         "kindergarten_ratio": (_by_area(t["boern8"], PASKAT="3"), t["boern8"]),
         "class_size": (_by_area(t["kvotien"]), t["kvotien"]),
@@ -817,9 +835,9 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     ten_on = {year: _by_area(forecast[forecast.TID == str(year)]) for year in (first, first + 10)}
     injuries = t["uheldk1"]
     series |= {
-        "jobs": (_by_area(t["erhv2"]) / people * 100, t["erhv2"]),
+        "jobs": (_by_area(t["erhv2"]) / of_its_year(t["erhv2"]) * 100, t["erhv2"]),
         "new_homes": (per_1000(_by_area(t["bygv33"])), t["bygv33"]),
-        "forced_sales": (_by_area(t["tvang3"]) / people * 10_000, t["tvang3"]),
+        "forced_sales": (_by_area(t["tvang3"]) / of_its_year(t["tvang3"]) * 10_000, t["tvang3"]),
         "home_value_house": (_by_area(t["ejdfoe1"], EJENTYP="A") / 1000, t["ejdfoe1"]),
         "home_value_flat": (_by_area(t["ejdfoe1"], EJENTYP="B") / 1000, t["ejdfoe1"]),
         "population_forecast": (
@@ -1015,7 +1033,9 @@ def compare(held_areas: pd.DataFrame, areas: pd.DataFrame,
     old_periods = held_areas.groupby("indicator").period.max()
     new_periods = areas.groupby("indicator").period.max()
     for key, period in old_periods.items():
-        if key in new_periods and new_periods[key] < period:
+        # A month published before it had ended was provisional (Energinet, 18 December 2026); a finished month replaces it.
+        provisional = bool(re.fullmatch(r"\d{4}-\d{2}", str(period))) and str(period) >= dt.date.today().strftime("%Y-%m")
+        if key in new_periods and new_periods[key] < period and not provisional:
             raise Bad(f"{key} now ends on {new_periods[key]}, older than the published {period}")
 
     here = both.dropna(subset=["value"])
@@ -1025,8 +1045,12 @@ def compare(held_areas: pd.DataFrame, areas: pd.DataFrame,
         if not low <= ratio <= high and not accept:
             raise Bad(f"{key}: the typical figure is {ratio:.2f} times what is published")
     restated = here[(here.period == here.period_old) & ((here.value - here.value_old).abs() > 0.005)]
+    # A provisional month replaced by a finished one is a correction too, listed under the finished month.
+    old_text = here.period_old.astype(str)
+    replaced = here[old_text.str.fullmatch(r"\d{4}-\d{2}") & (old_text >= dt.date.today().strftime("%Y-%m"))
+                    & (here.period.astype(str) < old_text) & ((here.value - here.value_old).abs() > 0.005)]
     # A figure that is gone (also a small municipality's now and then) has an empty new value.
-    listed = pd.concat([restated, gone.assign(period=gone.period_old)])
+    listed = pd.concat([restated, replaced, gone.assign(period=gone.period_old)])
     found = [_revisions("fact_area_indicators.csv", zip(
         listed.area_code, listed.period, listed.indicator, listed.value_old, listed.value))]
 

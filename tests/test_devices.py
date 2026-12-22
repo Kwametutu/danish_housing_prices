@@ -112,7 +112,8 @@ def check_every_control_is_44_px(css: str) -> None:
     assert 12 + 2 * int(re.search(r"inset:\s*-(\d+)px", handle).group(1)) >= 44, handle  # the 12 px handle
     assert int(re.search(r"stSlider'\] \[data-orientation='horizontal'\] \{ min-height: (\d+)px", css).group(1)) >= 44
     # the small help mark keeps its 16 px look and reaches 44 px with padding (16 + 2 x 14)
-    mark = re.search(r"stTooltipHoverTarget'\] button \{([^}]*)\}", css).group(1)
+    # (only the help mark: a real button with help text keeps its own size)
+    mark = re.search(r"stTooltipHoverTarget'\] button:not\(\[data-testid\^='stBaseButton'\]\) \{([^}]*)\}", css).group(1)
     assert 16 + 2 * int(re.search(r"padding:\s*(\d+)px", mark).group(1)) >= 44, mark
 
 

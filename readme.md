@@ -540,7 +540,7 @@ waste only and is marked experimental.
 
 | Source | Used for | Terms |
 |:---|:---|:---|
-| [Statistics Denmark](https://www.dst.dk/en/presse/kildeangivelse) | Prices, people, taxes, safety, homes, land | Free with the source named (CC BY 4.0); further processing is ours |
+| [Statistics Denmark](https://www.dst.dk/en/presse/kildeangivelse) | Prices, people, taxes, safety, homes, land, the five kinds of municipality (Kommunegrupper v1:2018-, `scripts/fetch_municipality_groups.py`) | Free with the source named (CC BY 4.0); further processing is ours |
 | Danmarks Nationalbank, through Statistics Denmark | Mortgage and policy rates | As above |
 | [Finans Danmark](https://finansdanmark.dk/en/disclaimer/), Boligmarkedsstatistikken | Price per m², sales, days on market | May be quoted with the source named; see below |
 | [DMI](https://www.dmi.dk/friedata/dokumentation/climate-data) | Weather by municipality since 1992 | CC BY 4.0 |

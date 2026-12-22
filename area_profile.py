@@ -52,8 +52,9 @@ AVERAGED = {"crime", "burglary", "new_homes", "unemployment", "road_injuries"}
 
 
 def digits(value: float, decimals: int) -> int:
-    """A whole number is written whole: 30, never 30.0 or 30.00."""
-    return 0 if round(value, decimals) == round(value) else decimals
+    """A whole number is written whole: 30, never 30.0 or 30.00. A figure that only rounds to a whole number keeps
+    its decimals, so 2.958 is 3.0 beside 3.8, not 3 (audit of 22 December 2026)."""
+    return 0 if float(value) == round(float(value)) else decimals
 
 
 def text(value, decimals: int) -> str:
@@ -141,7 +142,7 @@ def chosen(audience: str) -> list:
 
 def with_unit(figure: str, unit: str) -> str:
     """A figure and its unit: 30% of homes, 4.2 km (30 % af boligerne, 4,2 km in Danish)."""
-    if not unit:
+    if not unit or figure == "—":  # a missing figure is a dash alone: "— km" reads as a measured distance
         return figure
     unit = t(unit)
     return f"{figure}{i18n.percent_gap()}{unit}" if unit.startswith("%") else f"{figure} {unit}"
@@ -220,10 +221,14 @@ def tile(data, i, pick, history: dict | None = None) -> str:
         standing = standing_among(mine, everyone) + ". "
     # A % sign follows the figure directly in English, after a space that does not break in Danish.
     gap = "\u00a0" if i.unit.startswith("%") and i18n.percent_gap() else ""
+    # A missing figure is a dash alone, with a word on why: "—km" read as a measured distance.
+    unit = f'<span class="unit">{gap}{html.escape(t(i.unit))}</span>' if mine is not None else ""
+    if mine is None:
+        notes.insert(0, html.escape(t("A dash means no figure is published.")))
     return (
         f'<div class="tile" style="--accent:{theme.ACCENTS[i.domain]}">'
         f'<div class="name">{html.escape(label(i))}</div>'
-        f'<div class="value">{text(mine, i.decimals)}<span class="unit">{gap}{html.escape(t(i.unit))}</span></div>'
+        f'<div class="value">{text(mine, i.decimals)}{unit}</div>'
         f'<div class="note">{"<br>".join(notes)}</div>'
         f"{drawing}"
         f'<div class="note">{standing}{html.escape(t(i.help))} ({i18n.period(data.periods.get(i.key, ""))})</div>'
@@ -264,13 +269,15 @@ def scorecard(data, pick, shown: list, ordered_domains: list[str]) -> None:
                 row[t("Denmark")] = number_of(value(data, "000", i.key), i.decimals)
             if pick.typical:
                 row[t("Typical municipality")] = number_of(value(data, MEDIAN, i.key), i.decimals)
-            row[t("Rank of {count}", count=len(data.towns))] = rank
+            # One heading serves every measure, and some are published for fewer municipalities (84 for day care),
+            # so the heading names no count; the caption says the rank is among those with a figure.
+            row[t("Rank")] = rank
             row[t("Higher than, %")] = higher
             rows.append(row)
     frame = pd.DataFrame(rows)
     rank_column, share_column = frame.columns[-2], frame.columns[-1]
     st.caption(theme.hint(
-        mark("Click a heading to sort, for example by where {name} stands. Rank: 1 = highest. Higher than: the share of "
+        mark("Click a heading to sort, for example by where {name} stands. Rank: 1 = highest, among the municipalities with a figure. Higher than: the share of "
         "municipalities that are lower, shown as a bar."),
         mark("Higher than: the share of municipalities that are lower, shown as a bar."), name=data.names[pick.area]))
     formats = {c: "localized" for c in frame.columns[2:-2]}
@@ -337,7 +344,7 @@ def draw(data, pick) -> None:
             st.markdown(f'<div class="tiles">{tiles}</div>', unsafe_allow_html=True)
     st.caption(t(
         "A higher figure is not always better, so read what each measure counts. Figures: Statistics Denmark; "
-        "weather from DMI; solar and wind from Energinet (www.energidataservice.dk), per "
+        "weather from DMI; solar and wind from Energinet ([www.energidataservice.dk](https://www.energidataservice.dk)), per "
         "resident by our calculation; nature, bathing, air and flood figures from Danmarks "
         "Miljøportal, Aarhus University and the state's draft flood maps."
     ))

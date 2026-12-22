@@ -84,6 +84,8 @@ RHYTHM = {
 }
 # The most days to wait before saying a source is late: its rhythm and a margin.
 PATIENCE = {"monthly": 50, "quarterly": 130, "yearly": 460}
+# Energinet is stamped with the last finished month, whose figures come out during the next one.
+SOURCE_PATIENCE = {"ENERGINET": 80}
 
 
 # Sources a person refreshes by hand: name -> (file in data/reference, field with the date, rhythm).
@@ -147,7 +149,7 @@ def overdue(releases: dict, today: dt.date) -> list[tuple[str, int]]:
         day = released_on(releases, source)
         if day and rhythm in PATIENCE:
             age = (today - dt.date.fromisoformat(day)).days
-            if age > PATIENCE[rhythm]:
+            if age > SOURCE_PATIENCE.get(source, PATIENCE[rhythm]):
                 late.append((source, age))
     # A table held at its last copy because the publisher did not offer it is late on its own, even while
     # the others release (the newest date of the three would hide it).

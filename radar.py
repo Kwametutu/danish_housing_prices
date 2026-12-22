@@ -161,7 +161,7 @@ def markup(spokes: Sequence[Spoke], series: Sequence[Series], *, language: str, 
     grid = 'fill="none" stroke="rgba(128,128,128,0.35)" stroke-width="1"'
     out = [f'<svg viewBox="{left:.1f} {top:.1f} {width:.1f} {height:.1f}" role="img" '
            f'aria-label="{html.escape(label)}" style="display:block;width:100%;max-width:{size.widest}px;'
-           'height:auto;margin:0 auto">']
+           'height:auto;margin:0 auto 1rem">']   # Streamlit pulls a markdown block up by 1rem; without this the bottom icons overhang it
     out += [f'<circle r="{size.radius * share / 100:.1f}" {grid}/>' for share in (25, 50, 75, 100)]
     for place in range(count):
         x, y = _turn(place, count)

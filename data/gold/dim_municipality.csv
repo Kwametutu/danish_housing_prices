@@ -1,116 +1,116 @@
-area_code,area_name,area_group,level,province_code
-000,All Denmark,Denmark,country,
-084,Capital Region (including Bornholm),Capital Region,region,
-01,City of Copenhagen,Greater Copenhagen,province,01
-101,Copenhagen,Greater Copenhagen,municipality,01
-147,Frederiksberg,Greater Copenhagen,municipality,01
-155,Dragør,Greater Copenhagen,municipality,01
-185,Tårnby,Greater Copenhagen,municipality,01
-02,Copenhagen environs,Greater Copenhagen,province,02
-165,Albertslund,Greater Copenhagen,municipality,02
-151,Ballerup,Greater Copenhagen,municipality,02
-153,Brøndby,Greater Copenhagen,municipality,02
-157,Gentofte,Greater Copenhagen,municipality,02
-159,Gladsaxe,Greater Copenhagen,municipality,02
-161,Glostrup,Greater Copenhagen,municipality,02
-163,Herlev,Greater Copenhagen,municipality,02
-167,Hvidovre,Greater Copenhagen,municipality,02
-169,Høje-Taastrup,Greater Copenhagen,municipality,02
-183,Ishøj,Greater Copenhagen,municipality,02
-173,Lyngby-Taarbæk,Greater Copenhagen,municipality,02
-175,Rødovre,Greater Copenhagen,municipality,02
-187,Vallensbæk,Greater Copenhagen,municipality,02
-03,North Zealand,Greater Copenhagen,province,03
-201,Allerød,Greater Copenhagen,municipality,03
-240,Egedal,Greater Copenhagen,municipality,03
-210,Fredensborg,Greater Copenhagen,municipality,03
-250,Frederikssund,Greater Copenhagen,municipality,03
-190,Furesø,Greater Copenhagen,municipality,03
-270,Gribskov,Greater Copenhagen,municipality,03
-260,Halsnæs,Greater Copenhagen,municipality,03
-217,Helsingør,Greater Copenhagen,municipality,03
-219,Hillerød,Greater Copenhagen,municipality,03
-223,Hørsholm,Greater Copenhagen,municipality,03
-230,Rudersdal,Greater Copenhagen,municipality,03
-04,Bornholm,Capital Region,province,04
-400,Bornholm,Bornholm,municipality,04
-085,Region Zealand,Zealand,region,
-05,East Zealand,Zealand,province,05
-253,Greve,Zealand,municipality,05
-259,Køge,Zealand,municipality,05
-350,Lejre,Zealand,municipality,05
-265,Roskilde,Zealand,municipality,05
-269,Solrød,Zealand,municipality,05
-06,West and South Zealand,Zealand,province,06
-320,Faxe,Zealand,municipality,06
-376,Guldborgsund,Zealand,municipality,06
-316,Holbæk,Zealand,municipality,06
-326,Kalundborg,Zealand,municipality,06
-360,Lolland,Zealand,municipality,06
-370,Næstved,Zealand,municipality,06
-306,Odsherred,Zealand,municipality,06
-329,Ringsted,Zealand,municipality,06
-330,Slagelse,Zealand,municipality,06
-340,Sorø,Zealand,municipality,06
-336,Stevns,Zealand,municipality,06
-390,Vordingborg,Zealand,municipality,06
-083,Region of Southern Denmark,Southern Denmark,region,
-07,All of Funen,Funen,province,07
-420,Assens,Funen,municipality,07
-430,Faaborg-Midtfyn,Funen,municipality,07
-440,Kerteminde,Funen,municipality,07
-482,Langeland,Funen,municipality,07
-410,Middelfart,Funen,municipality,07
-480,Nordfyns,Funen,municipality,07
-450,Nyborg,Funen,municipality,07
-461,Odense,Funen,municipality,07
-479,Svendborg,Funen,municipality,07
-492,Ærø,Funen,municipality,07
-08,All of South Jutland,South Jutland,province,08
-530,Billund,South Jutland,municipality,08
-561,Esbjerg,South Jutland,municipality,08
-563,Fanø,South Jutland,municipality,08
-607,Fredericia,South Jutland,municipality,08
-510,Haderslev,South Jutland,municipality,08
-621,Kolding,South Jutland,municipality,08
-540,Sønderborg,South Jutland,municipality,08
-550,Tønder,South Jutland,municipality,08
-573,Varde,South Jutland,municipality,08
-575,Vejen,South Jutland,municipality,08
-630,Vejle,South Jutland,municipality,08
-580,Aabenraa,South Jutland,municipality,08
-082,Central Denmark Region,Central Denmark,region,
-09,All of East Jutland,East Jutland,province,09
-710,Favrskov,East Jutland,municipality,09
-766,Hedensted,East Jutland,municipality,09
-615,Horsens,East Jutland,municipality,09
-707,Norddjurs,East Jutland,municipality,09
-727,Odder,East Jutland,municipality,09
-730,Randers,East Jutland,municipality,09
-741,Samsø,East Jutland,municipality,09
-740,Silkeborg,East Jutland,municipality,09
-746,Skanderborg,East Jutland,municipality,09
-706,Syddjurs,East Jutland,municipality,09
-751,Århus,East Jutland,municipality,09
-10,All of West Jutland,West Jutland,province,10
-657,Herning,West Jutland,municipality,10
-661,Holstebro,West Jutland,municipality,10
-756,Ikast-Brande,West Jutland,municipality,10
-665,Lemvig,West Jutland,municipality,10
-760,Ringkøbing-Skjern,West Jutland,municipality,10
-779,Skive,West Jutland,municipality,10
-671,Struer,West Jutland,municipality,10
-791,Viborg,West Jutland,municipality,10
-081,North Denmark Region,North Jutland,region,
-11,All of North Jutland,North Jutland,province,11
-810,Brønderslev,North Jutland,municipality,11
-813,Frederikshavn,North Jutland,municipality,11
-860,Hjørring,North Jutland,municipality,11
-849,Jammerbugt,North Jutland,municipality,11
-825,Læsø,North Jutland,municipality,11
-846,Mariagerfjord,North Jutland,municipality,11
-773,Morsø,North Jutland,municipality,11
-840,Rebild,North Jutland,municipality,11
-787,Thisted,North Jutland,municipality,11
-820,Vesthimmerlands,North Jutland,municipality,11
-851,Aalborg,North Jutland,municipality,11
+area_code,area_name,area_group,level,province_code,dst_group
+000,All Denmark,Denmark,country,,
+084,Capital Region (including Bornholm),Capital Region,region,,
+01,City of Copenhagen,Greater Copenhagen,province,01,
+101,Copenhagen,Greater Copenhagen,municipality,01,1
+147,Frederiksberg,Greater Copenhagen,municipality,01,1
+155,Dragør,Greater Copenhagen,municipality,01,1
+185,Tårnby,Greater Copenhagen,municipality,01,1
+02,Copenhagen environs,Greater Copenhagen,province,02,
+165,Albertslund,Greater Copenhagen,municipality,02,1
+151,Ballerup,Greater Copenhagen,municipality,02,1
+153,Brøndby,Greater Copenhagen,municipality,02,1
+157,Gentofte,Greater Copenhagen,municipality,02,1
+159,Gladsaxe,Greater Copenhagen,municipality,02,1
+161,Glostrup,Greater Copenhagen,municipality,02,1
+163,Herlev,Greater Copenhagen,municipality,02,1
+167,Hvidovre,Greater Copenhagen,municipality,02,1
+169,Høje-Taastrup,Greater Copenhagen,municipality,02,1
+183,Ishøj,Greater Copenhagen,municipality,02,1
+173,Lyngby-Taarbæk,Greater Copenhagen,municipality,02,1
+175,Rødovre,Greater Copenhagen,municipality,02,1
+187,Vallensbæk,Greater Copenhagen,municipality,02,1
+03,North Zealand,Greater Copenhagen,province,03,
+201,Allerød,Greater Copenhagen,municipality,03,1
+240,Egedal,Greater Copenhagen,municipality,03,1
+210,Fredensborg,Greater Copenhagen,municipality,03,4
+250,Frederikssund,Greater Copenhagen,municipality,03,4
+190,Furesø,Greater Copenhagen,municipality,03,1
+270,Gribskov,Greater Copenhagen,municipality,03,4
+260,Halsnæs,Greater Copenhagen,municipality,03,4
+217,Helsingør,Greater Copenhagen,municipality,03,3
+219,Hillerød,Greater Copenhagen,municipality,03,3
+223,Hørsholm,Greater Copenhagen,municipality,03,1
+230,Rudersdal,Greater Copenhagen,municipality,03,1
+04,Bornholm,Capital Region,province,04,
+400,Bornholm,Bornholm,municipality,04,5
+085,Region Zealand,Zealand,region,,
+05,East Zealand,Zealand,province,05,
+253,Greve,Zealand,municipality,05,1
+259,Køge,Zealand,municipality,05,3
+350,Lejre,Zealand,municipality,05,4
+265,Roskilde,Zealand,municipality,05,3
+269,Solrød,Zealand,municipality,05,1
+06,West and South Zealand,Zealand,province,06,
+320,Faxe,Zealand,municipality,06,4
+376,Guldborgsund,Zealand,municipality,06,5
+316,Holbæk,Zealand,municipality,06,4
+326,Kalundborg,Zealand,municipality,06,5
+360,Lolland,Zealand,municipality,06,5
+370,Næstved,Zealand,municipality,06,3
+306,Odsherred,Zealand,municipality,06,5
+329,Ringsted,Zealand,municipality,06,4
+330,Slagelse,Zealand,municipality,06,3
+340,Sorø,Zealand,municipality,06,4
+336,Stevns,Zealand,municipality,06,4
+390,Vordingborg,Zealand,municipality,06,5
+083,Region of Southern Denmark,Southern Denmark,region,,
+07,All of Funen,Funen,province,07,
+420,Assens,Funen,municipality,07,4
+430,Faaborg-Midtfyn,Funen,municipality,07,4
+440,Kerteminde,Funen,municipality,07,4
+482,Langeland,Funen,municipality,07,5
+410,Middelfart,Funen,municipality,07,4
+480,Nordfyns,Funen,municipality,07,4
+450,Nyborg,Funen,municipality,07,4
+461,Odense,Funen,municipality,07,2
+479,Svendborg,Funen,municipality,07,5
+492,Ærø,Funen,municipality,07,5
+08,All of South Jutland,South Jutland,province,08,
+530,Billund,South Jutland,municipality,08,5
+561,Esbjerg,South Jutland,municipality,08,3
+563,Fanø,South Jutland,municipality,08,5
+607,Fredericia,South Jutland,municipality,08,3
+510,Haderslev,South Jutland,municipality,08,5
+621,Kolding,South Jutland,municipality,08,3
+540,Sønderborg,South Jutland,municipality,08,5
+550,Tønder,South Jutland,municipality,08,5
+573,Varde,South Jutland,municipality,08,5
+575,Vejen,South Jutland,municipality,08,4
+630,Vejle,South Jutland,municipality,08,3
+580,Aabenraa,South Jutland,municipality,08,5
+082,Central Denmark Region,Central Denmark,region,,
+09,All of East Jutland,East Jutland,province,09,
+710,Favrskov,East Jutland,municipality,09,4
+766,Hedensted,East Jutland,municipality,09,4
+615,Horsens,East Jutland,municipality,09,3
+707,Norddjurs,East Jutland,municipality,09,5
+727,Odder,East Jutland,municipality,09,4
+730,Randers,East Jutland,municipality,09,3
+741,Samsø,East Jutland,municipality,09,5
+740,Silkeborg,East Jutland,municipality,09,3
+746,Skanderborg,East Jutland,municipality,09,4
+706,Syddjurs,East Jutland,municipality,09,4
+751,Århus,East Jutland,municipality,09,2
+10,All of West Jutland,West Jutland,province,10,
+657,Herning,West Jutland,municipality,10,3
+661,Holstebro,West Jutland,municipality,10,3
+756,Ikast-Brande,West Jutland,municipality,10,4
+665,Lemvig,West Jutland,municipality,10,5
+760,Ringkøbing-Skjern,West Jutland,municipality,10,5
+779,Skive,West Jutland,municipality,10,5
+671,Struer,West Jutland,municipality,10,5
+791,Viborg,West Jutland,municipality,10,3
+081,North Denmark Region,North Jutland,region,,
+11,All of North Jutland,North Jutland,province,11,
+810,Brønderslev,North Jutland,municipality,11,5
+813,Frederikshavn,North Jutland,municipality,11,5
+860,Hjørring,North Jutland,municipality,11,5
+849,Jammerbugt,North Jutland,municipality,11,5
+825,Læsø,North Jutland,municipality,11,5
+846,Mariagerfjord,North Jutland,municipality,11,5
+773,Morsø,North Jutland,municipality,11,5
+840,Rebild,North Jutland,municipality,11,4
+787,Thisted,North Jutland,municipality,11,5
+820,Vesthimmerlands,North Jutland,municipality,11,5
+851,Aalborg,North Jutland,municipality,11,2

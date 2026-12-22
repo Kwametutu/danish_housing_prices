@@ -14,6 +14,7 @@ import context
 import device
 import i18n
 import radar
+import regions
 import sdg
 import sdg_progress
 import theme
@@ -21,7 +22,8 @@ from i18n import mark, t
 
 SOURCES = mark(
     "Method: SDSN and Bertelsmann Stiftung, Sustainable Development Report 2025 (printed pages 50-52) and "
-    "United States Sustainable Development Report 2021 (printed pages 61-63). Air-quality bounds: WHO "
+    "United States Sustainable Development Report 2021 (printed pages 61-63); progress arrows: Sustainable "
+    "Development Report 2024 (annex, printed pages 74-75). Air-quality bounds: WHO "
     "global air quality guidelines 2021, the table of annual guideline levels (printed page xvii). Figures: Statistics Denmark, "
     "Danmarks Miljøportal, Aarhus University (DCE), Energinet and the other sources of the measures.")
 RULES = (
@@ -366,8 +368,10 @@ def ranked(data, pick) -> None:
         t("Index, out of 100"): index.score.round(0).to_numpy(),
         t("Goals"): index.goals.astype(int).to_numpy(),
     })
-    theme.table(table, {t("Index, out of 100"): "%.0f", t("Goals"): "%d"}, bars={t("Index, out of 100"): (0, 100)},
-                shade={order.index(pick.area): "area"} if pick.area in order else None, height=38 + 35 * 11)
+    shown = regions.rows(data, order, pick.area)
+    theme.table(table.iloc[shown].reset_index(drop=True), {t("Index, out of 100"): "%.0f", t("Goals"): "%d"},
+                bars={t("Index, out of 100"): (0, 100)}, shade=regions.shade(order, shown, pick.area),
+                height=regions.height(shown))
 
 
 def bounds(data) -> None:
