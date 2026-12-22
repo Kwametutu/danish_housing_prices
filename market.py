@@ -19,7 +19,8 @@ PROPERTY_TYPES = housing.PROPERTY_TYPES
 PROVINCE_GROUPS = {code: group for code, (group, _) in housing.PROVINCES.items()}
 KEY = ["area_code", "property_code", "year", "quarter"]
 # The English price tables translate two place names that nobody translates.
-OWN_NAMES = {"430": "Faaborg-Midtfyn", "480": "Nordfyns"}
+OWN_NAMES = {"430": "Faaborg-Midtfyn", "480": "Nordfyns",
+             "751": "Aarhus"}  # the official name since 2011, as Statistics Denmark writes it; the price file still says Århus
 _STATEMENT = re.compile(r'((?:"[^"]*"|[^;"])+);')
 _ITEM = re.compile(r'"([^"]*)"|(,)')
 
@@ -178,6 +179,20 @@ def yearly(fact: pd.DataFrame, property_code: str, year: int) -> pd.DataFrame:
     now, before = one(year), one(year - 1)
     now["change_1y"] = (now.price_per_m2 / before.price_per_m2.reindex(now.index) - 1) * 100
     return now.assign(year=year, quarter=0, property_code=property_code)
+
+
+def recent(fact: pd.DataFrame, property_code: str, year: int, quarter: int, quarters: int = 4) -> pd.DataFrame:
+    """Each area's latest published price per m² within the ``quarters`` up to and including ``year`` Q``quarter``.
+
+    Finans Danmark withholds a quarter's price where fewer than five homes sold, so a small market has gaps; the
+    latest price it did publish in the past year stands in, with the quarter it is from (columns ``price_per_m2``,
+    ``year``, ``quarter``; indexed by area code). Nothing older is taken: prices move too much over two years.
+    """
+    rows = fact[(fact.property_code == property_code) & fact.price_per_m2.notna()]
+    order = rows.year * 4 + rows.quarter
+    rows = rows[(order <= year * 4 + quarter) & (order > year * 4 + quarter - quarters)]
+    newest = rows.assign(order=order).sort_values("order").groupby("area_code").tail(1)
+    return newest.set_index("area_code")[["price_per_m2", "year", "quarter"]]
 
 
 def latest_of(latest_by_type: dict[str, pd.DataFrame], code: str) -> pd.DataFrame:

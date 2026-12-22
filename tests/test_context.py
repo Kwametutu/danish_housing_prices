@@ -366,8 +366,9 @@ def test_land_cover_shares_follow_the_tables_own_classes_and_units(published):
     per = land[(land.ENHED == "8130") & (land["OMRÅDE"] == "101")].set_index("ARE1").value
     assert value(frame, "101", "green_per_resident") == pytest.approx(
         per[["E", "F1", "F2", "C2"]].sum(), abs=0.001)
-    # a unit is never mixed in: the existing shares did not move when the table gained a unit
-    assert value(frame, "101", "forest") == pytest.approx(km2["E"] / km2["TOT"] * 100, abs=0.001)
+    # forest is the publisher's own share (unit 8140), not one worked out from its rounded km² (22 Dec 2026)
+    share = land[(land.ENHED == "8140") & (land["OMRÅDE"] == "101")].set_index("ARE1").value
+    assert value(frame, "101", "forest") == pytest.approx(share["E"], abs=0.001)
 
 
 def test_heat_pumps_and_cars_are_worked_out_from_their_tables(published):
@@ -378,8 +379,10 @@ def test_heat_pumps_and_cars_are_worked_out_from_their_tables(published):
     assert value(frame, "101", "heat_pumps") == pytest.approx(pumps, abs=0.001)
     cars = context._read(REAL, "bil710.csv")
     mine = cars[(cars["OMRÅDE"] == "101") & (cars.DRIV == "20200")].value.iloc[0]
-    people = value(frame, "101", "population")
-    assert value(frame, "101", "car_density") == pytest.approx(mine / people * 1000, abs=0.001)
+    # cars are counted on 1 January, so they are divided by the residents of that day (22 Dec 2026)
+    quarters = context._read(REAL, "folk1a_quarters.csv")
+    january = quarters[(quarters["OMRÅDE"] == "101") & (quarters.TID == cars.TID.max() + "K1")].value.iloc[0]
+    assert value(frame, "101", "car_density") == pytest.approx(mine / january * 1000, abs=0.001)
 
 
 def test_the_new_map_measures_are_in_the_reference_file_for_every_municipality(published):

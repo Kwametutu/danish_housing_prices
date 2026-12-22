@@ -92,14 +92,32 @@ def reset() -> None:
         st.session_state[key] = list(value) if isinstance(value, tuple) else value
 
 
+def _priced(data, kind: str) -> pd.DataFrame:
+    """Price, change in a year and, where the newest quarter has none, the quarter an earlier price is from."""
+    latest = data.latest[kind]
+    frame = pd.DataFrame({"price": latest.price_per_m2, "change": latest.change_1y}).reindex(data.towns)
+    frame["price_from"] = None
+    newest = latest.iloc[0] if len(latest) else None
+    if newest is not None and int(newest.quarter):
+        # Where too few sold this quarter for a price, the latest one published in the past year stands in, marked.
+        earlier = market.recent(data.m2, kind, int(newest.year), int(newest.quarter)).reindex(data.towns)
+        gap = frame.price.isna() & earlier.price_per_m2.notna()
+        frame.loc[gap, "price"] = earlier.price_per_m2[gap]
+        frame.loc[gap, "price_from"] = [i18n.quarter(int(y), int(q)) for y, q in zip(earlier.year[gap], earlier.quarter[gap])]
+    return frame
+
+
 def table(data, kind: str, size: int) -> pd.DataFrame:
     """One row per municipality with the latest price and every indicator."""
     frame = data.facts.reindex(data.towns).copy()
-    latest = market.latest_of(data.latest, kind)
-    frame["price"] = latest.price_per_m2.reindex(data.towns)
-    frame["change"] = latest.change_1y.reindex(data.towns)
-    if kind == housing.ALL_TYPES:
-        frame["cheapest"] = latest.kind.reindex(data.towns).where(frame.price.notna())
+    if kind == housing.ALL_TYPES:   # the type cheapest per m² in each municipality, each type filled as below
+        rows = pd.concat([_priced(data, code).assign(cheapest=code) for code in data.latest])
+        rows = rows.sort_values("price", kind="stable", na_position="last")
+        priced = rows[~rows.index.duplicated()].reindex(data.towns)
+        priced["cheapest"] = priced.cheapest.where(priced.price.notna())
+    else:
+        priced = _priced(data, kind)
+    frame[list(priced.columns)] = priced
     frame["kind"] = pd.to_numeric(pd.Series([data.kinds.get(c, "") for c in frame.index], index=frame.index),
                                   errors="coerce")
     frame["home"] = frame.price * size / 1e6
@@ -140,6 +158,9 @@ def matches(frame: pd.DataFrame, within: list[str], budget: float, km: int, safe
     return keep, int((unknown & ~keep).sum())
 
 
+PRICED = ("price", "home")  # the measures read from the price per m²
+
+
 def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> None:
     colour = theme.colours()
     label, decimals, _ = MEASURES[shade]
@@ -174,13 +195,18 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
             marker={"line": {"color": colour["line"], "width": 0.8}},
             colorbar=theme.legend_bar(label, values=shown[shade]), **theme.scale_range(shown[shade]),
             text=shown["name"],
-            hovertemplate="%{text}<br>" + label + ": %{z:,." + str(decimals) + "~f}<extra></extra>",
+            customdata=[t("<br>from {quarter}", quarter=q) if shade in PRICED and isinstance(q, str) else ""
+                        for q in shown["price_from"]],
+            hovertemplate="%{text}<br>" + label + ": %{z:,." + str(decimals) + "~f}%{customdata}<extra></extra>",
         )
     if area in frame.index:
         figure.add_choropleth(
             geojson=data.geo, locations=[area], z=[0], showscale=False, hoverinfo="skip",
             colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-            marker={"line": {"color": colour["ink"], "width": 3}},
+            # Thin, and never pale on the dark map, where pale means the top of the scale: 3 px of near-white ink
+            # filled Copenhagen and its islets and read as the top price (audit, 22 Dec 2026). Blue is the chosen
+            # area's colour; orange is kept for the first compared area.
+            marker={"line": {"color": colour["area"] if colour is theme.DARK else colour["ink"], "width": 1.5}},
         )
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
@@ -258,9 +284,17 @@ def draw(data, pick) -> None:
             st.info(t("Nothing matches. Raise the price limit or clear a filter."))
         _map(data, frame, keep, shade, pick.area)
         st.caption(t(
+            "Click a municipality to choose it; it then has a blue outline. Grey: left out "
+            "by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies."
+        ) if theme.colours() is theme.DARK else t(
             "Click a municipality to choose it; it then has a dark outline. Grey: left out "
             "by a filter or without a figure. Bornholm is drawn closer to the mainland than it lies."
         ))
+        older = int((keep & frame.price_from.notna()).sum()) if shade in PRICED else 0
+        if older:
+            st.caption(t("{count} of these prices are from an earlier quarter of the past year, because fewer than "
+                         "five {kind} sold there in the latest one; pointing at a municipality shows the quarter.",
+                         count=older, kind=kind.lower()))
     if not found:
         return
 

@@ -691,7 +691,8 @@ def price(data: Data, pick: Selection) -> None:
     against = _percent(now, national)
     five = _percent(now, _years_back(data, pick.area, pick.kind, 5, "price_per_m2", when))
     sold = _value(latest, pick.area, "sales")
-    sold_change = _percent(sold, _years_back(data, pick.area, pick.kind, 1, "sales", when))
+    # A preliminary quarter still lacks sales registered late, so its count is not set against a final one.
+    sold_change = None if when.preliminary else _percent(sold, _years_back(data, pick.area, pick.kind, 1, "sales", when))
     days = _value(latest, pick.area, "days_on_market")
     days_before = _years_back(data, pick.area, pick.kind, 1, "days_on_market", when)
     with st.container(horizontal=True, key="cards"):
@@ -699,7 +700,9 @@ def price(data: Data, pick: Selection) -> None:
         st.metric(t("Price per m², DKK"), _fmt(now, "{:,.0f}"), border=True, delta_color="off",
                   delta=None if change is None else t("{change} in a year", change=housing.signed(change, 1)))
         st.metric(t("Homes sold"), _fmt(sold, "{:,.0f}"), border=True, delta_color="off",
-                  delta=_yearly(sold_change, "{:+.0f}%"))
+                  delta=_yearly(sold_change, "{:+.0f}%"),
+                  help=t("Not compared with a year earlier: a preliminary quarter still lacks sales registered "
+                         "late.") if when.preliminary else None)
         st.metric(t("Days on market"), _fmt(days, "{:,.0f}"), border=True, delta_color="off",
                   delta=None if days is None or days_before is None
                   else _yearly(days - days_before, "{:+.0f} days"))

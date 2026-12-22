@@ -297,11 +297,22 @@ def test_a_danish_link_holds_the_english_names_and_opens_the_same_page():
 def test_a_danish_link_keeps_every_compared_area_in_the_address():
     """A shared Danish comparison lost its areas: the address was emptied, and only the last one was read."""
     app = AppTest.from_file("../app.py", default_timeout=90)
-    compared = ["Odense (Funen) · 461", "Århus (East Jutland) · 751"]
+    compared = ["Odense (Funen) · 461", "Aarhus (East Jutland) · 751"]
     app.query_params.update({"lang": "da", "view": "Taxes", "vs": compared})
     app.run()
     assert not app.exception
     assert app.multiselect(key="vs").value == ["461", "751"]
     assert list(app.query_params["vs"]) == compared
+
+
+def test_a_link_shared_before_a_rename_still_opens_its_areas():
+    """Århus became Aarhus on 22 Dec 2026: links shared earlier are read by the number after the dot."""
+    app = AppTest.from_file("../app.py", default_timeout=90)
+    app.query_params.update({"view": "Taxes", "area": "Århus (East Jutland) · 751",
+                             "vs": ["Odense (Funen) · 461", "Århus (East Jutland) · 751"]})
+    app.run()
+    assert not app.exception
+    assert app.selectbox(key="area").value == "751"
+    assert app.multiselect(key="vs").value == ["461"]  # the chosen area itself is not compared with itself
     app.multiselect(key="vs").set_value([]).run()
     assert "vs" not in app.query_params

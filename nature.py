@@ -247,6 +247,9 @@ def land(data, pick) -> None:
             if one and mine is not None:
                 more = int((data.facts.reindex(data.towns)[key] > mine).sum())
                 note = t("{more} of {count} have more", more=more, count=len(data.towns) - 1)
+                if key == "sea_flood":   # the state's map is a draft: the card says so, not only its help text
+                    note = t("{more} of {count} have more, on the state's draft map", more=more,
+                             count=len(data.towns) - 1)
             st.metric(
                 t(indicator.label),
                 area_profile.text(mine, indicator.decimals) + (i18n.percent_gap() + unit if mine is not None and unit

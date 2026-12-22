@@ -87,6 +87,8 @@ def measures(raw: dict[str, str], areas: list[str]) -> dict[str, pd.DataFrame]:
     heating = _read(raw, "bol102_heating.csv")
     injuries = _read(raw, "uheldk1.csv")
     cars = _read(raw, "bil710.csv")
+    quarters = context._read(raw, "folk1a_quarters.csv")
+    january = _by_year(_wide(quarters[quarters.TID.str.endswith("K1")], ALDER="IALT"))
     tax = context._read(raw, "pskat.csv")
     found = {
         "population": people,
@@ -116,7 +118,8 @@ def measures(raw: dict[str, str], areas: list[str]) -> dict[str, pd.DataFrame]:
                             / _by_year(_wide(heating)) * 100),
         "nursing_wait": _by_year(_wide(_read(raw, "aed16.csv"))),
         "heat_pumps": (_by_year(_wide(heating, OPVARMNING="VP")) / _by_year(_wide(heating)) * 100),
-        "car_density": per(_by_year(_wide(cars, DRIV="20200")), 1000),
+        # Cars are counted on 1 January, so they are set against the residents of that day (the first quarter).
+        "car_density": _by_year(_wide(cars, DRIV="20200")) / january.reindex(columns=_by_year(_wide(cars)).columns) * 1000,
         "relative_poverty": _by_year(_wide(_read(raw, "laby07.csv"))),
         # Each figure pools five years, so one year overlaps the four before it: read the direction, not a year.
         "life_expectancy": _by_window_end(_wide(_read(raw, "hisbk.csv"))),

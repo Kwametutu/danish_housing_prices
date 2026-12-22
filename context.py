@@ -43,6 +43,10 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
                                    "CIVILSTAND": ["TOT"], "Tid": LATEST}),
     "folk1a_before.csv": ("FOLK1A", {"OMRÅDE": ["*"], "KØN": ["TOT"], "ALDER": ["IALT"],
                                      "CIVILSTAND": ["TOT"], "Tid": ["(21)"]}),
+    # Residents in every quarter since 2018: a count taken on 1 January (cars) is divided by the residents on
+    # that day, the first quarter, not by those of 1 October (22 Dec 2026).
+    "folk1a_quarters.csv": ("FOLK1A", {"OMRÅDE": ["*"], "KØN": ["TOT"], "ALDER": ["IALT"],
+                                       "CIVILSTAND": ["TOT"], "Tid": [">=2018K1"]}),
     "bev107.csv": ("BEV107", {"OMRÅDE": ["*"], "BEVÆGELSE": ["B07"], "KØN": ["M", "K"],
                               "Tid": LATEST}),
     "indkp106.csv": ("INDKP106", {"OMRÅDE": ["*"], "ENHED": ["118"], "KOEN": ["MOK"],
@@ -75,8 +79,9 @@ QUERIES: dict[str, tuple[str, dict[str, list[str]]]] = {
     "boern8.csv": ("BOERN8", {"KOMMUNEDK": ["*"], "PASKAT": ["2", "3"], "Tid": LATEST}),
     "kvotien.csv": ("KVOTIEN", {"OMRÅDE": ["*"], "KLASSE": ["0000"], "SKTPE": ["ANTAL1012"],
                                 "Tid": LATEST}),
-    # Every land-cover class, in km² (8120) and in m² per resident (8130).
-    "arealdk2.csv": ("AREALDK2", {"ARE1": ["TOT", *LAND_COVER], "OMRÅDE": ["*"], "ENHED": ["8120", "8130"],
+    # Every land-cover class, in km² (8120), in m² per resident (8130) and as the publisher's share of the area
+    # (8140, which it works out from areas it rounds only afterwards).
+    "arealdk2.csv": ("AREALDK2", {"ARE1": ["TOT", *LAND_COVER], "OMRÅDE": ["*"], "ENHED": ["8120", "8130", "8140"],
                                   "Tid": LATEST}),
     "dnrnuri.csv": ("DNRNURI", {"DATA": ["AL51EFFR"], "INDSEK": ["1430"], "VALUTA": ["Z01"],
                                 "LØBETID1": ["ALLE"], "RENTFIX": ["ALLE", "M1A", "S10A"],
@@ -360,11 +365,11 @@ INDICATORS = [
     Indicator("pm25", "nature", mark("Fine particles in the air"), mark("µg per m³"), 1, "AIR", 1, 40, 1.0,
               mark("Yearly average (PM2.5), modelled on 1 km squares. It differs little between "
               "municipalities.")),
-    Indicator("sealed_land", "nature", mark("Land covered by roads and buildings"), mark("% of area"), 1,
+    Indicator("sealed_land", "nature", mark("Built-up land and roads"), mark("% of area"), 1,
               "AREALDK2", 0.5, 95, 1.0,
-              mark("Roads, railways, airports, built-up land and commercial land as a share of the "
-              "municipality's area, from the land-cover map. Less sealed land means more soil that "
-              "can take rain and carry plants.")),
+              mark("Roads, railways, airports and built-up land (homes with their gardens, and commercial "
+              "land) as a share of the municipality's area, from the land-cover map. Gardens count as "
+              "built-up, so not all of it is sealed; less of it means more soil that can take rain.")),
     Indicator("intensive_farmland", "nature", mark("Intensively farmed land"), mark("% of area"), 1,
               "AREALDK2", 0, 100, 1.0,
               mark("Fields of annual crops and of orchards or other permanent crops, from the "
@@ -772,6 +777,9 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
     yearly_people = {tid[:4]: _by_area(part, ALDER="IALT")
                      for tid, part in _read(raw, HISTORY_PREFIX + "folk1a_ages.csv").groupby("TID")}
     of_its_year = lambda frame: yearly_people[str(frame.TID.max())[:4]]
+    quarters = t["folk1a_quarters"]
+    january = {tid[:4]: _by_area(part, ALDER="IALT") for tid, part in quarters.groupby("TID") if tid.endswith("K1")}
+    on_1_january = lambda frame: january[str(frame.TID.max())[:4]]   # a count taken on 1 January of its year
 
     land = t["arealdk2"]
     in_km2 = land[land.ENHED == "8120"]
@@ -820,7 +828,10 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "kindergarten_ratio": (_by_area(t["boern8"], PASKAT="3"), t["boern8"]),
         "class_size": (_by_area(t["kvotien"]), t["kvotien"]),
         "nature": (nature, land),
-        "forest": (area_of["E"] / area_of["TOT"] * 100, land),
+        # The publisher's own share: from its rounded km² Copenhagen's forest came out at 1.9%, it publishes 1.8%
+        # (22 Dec 2026). The country, which the table does not hold, is worked out from its regions' areas.
+        "forest": (_by_area(land[land.ENHED == "8140"], ARE1="E").combine_first(area_of["E"] / area_of["TOT"] * 100),
+                   land),
         "sealed_land": (share_of_land(SEALED), land),
         "intensive_farmland": (share_of_land(INTENSIVE), land),
         "green_per_resident": (green, land),
@@ -853,7 +864,7 @@ def area_indicators(raw: dict[str, str], areas: list[str]) -> pd.DataFrame:
         "electric_cars": (
             _by_area(cars, DRIV="20225") / _by_area(cars, DRIV="20200") * 100, cars),
         "broadband": (_by_area(t["laby51"]), t["laby51"]),
-        "car_density": (per_1000(_by_area(cars, DRIV="20200")), cars),
+        "car_density": (_by_area(cars, DRIV="20200") / on_1_january(cars) * 1000, cars),
         "life_expectancy": (_by_area(t["hisbk"]), t["hisbk"]),
         "relative_poverty": (_by_area(t["laby07"]), t["laby07"]),
         "election_turnout": (_by_area(t["kvstem1"], STEMMETYPE="STEMT")

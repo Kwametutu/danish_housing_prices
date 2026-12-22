@@ -189,7 +189,10 @@ def holiday_map(data, pick) -> None:
         figure.add_choropleth(
             geojson=data.geo, locations=[pick.area], z=[0], showscale=False, hoverinfo="skip",
             colorscale=[[0, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,0)"]],
-            marker={"line": {"color": colour["ink"], "width": 3}},
+            # Thin, and never pale on the dark map, where pale means the top of the scale: 3 px of near-white ink
+            # filled Copenhagen and its islets and read as the top price (audit, 22 Dec 2026). Blue is the chosen
+            # area's colour; orange is kept for the first compared area.
+            marker={"line": {"color": colour["area"] if colour is theme.DARK else colour["ink"], "width": 1.5}},
         )
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
