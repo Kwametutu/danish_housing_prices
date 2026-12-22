@@ -31,7 +31,7 @@ _OURS = ("i18n", "housing", "weather", "market", "postcodes", "context", "checks
          "by_postcode", "views", "finder", "area_profile", "climate", "nature", "costs", "taxes",
          "checklist", "outlook", "sources", "homes", "distances", "history", "trends", "transport", "sdg",
          "sdg_progress", "sdg_view", "radar", "circular", "waste", "device", "vital", "social", "places",
-         "parishes", "parish_view", "emissions", "emissions_view")
+         "parishes", "parish_view", "emissions", "emissions_view", "regions")
 with reloads.LOCK:
     reloads.drop_if_stale(_OURS)
     # A push writes its files one after another, so one can change while this run imports it. A module

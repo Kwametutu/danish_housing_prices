@@ -66,7 +66,16 @@ def colours() -> dict:
 
 
 CSS = """<style>
-[data-testid='stMainBlockContainer'] { max-width: 1120px; padding-top: .75rem; }
+[data-testid='stMainBlockContainer'] { max-width: 1200px; padding-top: .75rem; }
+/* Figures line up in columns: every digit is as wide as the others. */
+[data-testid='stMetricValue'], [data-testid='stMetricDelta'], .tile .value, .ptable td, .ends,
+[data-testid='stMarkdownContainer'] td, .hero .chips span { font-variant-numeric: tabular-nums lining-nums; }
+/* Headings, the page's own and the sections', in the serif that Streamlit ships. */
+.hero h1, .section, .side span, [data-testid='stMarkdownContainer'] h4 {
+  font-family: 'Source Serif 4', 'Source Serif Pro', 'Source Serif', Georgia, serif !important; }
+[data-testid='stMarkdownContainer'] h4 { font-weight: 600; letter-spacing: -.01em; }
+/* Captions and notes in a quieter grey that still reads at 4.5:1. */
+[data-testid='stCaptionContainer'], [data-testid='stCaptionContainer'] p { color: light-dark(#5b6676, #9aa6b8) !important; }
 /* The page's own header band is the head of the page: Streamlit's empty strip above it only costs height. */
 [data-testid='stHeader'] { display: none; }
 .hero { background-color: #0f1b2a;
@@ -74,7 +83,8 @@ CSS = """<style>
   color: #fff; border-radius: 16px; padding: 1.25rem 1.5rem 1.2rem; }
 .hero .kicker { color: #8fd9b0; font-size: .78rem; font-weight: 700; letter-spacing: .09em;
   text-transform: uppercase; margin-bottom: .3rem; }
-.hero h1 { color: #fff !important; font-size: 1.9rem !important; line-height: 1.2; margin: 0; padding: 0; }
+.hero h1 { color: #fff !important; font-size: 2.15rem !important; font-weight: 600 !important; line-height: 1.15;
+  letter-spacing: -.015em; margin: 0; padding: 0; }
 .hero p { color: #e4f0fa; margin: .35rem 0 0; font-size: .98rem; }
 /* The three sides, S, E and E. */
 .hero .sides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem;
@@ -123,12 +133,12 @@ CSS = """<style>
 /* Second row: the open section's pages, as small pills. */
 .st-key-view [data-testid='stButtonGroup'] > div { display: flex !important; flex-wrap: wrap;
   gap: .45rem; }
-.st-key-view [data-testid='stButtonGroup'] button { margin: 0 !important; min-height: 2.1rem;
-  border-radius: 999px !important; border: 1px solid rgba(128,128,128,.4) !important;
-  padding: .2rem .95rem; }
-.st-key-view [data-testid='stButtonGroup'] button * { font-size: .86rem; }
+.st-key-view [data-testid='stButtonGroup'] button { margin: 0 !important; min-height: 2.15rem;
+  border-radius: 8px !important; border: 1px solid light-dark(#d5dbe4, #364156) !important;
+  padding: .2rem .95rem; background: light-dark(#ffffff, #151c28) !important; }
+.st-key-view [data-testid='stButtonGroup'] button * { font-size: .88rem; font-weight: 500; }
 .st-key-view button[aria-checked='true'] { background: #1d5ea8 !important;
-  border-color: #1d5ea8 !important; }
+  border-color: #1d5ea8 !important; box-shadow: 0 2px 6px -2px rgba(29,94,168,.55); }
 .st-key-view button[aria-checked='true'] * { color: #fff !important; font-weight: 600; }
 /* The foot of every page. */
 .foot { background: #0f1b2a; color: #c9d3de; border-radius: 16px; padding: 1.5rem 1.6rem 1.2rem;
@@ -142,27 +152,35 @@ CSS = """<style>
 .foot .motto { display: grid; grid-template-columns: repeat(3, max-content); gap: .15rem 1rem; }
 .foot .motto b { color: #4fb37e; }
 .foot a { color: #8fd9b0 !important; text-decoration: underline; }
-.section { display: flex; align-items: center; gap: .55rem; margin: 1.1rem 0 .1rem;
-  font-size: 1.15rem; font-weight: 650; border-left: 5px solid var(--accent); padding-left: .6rem; }
+.section { display: flex; align-items: center; gap: .6rem; margin: 2rem 0 .25rem;
+  font-size: 1.32rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.25;
+  border-left: 4px solid var(--accent); padding-left: .7rem; }
 .section .icon { font-family: 'Material Symbols Rounded'; font-weight: 400; font-size: 1.35rem;
   line-height: 1; color: var(--accent); white-space: nowrap; flex: none; }
 /* A row of cards shares one height; two by two on a phone. */
 [class*='st-key-cards'] { display: grid !important; gap: .75rem;
   grid-template-columns: repeat(4, minmax(0, 1fr)); }
 [class*='st-key-cards'] > div { width: 100% !important; height: 100%; }
-[class*='st-key-cards'] [data-testid='stMetric'] { height: 100%; border-top: 4px solid #8d99ae;
-  background: linear-gradient(180deg, rgba(141,153,174,.12), rgba(141,153,174,0) 70%); }
+[class*='st-key-cards'] [data-testid='stMetric'] { height: 100%; border-top: 3px solid #8d99ae !important; }
+/* A card: white on the page, a hairline border and a soft shadow, the label quiet and the figure large. */
+[data-testid='stMetric'] { background: light-dark(#ffffff, #151c28) !important;
+  border: 1px solid light-dark(#e3e7ee, #2a3446) !important; border-radius: 12px !important;
+  box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 6px 16px -8px rgba(15,23,42,.10); padding: 0 !important; }
+[data-testid='stMetric'] > div { padding: .85rem 1rem .8rem !important; }
+[data-testid='stMetricLabel'] p { font-size: .84rem !important; font-weight: 600; letter-spacing: .005em;
+  color: light-dark(#4a5568, #aab4c3) !important; }
 /* A card's words wrap; nothing is cut off with an ellipsis. */
 [data-testid='stMetricLabel'], [data-testid='stMetricLabel'] *,
 [data-testid='stMetricValue'], [data-testid='stMetricValue'] *,
 [data-testid='stMetricDelta'], [data-testid='stMetricDelta'] * {
   white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
-[data-testid='stMetricValue'] { font-size: 1.75rem; line-height: 1.3; }
+[data-testid='stMetricValue'] { font-size: 1.9rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: .5rem 0; }
-.tile { border: 1px solid rgba(128,128,128,.28); border-radius: 12px; padding: .7rem .85rem .6rem;
-  border-top: 4px solid var(--accent); }
-.tile .name { font-size: .86rem; opacity: .82; }
-.tile .value { font-size: 1.55rem; font-weight: 700; line-height: 1.25; }
+.tile { border: 1px solid light-dark(#e3e7ee, #2a3446); border-radius: 12px; padding: .8rem .95rem .7rem;
+  border-top: 3px solid var(--accent); background: light-dark(#ffffff, #151c28);
+  box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 6px 16px -8px rgba(15,23,42,.10); }
+.tile .name { font-size: .86rem; font-weight: 600; color: light-dark(#4a5568, #aab4c3); }
+.tile .value { font-size: 1.7rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
 .tile .unit { font-size: .8rem; font-weight: 400; opacity: .75; margin-left: .3rem; }
 .tile .note { font-size: .78rem; opacity: .75; margin-top: .15rem; }
 .spark { position: relative; height: 26px; margin: .45rem 5px .1rem 0; }
@@ -202,7 +220,8 @@ CSS = """<style>
 /* Four cards in a row need a wide screen; a tablet gets two. */
 /* The chosen segment or pill (the language, a choice of reference, a topic) and a slider's value are text in the primary colour, 3.89:1 on the dark page;
    the primary colour stays as it is because white text on the chip needs it to be darker. */
-button[data-variant][aria-checked='true'] p, [data-testid='stSliderThumbValue'] p {
+button[data-variant][aria-checked='true'] p, button[data-variant='pills'][aria-pressed='true'] p,
+[data-testid='stSliderThumbValue'] p {
   color: light-dark(#1c64b4, #7ab6ff) !important; }
 /* ...but a chosen page pill is a white label on its blue pill, which the rule above would turn blue on blue. */
 .st-key-view button[data-variant='segmented_control'][aria-checked='true'] p { color: #fff !important; }

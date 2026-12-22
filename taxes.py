@@ -8,6 +8,7 @@ import streamlit as st
 
 import device
 import i18n
+import regions
 import rules
 import area_profile
 import theme
@@ -189,14 +190,18 @@ def draw(data, pick) -> None:
             st.caption(t("No change in land tax is shown for {year}: it moved to a new basis that year.", year=year))
     headings = {name: t(name) for name in ("Municipality", "Land tax", "Land tax, change",
                                           "Municipal income tax %", "Church tax %")}
-    shown = table.rename(columns=headings)
+    code_of = {data.names[c]: c for c in data.towns}
+    order = [code_of[n] for n in table["Municipality"]]
+    kept = regions.rows(data, order, pick.area)
+    shown = table.iloc[kept].reset_index(drop=True).rename(columns=headings)
+    tall = regions.height(kept, most=11)
     if device.phone():
         theme.phone_table(shown, {headings["Land tax"]: "%g", headings["Land tax, change"]: "%+g",
                                   headings["Municipal income tax %"]: "%g", headings["Church tax %"]: "%g"},
-                          height=420)
+                          height=tall)
     else:
         st.dataframe(
-            shown, hide_index=True, height=420, placeholder=theme.MISSING,
+            shown, hide_index=True, height=tall, placeholder=theme.MISSING,
             column_config={
                 headings["Land tax"]: st.column_config.NumberColumn(format="%g", help=t("Per 1,000")),
                 headings["Land tax, change"]: st.column_config.NumberColumn(

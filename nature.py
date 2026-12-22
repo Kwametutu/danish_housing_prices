@@ -15,6 +15,7 @@ import context
 import device
 import housing
 import i18n
+import regions
 import theme
 from i18n import mark, t
 
@@ -177,11 +178,12 @@ def _map(code: str, chosen: list[str], base: str = "simple") -> None:
                 ))
     else:  # a map needs one trace, even an empty one
         figure.add_trace(go.Scattermap(lon=[], lat=[], showlegend=False))
-    centre, zoom = frame_of(border["geometry"], height=600)
+    tall = device.map_height(*device.AREA_MAP)
+    centre, zoom = frame_of(border["geometry"], height=tall)
     figure.update_layout(
         map={"style": base_style(base, dark), "center": centre,
              "zoom": zoom, "layers": layers},
-        height=600, margin={"l": 0, "r": 0, "t": 0, "b": 0},
+        height=tall, margin={"l": 0, "r": 0, "t": 0, "b": 0},
         paper_bgcolor="rgba(0,0,0,0)", showlegend=any(t.showlegend is not False for t in figure.data),
         legend={"orientation": "h", "y": 0.01, "x": 0.01, "title": {"text": t("Bathing water")},
                 "bgcolor": "rgba(15,23,42,.75)" if dark else "rgba(255,255,255,.85)"},
@@ -210,8 +212,9 @@ def ranked(data, chosen: str) -> None:
             formats[t(label)] = form
     table = pd.DataFrame(columns)
     order = list(frame.index)
-    theme.table(table, formats,
-                shade={order.index(chosen): "area"} if chosen in order else None, height=38 + 35 * 11)
+    shown = regions.rows(data, order, chosen)
+    theme.table(table.iloc[shown].reset_index(drop=True), formats,
+                shade=regions.shade(order, shown, chosen), height=regions.height(shown))
 
 
 def shows_weather() -> bool:

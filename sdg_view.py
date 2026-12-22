@@ -14,6 +14,7 @@ import context
 import device
 import i18n
 import radar
+import regions
 import sdg
 import sdg_progress
 import theme
@@ -366,8 +367,10 @@ def ranked(data, pick) -> None:
         t("Index, out of 100"): index.score.round(0).to_numpy(),
         t("Goals"): index.goals.astype(int).to_numpy(),
     })
-    theme.table(table, {t("Index, out of 100"): "%.0f", t("Goals"): "%d"}, bars={t("Index, out of 100"): (0, 100)},
-                shade={order.index(pick.area): "area"} if pick.area in order else None, height=38 + 35 * 11)
+    shown = regions.rows(data, order, pick.area)
+    theme.table(table.iloc[shown].reset_index(drop=True), {t("Index, out of 100"): "%.0f", t("Goals"): "%d"},
+                bars={t("Index, out of 100"): (0, 100)}, shade=regions.shade(order, shown, pick.area),
+                height=regions.height(shown))
 
 
 def bounds(data) -> None:

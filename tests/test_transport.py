@@ -48,7 +48,12 @@ def test_the_page_draws_a_map_a_sortable_table_and_the_chosen_municipality_in_wo
     assert not app.exception
     assert any("Århus" in m.value and "stations" in m.value for m in app.markdown)
     frame = max(app.dataframe, key=lambda d: len(d.value)).value
-    assert len(frame) == 98 and frame.select_dtypes("number").shape[1] >= 5  # numbers, so a click sorts them
+    # Århus's part of the country first; numbers stay numbers, so a click sorts them
+    assert "Århus" in set(frame["Municipality"]) and 5 < len(frame) < 30
+    assert frame.select_dtypes("number").shape[1] >= 5
+    app.session_state["listed_held"] = []
+    app.run()
+    assert len(max(app.dataframe, key=lambda d: len(d.value)).value) == 98
     assert json.loads(app.get("plotly_chart")[0].proto.spec)["data"]
 
 

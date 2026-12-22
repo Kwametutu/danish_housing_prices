@@ -64,8 +64,14 @@ def test_the_nature_ranking_is_a_table_that_sorts_and_holds_the_chosen_town():
     frame = next(d.value for d in app.dataframe if "Flood, %" in d.value.columns)
     assert list(frame.columns) == ["Rank", "Municipality", "Flood, %", "Natura, %", "Bathing spots",
                                    "Forest, %", "Heath, %", "Lakes, %", "Beach, km"]
-    assert "Odense" in set(frame["Municipality"]) and len(frame) == 98
+    # Odense's part of the country first: a short list, its places still those among all 98
+    assert "Odense" in set(frame["Municipality"]) and 5 < len(frame) < 30
+    assert frame["Rank"].is_monotonic_increasing and frame["Rank"].max() > len(frame)
     assert frame.select_dtypes("number").shape[1] == 8  # numbers stay numbers, so a click sorts them
+    app.session_state["listed_held"] = []  # no part picked: every municipality
+    app.run()
+    frame = next(d.value for d in app.dataframe if "Flood, %" in d.value.columns)
+    assert len(frame) == 98 and list(frame["Rank"]) == list(range(1, 99))
 
 
 @pytest.mark.parametrize("old, view", [

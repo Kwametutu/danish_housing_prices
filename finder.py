@@ -7,6 +7,7 @@ import streamlit as st
 import area_profile
 import context
 import housing
+import device
 import i18n
 import market
 import theme
@@ -163,11 +164,11 @@ def _map(data, frame: pd.DataFrame, keep: pd.Series, shade: str, area: str) -> N
     figure.update_geos(fitbounds="geojson", visible=False, bgcolor="rgba(0,0,0,0)",
                        projection_type="mercator")
     figure.update_layout(
-        height=460, margin=theme.MAP_MARGIN, paper_bgcolor="rgba(0,0,0,0)", dragmode=False,
+        height=device.map_height(*device.COUNTRY_MAP), margin=theme.MAP_MARGIN, paper_bgcolor="rgba(0,0,0,0)", dragmode=False,
     )
     theme.figures(figure)
     theme.describe(t("Map of the municipalities that match the filters. The same municipalities are listed below it."))
-    st.plotly_chart(figure, config={"displayModeBar": False, "scrollZoom": False},
+    st.plotly_chart(figure, width="stretch", config={"displayModeBar": False, "scrollZoom": False},
                     key="map", on_select=_picked, selection_mode="points")
 
 

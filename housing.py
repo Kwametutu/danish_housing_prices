@@ -38,7 +38,7 @@ PROVINCES = {
 # The parts of the country a reader can narrow to: key used in links -> group
 GROUPS = {"gc": "Greater Copenhagen", "zealand": "Zealand", "funen": "Funen",
           "south-jutland": "South Jutland", "east-jutland": "East Jutland",
-          "west-jutland": "West Jutland", "north-jutland": "North Jutland"}
+          "west-jutland": "West Jutland", "north-jutland": "North Jutland", "bornholm": "Bornholm"}
 
 # Wider areas shown: Statistics Denmark area code -> (name, group shown to the reader)
 AREAS = {

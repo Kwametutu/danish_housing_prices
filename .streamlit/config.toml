@@ -10,3 +10,8 @@ primaryColor = "#1c64b4"
 [theme.dark]
 primaryColor = "#3574cc"
 linkColor = "#7ab6ff"
+
+[theme]
+# Headings in Source Serif, the figures and text in Source Sans: both ship with Streamlit, so no font is fetched
+# from another server.
+headingFont = "serif"
