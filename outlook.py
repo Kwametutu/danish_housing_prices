@@ -71,8 +71,8 @@ def draw(data, pick) -> None:
     _line(figure, policy[policy.index >= since], t("Nationalbank's policy rate"), colour["grey"], "dot")
     theme.plot(figure, 340, hovermode="x unified", yaxis={"ticksuffix": "%"}, **months())
     st.caption(t(
-        "New mortgage loans to households, including the mortgage bank's fee. A rate fixed for "
-        "longer is usually higher but cannot rise during that period. Source: Danmarks Nationalbank."
+        "New mortgage loans to households, including the mortgage bank's fee. A rate fixed for longer is "
+        "usually higher but cannot increase during that period. Source: Danmarks Nationalbank."
     ))
 
     theme.section(t("Inflation"), "daily", "shopping_cart")
@@ -82,7 +82,8 @@ def draw(data, pick) -> None:
         line={"color": colour["violet"], "width": 2}, hovertemplate=t("%{y:.1f}%<extra></extra>"),
     ))
     theme.plot(figure, 240, hovermode="x unified", yaxis={"ticksuffix": "%"}, **months())
-    st.caption(t("How much consumer prices rose over the previous twelve months. Source: Statistics Denmark."))
+    st.caption(t("How much consumer prices increased over the previous twelve months. Source: Statistics "
+                 "Denmark."))
 
     theme.section(t("Prices in today's money"), "nature", "trending_up")
     # The type applies to this chart only, so it is chosen here and not above the whole page.
@@ -110,8 +111,8 @@ def draw(data, pick) -> None:
         "now, {gap:.0%} less.", **values,
     ))
     st.caption(t(
-        "All Denmark, per square metre. Today's money: each past price raised by the rise in "
-        "consumer prices since then. Our calculation from Finans Danmark and Statistics Denmark."
+        "All Denmark, per square metre. Today's money: each past price adjusted by the increase in consumer "
+        "prices since then. Our calculation from Finans Danmark and Statistics Denmark."
     ))
 
 
@@ -124,8 +125,8 @@ def _today_all(data) -> None:
               unit=" DKK")
     figure.update_traces(hovertemplate=t("%{y:,.0f} DKK"))
     theme.plot(figure, 320, hovermode="x unified", yaxis={"rangemode": "tozero"}, **months())
-    st.caption(t("All Denmark, per square metre, in today's money: each past price raised by the rise in consumer "
-                 "prices since then. Our calculation from Finans Danmark and Statistics Denmark."))
+    st.caption(t("All Denmark, per square metre, in today's money: each past price adjusted by the increase in "
+                 "consumer prices since then. Our calculation from Finans Danmark and Statistics Denmark."))
 
 
 def months() -> dict:

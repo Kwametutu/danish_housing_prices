@@ -164,6 +164,11 @@ def draw(data, pick) -> None:
                           "tax rate than {name}.") if year == newest else
                      mark("**{lower} of the other {count} municipalities** charged a lower land "
                           "tax rate than {name} in {year}."))
+            if lower == 1:
+                words = (mark("**One of the other {count} municipalities** charges a lower land tax rate than "
+                              "{name}.") if year == newest else
+                         mark("**One of the other {count} municipalities** charged a lower land tax rate than "
+                              "{name} in {year}."))
             st.markdown(t(words, lower=lower, count=len(table) - 1, name=name, year=year))
 
     calculator(data, pick, None if land.empty else land.get(newest), newest, past=year != newest)

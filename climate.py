@@ -301,7 +301,7 @@ def draw_future(data, pick) -> None:
     for measure, (heading, unit, decimals, meaning) in AHEAD.items():
         row = rows.loc[measure]
         low, high = signed(row.change_low, unit, decimals), signed(row.change_high, unit, decimals)
-        notes = [t("Models range from {low} to {high}, so they disagree whether it rises or falls"
+        notes = [t("Models range from {low} to {high}, so they disagree on whether it increases or decreases"
                    if row.change_low < 0 < row.change_high else "Models range from {low} to {high}",
                    low=low, high=high)]
         measured = _years(data, code, measure).iloc[-weather.AVERAGED:]

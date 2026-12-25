@@ -222,7 +222,8 @@ def tile(data, i, pick, history: dict | None = None) -> str:
     # A % sign follows the figure directly in English, after a space that does not break in Danish.
     gap = "\u00a0" if i.unit.startswith("%") and i18n.percent_gap() else ""
     # A missing figure is a dash alone, with a word on why: "—km" read as a measured distance.
-    unit = f'<span class="unit">{gap}{html.escape(t(i.unit))}</span>' if mine is not None else ""
+    tight = " tight" if i.unit.startswith("%") else ""
+    unit = f'<span class="unit{tight}">{gap}{html.escape(t(i.unit))}</span>' if mine is not None else ""
     if mine is None:
         notes.insert(0, html.escape(t("A dash means no figure is published.")))
     return (

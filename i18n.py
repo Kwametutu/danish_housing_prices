@@ -201,9 +201,19 @@ def quarter_format() -> str:
     return "%Y Q%q" if lang() == DEFAULT else "%q. kvt. %Y"
 
 
+def _month(year: int, month: int) -> str:
+    """A month by name: November 2025, november 2025 in Danish."""
+    name = dt.date(year, month, 1).strftime("%B") if lang() == DEFAULT else MONTHS[lang()][month - 1]
+    return f"{name} {year}"
+
+
 def period(text: str) -> str:
-    """A period as the data write it ("2025 Q4 to 2026 Q3", "draft 2026"), in the reader's language."""
-    if lang() == DEFAULT or not text:
+    """A period as the data write it ("2025 Q4 to 2026 Q3", "2025-11 to 2026-10", "draft 2026"), as a reader
+    would write it, in the reader's language."""
+    if not text:
+        return text
+    text = re.sub(r"\b(\d{4})-(0[1-9]|1[0-2])\b", lambda m: _month(int(m[1]), int(m[2])), text)
+    if lang() == DEFAULT:
         return text
     text = re.sub(r"(\d{4}) Q(\d)", lambda m: quarter(int(m[1]), int(m[2])), text)
     return text.replace(" to ", t(" to ")).replace("draft ", t("draft "))

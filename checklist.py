@@ -82,11 +82,10 @@ SEARCH = [
 ]
 
 RIGHTS = mark(
-    "- **You can change your mind** within {days} working days of the deal, "
-    "in writing.\n"
-    "- **It costs {fee:.0%} of the price**, paid to the seller within the same "
-    "days. You pay nothing if the seller is a builder or dealer selling as their business.\n"
-    "- **An offer is binding**, so do not bid on two homes at once."
+    "- **You can change your mind** within {days} working days of the deal, in writing.\n- **Changing your "
+    "mind costs {fee:.0%} of the price**, paid to the seller within the same days. You pay nothing if the "
+    "seller is a builder or dealer selling as their business.\n- **An offer is binding**, so do not bid on two "
+    "homes at once."
 )
 
 

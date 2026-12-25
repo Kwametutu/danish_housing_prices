@@ -20,7 +20,7 @@ The menu has five sections, in the order a buyer asks.
 | Section | Page | Question |
 |:---|:---|:---|
 | Prices | Home prices | What do homes sell for, which postcodes cost more, and how many are sold? |
-| Prices | Rates and economy | Where are interest rates and inflation, and have prices really risen? |
+| Prices | Rates and economy | What are interest rates and inflation now, and have prices increased in real terms? |
 | Areas | Find an area | Which municipalities fit my budget, commute, safety, nature and flood limits? |
 | Areas | Area profile | What is a municipality like, how has it changed, and how far is day care and school? |
 | Areas | Home types | What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes? |

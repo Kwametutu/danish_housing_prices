@@ -228,7 +228,7 @@ INDICATORS = [
               0, 40, 1.0, mark("Average of the latest twelve months.")),
     Indicator("jobs", "money", mark("Jobs in the municipality"), mark("per 100 residents"), 0, "ERHV2",
               5, 300, 1.0,
-              mark("Jobs located there. Higher than Denmark's figure means more work close to home.")),
+              mark("Jobs located there. A figure above Denmark's means more jobs close to home.")),
     Indicator("municipal_tax", "money", mark("Municipal income tax"), mark("%"), 2, "PSKAT", 15, 35, 1.0,
               mark("The rate the municipality adds to your income tax.")),
     Indicator("land_tax", "money", mark("Land tax rate"), mark("per 1,000 of land value"), 1, "PSKAT",
@@ -293,7 +293,8 @@ INDICATORS = [
               "Statistics Denmark calls these figures experimental.")),
     Indicator("crime", "daily", mark("Reported offences"), mark("per 1,000 residents a year"), 0, "STRAF11",
               0, 1000, 0.95,
-              mark("All offences reported to the police. City centres have high figures because visitors are counted too.")),
+              mark("All offences reported to the police. City centres score high partly because offences "
+                   "involving visitors are counted, while visitors are not among the residents.")),
     Indicator("burglary", "daily", mark("Home burglaries"), mark("per 1,000 residents a year"), 1, "STRAF11",
               0, 100, 0.95, mark("Reported burglaries in homes.")),
     Indicator("road_injuries", "daily", mark("Road injuries and deaths"), mark("per 1,000 residents a year"),
@@ -406,17 +407,18 @@ INDICATORS = [
               "for women and men together, pooled over five years. Left out where Statistics Denmark "
               "publishes no figure.")),
     Indicator("birth_rate", "people", mark("Births"), mark("per 1,000 residents a year"), 1, "BEV107", 2, 30, 0.9,
-              mark("Live births over the residents, averaged over three years. A young area has more births "
-              "than an old one, which says nothing about how healthy it is.")),
+              mark("Live births relative to the number of residents, averaged over three years. An area with "
+                   "many young adults has more births than an older one, which says nothing about how healthy "
+                   "it is.")),
     Indicator("fertility", "people", mark("Children per woman"), mark("children"), 2, "FOD407", 0.8, 3.5, 0.9,
               mark("The total fertility rate: how many children a woman would have in her life if each age "
-              "kept the year's birth rate, averaged over three years. Left out where Statistics Denmark "
-              "publishes no figure. About 2.1 keeps a population steady without moves.")),
+                   "kept the year's birth rate, averaged over three years. Left out where Statistics Denmark "
+                   "publishes no figure. About 2.1 keeps a population steady without migration.")),
     Indicator("death_rate", "people", mark("Deaths, adjusted for age"), mark("per 1,000 residents a year"), 1,
               "FOD207", 2, 40, 0.9,
-              mark("Deaths over the residents, averaged over three years and adjusted so that every area is "
-              "read as if it had the age of the whole country. Without the adjustment, an area of old "
-              "residents always shows more deaths.")),
+              mark("Deaths relative to the number of residents, averaged over three years and adjusted as if "
+                   "every area had the same age mix as the whole country. Without the adjustment, an area with "
+                   "many older residents would show more deaths even if it were just as healthy.")),
     Indicator("premature_deaths", "people", mark("Deaths before 70, adjusted for age"),
               mark("per 100,000 residents aged 30-69 a year"), 0, "FOD207", 100, 2500, 0.9,
               mark("Deaths of residents aged 30 to 69 from all causes, averaged over three years and adjusted "
@@ -436,20 +438,20 @@ INDICATORS = [
               40, 95, 1.0, mark("Employed at the end of November, of all residents aged 16 to 64, whatever their origin.")),
     Indicator("gender_employment_gap", "people", mark("Gap between men's and women's employment"),
               mark("percentage points"), 1, "RAS200", 0, 30, 1.0,
-              mark("The difference between the employment rates of men and women aged 16 to 64, without its sign: "
-                   "zero is parity, and a gap in either direction counts the same.")),
+              mark("The difference between the employment rates of men and women aged 16 to 64, whichever is "
+                   "higher: zero is parity, and a gap in either direction counts the same.")),
     Indicator("gender_income_gap", "people", mark("Gap between men's and women's income"), mark("% of men's income"), 1,
               "INDKP106", 0, 60, 1.0,
-              mark("The difference between the average disposable income of men and of women, as a share of "
-                   "men's, without its sign.")),
+              mark("The gap between the average disposable income of men and of women, as a share of men's. It "
+                   "is shown as a size, whichever of the two is higher.")),
     Indicator("women_elected", "people", mark("Women on the municipal council"), mark("% of members elected"), 1,
               "LIGEDI2", 0, 100, 1.0,
-              mark("The women's share of the councillors elected at the last municipal election. "
-                   "Equal shares of women and men is 50%.")),
+              mark("Women's share of the councillors elected at the last municipal election. 50% means equal "
+                   "numbers of women and men.")),
     Indicator("cash_benefit_share", "money", mark("Adults on cash benefits"), mark("per 1,000 aged 17-64"), 1, "KY044",
               1, 200, 1.0,
-              mark("People who received cash benefits for a whole year (part years added up), "
-                   "per 1,000 residents aged 17 to 64.")),
+              mark("People on cash benefits, counted in full years (part years added up), per 1,000 residents "
+                   "aged 17 to 64.")),
     Indicator("negative_wealth", "money", mark("Residents in debt"), mark("% of those aged 18 or over"), 1, "LABY14",
               0, 40, 1.0, mark("Residents whose debts are larger than everything they own.")),
     Indicator("median_wealth", "money", mark("Typical net wealth"), mark("thousand DKK"), 0, "LABY11",
@@ -457,7 +459,8 @@ INDICATORS = [
               mark("The middle resident's assets minus debts, adjusted for the age of the residents.")),
     Indicator("children_support", "people", mark("Children and young people with support"),
               mark("% of those aged 0-17"), 1, "BU43", 0, 30, 1.0,
-              mark("Those the municipality supports as disadvantaged children and young people, on 31 December.")),
+              mark("Children and young people whom the municipality supports because they are disadvantaged, "
+                   "on 31 December.")),
     Indicator("immigrants", "people", mark("Immigrants"), mark("% of residents"), 1, "INDOPH1", 0, 60, 1.0,
               mark("Residents born abroad of parents who are not Danish citizens. Their children born in "
                    "Denmark are not counted.")),

@@ -231,6 +231,20 @@ def draw(data, pick) -> None:
     {"land": land, "weather": climate.draw_weather, "future": climate.draw_future}[part](data, pick)
 
 
+def have_more(more: int, others: int, draft: bool = False) -> str:
+    """How many other municipalities have more of a measure; the state's flood map is a draft, and says so."""
+    if more == 0:
+        words = (mark("None of the other {count} has more, on the state's draft map") if draft
+                 else mark("None of the other {count} has more"))
+    elif more == 1:
+        words = (mark("One of the other {count} has more, on the state's draft map") if draft
+                 else mark("One of the other {count} has more"))
+    else:
+        words = (mark("{more} of {count} have more, on the state's draft map") if draft
+                 else mark("{more} of {count} have more"))
+    return t(words, more=more, count=others)
+
+
 def land(data, pick) -> None:
     code, name = pick.area, data.names[pick.area]
     st.markdown("#### " + t("Nature and flood risk in {name}", name=name))
@@ -246,10 +260,9 @@ def land(data, pick) -> None:
             note = None
             if one and mine is not None:
                 more = int((data.facts.reindex(data.towns)[key] > mine).sum())
-                note = t("{more} of {count} have more", more=more, count=len(data.towns) - 1)
+                note = have_more(more, len(data.towns) - 1)
                 if key == "sea_flood":   # the state's map is a draft: the card says so, not only its help text
-                    note = t("{more} of {count} have more, on the state's draft map", more=more,
-                             count=len(data.towns) - 1)
+                    note = have_more(more, len(data.towns) - 1, draft=True)
             st.metric(
                 t(indicator.label),
                 area_profile.text(mine, indicator.decimals) + (i18n.percent_gap() + unit if mine is not None and unit
@@ -265,7 +278,7 @@ def land(data, pick) -> None:
                 note = None
                 if one and mine is not None:
                     more = int((data.facts.reindex(data.towns)[key] > mine).sum())
-                    note = t("{more} of {count} have more", more=more, count=len(data.towns) - 1)
+                    note = have_more(more, len(data.towns) - 1)
                 st.metric(
                     t(indicator.label),
                     area_profile.with_unit(area_profile.text(mine, indicator.decimals), indicator.unit)
@@ -282,7 +295,7 @@ def land(data, pick) -> None:
                     mine = float(green.loc[code, column])
                     more = int((green.reindex(data.towns)[column] > mine).sum())
                     st.metric(t(label), i18n.number(mine, 1) + (i18n.percent_gap() + unit if unit == "%" else unit),
-                              t("{more} of {count} have more", more=more, count=len(data.towns) - 1),
+                              have_more(more, len(data.towns) - 1),
                               delta_color="off", delta_arrow="off", border=True)
             st.caption(t("Share of the municipality's land, from OpenStreetMap. A forest is counted once, however "
                          "many times it is mapped. Beach is the kilometres of shore."))
