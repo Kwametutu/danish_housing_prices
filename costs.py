@@ -197,9 +197,9 @@ def draw(data, pick) -> None:
         if by_bank > 0:
             extra = monthly_payment(by_bank, rate + 1, years) - monthly_payment(by_bank, rate, years)
             st.caption(t(
-                "A mortgage lender covers at most {covered}% of the price, so a bank would lend "
-                "the other DKK {by_bank:,.0f}, usually at a higher rate than the one above: "
-                "each extra point on that part adds about DKK {extra:,.0f} a month.",
+                "A mortgage lender covers at most {covered}% of the price, so a bank would lend the remaining "
+                "DKK {by_bank:,.0f}, usually at a higher rate than the one above: each extra point on that "
+                "part adds about DKK {extra:,.0f} a month.",
                 covered=covered, by_bank=by_bank, extra=extra,
             ))
 
@@ -267,7 +267,7 @@ def draw(data, pick) -> None:
             st.metric(t("Per m² now, DKK"), i18n.number(now), border=True)
             st.metric(t("Price change"), housing.signed(nominal), border=True)
             st.metric(t("Change after inflation"), housing.signed(real), border=True,
-                      help=t("What is left once the general rise in consumer prices is taken out."))
+                      help=t("What is left once the general increase in consumer prices is taken out."))
         st.caption(t(
             "The typical price of {kind} sold in {name}, not the value of your own home.",
             kind=kind.lower(), name=name,

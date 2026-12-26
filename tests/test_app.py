@@ -93,7 +93,7 @@ def test_the_price_cards_can_be_read_for_an_earlier_quarter():
     assert app.metric[0].delta == f"{(then / before - 1) * 100:+.1f}% in a year"
     assert app.metric[1].value == f"{rows.loc[(2019, 3)].sales:,.0f}"
     said = text(app)
-    assert "2019 Q3" in said and "the price rose" in said and "has risen" not in said
+    assert "2019 Q3" in said and "the price increased" in said and "has increased" not in said
 
 
 def test_a_preliminary_count_of_homes_sold_is_not_set_against_a_final_one():

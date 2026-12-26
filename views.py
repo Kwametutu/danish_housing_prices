@@ -47,7 +47,7 @@ VIEWS = {
 # The question each page answers, written under the menu; the readme's page table repeats them.
 QUESTIONS = {
     "price": mark("What do homes sell for, which postcodes cost more, and how many are sold?"),
-    "economy": mark("Where are interest rates and inflation, and have prices really risen?"),
+    "economy": mark("What are interest rates and inflation now, and have prices increased in real terms?"),
     "find": mark("Which municipalities fit my budget, commute, safety, nature and flood limits?"),
     "profile": mark("What is a municipality like, how has it changed, and how far is day care and school?"),
     "homes": mark("What kinds of home are there, how has the mix changed since 2010, and how many are holiday homes?"),
@@ -422,9 +422,9 @@ def chart(frame, column, lines, value_format, height) -> None:
         # The source withholds a price below five sales, and leaves out a few more (74 area-quarters with five sales
         # or more, most of them preliminary, in December 2026); the chart says so instead of leaving a hole.
         if gaps:
-            st.caption(t("A line breaks, or a lone dot stands, in a quarter with no published price: the source "
-                         "gives none where there were fewer than five sales, and leaves out a few others. "
-                         "Affected here: {names}.",
+            st.caption(t("A break in a line, or a lone dot, marks a quarter with no published price: the "
+                         "source gives none where there were fewer than five sales, and leaves out a few "
+                         "others. Affected here: {names}.",
                          names=", ".join(gaps)))
 
 
@@ -712,6 +712,7 @@ def price(data: Data, pick: Selection) -> None:
             st.metric(t("All Denmark, DKK per m²"), _fmt(national, "{:,.0f}"), border=True,
                       delta_color="off", delta_arrow="off",
                       delta=None if against is None else
+                      t("this area: {times:.1f} times as high", times=now / national) if against >= 100 else
                       t("this area: {gap:.0f}% higher" if against >= 0 else "this area: {gap:.0f}% lower",
                         gap=abs(against)))
 
@@ -734,11 +735,11 @@ def price(data: Data, pick: Selection) -> None:
                 words += t(" and {gap:.0f}% below the Danish average", gap=abs(against))
         if five is not None:
             if newest:
-                over = (mark(". Over five years the price has risen {gap:.0f}%") if five > 0
-                        else mark(". Over five years the price has fallen {gap:.0f}%"))
+                over = (mark(". Over five years the price has increased by {gap:.0f}%") if five > 0
+                        else mark(". Over five years the price has decreased by {gap:.0f}%"))
             else:
-                over = (mark(". Over the five years before, the price rose {gap:.0f}%") if five > 0
-                        else mark(". Over the five years before, the price fell {gap:.0f}%"))
+                over = (mark(". Over the five years before, the price increased by {gap:.0f}%") if five > 0
+                        else mark(". Over the five years before, the price decreased by {gap:.0f}%"))
             words += t(over, gap=abs(five))
         st.markdown(words + ".")
         if sold is not None and sold < FEW_SALES:
@@ -927,7 +928,7 @@ def header(data: Data) -> None:
     i18n.switch()
     open_page = st.session_state.get("view") or view_of(st.query_params.get("view", "")) or "price"
     theme.hero(
-        t("A multidimensional data-based outlook on Danish municipalities"),
+        t("How Danish municipalities compare"),
         t("Social, environmental and economic measures for every municipality, with trends where the figures allow."),
         (t("{count} municipalities", count=len(data.towns)), t("{count} measures", count=len(context.INDICATORS)),
          t("Prices since {year}", year=int(data.m2.year.min())),

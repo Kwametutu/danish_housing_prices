@@ -1,7 +1,7 @@
 key,domain,label,unit,decimals,table,help
 income,money,Average disposable income,DKK a year,0,INDKP106,"Income after tax per person aged 15 or over, not per household."
 unemployment,money,Unemployment,% of labour force,1,AUP01,Average of the latest twelve months.
-jobs,money,Jobs in the municipality,per 100 residents,0,ERHV2,Jobs located there. Higher than Denmark's figure means more work close to home.
+jobs,money,Jobs in the municipality,per 100 residents,0,ERHV2,Jobs located there. A figure above Denmark's means more jobs close to home.
 municipal_tax,money,Municipal income tax,%,2,PSKAT,The rate the municipality adds to your income tax.
 land_tax,money,Land tax rate,"per 1,000 of land value",1,PSKAT,"Paid every year by the owner on the value of the land, not the building."
 home_value_house,homes,Average value of a house,DKK thousand,0,EJDFOE1,"Statistics Denmark's estimate of what an average one-family house is worth, for houses owned by people who live in the municipality. It is modelled from sales and official valuations, so it is not a price paid. From 2023 it uses the new public valuations, so a change across 2023 is partly a change of basis."
@@ -22,7 +22,7 @@ commute,daily,Average distance to work,km one way,1,AFSTB4,For employed resident
 daycare_distance,daily,Distance to the nearest day care,"km, straight line",1,OSM,"Straight-line distance from an address to the nearest nursery or kindergarten on the map, averaged over the municipality's postcodes by their residents. Left out where too few of its day-care units are mapped for the figure to be fair."
 school_distance,daily,Distance to the nearest school,"km, straight line",1,OSM,"Straight-line distance from an address to the closest primary and lower secondary school on the map, averaged over the municipality's postcodes by their residents. By road it is longer."
 gp_distance,daily,Distance to the nearest doctor,km by road,1,SUNDAF01,Average distance by road from residents to the nearest general practitioner (doctor). Statistics Denmark calls these figures experimental.
-crime,daily,Reported offences,"per 1,000 residents a year",0,STRAF11,All offences reported to the police. City centres have high figures because visitors are counted too.
+crime,daily,Reported offences,"per 1,000 residents a year",0,STRAF11,"All offences reported to the police. City centres score high partly because offences involving visitors are counted, while visitors are not among the residents."
 burglary,daily,Home burglaries,"per 1,000 residents a year",1,STRAF11,Reported burglaries in homes.
 road_injuries,daily,Road injuries and deaths,"per 1,000 residents a year",2,UHELDK1,"Reported to the police, averaged over three years. Counted where it happened, so areas with motorways and visitors score higher."
 sports,daily,Sports facilities,"per 10,000 residents",0,IDRFAC01,"Halls, pitches, pools, golf courses and the like."
@@ -57,21 +57,21 @@ n_deposition,nature,Nitrogen falling on the land,kg per hectare a year,1,AIR,"Ni
 heat_pumps,energy,Homes with a heat pump,% of homes,1,BOL102,"Homes with a registered resident whose main heating is a heat pump. As registered by owners, so a recent change may be missing."
 car_density,energy,Cars owned by households,"per 1,000 residents",0,BIL710,"Passenger cars owned by households on 1 January, per 1,000 residents. Cars owned by firms are not counted."
 life_expectancy,people,Life expectancy at birth,years,1,HISBK,"How long a baby born now can expect to live if today's death rates stay the same, for women and men together, pooled over five years. Left out where Statistics Denmark publishes no figure."
-birth_rate,people,Births,"per 1,000 residents a year",1,BEV107,"Live births over the residents, averaged over three years. A young area has more births than an old one, which says nothing about how healthy it is."
-fertility,people,Children per woman,children,2,FOD407,"The total fertility rate: how many children a woman would have in her life if each age kept the year's birth rate, averaged over three years. Left out where Statistics Denmark publishes no figure. About 2.1 keeps a population steady without moves."
-death_rate,people,"Deaths, adjusted for age","per 1,000 residents a year",1,FOD207,"Deaths over the residents, averaged over three years and adjusted so that every area is read as if it had the age of the whole country. Without the adjustment, an area of old residents always shows more deaths."
+birth_rate,people,Births,"per 1,000 residents a year",1,BEV107,"Live births relative to the number of residents, averaged over three years. An area with many young adults has more births than an older one, which says nothing about how healthy it is."
+fertility,people,Children per woman,children,2,FOD407,"The total fertility rate: how many children a woman would have in her life if each age kept the year's birth rate, averaged over three years. Left out where Statistics Denmark publishes no figure. About 2.1 keeps a population steady without migration."
+death_rate,people,"Deaths, adjusted for age","per 1,000 residents a year",1,FOD207,"Deaths relative to the number of residents, averaged over three years and adjusted as if every area had the same age mix as the whole country. Without the adjustment, an area with many older residents would show more deaths even if it were just as healthy."
 premature_deaths,people,"Deaths before 70, adjusted for age","per 100,000 residents aged 30-69 a year",0,FOD207,"Deaths of residents aged 30 to 69 from all causes, averaged over three years and adjusted for age. A small municipality has few such deaths, so its figure moves from one period to the next; read the trend rather than one year."
 neet,people,Young people not working or studying,% of those aged 16-29,1,NEET4,"Residents aged 16 to 29 who are neither employed nor in education, averaged over three years. A small municipality has few young people, so its share moves from one period to the next."
 relative_poverty,people,Relative poverty,% of residents,1,LABY07,"Residents in households with less than half of the median income. It is a comparison with others in Denmark, not a measure of going without."
 election_turnout,people,Turnout at the municipal election,% of voters,1,KVSTEM1,Share of those entitled to vote who voted in the last election to the municipal council.
 employment_rate,money,People in work,% of those aged 16-64,1,RAS200,"Employed at the end of November, of all residents aged 16 to 64, whatever their origin."
-gender_employment_gap,people,Gap between men's and women's employment,percentage points,1,RAS200,"The difference between the employment rates of men and women aged 16 to 64, without its sign: zero is parity, and a gap in either direction counts the same."
-gender_income_gap,people,Gap between men's and women's income,% of men's income,1,INDKP106,"The difference between the average disposable income of men and of women, as a share of men's, without its sign."
-women_elected,people,Women on the municipal council,% of members elected,1,LIGEDI2,The women's share of the councillors elected at the last municipal election. Equal shares of women and men is 50%.
-cash_benefit_share,money,Adults on cash benefits,"per 1,000 aged 17-64",1,KY044,"People who received cash benefits for a whole year (part years added up), per 1,000 residents aged 17 to 64."
+gender_employment_gap,people,Gap between men's and women's employment,percentage points,1,RAS200,"The difference between the employment rates of men and women aged 16 to 64, whichever is higher: zero is parity, and a gap in either direction counts the same."
+gender_income_gap,people,Gap between men's and women's income,% of men's income,1,INDKP106,"The gap between the average disposable income of men and of women, as a share of men's. It is shown as a size, whichever of the two is higher."
+women_elected,people,Women on the municipal council,% of members elected,1,LIGEDI2,Women's share of the councillors elected at the last municipal election. 50% means equal numbers of women and men.
+cash_benefit_share,money,Adults on cash benefits,"per 1,000 aged 17-64",1,KY044,"People on cash benefits, counted in full years (part years added up), per 1,000 residents aged 17 to 64."
 negative_wealth,money,Residents in debt,% of those aged 18 or over,1,LABY14,Residents whose debts are larger than everything they own.
 median_wealth,money,Typical net wealth,thousand DKK,0,LABY11,"The middle resident's assets minus debts, adjusted for the age of the residents."
-children_support,people,Children and young people with support,% of those aged 0-17,1,BU43,"Those the municipality supports as disadvantaged children and young people, on 31 December."
+children_support,people,Children and young people with support,% of those aged 0-17,1,BU43,"Children and young people whom the municipality supports because they are disadvantaged, on 31 December."
 immigrants,people,Immigrants,% of residents,1,INDOPH1,Residents born abroad of parents who are not Danish citizens. Their children born in Denmark are not counted.
 temperature,climate,Average temperature,°C,1,DMI,"Day and night, all year, averaged over ten years."
 rain,climate,Rain and snow in a year,mm,0,DMI,"Average over ten years. More rain puts more strain on roofs, drains and basements."

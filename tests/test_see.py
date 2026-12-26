@@ -28,7 +28,7 @@ def test_each_side_has_a_coloured_portion_holding_its_letter_drawn_to_fill_it():
 
 def test_the_header_offers_the_three_sides():
     header = next(m.value for m in open_app().markdown if 'class="hero"' in m.value)
-    assert "A multidimensional data-based outlook on Danish municipalities" in header
+    assert "How Danish municipalities compare" in header
     for name, _, covers, _ in see.SIDES.values():
         assert name[1:] in header and covers in header
 

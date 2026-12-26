@@ -27,8 +27,8 @@ SOURCES = mark(
     "global air quality guidelines 2021, the table of annual guideline levels (printed page xvii). Figures: Statistics Denmark, "
     "Danmarks Miljøportal, Aarhus University (DCE), Energinet and the other sources of the measures.")
 RULES = (
-    mark("Each measure is rescaled to 0 (the worst 2.5% of municipalities) to 100 (the best level), and a "
-         "municipality beyond either end scores 0 or 100."),
+    mark("Each measure is rescaled to a score from 0 (the worst 2.5% of municipalities) to 100 (the best "
+         "level), and a municipality beyond either end scores 0 or 100."),
     mark("The best level is a science-based limit where one is set (the WHO's yearly guideline for fine "
          "particles) and otherwise the average of the five best municipalities, as for nitrogen dioxide, "
          "where every municipality is already below the WHO guideline."),
@@ -49,7 +49,7 @@ PROGRESS = (
          "made so far, per year, is the observed rate."),
     mark("On track: the observed rate is at least the required one, or the score is already 100. Moderately "
          "improving: at least half of the required rate. Stagnating: less than half, or no gain. Decreasing: "
-         "the score fell."),
+         "the score decreased."),
     mark("A goal's arrow is the average of the arrows of its measures that have a yearly history, rounded up "
          "at the half, and is shown only when at least two of them do."),
     mark("This follows the Sustainable Development Report 2024 (annex, printed pages 74-75) with three "
@@ -178,8 +178,8 @@ def limits_note(data) -> str:
                     "three places.", near=near_middle(index), points=i18n.number(BAND, 0))
     text += " " + t("Several measures are counted per resident or per area and favour municipalities with few "
                     "residents or much open land (solar and wind capacity per resident, green land per "
-                    "resident), and offences include those committed by visitors. Goal 7 leaves out district "
-                    "heating. Wind and solar capacity count where it stands, not where it is used.")
+                    "resident), and offences include those involving visitors. Goal 7 leaves out district "
+                    "heating. Wind and solar capacity is counted where it stands, not where it is used.")
     names, key = withheld(data)
     if names:
         label = t(context.BY_KEY[key].label).lower()
@@ -187,8 +187,11 @@ def limits_note(data) -> str:
         scores = data.sdg_scores
         first = {n: c for c, n in data.names.items()}[names[0]]
         health = int(((scores.area_code == first) & (scores.level == "indicator") & (scores.goal == goal)).sum())
-        text += " " + t("{names} have no published figure for {measure}, so that goal rests on {count} measures "
-                        "for them.", names=", ".join(names[:-1]) + (" " + t("and") + " " if len(names) > 1 else "") + names[-1],
+        words = (mark("{names} has no published figure for {measure}, so that goal rests on {count} measures "
+                      "there.") if len(names) == 1 else
+                 mark("{names} have no published figure for {measure}, so that goal rests on {count} measures "
+                      "for them."))
+        text += " " + t(words, names=", ".join(names[:-1]) + (" " + t("and") + " " if len(names) > 1 else "") + names[-1],
                         measure=label, count=health)
     return text
 
@@ -252,8 +255,8 @@ def goal_chart(data, pick) -> None:
     frame = pd.DataFrame({"Goal": [goal_name(g) for g in goals],
                           **{one.name: [points(v) for v in one.values] for one in series}})
     theme.chart_table(frame)
-    st.caption(t("Score from 0 to 100 for each goal; the further out, the higher. A gap in a polygon means "
-                 "the municipality has too few figures for that goal.") + " " + t(ICON_CREDIT))
+    st.caption(t("Score from 0 to 100 for each goal; the further out, the higher. A gap in the shape means the "
+                 "municipality has too few figures for that goal.") + " " + t(ICON_CREDIT))
 
 
 def coverage(data) -> pd.DataFrame:
@@ -352,8 +355,8 @@ def behind(data, pick) -> None:
         f"{arrow_text(moves.arrow[k])} ({int(moves.start_year[k])}-{int(moves.end_year[k])})" if k in moves.index else None
         for k in data.sdg_dim[(data.sdg_dim.goal == goal) & (data.sdg_dim.status == "used")].key]
     plain_table(frame, {t("Value"): None, t("Score, out of 100"): 0, t("Progress"): None}, markup=True)
-    st.caption(t("Score 100: as good as the best level; 0: as low as the worst 2.5% of municipalities. A dash: "
-                 "no figure is published."))
+    st.caption(t("Score 100: as good as the best level; 0: as poor as the worst 2.5% of municipalities. A "
+                 "dash: no figure is published."))
 
 
 def ranked(data, pick) -> None:

@@ -130,7 +130,7 @@ def test_the_page_shows_the_postcodes_of_a_municipality():
     assert "How far to day care and school, by postcode" in shown
     assert "Average distance to day care" in shown and "Average distance to school" in shown
     assert "Source: OpenStreetMap contributors, map of" in shown and "2026" in shown
-    assert "furthest tenth" in shown
+    assert "Furthest tenth" in shown
 
 
 def test_the_page_says_so_where_the_map_has_too_little_day_care():

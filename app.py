@@ -70,7 +70,7 @@ with reloads.LOCK:
         sys.modules[name].__dict__.setdefault("_mtime", times[name])
 
 i18n.start()
-st.set_page_config(page_title=i18n.t("A multidimensional data-based outlook on Danish municipalities | SEE"), page_icon=":material/insights:",
+st.set_page_config(page_title=i18n.t("How Danish municipalities compare | SEE"), page_icon=":material/insights:",
                    layout="wide")
 st.html(theme.CSS)
 

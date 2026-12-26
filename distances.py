@@ -275,8 +275,8 @@ def draw(data, pick) -> None:
     chart(found)
     when = i18n.day(pd.Timestamp(found.map_date.iloc[0]).date())
     holiday = area_profile.value(data, pick.area, "holiday_homes")
-    notes = [t(SAID[kind][2]) + " " + t("Each line runs from the nearest "
-                                        "10% of a postcode's addresses to the furthest 10%.")]
+    notes = [t(SAID[kind][2]) + " " + t("A tenth of a postcode's addresses are nearer than the left end of its "
+                                        "line, and a tenth are further than the right end.")]
     if holiday is not None and holiday >= HOLIDAY_HEAVY:
         notes.append(t("Holiday homes are {share:.0f}% of dwellings here, so these distances "
                        "are longer than residents' own.", share=holiday))
@@ -299,5 +299,5 @@ def draw(data, pick) -> None:
             "given everywhere."))
     with st.expander(t("Show as a table")):
         table(found)
-        st.caption(t("Nearest and furthest tenth: the distance to the nearest and to the furthest tenth of the "
-                     "postcode's addresses. Within 1 km: the share of its addresses."))
+        st.caption(t("Nearest tenth: a tenth of the postcode's addresses are this close or closer. Furthest "
+                     "tenth: a tenth are this far or further. Within 1 km: the share of its addresses."))

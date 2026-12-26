@@ -292,9 +292,12 @@ def draw(data, pick) -> None:
         ))
         older = int((keep & frame.price_from.notna()).sum()) if shade in PRICED else 0
         if older:
-            st.caption(t("{count} of these prices are from an earlier quarter of the past year, because fewer than "
-                         "five {kind} sold there in the latest one; pointing at a municipality shows the quarter.",
-                         count=older, kind=kind.lower()))
+            words = (mark("One of these prices is from an earlier quarter of the past year, because fewer than five "
+                          "{kind} sold there in the latest one; pointing at a municipality shows the quarter.")
+                     if older == 1 else
+                     mark("{count} of these prices are from an earlier quarter of the past year, because fewer than "
+                          "five {kind} sold there in the latest one; pointing at a municipality shows the quarter."))
+            st.caption(t(words, count=older, kind=kind.lower()))
     if not found:
         return
 

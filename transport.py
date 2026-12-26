@@ -232,7 +232,7 @@ def _table(data, counted: pd.DataFrame, rate: pd.Series, pick) -> None:
     formats[t("Per 100,000 residents")] = "%.1f"
     shown = regions.rows(data, order, pick.area)
     theme.table(table.iloc[shown].reset_index(drop=True), formats, shade=regions.shade(order, shown, pick.area),
-                bars={t("Stations"): (0, float(frame.stations.max()))}, height=regions.height(shown))
+                bars={t("Stations"): (0, float(frame.stations.max()))}, height=regions.height(shown), fit=True)
 
 
 def draw(data, pick) -> None:
@@ -254,10 +254,13 @@ def draw(data, pick) -> None:
                 (t("Light rail and tram"), mine["light"]))):
             slot.metric(label, int(value))
         if mine.stations:
-            st.markdown(t("{name} has **{count}** stations, number {rank} of the {total} municipalities. "
-                          "**{change}** of them serve more than one kind of train, so one can change there.",
-                          name=name, count=int(mine.stations), rank=rank, total=len(counted),
-                          change=int(mine.change)))
+            words = (mark("{name} has **{count}** station. By number of stations it ranks {rank} of the "
+                          "{total} municipalities.") if mine.stations == 1 else
+                     mark("{name} has **{count}** stations. By number of stations it ranks {rank} of the "
+                          "{total} municipalities."))
+            st.markdown(t(words, name=name, count=int(mine.stations), rank=rank, total=len(counted)) + " " +
+                        t("Stations within about 400 m of a station of another kind, where one can change: "
+                          "**{change}**.", change=int(mine.change)))
         else:
             st.info(t("{name} has no railway, metro or light-rail station in the map data. Buses are not "
                       "included, and a station in the next municipality may be close.", name=name))

@@ -22,8 +22,8 @@ LIMITS = mark(
     "also use. All four measures rest on one source, Statistics Denmark's household-waste tables. "
     "Statistics Denmark's table notes that data on waste by municipality are more uncertain than the "
     "national totals, so figures for a single municipality are guidance.")
-TESTS = {"change": mark("Change from one three-year period to the next"),
-         "band": mark("Within the range of the five groups")}
+TESTS = {"change": mark("Change between three-year periods"),
+         "band": mark("Within the five groups' range")}
 
 
 def pooled(fact: pd.DataFrame, measure: str, years: list[int], codes: list[str]) -> pd.Series:
@@ -55,7 +55,7 @@ def result(data) -> None:
         t("Needed"): gate.needed.astype(int).to_numpy(),
         t("Passed"): [t("Yes") if p else t("No") for p in gate.passed],
     })
-    theme.table(table, height=38 + 35 * (len(table) + 1))
+    theme.table(table, height=38 + 35 * len(table))
     st.caption(t("The test: after pooling three years, at least {need} of the {count} municipalities "
                  "must change by {limit}% or less from one period to the next on "
                  "every measure, and every figure for waste per resident must lie between the {low}st and "
@@ -87,7 +87,7 @@ def groups_chart(data, period: str) -> None:
         wide.index = [t(waste.GROUP_NAMES[c]) if c in waste.GROUP_NAMES else data.names[c] for c in codes]
         table = wide.rename_axis(t("Group")).reset_index()
         table.columns = [str(c) for c in table.columns]
-        theme.table(table, {str(c): "%.1f" for c in wide.columns}, height=38 + 35 * (len(table) + 1))
+        theme.table(table, {str(c): "%.1f" for c in wide.columns}, height=38 + 35 * len(table))
 
 
 def municipalities(data, period: str, area: str) -> None:

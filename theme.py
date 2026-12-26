@@ -184,6 +184,7 @@ body, .stApp { font-optical-sizing: auto; font-feature-settings: 'cv05' 1; }
 .tile .name { font-size: .86rem; font-weight: 600; color: light-dark(#4a5568, #aab4c3); }
 .tile .value { font-size: 1.7rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.25; }
 .tile .unit { font-size: .8rem; font-weight: 400; opacity: .75; margin-left: .3rem; }
+.tile .unit.tight { margin-left: .05rem; }
 .tile .note { font-size: .78rem; opacity: .75; margin-top: .15rem; }
 .spark { position: relative; height: 26px; margin: .45rem 5px .1rem 0; }
 .spark svg { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -433,6 +434,11 @@ def only(pages: tuple[str, ...], everything: list[str]) -> None:
     st.html(f"<style>{hidden} {{ display: none !important; }}</style>")
 
 
+def _links(text: str) -> str:
+    """Escaped text whose markdown links are real links: inside the footer's HTML, markdown is not read."""
+    return re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2" target="_blank">\1</a>', html.escape(text))
+
+
 def footer(sources: str, sources_page: str) -> None:
     """The Qidcas partners logo and motto, what the page is, and where its figures come from."""
     logo = base64.b64encode(LOGO.read_bytes()).decode()
@@ -446,7 +452,7 @@ def footer(sources: str, sources_page: str) -> None:
         f'<div><div class="head">{t("About")}</div>'
         f'<p>{t("Free to use. The figures are official and update automatically when the publishers release new ones.")}'
         f'</p><p>{t("A guide for comparing places, not financial advice.")}</p></div>'
-        f'<div><div class="head">{t("Data")}</div><p>{html.escape(sources)}</p>'
+        f'<div><div class="head">{t("Data")}</div><p>{_links(sources)}</p>'
         f'<p><a href="?view={sources_page}{language}" target="_self">{t("Sources, method and terms")}</a></p></div>'
         "</div></div>",
         unsafe_allow_html=True,
