@@ -1,4 +1,4 @@
-# A multidimensional data-based outlook on Danish municipalities (SEE)
+# How Danish municipalities compare (SEE)
 
 A free dashboard that sets Denmark's 98 municipalities side by side on three sides, the triple bottom
 line: **S**ocial, **E**nvironmental and **E**conomic, with the trend of each measure where the figures

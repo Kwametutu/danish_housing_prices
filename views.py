@@ -928,7 +928,7 @@ def header(data: Data) -> None:
     i18n.switch()
     open_page = st.session_state.get("view") or view_of(st.query_params.get("view", "")) or "price"
     theme.hero(
-        t("A multidimensional data-based outlook on Danish municipalities"),
+        t("How Danish municipalities compare"),
         t("Social, environmental and economic measures for every municipality, with trends where the figures allow."),
         (t("{count} municipalities", count=len(data.towns)), t("{count} measures", count=len(context.INDICATORS)),
          t("Prices since {year}", year=int(data.m2.year.min())),
