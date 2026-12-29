@@ -120,7 +120,7 @@ def test_home_types_of_a_past_year_counts_that_year():
     homes = _metric(app, "Homes, 1 January 2015")
     assert homes.value == i18n.number(then.homes.sum())
     share = context.home_shares(data.stock, 2015)["flats"]["101"]
-    assert _metric(app, "Flats").value.startswith(f"{share:.1f}")
+    assert _metric(app, "Flats").value.startswith(i18n.number(share, 1))
     assert any("in 2015" in c.value and "in 2010" in c.value for c in app.caption)  # the sentence ends in that year
 
 
@@ -130,7 +130,7 @@ def test_land_tax_of_a_past_year_and_no_change_is_worked_across_the_reform():
     calculator = _metric(app, "Land tax a year").value
     app.selectbox(key="period").set_value("2019").run()
     assert not app.exception
-    assert _metric(app, "Land tax 2019").value.startswith(f"{taxes.history(data, '101', 'land')[2019]:.1f}")
+    assert _metric(app, "Land tax 2019").value.startswith(i18n.number(taxes.history(data, '101', 'land')[2019], 1))
     assert "Every municipality, 2019" in text(app)
     assert _metric(app, "Land tax a year").value == calculator  # today's rules, whatever the period
     assert any("newest rates" in c.value for c in app.caption)

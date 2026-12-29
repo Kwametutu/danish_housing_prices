@@ -146,6 +146,30 @@ def test_english_numbers_are_as_before():
         " The last update revised 1,200 earlier figures.")
 
 
+def test_a_whole_number_is_written_whole_in_both_languages():
+    """A figure whose decimals are all zero loses them: 7 µg/m³ and 41%, never 7.0 or 41.0% (Albert, 29 December 2026)."""
+    assert i18n.number(16822.0, 1) == "16,822"
+    assert i18n.number(7.0, 1) == "7"
+    assert i18n.number(6.96, 1) == "7"
+    assert i18n.number(6.94, 1) == "6.9"
+    assert i18n.t("{rate:.2f}%", rate=41.0) == "41%"
+    assert housing.signed(5.0, 1) == "+5%"
+    assert housing.fmt(2.0, "{:.1f}% of dwellings") == "2% of dwellings"
+    with i18n.using("da"):
+        assert i18n.number(16822.0, 1) == "16.822"
+        assert i18n.number(7.0, 2) == "7"
+        assert i18n.t("{rate:.2f}%", rate=2.0) == "2 %"
+    # Table cells: the grid's own printf would write 3.0; theme.figure writes each cell, keeping a small change's sign.
+    import theme
+    assert [theme.figure(v, "%.1f") for v in (3.0, 0.04, 71.9)] == ["3", "0", "71.9"]
+    assert [theme.figure(v, "%+.1f") for v in (-0.5, -0.02, 5.0)] == ["-0.5", "0", "+5"]
+    assert theme.figure(None, "%.1f") == theme.MISSING
+    with theme.i18n.using("da"):  # the i18n theme holds: a page run in another test may have reloaded the module
+        assert theme.figure(71.9, "%.1f") == "71,9"
+    # A version number is not a figure; licence names never pass through the number helpers.
+    assert i18n.whole("data version v5.13.0") == "data version v5.13.0"
+
+
 def test_a_missing_danish_text_falls_back_to_english_and_is_recorded():
     i18n.MISSING.clear()
     with i18n.using("da"):

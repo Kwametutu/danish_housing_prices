@@ -52,8 +52,8 @@ AVERAGED = {"crime", "burglary", "new_homes", "unemployment", "road_injuries"}
 
 
 def digits(value: float, decimals: int) -> int:
-    """A whole number is written whole: 30, never 30.0 or 30.00. A figure that only rounds to a whole number keeps
-    its decimals, so 2.958 is 3.0 beside 3.8, not 3 (audit of 22 December 2026)."""
+    """A whole number is written whole: 30, never 30.0 or 30.00; i18n.number also writes a figure that rounds to
+    a whole number whole, so 2.958 is 3 beside 3.8 (Albert, 29 December 2026)."""
     return 0 if float(value) == round(float(value)) else decimals
 
 

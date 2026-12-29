@@ -230,11 +230,11 @@ def draw_weather(data, pick) -> None:
         x=gap.index, y=gap,
         marker={"color": ["#d6455d" if g > 0 else "#2f7ed8" for g in gap], "cornerradius": 3},
         customdata=temperatures,
-        hovertemplate=t("%{x}: %{customdata:.1f} °C, %{y:+.1f} °C from usual<extra></extra>"),
+        hovertemplate=t("%{x}: %{customdata:.1~f} °C, %{y:+.1~f} °C from usual<extra></extra>"),
     ))
     shade_year(figure, year)
     theme.plot(figure, 260, table=False, showlegend=False, bargap=0.18,
-               yaxis={"ticksuffix": " °C", "tickformat": "+.1f", "zeroline": True})
+               yaxis={"ticksuffix": " °C", "tickformat": "+.1~f", "zeroline": True})
     st.caption(t("Red bars are warmer than the {first}-{last} average; blue bars are colder.",
                  first=USUAL[0], last=USUAL[1]))
 
@@ -338,7 +338,7 @@ def draw_future(data, pick) -> None:
             x=labels, y=paths[key], name=t(SCENARIOS[key]), mode="lines+markers",
             line={"color": shade, "dash": dash, "width": 3.2 if key == scenario else 1.8},
             marker={"size": 10 if key == scenario else 7, "symbol": symbol},
-            hovertemplate="%{y:.1f} °C",
+            hovertemplate="%{y:.1~f} °C",
         )
     at = labels.index(period)
     words = t("With {scenario}, the average temperature in {name} changes from **{then:.1f} °C** "

@@ -673,7 +673,7 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
     """
     if device.phone():
         return phone_table(frame, formats, shade=shade, bars=bars, height=height, links=links)
-    config = {}
+    config, written = {}, {}
     # Five columns or more: each takes the width of its longest cell, so none is cut off at the edge.
     sized = content_widths(frame, formats, links, tuple(bars or ())) if len(frame.columns) >= 5 and not fit else {}
     wrap = bool(sized) and needs_wrap(frame, sized)
@@ -694,8 +694,11 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
             config[column] = st.column_config.ProgressColumn(
                 column, format=(formats or {}).get(column, "%g"), min_value=low, max_value=high, width="medium")
         elif pd.api.types.is_numeric_dtype(frame[column]):
+            shape = (formats or {}).get(column, "%g")
+            if "%" in shape and shape != "%g":
+                written[column] = shape  # each cell written by figure(): whole numbers whole, in the reader's separators
             config[column] = st.column_config.NumberColumn(
-                column, format=(formats or {}).get(column, "%g"), width=width, pinned=pin)
+                column, format=None if column in written else shape, width=width, pinned=pin)
         else:
             longest = frame[column].astype(str).str.len().max() if len(frame) else 0
             config[column] = st.column_config.TextColumn(
@@ -707,10 +710,14 @@ def table(frame: pd.DataFrame, formats: dict[str, str] | None = None, *, shade: 
     if any(pd.api.types.is_numeric_dtype(frame[c]) and frame[c].isna().any() for c in frame.columns):
         st.caption(t("A dash means no figure is published."))
     shown = frame
+    if written:
+        # The grid's own printf would write 3 as "3.0"; written cells keep their number underneath, so a click
+        # on the heading still sorts them as numbers.
+        shown = frame.style.format({c: (lambda v, shape=shape: figure(v, shape)) for c, shape in written.items()})
     if shade:
         tint = {"area": "rgba(37,125,224,.16)", "other": "rgba(244,114,48,.16)"}
         positions = {frame.index[i]: kind for i, kind in shade.items()}
-        shown = frame.style.apply(
+        shown = (shown if written else frame.style).apply(
             lambda row: [f"background-color: {tint[positions[row.name]]}" if row.name in positions else ""] * len(row),
             axis=1)
     # The grid writes a missing figure as a grey "None" unless it is told what to write.
@@ -732,6 +739,17 @@ def phone_units(longest_word: int) -> int:
     return min(PHONE_UNITS, max(1, math.ceil(longest_word / UNIT_CHARS)))
 
 
+_SIGNED_ZERO = re.compile(r"^[+\-−](?=0(?![\d.,]))")  # "+0" or "-0 %", not "-0.5"
+
+
+def figure(value, shape: str) -> str:
+    """One figure in a printf shape ("%.1f"), whole numbers whole and in the reader's separators; a change
+    that rounds to nothing has no sign; a missing figure is a dash."""
+    if value is None or (not isinstance(value, str) and pd.isna(value)):
+        return MISSING
+    return _SIGNED_ZERO.sub("", i18n.localise(shape % value))
+
+
 def _phone_cell(value, column: str, formats: dict[str, str], links: tuple[str, ...]) -> str:
     """One cell of a phone table: a figure in the reader's separators, a link read "Open", or text."""
     if value is None or (not isinstance(value, str) and pd.isna(value)):
@@ -745,7 +763,7 @@ def _phone_cell(value, column: str, formats: dict[str, str], links: tuple[str, .
     if isinstance(value, (int, float, np.integer, np.floating)) and not isinstance(value, bool):
         shape = formats.get(column)
         if shape and "%" in shape:
-            return html.escape(i18n.localise(shape % value))
+            return html.escape(figure(value, shape))
         if shape == "localized" and float(value).is_integer():
             return html.escape(i18n.number(float(value)))
         return html.escape(_number(value))

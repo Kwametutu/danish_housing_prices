@@ -79,7 +79,7 @@ def draw(data, pick) -> None:
     inflation = series(economy, "inflation")
     figure = go.Figure(go.Scatter(
         x=inflation.index, y=inflation, mode="lines", fill="tozeroy", name=t("Inflation"),
-        line={"color": colour["violet"], "width": 2}, hovertemplate=t("%{y:.1f}%<extra></extra>"),
+        line={"color": colour["violet"], "width": 2}, hovertemplate=t("%{y:.1~f}%<extra></extra>"),
     ))
     theme.plot(figure, 240, hovermode="x unified", yaxis={"ticksuffix": "%"}, **months())
     st.caption(t("How much consumer prices increased over the previous twelve months. Source: Statistics "

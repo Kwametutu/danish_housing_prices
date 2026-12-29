@@ -93,10 +93,12 @@ def test_all_denmark_says_why_there_are_no_land_figures():
     assert any("not for All Denmark" in i.value for i in app.info)
 
 
-def test_a_figure_that_only_rounds_to_a_whole_number_keeps_its_decimals():
-    """Denmark's 2.958 was written "3" beside municipalities' 3.8 and 1.5; a whole count stays whole."""
-    assert area_profile.text(2.958, 1) == "3.0"
-    assert area_profile.text(1.968, 1) == "2.0"
+def test_a_figure_that_rounds_to_a_whole_number_is_written_whole():
+    """Albert, 29 December 2026: whole numbers are never shown as decimals, so 2.958 is "3" beside 3.8, not "3.0".
+    This replaces the page audit's rule of 22 December 2026, which kept "3.0"."""
+    assert area_profile.text(2.958, 1) == "3"
+    assert area_profile.text(1.968, 1) == "2"
+    assert area_profile.text(2.94, 1) == "2.9"
     assert area_profile.text(30, 1) == "30" and area_profile.text(30.0, 2) == "30"
     assert area_profile.text(13.24, 1) == "13.2"
 
