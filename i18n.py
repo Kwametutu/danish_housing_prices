@@ -108,8 +108,18 @@ def english_of(key: str) -> str:
     return key.split(CONTEXT, 1)[-1]
 
 
+# A figure whose decimals are all zero ("16,822.0", "+5.00"), not one inside a version number ("v5.13.0").
+_WHOLE = re.compile(r"(?<![\d.,\w])([+\-−]?\d[\d,]*)\.0+(?![\d.])")
+
+
+def whole(text: str) -> str:
+    """Whole numbers written whole: "7.0 µg/m³" is "7 µg/m³" and "41.0%" is "41%"; 6.9 keeps its decimal."""
+    return _WHOLE.sub(r"\1", text)
+
+
 def localise(text: str) -> str:
-    """A number formatted the English way (1,234.5 and 30%), written in the reader's language."""
+    """A number formatted the English way (1,234.5 and 30%), written in the reader's language, whole numbers whole."""
+    text = whole(text)
     if lang() == DEFAULT:
         return text
     swapped = text.translate(str.maketrans({",": ".", ".": ","}))

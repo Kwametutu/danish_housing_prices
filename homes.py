@@ -181,7 +181,7 @@ def holiday_map(data, pick) -> None:
         geojson=data.geo, locations=frame.index, z=frame, colorscale=ramp,
         marker={"line": {"color": colour["line"], "width": 0.8}},
         text=[data.names[c] for c in frame.index],
-        hovertemplate=t("%{text}<br>Holiday homes: %{z:.1f}% of dwellings<extra></extra>"),
+        hovertemplate=t("%{text}<br>Holiday homes: %{z:.1~f}% of dwellings<extra></extra>"),
         colorbar=theme.legend_bar(t("Holiday homes, % of dwellings"), "%", values=frame),
         **theme.scale_range(frame),
     ))

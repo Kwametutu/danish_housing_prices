@@ -18,7 +18,7 @@ def test_a_change_that_rounds_to_nothing_has_no_sign():
     assert housing.signed(0.2) == "0%"
     assert housing.signed(-4.0) == "-4%"
     assert housing.signed(3.4, 1) == "+3.4%"
-    assert housing.fmt(-0.04, "{:+.1f}%") == "0.0%"
+    assert housing.fmt(-0.04, "{:+.1f}%") == "0%"
     assert housing.fmt(-0.4, "{:,.0f}") == "0"
     assert housing.fmt(-0.5, "{:+.1f}") == "-0.5"
     assert housing.fmt(105.0, "{:+.0f}") == "+105"
